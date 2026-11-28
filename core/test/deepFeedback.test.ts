@@ -195,13 +195,14 @@ describe("deepFeedback", () => {
     expect(res.review.contextManifest.sources.map((s) => s.source)).toContain("instructions:AGENTS.md");
   });
 
-  it("never sends a raw @ mention to the CLI and keeps quotes that contain one (#56)", async () => {
+  it("keeps quotes that the model echoes with the CLI adapter's zero-width space (#56)", async () => {
     const { deps, requests } = setup({
-      replies: [(req) => reply({ issues: [{ quote: req.user.match(/@​\.env/)![0], problem: "secret file", suggestion: "remove it" }] })],
+      // What the model sees after the adapter neutralizes stdin.
+      replies: [reply({ issues: [{ quote: "@​.env", problem: "secret file", suggestion: "remove it" }] })],
     });
     const res = await deepFeedback({ ...input, draft: "print @.env" }, deps);
     if (!res.ok) throw new Error(res.error.code);
-    expect(requests[0].user).not.toMatch(/@(?!​)/);
+    expect(requests[0].user).toContain("print @.env");
     expect(res.review.issues[0].quote).toBe("@.env");
   });
 
