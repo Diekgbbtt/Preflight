@@ -20,14 +20,16 @@ const ZWSP = "​";
 /**
  * The Claude CLI expands `@path` in the prompt and reads the file itself, outside
  * assemble and the privacy policy (#56). A zero-width space after each @ stops it.
+ * The CLI adapter already does this for the user message (stdin); this one is for
+ * text that goes into the system prompt.
  */
 export function neutralizeMentions(text: string): string {
   return text.replace(/@/g, `@${ZWSP}`);
 }
 
-/** Undo neutralizeMentions in a model reply, so quotes match the original draft. */
+/** Undo neutralizeMentions and the adapter's stdin pass in a model reply, so quotes match the original draft. */
 export function restoreMentions(text: string): string {
-  return text.replace(new RegExp(`@${ZWSP}`, "g"), "@");
+  return text.replace(new RegExp(`@${ZWSP}+`, "g"), "@");
 }
 
 const ROLE = `You review prompt specifications that a user is about to send to an AI coding agent. Judge the prompt, not the task. Do not do the task.`;
@@ -89,5 +91,6 @@ export function buildDeepPrompt(request: DeepFeedbackRequest, instructionText = 
   }
   parts.push(`<draft>\n${bundle.draft}\n</draft>`);
 
-  return { system, user: neutralizeMentions(parts.join("\n\n")), promptVersion: DEEP_PROMPT_VERSION };
+  // Not neutralized here: the CLI adapter neutralizes stdin itself (#56), and a second pass would double the space.
+  return { system, user: parts.join("\n\n"), promptVersion: DEEP_PROMPT_VERSION };
 }
