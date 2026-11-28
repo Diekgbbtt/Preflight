@@ -12,16 +12,16 @@ All lane 2 PRs are drafts. None is merged yet.
 |---|---|---|---|---|---|
 | #18 codebase access (decision) | #57 | `lane-2/18-code-access` | `3c6fc06` | Done; closes #18 | Review |
 | #18 re-run with `deep-v2` | #62 | `lane-2/18-recheck` | `c38c3b3` | Done | Review; merges #57's branch |
-| #46 deep contract (core) | #58 | `lane-2/46-deep-contract` | `7cbc4ed` | Core done; part of #46 | #56 (lane 1); panel restore needs #43 |
-| #13 deep prompt | #59 | `lane-2/13-deep-prompt` | `5b13df3` | Done | #58 |
-| #48 instruction files | #60 | `lane-2/48-instruction-files` | `9be0f10` | Done; closes #48 | #59 |
+| #46 deep contract (core) | #58 | `lane-2/46-deep-contract` | `d36dd91` | Core done; part of #46 | Review; panel restore needs #43 |
+| #13 deep prompt | #59 | `lane-2/13-deep-prompt` | `8f6e2d6` | Done | #58 |
+| #48 instruction files | #60 | `lane-2/48-instruction-files` | `2918140` | Done; closes #48 | #59 |
 | #16 step 1 (grounded options) | #63 | `lane-2/16-grounded-options` | `b379039` | Evaluated | Clarification by the ticket author; #15 |
-| #15 questions (core) | #64 | `lane-2/15-questions-core` | `73d9a90` | Core done; part of #15 | #60; panel needs #55 |
-| #47 deep review view (core) | #65 | `lane-2/47-deep-view` | `528be80` | Core done; part of #47 | #64; webview needs #55 |
+| #15 questions (core) | #64 | `lane-2/15-questions-core` | `2b4e09c` | Core done; part of #15 | #60; panel wiring not started |
+| #47 deep review view (core) | #65 | `lane-2/47-deep-view` | `1e9159d` | Core done; part of #47 | #64; webview not started |
 
-**Stack:** #58 ← #59 ← #60 ← #64 ← #65 (product code). #62 and #63 hang off #60 (evaluations only). #57 stands alone.
+**Stack:** #58 ← #59 ← #60 ← #64 ← #65 (product code). #62 and #63 hang off #60 (evaluations only). #57 stands alone. Main (with #55 and the #56 fix) is merged into #58 and up the stack.
 
-Each PR runs `npm run typecheck && npm test && npm run build`. At #65: 645 tests.
+Each PR runs `npm run typecheck && npm test && npm run build`. At #65: 723 tests.
 
 ## Contracts
 
@@ -87,7 +87,7 @@ neutralizeMentions(text) / restoreMentions(text)
   6. Rules and edge cases;
   7. Three examples.
 - **User order:** `<manifest>`, `<workspace>`, `<session>`, `<qa>`, `<draft>`. Empty sections are left out.
-- **#56 safeguard:** a zero-width space after every `@` in the user message and in the instruction text.
+- **#56 safeguard:** a zero-width space after every `@` in the instruction text (system prompt). The user message stays raw: the CLI adapter on main neutralizes stdin itself. `restoreMentions` removes one or more zero-width spaces after `@` in the reply.
 - **Version guard:** `core/test/deepPrompt.test.ts` stores a hash of the system text per version. Changing the text means bumping `DEEP_PROMPT_VERSION` and adding a hash.
 - **The model does not report manifest facts.** Missing, left-out and cut sources come from the code (C1). The model reports conflicts between instruction files without naming a winner, and never reports that files agree.
 
@@ -193,13 +193,13 @@ Evaluation data is under `docs/measurements/code-access-2026-11-24*`, `grounded-
 
 | Issue | Lane | Gist | Lane 2 safeguard |
 |---|---|---|---|
-| #56 | 1 | The Claude CLI reads `@file` mentions in the prompt itself, outside the privacy policy (a `.env` file included). The working directory also reaches the model | `neutralizeMentions` in C2 (deep path only). #58 should merge after #56 |
-| #61 | 1 | The text-search fallback caps before the privacy filter and is not deterministic | C6 passes no query, so it does not reach the fallback. T2 stays off |
+| #56 | 1 | The Claude CLI reads `@file` mentions in the prompt itself, outside the privacy policy (a `.env` file included). The working directory also reaches the model. Fixed on main (`0bbae69`): the adapter neutralizes stdin and runs the CLI in a temp directory | C2 neutralizes the instruction text in the system prompt, which the adapter does not touch |
+| #61 | 1 | The text-search fallback caps before the privacy filter and is not deterministic. Fixed by #68 | C6 passes no query, so it does not reach the fallback. T2 stays off |
 
 ## Open
 
-- **Panel wiring** for C1, C4, C5 and C6: question cards, Submit/Skip, the manifest drawer, stale and error states, draft id and `setState` restore. All wait for #55.
-- **`FeedbackService.deep()`**, a thin wrapper over C1, once #55 adds `FeedbackService`.
+- **Panel wiring** for C1, C4, C5 and C6: question cards, Submit/Skip, the manifest drawer, stale and error states, draft id and `setState` restore. #55 is merged, so this can start.
+- **`FeedbackService.deep()`**, a thin wrapper over C1 next to `quick()` in `core/src/quick.ts` (#55).
 - **Panel restore through `PromptService`** (#43, lane 4, unassigned).
 - **The meaning of #16**, asked on the ticket.
 - **#59's PR text** has no closing keyword for #13.
@@ -217,3 +217,4 @@ Evaluation data is under `docs/measurements/code-access-2026-11-24*`, `grounded-
 | 2026-11-26 | C1 `deepFeedback` | v1 | v1 | Additive: `DeepReviewRecord.promptHash`; `sourceName`, `OMIT_REASONS`, `promptFileFacts` exported (#65) |
 | 2026-11-26 | C5 deep review view | none | v1 | Initial (#65) |
 | 2026-11-26 | C6 deep review context | none | v1 | Recorded as a contract (code from #58) |
+| 2026-11-28 | C2 `buildDeepPrompt` | deep-v2 | deep-v2 | `user` is no longer neutralized, because the CLI adapter does it on stdin (#56 on main). `restoreMentions` removes one or more zero-width spaces. The CLI still receives one zero-width space, so the version stays (#58, `d36dd91`) |
