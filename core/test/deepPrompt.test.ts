@@ -167,7 +167,7 @@ describe("deep prompt text (#13)", () => {
     const manifest = c.manifest ? { sources: c.manifest as ContextBundle["manifest"]["sources"], totalTokens: 10, budget: 1000 } : undefined;
     const p = buildDeepPrompt({ bundle: bundle({ draft: c.draft, ...(manifest ? { manifest } : {}) }) }, c.instructionText ?? "");
     expect(p.system).toContain(c.rule!);
-    expect(p.user).toContain(`<draft>\n${c.draft.replace(/@/g, "@​")}\n</draft>`);
+    expect(p.user).toContain(`<draft>\n${c.draft}\n</draft>`);
     if (c.instructionText) expect(p.system).toContain("Install packages with pnpm only.");
   });
 });
