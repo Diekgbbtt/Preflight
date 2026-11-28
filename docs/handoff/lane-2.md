@@ -23,7 +23,7 @@ All lane 2 PRs are drafts. None is merged yet.
 
 **Stack:** #58 ← #59 ← #60 ← #64 ← #65 (product code) ← #66 (this ledger) ← #70 ← #71. #62 and #63 hang off #60 (evaluations only). #57 stands alone. Main (with #55 and the #56 fix) is merged into #58 and up the stack.
 
-Each PR runs `npm run typecheck && npm test && npm run build`. At #65: 723 tests. At #70: 725. At #71: 730, plus `npm run e2e` (14/14).
+Each PR runs `npm run typecheck && npm test && npm run build`. At #65: 723 tests. At #70: 725. At #71: 730, plus `npm run e2e` (14/14) and `npm run e2e:webview` (31/31).
 
 ## Contracts
 
@@ -204,7 +204,6 @@ Evaluation data is under `docs/measurements/code-access-2026-11-24*`, `grounded-
 ## Open
 
 - **Panel wiring, part B (#15):** question cards with options, free text and Skip; Submit runs the rewrite with the answers; "Rewrite without answers"; the Q&A history. Part A (#71) shows the review read-only.
-- **`npm run e2e:webview`** was updated in #71 but not run (no Chrome on the author's machine).
 - **Panel restore through `PromptService`** (#43, lane 4, unassigned).
 - **#16 transport:** the JSON `questions` field or a real tool call (`ask_user`), asked on the ticket.
 - **Grounded options code** (#16): `groundOptions`, `Question.optionsFrom` (C4), a live check.
