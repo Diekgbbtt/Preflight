@@ -211,11 +211,13 @@ const noLsp: LanguageProtocol = {
 /** Same rg call as the VS Code adapter, minus this script's own output: earlier runs.json files match every draft identifier. */
 function rgSearch(rgPath: string): TextSearchPort {
   return {
-    search: async (query, { cwd, maxResults }) => {
+    // Since #61 (#68) the port returns every match (50 per file) and the tool filters, sorts and caps.
+    search: async (query, { cwd, paths }) => {
       const dir = cwd ?? process.cwd();
-      const res = await runRipgrep(rgPath, ["--json", "--max-count", String(maxResults), "--glob", "!docs/measurements/**", "--", query, "."], dir);
+      if (paths && paths.length === 0) return [];
+      const res = await runRipgrep(rgPath, ["--json", "--max-count", "50", "--glob", "!docs/measurements/**", "--", query, ...(paths ?? ["."])], dir);
       if (!res.ok) throw Object.assign(new Error(res.stderr), { code: res.code });
-      return parseRipgrepJson(res.stdout, dir, maxResults);
+      return parseRipgrepJson(res.stdout, dir);
     },
   };
 }
@@ -254,15 +256,6 @@ export function renderUser(bundle: ContextBundle): string {
   parts.push(`<draft>\n${bundle.draft}\n</draft>`);
   return parts.join("\n\n");
 }
-
-/**
- * The Claude CLI expands `@path` in the prompt and reads the file itself, outside the privacy policy.
- * shortcut: a zero-width space after each @ stops it for this script only; the adapter fix is tracked separately.
- */
-export function neutralizeMentions(text: string): string {
-  return text.replace(/@/g, "@\u200b");
-}
-
 
 const csv = (v: string) => `"${v.replace(/"/g, '""')}"`;
 
@@ -314,9 +307,8 @@ async function main(): Promise<void> {
   const date = new Date().toISOString().slice(0, 10);
   const out = args.includes("--out") ? args[args.indexOf("--out") + 1] : `docs/measurements/code-access-${date}`;
   const dryRun = args.includes("--dry-run");
-  // --drafts d2,d4 limits the run to those drafts on both models; --raw-mentions reproduces the first, invalid run.
+  // --drafts d2,d4 limits the run to those drafts on both models.
   const only = args.includes("--drafts") ? args[args.indexOf("--drafts") + 1].split(",") : undefined;
-  const rawMentions = args.includes("--raw-mentions");
   // --prompt deep-v2 uses the real deep prompt (#13) instead of the temporary EVAL_SYSTEM; the context stays the same.
   const realPrompt = args.includes("--prompt") && args[args.indexOf("--prompt") + 1] === "deep-v2";
   // --instructions adds the #48 instruction block (AGENTS.md, CLAUDE.md); only with --prompt deep-v2.
@@ -345,8 +337,8 @@ async function main(): Promise<void> {
       : undefined;
     const deep = realPrompt ? buildDeepPrompt({ bundle }, block?.text ?? "") : undefined;
     const system = deep?.system ?? EVAL_SYSTEM;
-    // buildDeepPrompt neutralizes @ itself.
-    const user = deep ? deep.user : rawMentions ? renderUser(bundle) : neutralizeMentions(renderUser(bundle));
+    // The Claude adapter neutralizes @ on stdin (#56).
+    const user = deep ? deep.user : renderUser(bundle);
     const run: Record<string, unknown> = {
       runId: `r${String(i + 1).padStart(2, "0")}`,
       draftId: draft.id,
@@ -364,7 +356,7 @@ async function main(): Promise<void> {
       try {
         const res = await provider.complete({ system, user, model: p.model });
         const latency = Date.now() - started;
-        const review = parseDeepReview(realPrompt ? restoreMentions(res.text) : res.text, draft.text, {
+        const review = parseDeepReview(restoreMentions(res.text), draft.text, {
           usage: { inputTokens: res.inputTokens, outputTokens: res.outputTokens, costUsd: res.costUsd },
           latency,
         });
@@ -380,7 +372,7 @@ async function main(): Promise<void> {
   await mkdir(out, { recursive: true });
   await writeFile(
     path.join(out, "runs.json"),
-    JSON.stringify({ date, rawMentions, promptVersion: prompt.version, instructions: realPrompt && withInstructions, system: prompt.system, drafts: DRAFTS, runs }, null, 2) + "\n",
+    JSON.stringify({ date, promptVersion: prompt.version, instructions: realPrompt && withInstructions, system: prompt.system, drafts: DRAFTS, runs }, null, 2) + "\n",
   );
 
   const n = await writeLabelSheet(out, runs.map((run) => ({ folder: out, run })));

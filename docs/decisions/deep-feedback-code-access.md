@@ -170,6 +170,11 @@ Instead of asking where the corpus is, 5 issues now cite the project rule: for e
 
 One issue (Haiku T0) claims the agent cannot confirm that `core/src/analyze.ts` holds the rule, because the file list does not show it. At T0 the file list has only top-level entries, so this is a false alarm caused by the missing T1 context.
 
+### Limits of the main round
+
+- **One small repository.** All 8 drafts are about Preflight itself, a small codebase with few modules and few design records. In a large codebase with many modules, referencing every target file with `@` is a burden and error-prone. Long-lived projects also collect design decisions that no single source file shows. "More code brings no measurable gain" may not hold there (raised on #62).
+- **Next step:** a project navigation map that searches user-chosen directories such as `docs/decisions/` ([#69](https://github.com/Diekgbbtt/Preflight/issues/69)). It is tested first on a larger repository with decision records.
+
 ### Pilot: first evaluation (temporary prompt, live checkout)
 
 The pilot used the same design with the temporary prompt only, run in the live checkout. Its labels (99 questions, [`code-access-2026-11-24-labels/`](../measurements/code-access-2026-11-24-labels/)) showed 16/16 existing constructs and 83% to 89% useful questions in every tier. It led to the same conclusion. It has three limits, so it is kept only as a pilot:
@@ -182,6 +187,8 @@ The pilot used the same design with the temporary prompt only, run in the live c
 
 ### The Claude CLI reads `@file` mentions itself (#56)
 
+**Status (2026-11-28):** fixed on `main` (`0bbae69`). The Claude adapter neutralizes `@` on stdin and runs the CLI in a temp directory. `buildDeepPrompt` still neutralizes instruction text, which goes into the system prompt.
+
 The pilot gave d2 and d4 (`@core/src/analyze.ts`, `@extension/src/privacy.ts`) 5,657 to 7,130 input tokens under T0, where no code is allowed. Drafts without a real `@` file used about 1,840. Two probe calls with fake values confirmed the cause:
 
 - With the flags from `buildClaudeArgs` (`--tools ""`, `--setting-sources ""`, `--system-prompt`), `claude -p` expands `@path` in the prompt on stdin and reads the file.
@@ -190,11 +197,13 @@ The pilot gave d2 and d4 (`@core/src/analyze.ts`, `@extension/src/privacy.ts`) 5
 
 On `main` this means any `@path` in a draft reaches the model outside the privacy policy, the redaction and the manifest. Quick review runs automatically on pause, so this happens without a click. The fix belongs to the shared Claude adapter (lane 1) and is tracked in [#56](https://github.com/Diekgbbtt/Preflight/issues/56).
 
-The script inserts the zero-width space locally (`neutralizeMentions`). `buildDeepPrompt` (#58) does the same for the deep path. For #46, this adds one more reason against option C and for decision 1: everything the model sees must go through `assemble`, and the adapter has to enforce that.
+During the evaluation, the script inserted the zero-width space locally (`neutralizeMentions`), and `buildDeepPrompt` (#58) did the same for the deep path. For #46, this adds one more reason against option C and for decision 1: everything the model sees must go through `assemble`, and the adapter has to enforce that.
 
 The working directory also reaches the model. Replies quoted the checkout path, and input tokens were about 360 higher in the worktree than in the live checkout, although the manifests differ only by 2 tokens of file-name notes. #56 tracks this too.
 
 ### The text-search fallback is not deterministic (#61)
+
+**Status (2026-11-28):** fixed by #68.
 
 `searchText` caps at 50 matches before it applies the privacy filter. The `rg` adapter keeps the first 50 matches in output order, and `rg` searches files in parallel. In the main round, identical inputs produced different T1 and T2 context in 4 of 33 run pairs. d4 T1 got 63 tokens of `privacy.ts` symbols once and 0 tokens once. Tracked in [#61](https://github.com/Diekgbbtt/Preflight/issues/61).
 
@@ -213,7 +222,7 @@ The data supports option B, with both prompts:
 - The evaluation covers at least 20 drafts that name no file, with 3 samples per cell.
 - T2 raises the share of useful questions by at least 10 percentage points over T1.
 - Construct precision stays at 90% or more.
-- #61 is fixed, so the T2 context is deterministic.
+- #61 is fixed, so the T2 context is deterministic (done, #68).
 
 ## What #46 wires
 
