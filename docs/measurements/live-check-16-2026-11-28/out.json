@@ -1,0 +1,242 @@
+{
+  "date": "2026-11-28",
+  "model": "haiku",
+  "samples": 2,
+  "runs": [
+    {
+      "id": "d2-s1",
+      "draft": "In @core/src/analyze.ts make the vague-verb rule also catch \"handle\" and \"deal with\". Add corpus lines for both.",
+      "latencyMs": 10676,
+      "costUsd": 0.0016168999999999999,
+      "questions": [
+        {
+          "question": "Which corpus file should receive the new lines?",
+          "lookup": true,
+          "modelOptions": [],
+          "shownOptions": [
+            "core/test/corpus.jsonl",
+            "core/test/corpus.test.ts",
+            "core/test/review-corpus.jsonl"
+          ],
+          "optionsFrom": "workspace"
+        },
+        {
+          "question": "Should \"handled\", \"handles\" and \"dealing with\" also be caught, or only the exact phrases?",
+          "lookup": false,
+          "modelOptions": [
+            "Exact phrases only",
+            "All word forms and variants",
+            "Not sure, use your judgement"
+          ],
+          "shownOptions": [
+            "Exact phrases only",
+            "All word forms and variants",
+            "Not sure, use your judgement"
+          ],
+          "optionsFrom": "model"
+        }
+      ]
+    },
+    {
+      "id": "d2-s2",
+      "draft": "In @core/src/analyze.ts make the vague-verb rule also catch \"handle\" and \"deal with\". Add corpus lines for both.",
+      "latencyMs": 8389,
+      "costUsd": 0.00102641,
+      "questions": [
+        {
+          "question": "Should \"handle\" and \"deal with\" be flagged as vague in every form, or only as the exact phrases?",
+          "lookup": false,
+          "modelOptions": [
+            "Exact phrases only",
+            "All word forms"
+          ],
+          "shownOptions": [
+            "Exact phrases only",
+            "All word forms"
+          ],
+          "optionsFrom": "model"
+        },
+        {
+          "question": "Which corpus file should the new lines go in, and should both phrases be flagged?",
+          "lookup": false,
+          "modelOptions": [
+            "Phrases should be flagged",
+            "Phrases should not be flagged"
+          ],
+          "shownOptions": [
+            "Phrases should be flagged",
+            "Phrases should not be flagged"
+          ],
+          "optionsFrom": "model"
+        }
+      ]
+    },
+    {
+      "id": "d5-s1",
+      "draft": "Why does assemble drop the git diff when the budget is small?",
+      "latencyMs": 4042,
+      "costUsd": 0.00061335,
+      "questions": [
+        {
+          "question": "Do you want only an explanation of the cause, or a code change that keeps the git diff?",
+          "lookup": false,
+          "modelOptions": [
+            "Explanation only",
+            "Explanation plus a fix",
+            "Fix with a test"
+          ],
+          "shownOptions": [
+            "Explanation only",
+            "Explanation plus a fix",
+            "Fix with a test"
+          ],
+          "optionsFrom": "model"
+        },
+        {
+          "question": "Where does assemble live?",
+          "lookup": false,
+          "modelOptions": [
+            "A file under core/",
+            "A file under scripts/",
+            "A file under extension/"
+          ],
+          "shownOptions": [
+            "A file under core/",
+            "A file under scripts/",
+            "A file under extension/"
+          ],
+          "optionsFrom": "model"
+        }
+      ]
+    },
+    {
+      "id": "d5-s2",
+      "draft": "Why does assemble drop the git diff when the budget is small?",
+      "latencyMs": 4600,
+      "costUsd": 0.00058785,
+      "questions": [
+        {
+          "question": "Should the agent only explain the cause, or also change the code?",
+          "lookup": false,
+          "modelOptions": [
+            "Explain only",
+            "Explain and fix",
+            "Explain, fix, and add a test"
+          ],
+          "shownOptions": [
+            "Explain only",
+            "Explain and fix",
+            "Explain, fix, and add a test"
+          ],
+          "optionsFrom": "model"
+        },
+        {
+          "question": "What should assemble keep when the budget is small?",
+          "lookup": false,
+          "modelOptions": [
+            "The git diff first",
+            "The git diff and a short summary",
+            "Nothing changes; the diff may be dropped"
+          ],
+          "shownOptions": [
+            "The git diff first",
+            "The git diff and a short summary",
+            "Nothing changes; the diff may be dropped"
+          ],
+          "optionsFrom": "model"
+        }
+      ]
+    },
+    {
+      "id": "d6-s1",
+      "draft": "Make the deep review faster and cheaper without making it worse.",
+      "latencyMs": 5355,
+      "costUsd": 0.00076455,
+      "questions": [
+        {
+          "question": "Which deep review do you mean: a script, an agent step, or a documented process?",
+          "lookup": false,
+          "modelOptions": [
+            "A script in scripts/",
+            "A review step in the agent workflow",
+            "A process described in docs/ or CONTRIBUTING.md"
+          ],
+          "shownOptions": [
+            "A script in scripts/",
+            "A review step in the agent workflow",
+            "A process described in docs/ or CONTRIBUTING.md"
+          ],
+          "optionsFrom": "model"
+        },
+        {
+          "question": "What should be reduced to make it cheaper and faster?",
+          "lookup": false,
+          "modelOptions": [
+            "Smaller model for some checks",
+            "Fewer files or less context sent",
+            "Fewer review passes"
+          ],
+          "shownOptions": [
+            "Smaller model for some checks",
+            "Fewer files or less context sent",
+            "Fewer review passes"
+          ],
+          "optionsFrom": "model"
+        },
+        {
+          "question": "How will we know the review is not worse?",
+          "lookup": false,
+          "modelOptions": [
+            "Existing tests still pass",
+            "Same findings on sample changes",
+            "Token or time count drops by a set amount"
+          ],
+          "shownOptions": [
+            "Existing tests still pass",
+            "Same findings on sample changes",
+            "Token or time count drops by a set amount"
+          ],
+          "optionsFrom": "model"
+        }
+      ]
+    },
+    {
+      "id": "d6-s2",
+      "draft": "Make the deep review faster and cheaper without making it worse.",
+      "latencyMs": 5333,
+      "costUsd": 0.00063785,
+      "questions": [
+        {
+          "question": "Which part of the deep review should change?",
+          "lookup": false,
+          "modelOptions": [
+            "A script under scripts/",
+            "A prompt or command file",
+            "Something else (please specify)"
+          ],
+          "shownOptions": [
+            "A script under scripts/",
+            "A prompt or command file",
+            "Something else (please specify)"
+          ],
+          "optionsFrom": "model"
+        },
+        {
+          "question": "How will you know the review is not worse?",
+          "lookup": false,
+          "modelOptions": [
+            "An existing test must still pass",
+            "Output on a sample must match the old output",
+            "A quality score or manual review"
+          ],
+          "shownOptions": [
+            "An existing test must still pass",
+            "Output on a sample must match the old output",
+            "A quality score or manual review"
+          ],
+          "optionsFrom": "model"
+        }
+      ]
+    }
+  ]
+}
