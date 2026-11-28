@@ -24,7 +24,7 @@ This document asks one thing: can the validation layer improve a question's opti
 2. **Questions keep coming through the `questions` field of the JSON reply.** That field is the tool's contract, and `parseDeepReview` is its validator. Whether #16 needs a real tool call instead, such as an `ask_user` MCP tool, is asked on [#16](https://github.com/Diekgbbtt/Preflight/issues/16#issuecomment-7240246408).
 3. **Grounded options in the validation layer.** For a lookup question, Preflight replaces the model's options with up to 3 candidate paths:
    - from the file list (names only, no code content, so no consent needed);
-   - from a definition search, which reads code locally but sends only paths, so it is allowed only when `includeCode` is not `off`.
+   - from a definition search through the code tools, which apply the privacy policy: all files when `includeCode` is `workspace`, only the referenced files when it is `prompt-files` (the default), none when it is `off`.
 
    Other questions keep the model's options.
 4. **The better fix is not to ask.** Most lookup questions disappear when the context already contains the answer. With `CLAUDE.md` loaded (#48), all "where is the corpus" questions disappeared (#62). Grounded options are the fallback for the rest.
@@ -82,6 +82,8 @@ Script: [`scripts/eval-grounded-options.ts`](../../scripts/eval-grounded-options
 - **Offline only:** the grounded options were not shown to a model or used in a real round.
 
 ## What to build
+
+Built in #73; live check in [`docs/measurements/live-check-16-2026-11-28/`](../measurements/live-check-16-2026-11-28/) (on that branch).
 
 In a separate PR on top of the questions core (#64, #65):
 
