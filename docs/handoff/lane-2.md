@@ -19,10 +19,11 @@ All lane 2 PRs are drafts. None is merged yet.
 | #15 questions (core) | #64 | `lane-2/15-questions-core` | `2b4e09c` | Core done; part of #15 | #60; panel wiring not started |
 | #47 deep review view (core) | #65 | `lane-2/47-deep-view` | `1e9159d` | Core done; part of #47 | #64; webview not started |
 | #46 `FeedbackService.deep()` | #70 | `lane-2/deep-service` | `097bce6` | Done; part of #46 | #66; review by lane 3 |
+| #47 panel: deep review view | #71 | `lane-2/panel-deep` | `52345aa` | Done; part of #47; F5 smoke check passed | #70; review by lane 3 |
 
-**Stack:** #58 ← #59 ← #60 ← #64 ← #65 (product code) ← #66 (this ledger) ← #70. #62 and #63 hang off #60 (evaluations only). #57 stands alone. Main (with #55 and the #56 fix) is merged into #58 and up the stack.
+**Stack:** #58 ← #59 ← #60 ← #64 ← #65 (product code) ← #66 (this ledger) ← #70 ← #71. #62 and #63 hang off #60 (evaluations only). #57 stands alone. Main (with #55 and the #56 fix) is merged into #58 and up the stack.
 
-Each PR runs `npm run typecheck && npm test && npm run build`. At #65: 723 tests. At #70: 725.
+Each PR runs `npm run typecheck && npm test && npm run build`. At #65: 723 tests. At #70: 725. At #71: 730, plus `npm run e2e` (14/14).
 
 ## Contracts
 
@@ -168,6 +169,7 @@ manifestRows(manifest) → ManifestRow[] /* { label; tokens; status: "included" 
 - **Questions:** `openQuestions` covers the latest review only. `qaHistory` covers every answered or skipped question of the draft, oldest first.
 - **Errors:** an error has exactly one action, from `feedbackMessage` and `ACTION_LABELS`.
 - **No score:** the deep review has none (lane 1 v2). The quick score belongs to lane 3 (#27).
+- **Panel messages (#71):** host to webview `{ type: "deepView", text, view: DeepView, usage? }`, where `text` is the draft the review was made for; the webview dims the review when the draft differs. Webview to host `{ type: "feedbackAction", action }` for the error button; the host accepts only actions in `ACTION_LABELS`. The host posts the last `deepView` again on `ready`, until the draft is sent.
 
 ### C6 Deep review context (#46 / #18): v1
 
@@ -201,7 +203,8 @@ Evaluation data is under `docs/measurements/code-access-2026-11-24*`, `grounded-
 
 ## Open
 
-- **Panel wiring** for C1, C4, C5 and C6: question cards, Submit/Skip, the manifest drawer, stale and error states, draft id and `setState` restore. #55 is merged, so this can start.
+- **Panel wiring, part B (#15):** question cards with options, free text and Skip; Submit runs the rewrite with the answers; "Rewrite without answers"; the Q&A history. Part A (#71) shows the review read-only.
+- **`npm run e2e:webview`** was updated in #71 but not run (no Chrome on the author's machine).
 - **Panel restore through `PromptService`** (#43, lane 4, unassigned).
 - **#16 transport:** the JSON `questions` field or a real tool call (`ask_user`), asked on the ticket.
 - **Grounded options code** (#16): `groundOptions`, `Question.optionsFrom` (C4), a live check.
@@ -222,3 +225,4 @@ Evaluation data is under `docs/measurements/code-access-2026-11-24*`, `grounded-
 | 2026-11-26 | C6 deep review context | none | v1 | Recorded as a contract (code from #58) |
 | 2026-11-28 | C2 `buildDeepPrompt` | deep-v2 | deep-v2 | `user` is no longer neutralized, because the CLI adapter does it on stdin (#56 on main). `restoreMentions` removes one or more zero-width spaces. The CLI still receives one zero-width space, so the version stays (#58, `d36dd91`) |
 | 2026-11-28 | C1 `deepFeedback` | v1 | v1 | Additive: `FeedbackService.deep()` in `core/src/quick.ts`, the panel's entry point; it adds the service's clock (#70) |
+| 2026-11-28 | C5 deep review view | v1 | v1 | Additive: used by the panel through the `deepView` and `feedbackAction` messages (#71) |
