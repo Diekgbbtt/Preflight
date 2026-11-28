@@ -3,12 +3,17 @@ import * as vscode from "vscode";
 import {
   ACTION_LABELS,
   analyzeRules,
-  buildReviewRequest,
+  deepReviewView,
   FeedbackService,
+  loadDeepSession,
   QUICK_PROMPT_VERSION,
-  parseDeepReview,
   improvePrompt,
   type DeepReview,
+  type DeepReviewRecord,
+  type DeepView,
+  type FeedbackAction,
+  type ModelUsage,
+  type Question,
   hashPrompt,
   isFreshScore,
   GatePolicy,
@@ -19,8 +24,8 @@ import {
   type RuleReport,
   claudeCliRunner,
   CLAUDE_TIMEOUT_MS,
+  createClaudeProvider,
   createProvider,
-  extractJson,
   feedbackLogMessage,
   feedbackMessage,
   isRetryable,
@@ -30,6 +35,9 @@ import {
   type ReviewMode,
 } from "@prompt-preflight/core";
 import type { JsonlRepository } from "./repository";
+import { deepSources } from "./deepContext";
+import { createInstructionLoader, readInstructionConfig } from "./instructionFiles";
+import { consentedIncludeCode, redact, type ConsentRecord, type IncludeCode } from "./privacy";
 import type { AgentUsageRecovery } from "./agentUsageRecovery";
 import type { DebugTrace, ReviewTrace } from "./debug/types";
 import type { StudyLinks } from "./studyEvents";
@@ -46,7 +54,18 @@ type FromWebview =
   | { type: "useImproved" }
   | { type: "improve" }
   | { type: "send" }
-  | { type: "copy" };
+  | { type: "copy" }
+  | { type: "feedbackAction"; action: FeedbackAction };
+
+/** The deep review as the webview shows it: the C5 view of the review made for `text`. */
+type DeepViewMessage = { type: "deepView"; text: string; view: DeepView; usage?: ModelUsage };
+
+/** Where deep reviews and their questions are stored, and the user's code-sharing consent. */
+export interface DeepStore {
+  reviews: JsonlRepository<DeepReviewRecord>;
+  questions: JsonlRepository<Question>;
+  consent(): ConsentRecord | null;
+}
 
 /** Per-draft numbers for the study log; reset after each send. */
 interface Draft {
@@ -80,6 +99,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
   private readonly feedback = new FeedbackService({ now: Date.now });
   private improved?: string;
   private deep?: { text: string; review: DeepReview };
+  private deepView?: DeepViewMessage;
   private draft = newDraft();
   private pauseTimer?: NodeJS.Timeout;
   private running: Partial<Record<ReviewMode, AbortController>> = {};
@@ -91,6 +111,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     private readonly sends: JsonlRepository<SendRecord>,
     private readonly debug: DebugTrace,
     private readonly usageRecovery: AgentUsageRecovery,
+    private readonly store: DeepStore,
   ) {}
 
   resolveWebviewView(view: vscode.WebviewView): void {
@@ -132,8 +153,9 @@ export class PromptPanel implements vscode.WebviewViewProvider {
   private async onMessage(value: unknown): Promise<void> {
     if (!value || typeof value !== "object" || Array.isArray(value)) return;
     const candidate = value as Record<string, unknown>;
-    if (typeof candidate.type !== "string" || !["ready", "input", "enhance", "deepReview", "useImproved", "improve", "send", "copy"].includes(candidate.type)) return;
+    if (typeof candidate.type !== "string" || !["ready", "input", "enhance", "deepReview", "useImproved", "improve", "send", "copy", "feedbackAction"].includes(candidate.type)) return;
     if (candidate.type === "input" && typeof candidate.text !== "string") return;
+    if (candidate.type === "feedbackAction" && !Object.hasOwn(ACTION_LABELS, String(candidate.action))) return;
     const m = candidate as FromWebview;
     if (m.type !== "input" && m.type !== "ready") {
       this.debug.event("ui.action", { "prompt_preflight.action": m.type }, "info");
@@ -143,6 +165,10 @@ export class PromptPanel implements vscode.WebviewViewProvider {
         this.postSendTarget();
         if (this.text) this.post({ type: "setText", text: this.text });
         this.onInput(this.text);
+        if (this.deepView) this.post(this.deepView);
+        break;
+      case "feedbackAction":
+        runFeedbackAction(m.action, () => void this.enhance());
         break;
       case "input":
         this.onInput(m.text);
@@ -236,7 +262,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
   }
 
   private runReview(mode: ReviewMode, attempt = 0, signal?: AbortSignal): Promise<ScoreReport | null> {
-    if (mode !== "quick") return this.performReview(mode, attempt, signal);
+    if (mode === "deep") return this.performDeepReview(attempt, signal);
     if (this.quickPending?.text === this.text && !this.running.quick?.signal.aborted) {
       const active = this.running.quick;
       const abort = () => active?.abort();
@@ -262,7 +288,6 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     signal?.addEventListener("abort", abort, { once: true });
     this.running[mode] = ctrl;
     const started = Date.now();
-    if (mode === "deep") this.deep = undefined;
     this.post({ type: "reviewing", mode, text });
     if (mode === "quick") this.post({ type: "score", text, state: "scoring", score: null });
     let trace: ReviewTrace | undefined;
@@ -276,16 +301,9 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       const run = claudeCliRunner(config.claudePath, this.workspace.root, profile.thinkingEffort,
         trace.llm({ mode, generationMethod: "cli", timeoutMs: CLAUDE_TIMEOUT_MS }));
       const context = { analysis: this.analysis, projectNotes: this.workspace.notes() };
-      const quick = mode === "quick" ? await this.feedback.quick(text, run, profile, context, ctrl.signal) : null;
-      const response = quick ? null : await run(buildReviewRequest(text, mode, profile.model, context), ctrl.signal);
+      const quick = await this.feedback.quick(text, run, profile, context, ctrl.signal);
       if (ctrl.signal.aborted || text !== this.text || draft !== this.draft) return null;
-      if (response) {
-        const payload = extractJson(response.text) as Partial<DeepReview> | null;
-        if (!payload || !Array.isArray(payload.issues) || !Array.isArray(payload.questions)) {
-          throw new SyntaxError("Invalid review JSON");
-        }
-      }
-      const usage = quick?.usage ?? { inputTokens: response!.inputTokens, outputTokens: response!.outputTokens, costUsd: response!.costUsd };
+      const usage = quick.usage;
       const latencyMs = Date.now() - started;
       draft[mode === "quick" ? "quickReviews" : "deepReviews"]++;
       draft.inputTokens += usage.inputTokens;
@@ -305,11 +323,6 @@ export class PromptPanel implements vscode.WebviewViewProvider {
         const feedback = presentFeedback(this.analysis!, this.quick);
         this.post({ type: "review", mode, text, review: { issues: feedback.issues, questions: [], usage } });
         await this.record("score", links, { ...metadata, scoreSource: "quick", promptVersion: QUICK_PROMPT_VERSION, scoreAvailable: !!quick!.score, score: quick!.score });
-      } else {
-        const deep = parseDeepReview(response!.text, text, { usage, latency: latencyMs });
-        trace.parsed(deep);
-        this.deep = { text, review: deep };
-        this.post({ type: "review", mode, text, review: { ...deep, questions: deep.questions.map(q => q.question) } });
       }
       await this.record("review", links, { ...metadata, mode, issueCount: quick?.issues.length });
       return quick?.score ?? null;
@@ -332,6 +345,86 @@ export class PromptPanel implements vscode.WebviewViewProvider {
         }
       }
     }
+  }
+
+  /**
+   * Deep review through C1 (#46): context sources (C6), instruction files (C3) and
+   * stored questions, shown through the C5 view. Code is shared only after consent.
+   */
+  private async performDeepReview(attempt = 0, signal?: AbortSignal): Promise<null> {
+    const text = this.text;
+    const draft = this.draft;
+    if (!text.trim() || signal?.aborted) return null;
+    this.running.deep?.abort();
+    const ctrl = new AbortController();
+    const abort = () => ctrl.abort();
+    signal?.addEventListener("abort", abort, { once: true });
+    this.running.deep = ctrl;
+    this.deep = undefined;
+    this.deepView = undefined;
+    this.post({ type: "reviewing", mode: "deep", text });
+    let trace: ReviewTrace | undefined;
+    try {
+      const config = readModelConfig();
+      const profile = resolveProfile(config, "deep");
+      trace = this.debug.startReview({ mode: "deep", attempt, prompt: text, profile });
+      const llm = trace.llm({ mode: "deep", generationMethod: "cli", timeoutMs: CLAUDE_TIMEOUT_MS });
+      const provider = profile.provider === "claude" ? createClaudeProvider(profile, { claudePath: config.claudePath, trace: llm }) : createProvider(profile, config);
+      const validation = provider.validateProfile(profile);
+      if (!validation.ok) throw new Error(validation.message);
+      const includeCode = consentedIncludeCode(this.cfg().get<IncludeCode>("context.includeCode", "prompt-files"), this.store.consent());
+      const folders = vscode.workspace.workspaceFolders ?? [];
+      const sends = (await this.sends.list()).events;
+      const result = await this.feedback.deep({ draftId: draft.id, draft: text, folders: folders.map(f => f.uri.toString()) }, {
+        provider,
+        model: profile.model,
+        ids: randomUUID,
+        reviews: this.store.reviews,
+        questions: this.store.questions,
+        sources: (d) => deepSources(d, { folders, includeCode, notes: this.workspace.notes(), sends, clock: { now: Date.now }, capabilities: provider.capabilities }),
+        redact,
+        instructions: createInstructionLoader(),
+        instructionConfig: readInstructionConfig(includeCode !== "off"),
+      }, ctrl.signal);
+      if (!result.ok) throw result.error;
+      if (ctrl.signal.aborted || text !== this.text || draft !== this.draft) return null;
+      const review = result.review;
+      trace.parsed(review);
+      this.deep = { text, review };
+      draft.deepReviews++;
+      draft.inputTokens += review.usage.inputTokens;
+      draft.outputTokens += review.usage.outputTokens;
+      draft.costUsd += review.usage.costUsd;
+      const session = await loadDeepSession(draft.id, this.store);
+      this.showDeepView({ type: "deepView", text, usage: review.usage, view: deepReviewView({ review: session.latest, questions: session.questions, draft: text }) });
+      await this.record("review", { ...this.links(draft), reviewId: result.reviewId }, {
+        ...profile, mode: "deep", latencyMs: review.latency, contextManifestHash: null, tokens: review.usage, cost: review.usage.costUsd,
+        promptHash: hashPrompt(text), promptVersion: review.promptVersion,
+      });
+      return null;
+    } catch (e) {
+      const error = mapError(e);
+      trace?.error(e, { code: error.code, action: error.action, retryable: error.retryable });
+      trace?.end("error");
+      if (ctrl.signal.aborted || text !== this.text || draft !== this.draft) return null;
+      if (isRetryable(error) && attempt === 0 && !signal) return this.performDeepReview(1);
+      this.showDeepView({ type: "deepView", text, view: deepReviewView({ review: null, questions: [], draft: text, error }) });
+      showFeedbackError(error, () => void this.enhance());
+      return null;
+    } finally {
+      trace?.end(ctrl.signal.aborted || text !== this.text || draft !== this.draft ? "error" : "ok");
+      signal?.removeEventListener("abort", abort);
+      if (this.running.deep === ctrl) {
+        delete this.running.deep;
+        if (ctrl.signal.aborted) this.post({ type: "reviewCancelled", mode: "deep" });
+      }
+    }
+  }
+
+  /** Posts the C5 view and keeps it, so a reloaded webview gets it again on "ready". */
+  private showDeepView(message: DeepViewMessage): void {
+    this.deepView = message;
+    this.post(message);
   }
 
   private async runImprove(): Promise<void> {
@@ -434,7 +527,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       }, "info");
       this.running.quick?.abort(); this.running.deep?.abort();
       this.draft = newDraft();
-      this.score = null; this.quick = undefined; this.quickText = ""; this.improved = undefined; this.deep = undefined;
+      this.score = null; this.quick = undefined; this.quickText = ""; this.improved = undefined; this.deep = undefined; this.deepView = undefined;
       if (this.revision === revision) this.setText("");
       else if (this.text.trim()) this.draft.startedAt = Date.now();
       this.post({ type: "sent", target });
@@ -515,25 +608,29 @@ export function showFeedbackError(error: FeedbackError, retry?: () => void): voi
   console.error(feedbackLogMessage(error, randomUUID()));
   const label = ACTION_LABELS[error.action];
   void vscode.window.showWarningMessage(feedbackMessage(error).message, label).then((choice) => {
-    if (choice !== label) return;
-    switch (error.action) {
-      case "open-settings":
-        void vscode.commands.executeCommand("workbench.action.openSettings", "promptPreflight");
-        break;
-      case "install-cli":
-        void vscode.env.openExternal(vscode.Uri.parse("https://code.claude.com/docs/en/overview"));
-        break;
-      case "fix-permissions":
-        void vscode.commands.executeCommand("workbench.action.openSettings", "promptPreflight.claudePath");
-        break;
-      case "reduce-context":
-        void vscode.commands.executeCommand("workbench.action.openSettings", "promptPreflight.context.includeCode");
-        break;
-      case "retry":
-        retry?.();
-        break;
-      case "dismiss":
-        break;
-    }
+    if (choice === label) runFeedbackAction(error.action, retry);
   });
+}
+
+/** Runs the one action of a feedback error, from the notification or the panel's error button. */
+export function runFeedbackAction(action: FeedbackAction, retry?: () => void): void {
+  switch (action) {
+    case "open-settings":
+      void vscode.commands.executeCommand("workbench.action.openSettings", "promptPreflight");
+      break;
+    case "install-cli":
+      void vscode.env.openExternal(vscode.Uri.parse("https://code.claude.com/docs/en/overview"));
+      break;
+    case "fix-permissions":
+      void vscode.commands.executeCommand("workbench.action.openSettings", "promptPreflight.claudePath");
+      break;
+    case "reduce-context":
+      void vscode.commands.executeCommand("workbench.action.openSettings", "promptPreflight.context.includeCode");
+      break;
+    case "retry":
+      retry?.();
+      break;
+    case "dismiss":
+      break;
+  }
 }

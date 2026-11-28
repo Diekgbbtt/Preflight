@@ -126,38 +126,99 @@
     return esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
   }
 
-  function renderReview(/** @type {string} */ id, /** @type {any} */ r) {
+  /** Opens a review section; returns its body, or null when the section is hidden or still loading. */
+  function openSection(/** @type {string} */ id, /** @type {any} */ r) {
     const sec = $(id);
     const body = /** @type {HTMLElement} */ (sec.querySelector(".body"));
     sec.hidden = !r;
-    if (!r) return;
-    const current = r.text === ta.value;
-    sec.classList.toggle("stale", !current);
-    if (r.loading) {
-      body.innerHTML = `<p class="muted" role="status">Reviewing draft…</p>`;
-      return;
-    }
+    if (!r) return null;
+    sec.classList.toggle("stale", r.text !== ta.value);
+    if (!r.loading) return body;
+    body.innerHTML = `<p class="muted" role="status">Reviewing draft…</p>`;
+    return null;
+  }
+
+  function issuesHtml(/** @type {any[]} */ issues, /** @type {boolean} */ current) {
+    return issues.length ? "<ul>" + issues.map((i, n) => {
+      const problem = `<b>${esc(i.problem)}</b>`;
+      const label = i.range && current ? `<button class="feedback-link" data-n="${n}" title="Show in prompt">${problem}</button>` : problem;
+      return `<li class="issue">${label}<br><span class="muted">${esc(i.suggestion)}</span></li>`;
+    }).join("") + "</ul>" : "";
+  }
+
+  function listHtml(/** @type {string} */ title, /** @type {string[]} */ items) {
+    return items.length ? `<h4>${title}</h4><ul>` + items.map((s) => `<li>${md(s)}</li>`).join("") + "</ul>" : "";
+  }
+
+  function usageHtml(/** @type {any} */ u) {
+    u = u || { inputTokens: 0, outputTokens: 0, costUsd: 0 };
+    return `<p class="usage">${u.inputTokens + u.outputTokens} tokens · $${u.costUsd.toFixed(4)}</p>`;
+  }
+
+  function bindIssues(/** @type {HTMLElement} */ body, /** @type {any[]} */ issues) {
+    body.querySelectorAll("button[data-n]").forEach((button) => {
+      const i = issues[Number(/** @type {HTMLElement} */ (button).dataset.n)];
+      /** @type {HTMLElement} */ (button).onclick = () => select(i.range);
+    });
+  }
+
+  function age(/** @type {string} */ iso) {
+    const min = Math.floor((Date.now() - Date.parse(iso)) / 60000);
+    if (!(min >= 1)) return "just now";
+    return min < 60 ? `${min} min ago` : `${Math.floor(min / 60)} h ago`;
+  }
+
+  /** "What the model saw" (#47): one row per context source, closed by default. */
+  function manifestHtml(/** @type {any} */ m) {
+    if (!m) return "";
+    const rows = m.rows.map((/** @type {any} */ r) => {
+      const status = r.status === "left out" ? `left out: ${esc(r.reason || "")}` : `${r.tokens} tokens${r.status === "cut" ? ", cut" : ""}`;
+      const facts = r.facts.length ? `<br><span class="muted">${r.facts.map(esc).join("<br>")}</span>` : "";
+      return `<li>${esc(r.label)} <span class="muted">(${status})</span>${facts}</li>`;
+    }).join("");
+    return `<details class="manifest"><summary>What the model saw (${m.totalTokens} of ${m.budget} tokens)</summary><ul>${rows}</ul></details>`;
+  }
+
+  function renderQuick(/** @type {any} */ r) {
+    const body = openSection("quick", r);
+    if (!body) return;
     if (r.error) {
       body.innerHTML = `<p class="error-text">${esc(r.error)}</p>`;
       return;
     }
     const rv = r.review;
-    let html = "";
-    if (!rv.issues.length && !rv.questions.length) html += `<p class="muted">No further issues found.</p>`;
-    if (rv.issues.length) html += "<ul>" + rv.issues.map((i, n) => {
-      const problem = `<b>${esc(i.problem)}</b>`;
-      const label = i.range && current ? `<button class="feedback-link" data-n="${n}" title="Show in prompt">${problem}</button>` : problem;
-      return `<li class="issue">${label}<br><span class="muted">${esc(i.suggestion)}</span></li>`;
-    }).join("") + "</ul>";
-    if (rv.questions.length) {
-      html += "<h4>Questions</h4><ul>" + rv.questions.map((q) => `<li>${md(q)}</li>`).join("") + "</ul>";
+    body.innerHTML = (rv.issues.length ? "" : `<p class="muted">No further issues found.</p>`) + issuesHtml(rv.issues, r.text === ta.value) + usageHtml(rv.usage);
+    bindIssues(body, rv.issues);
+  }
+
+  /** The deep review from its C5 view (#47). A stale review stays visible, dimmed and without actions. */
+  function renderDeep(/** @type {any} */ r) {
+    const body = openSection("deepOut", r);
+    if (!body) return;
+    const v = r.view;
+    if (v.error) {
+      body.innerHTML = `<p class="error-text">${esc(v.error.message)}</p>`
+        + (v.error.action === "dismiss" ? "" : `<button id="deepAction" class="secondary">${esc(v.error.actionLabel)}</button>`);
+      const action = body.querySelector("#deepAction");
+      if (action) /** @type {HTMLElement} */ (action).onclick = () => vscode.postMessage({ type: "feedbackAction", action: v.error.action });
+      return;
     }
-    if (id === "deepOut" && current && improved?.text === ta.value) {
+    const current = r.text === ta.value;
+    let html = v.madeAt ? `<p class="muted">Reviewed ${age(v.madeAt)}${current ? "" : " · out of date: the draft has changed"}</p>` : "";
+    if (!v.issues.length && !v.openQuestions.length) html += `<p class="muted">No further issues found.</p>`;
+    html += issuesHtml(v.issues, current);
+    if (v.openQuestions.length) {
+      html += "<h4>Questions</h4><ul>" + v.openQuestions.map((/** @type {any} */ q) => `<li>${md(q.question)}`
+        + (q.why ? `<br><span class="muted">${esc(q.why)}</span>` : "")
+        + (q.options.length ? `<br><span class="muted">Options: ${q.options.map(md).join(" · ")}</span>` : "") + "</li>").join("") + "</ul>";
+    }
+    html += listHtml("Assumptions", v.assumptions) + listHtml("Context gaps", v.contextGaps);
+    if (current && improved?.text === ta.value) {
       html += `<h4>Improved prompt</h4><pre class="improved">${esc(improved.improved)}</pre>
         <p class="muted">Text in [brackets] is for you to fill in.</p>
         <button id="useImproved" class="secondary">Use this prompt</button>`;
     }
-    else if (id === "deepOut" && current && rv.questions.length) {
+    else if (current && v.canImprove) {
       if (rewrite?.text === ta.value && !rewrite.error) {
         html += `<p class="muted" role="status">Writing suggested prompt…</p>`;
       } else {
@@ -166,15 +227,11 @@
         html += `<button id="improve" class="secondary">${error ? "Retry rewrite" : "Suggest improved prompt"}</button>`;
       }
     }
-    const u = rv.usage || { inputTokens: 0, outputTokens: 0, costUsd: 0 };
-    html += `<p class="usage">${u.inputTokens + u.outputTokens} tokens · $${u.costUsd.toFixed(4)}</p>`;
+    html += manifestHtml(v.manifest) + usageHtml(r.usage);
     body.innerHTML = html;
-    body.querySelectorAll("button[data-n]").forEach((button) => {
-      const i = rv.issues[Number(/** @type {HTMLElement} */ (button).dataset.n)];
-      /** @type {HTMLElement} */ (button).onclick = () => select(i.range);
-    });
+    bindIssues(body, v.issues);
     const improve = body.querySelector("#improve");
-    if (improve) improve.onclick = () => vscode.postMessage({ type: "improve" });
+    if (improve) /** @type {HTMLElement} */ (improve).onclick = () => vscode.postMessage({ type: "improve" });
     const use = body.querySelector("#useImproved");
     if (use) /** @type {HTMLElement} */ (use).onclick = () => {
       ta.focus();
@@ -186,8 +243,8 @@
     autosize();
     renderHighlights();
     renderAnalysis();
-    renderReview("quick", quick);
-    renderReview("deepOut", deep);
+    renderQuick(quick);
+    renderDeep(deep);
     vscode.setState({ text: ta.value });
   }
 
@@ -243,9 +300,10 @@
         }
         break;
       case "review":
-        if (m.text !== ta.value) break;
-        if (m.mode === "quick") quick = m;
-        else deep = m;
+        if (m.text === ta.value && m.mode === "quick") quick = m;
+        break;
+      case "deepView":
+        deep = m;
         break;
       case "reviewCancelled":
         if (m.mode === "quick") quick = null;

@@ -120,3 +120,5 @@ button.warn { outline: 1px solid var(--vscode-editorWarning-foreground, #cca700)
 }
 .usage { font-size: 11px; opacity: .6; margin-top: 8px; }
 .error-text { color: var(--vscode-errorForeground); }
+.manifest { margin-top: 8px; }
+.manifest summary { cursor: pointer; }

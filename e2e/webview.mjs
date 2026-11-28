@@ -46,8 +46,13 @@ try {
  assert(el('level').textContent.includes('Local checks'), 'error has no fabricated score');
  message({type:'review',mode:'quick',text:'Fix src/a.ts',review:{issues:[],questions:[],usage:{inputTokens:0,outputTokens:0,costUsd:0}}});
  assert(el('quick').hidden, 'late review ignored');
- message({type:'review',mode:'deep',text:'Fix src/b.ts',review:{issues:[],questions:['Which target?'],usage:{inputTokens:1,outputTokens:1,costUsd:0}}});
+ const view = {state:'ready',madeAt:new Date().toISOString(),issues:[],openQuestions:[{id:'q1',question:'Which target?',why:'Locate the change',options:['src/a.ts','src/b.ts']}],assumptions:['The bug is in a.ts'],contextGaps:['No error message given'],qaHistory:[],manifest:{rows:[{label:'your draft',tokens:4,status:'included',facts:[]},{label:'.env',tokens:0,status:'left out',reason:'privacy settings',facts:[]}],totalTokens:4,budget:8000},actionable:true,canImprove:true};
+ message({type:'deepView',text:'Fix src/b.ts',view,usage:{inputTokens:1,outputTokens:1,costUsd:0}});
  assert(!!document.getElementById('improve'), 'deep questions enable separate rewrite');
+ assert(el('deepOut').textContent.includes('Options: src/a.ts · src/b.ts'), 'deep questions show their options');
+ assert(el('deepOut').textContent.includes('The bug is in a.ts') && el('deepOut').textContent.includes('No error message given'), 'deep review shows assumptions and context gaps');
+ const drawer = el('deepOut').querySelector('details.manifest');
+ assert(drawer && !drawer.open && drawer.textContent.includes('4 of 8000 tokens') && drawer.textContent.includes('left out: privacy settings'), 'manifest drawer lists sources, sizes and omissions, closed by default');
  message({type:'rewriting',text:'Fix src/b.ts'});
  assert(el('deep').disabled && el('deepOut').textContent.includes('Writing suggested prompt'), 'rewrite shows progress and disables duplicate requests');
  message({type:'rewriteError',text:'Fix src/b.ts',error:'Try again'});
@@ -55,6 +60,11 @@ try {
  message({type:'improved',text:'Fix src/b.ts',improved:'Fix [target]'});
  assert(!!document.getElementById('useImproved'), 'separate rewrite can be applied');
  input('<img src=x onerror=alert(1)>');
+ assert(el('deepOut').classList.contains('stale') && !document.getElementById('improve') && !document.getElementById('useImproved'), 'stale deep review is dimmed and not actionable');
+ message({type:'deepView',text:el('prompt').value,view:{...view,state:'error',manifest:null,actionable:false,canImprove:false,error:{message:'Install the Claude CLI.',action:'install-cli',actionLabel:'Install CLI'}}});
+ assert(el('deepOut').querySelectorAll('button').length === 1, 'deep review error shows exactly one action');
+ el('deepAction').click();
+ assert(window.sent.some(x => x.type === 'feedbackAction' && x.action === 'install-cli'), 'error action reaches host bridge');
  message({type:'analysis',text:el('prompt').value,analysis:{findings:[{range:{start:0,end:4},severity:'warning',message:'x'}],questions:[]},feedback:null});
  assert(!el('highlights').querySelector('img'), 'highlight content escaped');
  message({type:'reviewing',mode:'deep',text:el('prompt').value});

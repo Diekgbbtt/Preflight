@@ -2,7 +2,7 @@ import { mkdtemp, writeFile, chmod, rm, readFile, mkdir } from "node:fs/promises
 import { tmpdir } from "node:os";
 import * as path from "node:path";
 import { beforeEach, afterEach, expect, it, vi } from "vitest";
-import { hashPrompt, type SendRecord } from "@prompt-preflight/core";
+import { ACTION_LABELS, hashPrompt, INSTRUCTIONS_NOT_SHARED_GAP, type SendRecord } from "@prompt-preflight/core";
 import { JsonlRepository } from "../src/repository";
 import { NOOP_DEBUG_TRACE, NOOP_REVIEW_TRACE } from "../src/debug/types";
 import { AgentUsageRecovery } from "../src/agentUsageRecovery";
@@ -35,6 +35,7 @@ let events: any[];
 let sends: JsonlRepository<SendRecord>;
 let debug: typeof NOOP_DEBUG_TRACE;
 let traces: Array<typeof NOOP_REVIEW_TRACE>;
+let consent: { version: number; decision: "accepted" | "declined"; decidedAt: string } | null;
 type TestPanel = { runReview(mode: "quick" | "deep"): Promise<unknown>; captureAgentUsage(links: { draftId: string; sendId: string; sessionId: string }): Promise<void> };
 beforeEach(async () => {
   dir = await mkdtemp(path.join(tmpdir(), "preflight-panel-"));
@@ -48,6 +49,7 @@ beforeEach(async () => {
   await chmod(cli, 0o755);
   platform.settings.claudePath = cli;
   events = []; messages = [];
+  consent = null;
   const log = { enabled: true, participant: "", getEvents: async () => events, writeOnce: async (event: string, links: unknown, data: unknown, id: string) => { if (!events.some(e => e.id === id)) events.push({ event, ...links as object, ...data as object, id }); return true; }, write: async (event: string, links: unknown, data: unknown) => { events.push({ event, ...links as object, ...data as object }); } } as unknown as StudyLog;
   const uri = platform.Uri.file(dir) as vscode.Uri;
   sends = new JsonlRepository(path.join(dir, "sends.jsonl"));
@@ -57,7 +59,7 @@ beforeEach(async () => {
     traces.push(trace);
     return trace;
   }) };
-  panel = new PromptPanel(uri, { root: dir, context: () => ({}), notes: () => "" } as unknown as WorkspaceIndex, log, sends, debug, new AgentUsageRecovery({ storagePath: dir, log, homeDir: path.join(dir, "home") }));
+  panel = new PromptPanel(uri, { root: dir, context: () => ({}), notes: () => "" } as unknown as WorkspaceIndex, log, sends, debug, new AgentUsageRecovery({ storagePath: dir, log, homeDir: path.join(dir, "home") }), { reviews: new JsonlRepository(path.join(dir, "reviews.jsonl")), questions: new JsonlRepository(path.join(dir, "questions.jsonl")), consent: () => consent });
   panel.resolveWebviewView({ webview: { options: {}, cspSource: "", asWebviewUri: () => "", postMessage: (m: unknown) => messages.push(m), onDidReceiveMessage: (fn: typeof receive) => { receive = fn; } }, onDidChangeVisibility: () => {} } as unknown as vscode.WebviewView);
 });
 afterEach(async () => {
@@ -133,8 +135,9 @@ it("attaches separately accounted transcript usage to the exact send id", async 
 it("preserves the separate rewrite workflow without a deep score", async () => {
   panel.setText("Add greet to an appropriate module");
   await receive({ type: "deepReview" });
-  const deep = messages.find(m => m.type === "review" && m.mode === "deep").review;
+  const deep = messages.find(m => m.type === "deepView").view;
   expect(deep).not.toHaveProperty("score"); expect(deep).not.toHaveProperty("improvedPrompt");
+  expect(deep.openQuestions.map((q: { question: string }) => q.question)).toEqual(["Which target?"]);
   await receive({ type: "improve" });
   expect(messages.find(m => m.type === "improved").improved).toBe("Add greet to [target]");
   await receive({ type: "useImproved" });
@@ -272,4 +275,51 @@ it("traces explicit quick, Enhance and rewrite calls without health probes", asy
   }
   expect(debug.event).toHaveBeenCalledWith("ui.input", expect.any(Object), "debug");
   expect(debug.event).toHaveBeenCalledWith("ui.action", { "prompt_preflight.action": "enhance" }, "info");
+});
+
+it("shows the deep review as the C5 view and stores the review and its questions (#47)", async () => {
+  panel.setText("Add greet to an appropriate module");
+  await receive({ type: "deepReview" });
+  const msg = messages.find(m => m.type === "deepView");
+  expect(msg).toMatchObject({ text: "Add greet to an appropriate module", usage: { inputTokens: 12, outputTokens: 7 },
+    view: { state: "ready", actionable: true, canImprove: true, assumptions: [], qaHistory: [] } });
+  expect(msg.view.manifest.rows.map((r: { label: string }) => r.label)).toContain("your draft");
+  const lines = async (file: string) => (await readFile(path.join(dir, file), "utf8")).trim().split("\n").map(line => JSON.parse(line));
+  const [review] = await lines("reviews.jsonl");
+  const questions = await lines("questions.jsonl");
+  expect(questions.map(q => [q.question, q.reviewId, q.draftId])).toEqual([["Which target?", review.id, review.draftId]]);
+});
+it("shares instruction files only after consent", async () => {
+  panel.setText("Add greet to an appropriate module");
+  await receive({ type: "deepReview" });
+  expect(messages.filter(m => m.type === "deepView").at(-1).view.contextGaps).toContain(INSTRUCTIONS_NOT_SHARED_GAP);
+  consent = { version: 1, decision: "accepted", decidedAt: "2026-11-28T00:00:00.000Z" };
+  panel.setText("Add greet to another module");
+  await receive({ type: "deepReview" });
+  expect(messages.filter(m => m.type === "deepView").at(-1).view.contextGaps).not.toContain(INSTRUCTIONS_NOT_SHARED_GAP);
+});
+it("shows a deep review error with exactly one action and keeps the notification", async () => {
+  platform.settings.claudePath = path.join(dir, "missing-claude");
+  panel.setText("Add greet to an appropriate module");
+  await receive({ type: "deepReview" });
+  const view = messages.filter(m => m.type === "deepView").at(-1).view;
+  expect(view).toMatchObject({ state: "error", actionable: false, error: { action: "install-cli", actionLabel: ACTION_LABELS["install-cli"] } });
+  expect(platform.window.showWarningMessage).toHaveBeenCalledWith(view.error.message, ACTION_LABELS["install-cli"]);
+});
+it("runs a valid panel error action and ignores unknown ones", async () => {
+  platform.commands.executeCommand.mockClear();
+  await receive({ type: "feedbackAction", action: "open-settings" });
+  await receive({ type: "feedbackAction", action: "rm -rf" });
+  expect(platform.commands.executeCommand.mock.calls).toEqual([["workbench.action.openSettings", "promptPreflight"]]);
+});
+it("posts the deep view again when the webview reloads, until the draft is sent", async () => {
+  panel.setText("Add greet to an appropriate module");
+  await receive({ type: "deepReview" });
+  messages = [];
+  await receive({ type: "ready" });
+  expect(messages.filter(m => m.type === "deepView")).toHaveLength(1);
+  await receive({ type: "send" });
+  messages = [];
+  await receive({ type: "ready" });
+  expect(messages.some(m => m.type === "deepView")).toBe(false);
 });
