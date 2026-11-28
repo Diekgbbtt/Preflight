@@ -16,14 +16,15 @@ All lane 2 PRs are drafts. None is merged yet.
 | #13 deep prompt | #59 | `lane-2/13-deep-prompt` | `8f6e2d6` | Done | #58 |
 | #48 instruction files | #60 | `lane-2/48-instruction-files` | `2918140` | Done; closes #48 | #59 |
 | #16 grounded options (reading B) | #63 | `lane-2/16-grounded-options` | `a6b00f9` | Evaluated; decision for reading B | Review; code PR follows |
-| #15 questions (core) | #64 | `lane-2/15-questions-core` | `2b4e09c` | Core done; part of #15 | #60; panel wiring not started |
+| #15 questions (core) | #64 | `lane-2/15-questions-core` | `2b4e09c` | Core done; part of #15 | #60 |
 | #47 deep review view (core) | #65 | `lane-2/47-deep-view` | `1e9159d` | Core done; part of #47 | #64; webview not started |
 | #46 `FeedbackService.deep()` | #70 | `lane-2/deep-service` | `097bce6` | Done; part of #46 | #66; review by lane 3 |
 | #47 panel: deep review view | #71 | `lane-2/panel-deep` | `52345aa` | Done; part of #47; F5 smoke check passed | #70; review by lane 3 |
+| #15 panel: answering questions | #72 | `lane-2/panel-questions` | `6373c61` | Done; closes #15; F5 smoke check passed | #71; review by lane 3 |
 
-**Stack:** #58 ← #59 ← #60 ← #64 ← #65 (product code) ← #66 (this ledger) ← #70 ← #71. #62 and #63 hang off #60 (evaluations only). #57 stands alone. Main (with #55 and the #56 fix) is merged into #58 and up the stack.
+**Stack:** #58 ← #59 ← #60 ← #64 ← #65 (product code) ← #66 (this ledger) ← #70 ← #71 ← #72. #62 and #63 hang off #60 (evaluations only). #57 stands alone. Main (with #55 and the #56 fix) is merged into #58 and up the stack.
 
-Each PR runs `npm run typecheck && npm test && npm run build`. At #65: 723 tests. At #70: 725. At #71: 730, plus `npm run e2e` (14/14) and `npm run e2e:webview` (31/31).
+Each PR runs `npm run typecheck && npm test && npm run build`. At #65: 723 tests. At #70: 725. At #71: 730, plus `npm run e2e` (14/14) and `npm run e2e:webview` (31/31). At #72: 733, e2e 14/14, e2e:webview 40/40.
 
 ## Contracts
 
@@ -149,9 +150,11 @@ AnswerInput = { id; text; option? } | { id; skip: true }
   - **All or nothing:** one bad entry rejects the whole message.
   - **Text:** free text wins over an option, and an option alone answers with its own text. Text is at most `MAX_ANSWER_CHARS` (2,000) characters.
   - **Reasons:** short codes, never answer text.
-- **Panel messages** (posted on #15, not yet wired):
-  - `{ type: "questions", draftId, items }` (host → webview);
-  - `{ type: "answers", draftId, answers }` (webview → host).
+- **Panel (#72, as updated on #15):** there is no separate `questions` message; open questions arrive in C5's `deepView`.
+  - Webview → host: `{ type: "answers", draftId, answers }`. The host checks it against the latest review's questions and refuses a stale review.
+  - Host → webview on refusal: `{ type: "answersRejected", draftId, reason }`, with a C4 reason code or `stale`. Nothing is saved.
+  - On success: one `answerEvent` per answer, then `improvePrompt` with `qaFrom` (every answer and skip of the draft so far).
+  - Enhance only reviews. The `improve` message ("Rewrite without answers") rewrites with `qaFrom` too.
 
 ### C5 Deep review view (#47): v1
 
@@ -169,7 +172,7 @@ manifestRows(manifest) → ManifestRow[] /* { label; tokens; status: "included" 
 - **Questions:** `openQuestions` covers the latest review only. `qaHistory` covers every answered or skipped question of the draft, oldest first.
 - **Errors:** an error has exactly one action, from `feedbackMessage` and `ACTION_LABELS`.
 - **No score:** the deep review has none (lane 1 v2). The quick score belongs to lane 3 (#27).
-- **Panel messages (#71):** host to webview `{ type: "deepView", text, view: DeepView, usage? }`, where `text` is the draft the review was made for; the webview dims the review when the draft differs. Webview to host `{ type: "feedbackAction", action }` for the error button; the host accepts only actions in `ACTION_LABELS`. The host posts the last `deepView` again on `ready`, until the draft is sent.
+- **Panel messages (#71, `draftId` from #72):** host to webview `{ type: "deepView", text, draftId, view: DeepView, usage? }`, where `text` is the draft the review was made for; the webview dims the review when the draft differs. Webview to host `{ type: "feedbackAction", action }` for the error button; the host accepts only actions in `ACTION_LABELS`. The host posts the last `deepView` again on `ready`, until the draft is sent.
 
 ### C6 Deep review context (#46 / #18): v1
 
@@ -203,7 +206,6 @@ Evaluation data is under `docs/measurements/code-access-2026-11-24*`, `grounded-
 
 ## Open
 
-- **Panel wiring, part B (#15):** question cards with options, free text and Skip; Submit runs the rewrite with the answers; "Rewrite without answers"; the Q&A history. Part A (#71) shows the review read-only.
 - **Panel restore through `PromptService`** (#43, lane 4, unassigned).
 - **#16 transport:** the JSON `questions` field or a real tool call (`ask_user`), asked on the ticket.
 - **Grounded options code** (#16): `groundOptions`, `Question.optionsFrom` (C4), a live check.
@@ -225,3 +227,5 @@ Evaluation data is under `docs/measurements/code-access-2026-11-24*`, `grounded-
 | 2026-11-28 | C2 `buildDeepPrompt` | deep-v2 | deep-v2 | `user` is no longer neutralized, because the CLI adapter does it on stdin (#56 on main). `restoreMentions` removes one or more zero-width spaces. The CLI still receives one zero-width space, so the version stays (#58, `d36dd91`) |
 | 2026-11-28 | C1 `deepFeedback` | v1 | v1 | Additive: `FeedbackService.deep()` in `core/src/quick.ts`, the panel's entry point; it adds the service's clock (#70) |
 | 2026-11-28 | C5 deep review view | v1 | v1 | Additive: used by the panel through the `deepView` and `feedbackAction` messages (#71) |
+| 2026-11-28 | C4 questions | v1 | v1 | Used by the panel (#72): the `answers` and `answersRejected` messages; the planned `questions` message is dropped in favour of C5's `deepView` |
+| 2026-11-28 | C5 deep review view | v1 | v1 | Additive: `deepView` carries `draftId` (#72) |
