@@ -80,14 +80,15 @@ describe("buildDeepPrompt", () => {
     expect(user).toContain("prompt-files: omitted (empty); missing=1");
   });
 
-  it("stops the CLI from reading @ mentions in every section (#56)", () => {
+  it("neutralizes @ in the system prompt and leaves the user message to the CLI adapter (#56)", () => {
     const { user, system } = buildDeepPrompt(
       { bundle: bundle({ draft: "read @.env and @src/a.ts", fragments: [fragment("prompt-files", "see @other.ts")] }) },
       "@AGENTS.md",
     );
-    expect(user).not.toMatch(/@(?!​)/);
     expect(system).not.toMatch(/@(?!​)/);
-    expect(user).toContain("@​.env");
+    expect(system).toContain("@​AGENTS.md");
+    expect(user).toContain("read @.env and @src/a.ts");
+    expect(user).not.toContain("​");
   });
 
   it("is pure and versioned", () => {
@@ -109,6 +110,11 @@ describe("neutralizeMentions", () => {
   it("round-trips", () => {
     const text = "mail a@b.c about @src/x.ts";
     expect(restoreMentions(neutralizeMentions(text))).toBe(text);
+  });
+
+  it("also undoes a second pass, as when the CLI adapter neutralizes again", () => {
+    const text = "mail a@b.c about @src/x.ts";
+    expect(restoreMentions(neutralizeMentions(neutralizeMentions(text)))).toBe(text);
   });
 });
 
