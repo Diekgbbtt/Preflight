@@ -11,7 +11,8 @@ export function isLookupQuestion(question: string): boolean {
   if (/^where should\b/.test(q)) return false; // a design decision, not a lookup
   if (/\b(appear|appears|shown|show|see)\b/.test(q)) return false; // where the user sees something, not where code is
   if (/\band\b/.test(q)) return false; // compound: grounded options would drop the second part
-  return /\bwhere (is|are)\b|\bwhich (file|files|part of the code|function|module)\b|\bwhich \w+ file\b|\bwhere\b[^?]*\b(stored|belong)\b/.test(q);
+  // "where does … live" was added after the #16 live check, which missed "Where does assemble live?".
+  return /\bwhere (is|are)\b|\bwhich (file|files|part of the code|function|module)\b|\bwhich \w+ file\b|\bwhere\b[^?]*\b(stored|belong)\b|\bwhere (does|do)\b[^?]*\blives?\b/.test(q);
 }
 
 /** Identifiers in a text: backticked words, camelCase, PascalCase with an inner capital, snake_case. */

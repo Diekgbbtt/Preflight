@@ -6,6 +6,8 @@ describe("isLookupQuestion (#16)", () => {
     ["Where is the assemble function?", true],
     ["Which file holds the prompt corpus?", true],
     ["Where are the deep review results stored?", true],
+    ["Where does assemble live?", true],
+    ["Where do the panel tests live?", true],
     ["Where should the new test go?", false],
     ["Where does the warning appear in the panel?", false],
     ["Where is the corpus and how is it loaded?", false],
