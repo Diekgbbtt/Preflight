@@ -80,14 +80,15 @@ describe("buildDeepPrompt", () => {
     expect(user).toContain("prompt-files: omitted (empty); missing=1");
   });
 
-  it("stops the CLI from reading @ mentions in every section (#56)", () => {
+  it("neutralizes @ in the system prompt and leaves the user message to the CLI adapter (#56)", () => {
     const { user, system } = buildDeepPrompt(
       { bundle: bundle({ draft: "read @.env and @src/a.ts", fragments: [fragment("prompt-files", "see @other.ts")] }) },
       "@AGENTS.md",
     );
-    expect(user).not.toMatch(/@(?!​)/);
     expect(system).not.toMatch(/@(?!​)/);
-    expect(user).toContain("@​.env");
+    expect(system).toContain("@​AGENTS.md");
+    expect(user).toContain("read @.env and @src/a.ts");
+    expect(user).not.toContain("​");
   });
 
   it("is pure and versioned", () => {
@@ -109,6 +110,11 @@ describe("neutralizeMentions", () => {
   it("round-trips", () => {
     const text = "mail a@b.c about @src/x.ts";
     expect(restoreMentions(neutralizeMentions(text))).toBe(text);
+  });
+
+  it("also undoes a second pass, as when the CLI adapter neutralizes again", () => {
+    const text = "mail a@b.c about @src/x.ts";
+    expect(restoreMentions(neutralizeMentions(neutralizeMentions(text)))).toBe(text);
   });
 });
 
@@ -161,7 +167,7 @@ describe("deep prompt text (#13)", () => {
     const manifest = c.manifest ? { sources: c.manifest as ContextBundle["manifest"]["sources"], totalTokens: 10, budget: 1000 } : undefined;
     const p = buildDeepPrompt({ bundle: bundle({ draft: c.draft, ...(manifest ? { manifest } : {}) }) }, c.instructionText ?? "");
     expect(p.system).toContain(c.rule!);
-    expect(p.user).toContain(`<draft>\n${c.draft.replace(/@/g, "@​")}\n</draft>`);
+    expect(p.user).toContain(`<draft>\n${c.draft}\n</draft>`);
     if (c.instructionText) expect(p.system).toContain("Install packages with pnpm only.");
   });
 });
