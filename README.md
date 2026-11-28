@@ -13,14 +13,14 @@ Vague prompts make agents guess, loop and spend tokens. Preflight checks the pro
 
 The linked guides describe the current prototype separately from the planned architecture in [issue #28](https://github.com/Diekgbbtt/Preflight/issues/28).
 
-Write the prompt in the **Prompt Preflight** panel (activity bar, or `Cmd/Ctrl+Alt+P`). Local rules run while you type; **Enhance** requests model feedback and an improved prompt.
+Write the prompt in the **Prompt Preflight** panel (activity bar, or `Cmd/Ctrl+Alt+P`). Local rules run while you type; **Enhance** requests model feedback, and answering its questions gives an improved prompt.
 
 ## Cheap checks first
 
 | Tier | When | What | Cost |
 |---|---|---|---|
 | 1. Local rules | every input; notes settle after 300 ms | Target, action, scope, completion, clarity, risk and privacy checks | free |
-| 2. Enhance | explicit button click | Model review and a separate improved prompt with unknown details left as placeholders | CLI-reported usage |
+| 2. Enhance | explicit button click | Model review with questions; **Submit answers** (or **Rewrite without answers**) then writes an improved prompt, with unknown details left as placeholders | CLI-reported usage, one call per review and one per rewrite |
 | 3. Send | button / Cmd+Enter | Starts Claude Code or copies the prompt; never starts a model review | agent tokens after handoff |
 
 Typing, pauses and Send do not call the LLM. Enhance uses `claude -p` with the user's Claude login. The old `quickReviewOnPause` setting is ignored, including existing opt-ins.
@@ -30,7 +30,7 @@ Typing, pauses and Send do not call the LLM. Enhance uses `claude -p` with the u
 
 Live feedback comes from local rules. The panel shows a local status and Target/Action/Scope/Done checklist, with detailed highlights, notes and questions. These are heuristic checks, not a model quality score. There is no automatic numeric model score.
 
-**Enhance** explicitly requests a model review and, when it identifies questions, a separate rewrite. The draft changes only when **Use this prompt** is clicked. The quick-scoring API remains available for experiments, but the panel does not schedule it automatically.
+**Enhance** explicitly requests a model review. Its questions appear as cards with options, an own answer and Skip. **Submit answers** saves them and writes an improved prompt with every answer so far; **Rewrite without answers** writes it with placeholders. Answering itself calls no model. The draft changes only when **Use this prompt** is clicked. The quick-scoring API remains available for experiments, but the panel does not schedule it automatically.
 
 Send is advisory by default. Enable `promptPreflight.gateSending` to confirm when local warnings remain; Send never calls a model. See [the current behavior](docs/USAGE.md#write-review-and-send).
 

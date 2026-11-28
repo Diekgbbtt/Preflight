@@ -17,6 +17,9 @@
   let clipboardTarget = false;
   let sending = false;
   /** @type {{ text: string, error?: string } | null} */ let rewrite = null;
+  /** Unsent answers by question id (#15); kept in the webview state across reloads. */
+  /** @type {Record<string, { choice?: string, text?: string, skip?: boolean }>} */ let answers = {};
+  /** @type {string | null} */ let answerHint = null;
   const DIMS = [["target", "Target"], ["action", "Action"], ["scope", "Scope"], ["done", "Done when"]];
   const RANK = { error: 0, warning: 1, info: 2, ai: 3 };
 
@@ -191,6 +194,54 @@
     bindIssues(body, rv.issues);
   }
 
+  /** One question card (#15): its options, an own answer and Skip. Disabled while the review is stale. */
+  function cardHtml(/** @type {any} */ q, /** @type {boolean} */ enabled) {
+    const a = answers[q.id] || {};
+    const off = enabled ? "" : " disabled";
+    const name = esc(`q-${q.id}`);
+    const radio = (/** @type {string} */ value, /** @type {string} */ label) =>
+      `<label class="opt"><input type="radio" name="${name}" value="${value}"${a.choice === value ? " checked" : ""}${off}> ${label}</label>`;
+    return `<div class="qcard" data-id="${esc(q.id)}"><p>${md(q.question)}${q.why ? `<br><span class="muted">${esc(q.why)}</span>` : ""}</p>`
+      + q.options.map((/** @type {string} */ o, /** @type {number} */ n) => radio(String(n), md(o))).join("")
+      + radio("own", "Own answer:")
+      + `<input type="text" class="own" maxlength="2000" aria-label="Own answer" value="${esc(a.text || "")}"${off}>`
+      + `<label class="opt"><input type="checkbox" class="skip"${a.skip ? " checked" : ""}${off}> Skip</label></div>`;
+  }
+
+  function saveState() {
+    vscode.setState({ text: ta.value, answers });
+  }
+
+  /** The answers message for C4: skip, own text, or the chosen option; untouched questions stay open. */
+  function collectAnswers(/** @type {any[]} */ questions) {
+    /** @type {any[]} */ const list = [];
+    for (const q of questions) {
+      const a = answers[q.id];
+      if (!a) continue;
+      if (a.skip) list.push({ id: q.id, skip: true });
+      else if (a.choice === "own" && a.text?.trim()) list.push({ id: q.id, text: a.text.trim() });
+      else if (a.choice !== undefined && a.choice !== "own") list.push({ id: q.id, text: q.options[Number(a.choice)], option: Number(a.choice) });
+    }
+    return list;
+  }
+
+  function bindCards(/** @type {HTMLElement} */ body) {
+    body.querySelectorAll(".qcard").forEach((card) => {
+      const id = /** @type {string} */ (/** @type {HTMLElement} */ (card).dataset.id);
+      const update = (/** @type {object} */ change) => { answers[id] = { ...answers[id], ...change }; saveState(); };
+      card.querySelectorAll('input[type="radio"]').forEach((input) => {
+        /** @type {HTMLInputElement} */ (input).onchange = () => update({ choice: /** @type {HTMLInputElement} */ (input).value });
+      });
+      const own = /** @type {HTMLInputElement} */ (card.querySelector(".own"));
+      own.oninput = () => {
+        /** @type {HTMLInputElement} */ (card.querySelector('input[value="own"]')).checked = true;
+        update({ choice: "own", text: own.value });
+      };
+      const skip = /** @type {HTMLInputElement} */ (card.querySelector(".skip"));
+      skip.onchange = () => update({ skip: skip.checked });
+    });
+  }
+
   /** The deep review from its C5 view (#47). A stale review stays visible, dimmed and without actions. */
   function renderDeep(/** @type {any} */ r) {
     const body = openSection("deepOut", r);
@@ -207,10 +258,17 @@
     let html = v.madeAt ? `<p class="muted">Reviewed ${age(v.madeAt)}${current ? "" : " · out of date: the draft has changed"}</p>` : "";
     if (!v.issues.length && !v.openQuestions.length) html += `<p class="muted">No further issues found.</p>`;
     html += issuesHtml(v.issues, current);
+    const busy = rewrite?.text === ta.value && !rewrite.error;
+    const error = current && rewrite?.text === ta.value && rewrite.error;
+    const improveButton = (/** @type {string} */ label) => `<button id="improve" class="secondary">${error ? "Retry rewrite" : label}</button>`;
     if (v.openQuestions.length) {
-      html += "<h4>Questions</h4><ul>" + v.openQuestions.map((/** @type {any} */ q) => `<li>${md(q.question)}`
-        + (q.why ? `<br><span class="muted">${esc(q.why)}</span>` : "")
-        + (q.options.length ? `<br><span class="muted">Options: ${q.options.map(md).join(" · ")}</span>` : "") + "</li>").join("") + "</ul>";
+      html += "<h4>Questions</h4>" + v.openQuestions.map((/** @type {any} */ q) => cardHtml(q, current)).join("");
+      if (current && answerHint) html += `<p class="error-text" role="status">${esc(answerHint)}</p>`;
+      if (current && !busy) html += `<div class="answer-actions"><button id="submitAnswers">Submit answers</button>${improveButton("Rewrite without answers")}</div>`;
+    }
+    if (v.qaHistory.length) {
+      html += "<h4>Q&amp;A so far</h4><ul>" + v.qaHistory.map((/** @type {any} */ i) =>
+        `<li>${md(i.question)} → ${i.skipped ? `<span class="muted">skipped</span>` : esc(i.answer || "")}</li>`).join("") + "</ul>";
     }
     html += listHtml("Assumptions", v.assumptions) + listHtml("Context gaps", v.contextGaps);
     if (current && improved?.text === ta.value) {
@@ -219,17 +277,23 @@
         <button id="useImproved" class="secondary">Use this prompt</button>`;
     }
     else if (current && v.canImprove) {
-      if (rewrite?.text === ta.value && !rewrite.error) {
-        html += `<p class="muted" role="status">Writing suggested prompt…</p>`;
-      } else {
-        const error = rewrite?.text === ta.value && rewrite.error;
+      if (busy) html += `<p class="muted" role="status">Writing suggested prompt…</p>`;
+      else {
         if (error) html += `<p class="error-text" role="status">${esc(error)}</p>`;
-        html += `<button id="improve" class="secondary">${error ? "Retry rewrite" : "Suggest improved prompt"}</button>`;
+        if (!v.openQuestions.length) html += improveButton("Suggest improved prompt");
       }
     }
     html += manifestHtml(v.manifest) + usageHtml(r.usage);
     body.innerHTML = html;
     bindIssues(body, v.issues);
+    bindCards(body);
+    const submit = body.querySelector("#submitAnswers");
+    if (submit) /** @type {HTMLElement} */ (submit).onclick = () => {
+      const list = collectAnswers(v.openQuestions);
+      answerHint = list.length ? null : "Answer or skip at least one question.";
+      if (list.length) vscode.postMessage({ type: "answers", draftId: r.draftId, answers: list });
+      render();
+    };
     const improve = body.querySelector("#improve");
     if (improve) /** @type {HTMLElement} */ (improve).onclick = () => vscode.postMessage({ type: "improve" });
     const use = body.querySelector("#useImproved");
@@ -245,7 +309,7 @@
     renderAnalysis();
     renderQuick(quick);
     renderDeep(deep);
-    vscode.setState({ text: ta.value });
+    saveState();
   }
 
   ta.addEventListener("input", () => {
@@ -304,6 +368,12 @@
         break;
       case "deepView":
         deep = m;
+        answerHint = null;
+        // Answers for questions that are no longer open (saved, or from an older review) are dropped.
+        answers = Object.fromEntries(Object.entries(answers).filter(([id]) => m.view.openQuestions.some((/** @type {any} */ q) => q.id === id)));
+        break;
+      case "answersRejected":
+        if (deep && m.draftId === deep.draftId) answerHint = "Your answers could not be saved. Run Enhance again.";
         break;
       case "reviewCancelled":
         if (m.mode === "quick") quick = null;
@@ -336,6 +406,7 @@
         break;
       case "sent":
         quick = deep = feedback = improved = rewrite = null;
+        answers = {};
         scoreState = { state: "idle", score: null, text: "" };
         announce(m.target === "clipboard" ? "Prompt copied." : "Prompt opened in the Claude Code terminal.");
         break;
@@ -345,6 +416,7 @@
 
   const saved = vscode.getState();
   if (saved && saved.text) ta.value = saved.text;
+  if (saved && saved.answers) answers = saved.answers;
   vscode.postMessage({ type: "ready" });
   if (ta.value) vscode.postMessage({ type: "input", text: ta.value });
   render();

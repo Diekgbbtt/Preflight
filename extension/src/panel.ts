@@ -6,6 +6,9 @@ import {
   deepReviewView,
   FeedbackService,
   loadDeepSession,
+  answerEvent,
+  parseAnswersMessage,
+  qaFrom,
   QUICK_PROMPT_VERSION,
   improvePrompt,
   type DeepReview,
@@ -55,10 +58,11 @@ type FromWebview =
   | { type: "improve" }
   | { type: "send" }
   | { type: "copy" }
-  | { type: "feedbackAction"; action: FeedbackAction };
+  | { type: "feedbackAction"; action: FeedbackAction }
+  | { type: "answers" };
 
 /** The deep review as the webview shows it: the C5 view of the review made for `text`. */
-type DeepViewMessage = { type: "deepView"; text: string; view: DeepView; usage?: ModelUsage };
+type DeepViewMessage = { type: "deepView"; text: string; draftId: string; view: DeepView; usage?: ModelUsage };
 
 /** Where deep reviews and their questions are stored, and the user's code-sharing consent. */
 export interface DeepStore {
@@ -153,7 +157,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
   private async onMessage(value: unknown): Promise<void> {
     if (!value || typeof value !== "object" || Array.isArray(value)) return;
     const candidate = value as Record<string, unknown>;
-    if (typeof candidate.type !== "string" || !["ready", "input", "enhance", "deepReview", "useImproved", "improve", "send", "copy", "feedbackAction"].includes(candidate.type)) return;
+    if (typeof candidate.type !== "string" || !["ready", "input", "enhance", "deepReview", "useImproved", "improve", "send", "copy", "feedbackAction", "answers"].includes(candidate.type)) return;
     if (candidate.type === "input" && typeof candidate.text !== "string") return;
     if (candidate.type === "feedbackAction" && !Object.hasOwn(ACTION_LABELS, String(candidate.action))) return;
     const m = candidate as FromWebview;
@@ -169,6 +173,10 @@ export class PromptPanel implements vscode.WebviewViewProvider {
         break;
       case "feedbackAction":
         runFeedbackAction(m.action, () => void this.enhance());
+        break;
+      case "answers":
+        // Validated by parseAnswersMessage inside submitAnswers.
+        await this.submitAnswers(value);
         break;
       case "input":
         this.onInput(m.text);
@@ -250,15 +258,39 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     catch { console.error("Preflight study log write failed"); }
   }
 
+  // Enhance only reviews; the rewrite runs after Submit or "Rewrite without answers" (#15).
   private async enhance(): Promise<void> {
     if (this.enhancing || this.running.deep || this.sending || !this.text.trim()) return;
-    const revision = this.revision;
     this.enhancing = true;
     this.improved = undefined;
     try {
       await this.runReview("deep");
-      if (revision === this.revision && !this.sending) await this.runImprove();
     } finally { this.enhancing = false; }
+  }
+
+  /** Saves the answers through C4 (all or nothing), then rewrites with every answer so far. */
+  private async submitAnswers(raw: unknown): Promise<void> {
+    const deep = this.deep;
+    const draft = this.draft;
+    const reject = (reason: string) => this.post({ type: "answersRejected", draftId: draft.id, reason });
+    if (!deep || deep.text !== this.text || this.running.deep || this.sending) return reject("stale");
+    const session = await loadDeepSession(draft.id, this.store);
+    const asked = session.questions.filter(q => q.reviewId === session.latest?.id);
+    const parsed = parseAnswersMessage(raw, { draftId: draft.id, open: asked });
+    if (!parsed.ok) return reject(parsed.reason);
+    const now = new Date().toISOString();
+    const byId = new Map(asked.map(q => [q.id, q]));
+    for (const answer of parsed.answers) await this.store.questions.append(answerEvent(byId.get(answer.id)!, answer, now));
+    if (draft !== this.draft || deep.text !== this.text) return;
+    await this.refreshDeepView(deep.text, draft);
+    await this.runImprove();
+  }
+
+  /** Posts the C5 view again from the stored review and questions, e.g. after answers were saved. */
+  private async refreshDeepView(text: string, draft: Draft): Promise<void> {
+    const session = await loadDeepSession(draft.id, this.store);
+    this.showDeepView({ type: "deepView", text, draftId: draft.id, usage: this.deepView?.usage,
+      view: deepReviewView({ review: session.latest, questions: session.questions, draft: text }) });
   }
 
   private runReview(mode: ReviewMode, attempt = 0, signal?: AbortSignal): Promise<ScoreReport | null> {
@@ -396,7 +428,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       draft.outputTokens += review.usage.outputTokens;
       draft.costUsd += review.usage.costUsd;
       const session = await loadDeepSession(draft.id, this.store);
-      this.showDeepView({ type: "deepView", text, usage: review.usage, view: deepReviewView({ review: session.latest, questions: session.questions, draft: text }) });
+      this.showDeepView({ type: "deepView", text, draftId: draft.id, usage: review.usage, view: deepReviewView({ review: session.latest, questions: session.questions, draft: text }) });
       await this.record("review", { ...this.links(draft), reviewId: result.reviewId }, {
         ...profile, mode: "deep", latencyMs: review.latency, contextManifestHash: null, tokens: review.usage, cost: review.usage.costUsd,
         promptHash: hashPrompt(text), promptVersion: review.promptVersion,
@@ -408,7 +440,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       trace?.end("error");
       if (ctrl.signal.aborted || text !== this.text || draft !== this.draft) return null;
       if (isRetryable(error) && attempt === 0 && !signal) return this.performDeepReview(1);
-      this.showDeepView({ type: "deepView", text, view: deepReviewView({ review: null, questions: [], draft: text, error }) });
+      this.showDeepView({ type: "deepView", text, draftId: draft.id, view: deepReviewView({ review: null, questions: [], draft: text, error }) });
       showFeedbackError(error, () => void this.enhance());
       return null;
     } finally {
@@ -441,7 +473,8 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       trace = this.debug.startReview({ mode: "improve", attempt: 0, prompt: deep.text, profile });
       const run = claudeCliRunner(config.claudePath, this.workspace.root, profile.thinkingEffort,
         trace.llm({ mode: "improve", generationMethod: "cli", timeoutMs: CLAUDE_TIMEOUT_MS }));
-      const improved = await improvePrompt(deep.text, deep.review, [], run, profile.model, { now: Date.now }, ctrl.signal);
+      const qa = qaFrom((await loadDeepSession(draft.id, this.store)).questions);
+      const improved = await improvePrompt(deep.text, deep.review, qa, run, profile.model, { now: Date.now }, ctrl.signal);
       if (ctrl.signal.aborted || deep.text !== this.text || draft !== this.draft) return;
       if (!improved) throw new SyntaxError("Invalid rewrite JSON");
       trace.parsed(improved);

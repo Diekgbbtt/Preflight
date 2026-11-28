@@ -122,3 +122,8 @@ button.warn { outline: 1px solid var(--vscode-editorWarning-foreground, #cca700)
 .error-text { color: var(--vscode-errorForeground); }
 .manifest { margin-top: 8px; }
 .manifest summary { cursor: pointer; }
+.qcard { margin: 6px 0 10px; }
+.qcard p { margin: 0 0 4px; }
+.qcard .opt { display: block; margin: 2px 0; }
+.qcard .own { width: 100%; box-sizing: border-box; margin: 2px 0 4px; color: var(--vscode-input-foreground); background: var(--vscode-input-background); border: 1px solid var(--vscode-input-border, transparent); }
+.answer-actions { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }

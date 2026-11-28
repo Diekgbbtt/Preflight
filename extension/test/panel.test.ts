@@ -36,6 +36,15 @@ let sends: JsonlRepository<SendRecord>;
 let debug: typeof NOOP_DEBUG_TRACE;
 let traces: Array<typeof NOOP_REVIEW_TRACE>;
 let consent: { version: number; decision: "accepted" | "declined"; decidedAt: string } | null;
+/** A fake CLI that logs each stdin payload and asks one question with two options. */
+const loggingCli = (log: string) => `#!/usr/bin/env node
+let input = ""; process.stdin.on("data", d => input += d); process.stdin.on("end", () => {
+  require("node:fs").appendFileSync(${JSON.stringify(log)}, input + "\\n---\\n");
+  const result = process.argv.join(" ").includes("improvedPrompt") ? { improvedPrompt: "Add greet to [target]" }
+    : { issues: [], questions: [{ question: "Which target?", why: "Locate the change", options: ["src/a.ts", "src/b.ts"] }], assumptions: [], contextGaps: [] };
+  console.log(JSON.stringify({ result: JSON.stringify(result), usage: { input_tokens: 12, output_tokens: 7 }, total_cost_usd: 0.002 }));
+});
+`;
 type TestPanel = { runReview(mode: "quick" | "deep"): Promise<unknown>; captureAgentUsage(links: { draftId: string; sendId: string; sessionId: string }): Promise<void> };
 beforeEach(async () => {
   dir = await mkdtemp(path.join(tmpdir(), "preflight-panel-"));
@@ -226,10 +235,20 @@ it("resumes legacy migration without importing the same line again", async () =>
   expect(rows[0]).toMatchObject({ firstScore: null, finalScore: null, legacyRuleScore: 95 });
 });
 
-it("Enhance explicitly reviews and rewrites without changing the draft until applied", async () => {
+it("Enhance only reviews; Submit saves the answers and rewrites with them, without changing the draft until applied (#15)", async () => {
+  const log = path.join(dir, "stdin.log");
+  await writeFile(platform.settings.claudePath as string, loggingCli(log));
   panel.setText("Improve the greeting");
   await receive({ type: "enhance" });
-  expect(events.filter(e => e.event === "review")).toHaveLength(2);
+  expect(events.filter(e => e.event === "review")).toHaveLength(1);
+  expect(messages.some(m => m.type === "improved" || m.type === "rewriting")).toBe(false);
+  const shown = messages.filter(m => m.type === "deepView").at(-1);
+  const [q] = shown.view.openQuestions;
+  await receive({ type: "answers", draftId: shown.draftId, answers: [{ id: q.id, text: "src/b.ts", option: 1 }] });
+  expect((await readFile(log, "utf8")).split("\n---\n")[1]).toContain("Answers:\n- Which target? src/b.ts");
+  const after = messages.filter(m => m.type === "deepView").at(-1).view;
+  expect(after.openQuestions).toEqual([]);
+  expect(after.qaHistory).toEqual([{ question: "Which target?", answer: "src/b.ts", skipped: false }]);
   expect(messages.find(m => m.type === "improved").improved).toBe("Add greet to [target]");
   expect(messages.filter(m => m.type === "setText").at(-1).text).toBe("Improve the greeting");
   await receive({ type: "useImproved" });
@@ -265,6 +284,8 @@ it("traces explicit quick, Enhance and rewrite calls without health probes", asy
   panel.setText("Add greet to an appropriate module");
   await (panel as unknown as TestPanel).runReview("quick");
   await receive({ type: "enhance" });
+  const shown = messages.filter(m => m.type === "deepView").at(-1);
+  await receive({ type: "answers", draftId: shown.draftId, answers: [{ id: shown.view.openQuestions[0].id, text: "src/a.ts" }] });
   expect(debug.startReview).toHaveBeenCalledTimes(3);
   for (const [index, mode] of ["quick", "deep", "improve"].entries()) {
     expect(debug.startReview).toHaveBeenNthCalledWith(index + 1, expect.objectContaining({ mode }));
@@ -322,4 +343,39 @@ it("posts the deep view again when the webview reloads, until the draft is sent"
   messages = [];
   await receive({ type: "ready" });
   expect(messages.some(m => m.type === "deepView")).toBe(false);
+});
+
+it("sends a skipped question to the rewrite as not answered", async () => {
+  const log = path.join(dir, "stdin.log");
+  await writeFile(platform.settings.claudePath as string, loggingCli(log));
+  panel.setText("Improve the greeting");
+  await receive({ type: "enhance" });
+  const shown = messages.filter(m => m.type === "deepView").at(-1);
+  await receive({ type: "answers", draftId: shown.draftId, answers: [{ id: shown.view.openQuestions[0].id, skip: true }] });
+  expect((await readFile(log, "utf8")).split("\n---\n")[1]).toContain("- Which target? The user chose not to answer this.");
+  expect(messages.filter(m => m.type === "deepView").at(-1).view.qaHistory).toEqual([{ question: "Which target?", skipped: true }]);
+});
+it("rejects answers for another draft or a stale review and saves nothing", async () => {
+  panel.setText("Improve the greeting");
+  await receive({ type: "enhance" });
+  const shown = messages.filter(m => m.type === "deepView").at(-1);
+  const answer = { id: shown.view.openQuestions[0].id, text: "src/a.ts" };
+  const stored = async () => (await readFile(path.join(dir, "questions.jsonl"), "utf8")).trim().split("\n").length;
+  await receive({ type: "answers", draftId: "another-draft", answers: [answer] });
+  expect(messages.filter(m => m.type === "answersRejected").at(-1)).toMatchObject({ draftId: shown.draftId, reason: "wrong-draft" });
+  panel.setText("Improve the greeting today");
+  await receive({ type: "answers", draftId: shown.draftId, answers: [answer] });
+  expect(messages.filter(m => m.type === "answersRejected").at(-1).reason).toBe("stale");
+  expect(await stored()).toBe(1);
+  expect(messages.some(m => m.type === "rewriting")).toBe(false);
+});
+it("rewrites without answers on request and stores nothing", async () => {
+  const log = path.join(dir, "stdin.log");
+  await writeFile(platform.settings.claudePath as string, loggingCli(log));
+  panel.setText("Improve the greeting");
+  await receive({ type: "enhance" });
+  await receive({ type: "improve" });
+  expect((await readFile(log, "utf8")).split("\n---\n")[1]).toContain("No questions have been answered.");
+  expect(messages.find(m => m.type === "improved").improved).toBe("Add greet to [target]");
+  expect((await readFile(path.join(dir, "questions.jsonl"), "utf8")).trim().split("\n")).toHaveLength(1);
 });
