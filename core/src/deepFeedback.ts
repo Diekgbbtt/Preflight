@@ -6,6 +6,7 @@ import type { ModelProvider } from "./model";
 import type { Clock, Event, IdGenerator, Repository } from "./repository";
 import { extractJson, hashPrompt, parseDeepReview, type DeepReview } from "./schema";
 import { SKIPPED_ANSWER } from "./questions";
+import { groundOptions, type GroundingSource } from "./groundedOptions";
 
 /** One project instruction file, as #48's loader reports it. */
 export interface InstructionFile {
@@ -68,6 +69,8 @@ export interface Question {
   question: string;
   why: string;
   options: string[];
+  /** "workspace" when Preflight replaced the model's options with real paths (#16). */
+  optionsFrom?: "workspace";
   /** Set by a later event with the same id when the user answers. */
   answer?: { text: string; option?: number; answeredAt: string };
   /** Set by a later event with the same id when the user skips the question (#15). */
@@ -88,6 +91,8 @@ export interface DeepFeedbackDeps {
   /** Absent until #48 lands; then the call is made only when the provider supports it. */
   instructions?: InstructionLoader;
   instructionConfig?: InstructionLoaderConfig;
+  /** Workspace file names and definitions for grounded options of lookup questions (#16). Absent: the model's options stay. */
+  grounding?: GroundingSource;
 }
 
 export interface DeepFeedbackInput {
@@ -196,12 +201,16 @@ function instructionEntries(files: InstructionFile[]): ContextSourceEntry[] {
   }));
 }
 
-/** Appends the review and one event per question; returns the new review id. */
-async function persist(review: DeepReviewRecord, input: DeepFeedbackInput, deps: DeepFeedbackDeps): Promise<{ reviewId: string; review: DeepReviewRecord }> {
+/**
+ * Appends the review and one event per question; returns the new review id.
+ * `grounded[i]` replaces the options of question i; the review record keeps the model's options.
+ */
+async function persist(review: DeepReviewRecord, input: DeepFeedbackInput, deps: DeepFeedbackDeps, grounded: string[][] = []): Promise<{ reviewId: string; review: DeepReviewRecord }> {
   const reviewId = deps.ids();
   const ts = new Date(deps.clock.now()).toISOString();
   await deps.reviews.append({ id: reviewId, ts, ...review });
-  for (const q of review.questions) {
+  for (const [i, q] of review.questions.entries()) {
+    const paths = grounded[i] ?? [];
     await deps.questions.append({
       id: deps.ids(),
       ts,
@@ -210,7 +219,8 @@ async function persist(review: DeepReviewRecord, input: DeepFeedbackInput, deps:
       reviewId,
       question: q.question,
       why: q.why,
-      options: q.options,
+      options: paths.length ? paths : q.options,
+      ...(paths.length ? { optionsFrom: "workspace" as const } : {}),
     });
   }
   return { reviewId, review };
@@ -294,7 +304,9 @@ export async function deepFeedback(input: DeepFeedbackInput, deps: DeepFeedbackD
       contextManifest: bundle.manifest,
       ...(slice ? { sessionSlice: { content: slice.content, tokens: slice.tokens, truncated: slice.provenance.truncated } } : {}),
     };
-    return { ok: true, ...(await persist(review, input, deps)) };
+    const grounding = deps.grounding;
+    const grounded = grounding ? await Promise.all(review.questions.map((q) => groundOptions(q.question, grounding))) : [];
+    return { ok: true, ...(await persist(review, input, deps, grounded)) };
   } catch (err) {
     return { ok: false, error: mapError(err) };
   }

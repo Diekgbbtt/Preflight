@@ -36,6 +36,7 @@ let sends: JsonlRepository<SendRecord>;
 let debug: typeof NOOP_DEBUG_TRACE;
 let traces: Array<typeof NOOP_REVIEW_TRACE>;
 let consent: { version: number; decision: "accepted" | "declined"; decidedAt: string } | null;
+let paths: string[];
 /** A fake CLI that logs each stdin payload and asks one question with two options. */
 const loggingCli = (log: string) => `#!/usr/bin/env node
 let input = ""; process.stdin.on("data", d => input += d); process.stdin.on("end", () => {
@@ -59,6 +60,7 @@ beforeEach(async () => {
   platform.settings.claudePath = cli;
   events = []; messages = [];
   consent = null;
+  paths = [];
   const log = { enabled: true, participant: "", getEvents: async () => events, writeOnce: async (event: string, links: unknown, data: unknown, id: string) => { if (!events.some(e => e.id === id)) events.push({ event, ...links as object, ...data as object, id }); return true; }, write: async (event: string, links: unknown, data: unknown) => { events.push({ event, ...links as object, ...data as object }); } } as unknown as StudyLog;
   const uri = platform.Uri.file(dir) as vscode.Uri;
   sends = new JsonlRepository(path.join(dir, "sends.jsonl"));
@@ -68,7 +70,7 @@ beforeEach(async () => {
     traces.push(trace);
     return trace;
   }) };
-  panel = new PromptPanel(uri, { root: dir, context: () => ({}), notes: () => "" } as unknown as WorkspaceIndex, log, sends, debug, new AgentUsageRecovery({ storagePath: dir, log, homeDir: path.join(dir, "home") }), { reviews: new JsonlRepository(path.join(dir, "reviews.jsonl")), questions: new JsonlRepository(path.join(dir, "questions.jsonl")), consent: () => consent });
+  panel = new PromptPanel(uri, { root: dir, context: () => ({}), notes: () => "", paths: () => paths } as unknown as WorkspaceIndex, log, sends, debug, new AgentUsageRecovery({ storagePath: dir, log, homeDir: path.join(dir, "home") }), { reviews: new JsonlRepository(path.join(dir, "reviews.jsonl")), questions: new JsonlRepository(path.join(dir, "questions.jsonl")), consent: () => consent });
   panel.resolveWebviewView({ webview: { options: {}, cspSource: "", asWebviewUri: () => "", postMessage: (m: unknown) => messages.push(m), onDidReceiveMessage: (fn: typeof receive) => { receive = fn; } }, onDidChangeVisibility: () => {} } as unknown as vscode.WebviewView);
 });
 afterEach(async () => {
@@ -378,4 +380,22 @@ it("rewrites without answers on request and stores nothing", async () => {
   expect((await readFile(log, "utf8")).split("\n---\n")[1]).toContain("No questions have been answered.");
   expect(messages.find(m => m.type === "improved").improved).toBe("Add greet to [target]");
   expect((await readFile(path.join(dir, "questions.jsonl"), "utf8")).trim().split("\n")).toHaveLength(1);
+});
+it("grounds the options of a lookup question in workspace file names, never secret files (#16)", async () => {
+  await writeFile(platform.settings.claudePath as string, `#!/usr/bin/env node
+process.stdin.resume(); process.stdin.on("end", () => {
+  const result = { issues: [], questions: [
+    { question: "Where is the greet function?", why: "Locate the change", options: ["src/a.ts"] },
+    { question: "Where are the credentials stored?", why: "Locate the secret", options: ["config"] },
+  ], assumptions: [], contextGaps: [] };
+  console.log(JSON.stringify({ result: JSON.stringify(result), usage: { input_tokens: 12, output_tokens: 7 }, total_cost_usd: 0.002 }));
+});
+`);
+  paths = ["src/Greet.ts", "test/greet.test.ts", "credentials.json", "README.md"];
+  panel.setText("Change the greeting");
+  await receive({ type: "deepReview" });
+  const [greet, secret] = messages.filter(m => m.type === "deepView").at(-1).view.openQuestions;
+  expect(greet).toMatchObject({ options: ["src/Greet.ts", "test/greet.test.ts"], optionsFrom: "workspace" });
+  expect(secret).toMatchObject({ options: ["config"] });
+  expect(secret).not.toHaveProperty("optionsFrom");
 });

@@ -8,6 +8,7 @@ import {
   type Clock,
   type ContextSource,
   type Event,
+  type GroundingSource,
   type ModelCapabilities,
   type SendRecord,
 } from "@prompt-preflight/core";
@@ -15,7 +16,7 @@ import { createGitDiffSource, createPromptFilesSource } from "./contextSources";
 import { createCodeTools } from "./codeTools";
 import { createDiagnosticsSource, createSymbolsSource } from "./languageContext";
 import { resolvePromptFileRefs } from "./promptFiles";
-import { redact, type IncludeCode, type IncludePolicy } from "./privacy";
+import { isExcludedPath, normalizePolicyPath, redact, type IncludeCode, type IncludePolicy } from "./privacy";
 import { createSessionSliceSource } from "./sessionSlice";
 import { createVscodeCodeTools } from "./vscodeCodeTools";
 
@@ -60,11 +61,9 @@ function fileNamesSource(notes: string): ContextSource {
  * Under includeCode "off" the code sources still run and report "excluded",
  * so the review can tell the user why its questions stay at the intent level.
  */
-export async function deepSources(draft: string, deps: DeepContextDeps): Promise<ContextSource[]> {
-  const folders = [...deps.folders];
-  // shortcut: git diff, code tools and the session slice use the first folder only; resolve per folder for multi-root.
-  const folder = folders[0];
-  const roots = folders.map((f) => ({ uri: f.uri.toString(), fsPath: f.uri.fsPath }));
+/** The draft's referenced files and the privacy policy for them. */
+async function draftPolicy(draft: string, deps: Pick<DeepContextDeps, "folders" | "includeCode">) {
+  const roots = deps.folders.map((f) => ({ uri: f.uri.toString(), fsPath: f.uri.fsPath }));
   const exists = async (fsPath: string) => {
     try {
       await vscode.workspace.fs.stat(vscode.Uri.file(fsPath));
@@ -77,6 +76,14 @@ export async function deepSources(draft: string, deps: DeepContextDeps): Promise
   const resolved = refs.length ? (await resolvePromptFileRefs(refs, roots, exists, realpath)).files : [];
   const promptFiles = resolved.map((f) => f.path);
   const policy: IncludePolicy = { includeCode: deps.includeCode, promptFiles };
+  return { resolved, promptFiles, policy };
+}
+
+export async function deepSources(draft: string, deps: DeepContextDeps): Promise<ContextSource[]> {
+  const folders = [...deps.folders];
+  // shortcut: git diff, code tools and the session slice use the first folder only; resolve per folder for multi-root.
+  const folder = folders[0];
+  const { resolved, promptFiles, policy } = await draftPolicy(draft, deps);
 
   const sources: ContextSource[] = [fileNamesSource(deps.notes), createPromptFilesSource({ folders, policy, draft })];
   if (!folder) return sources;
@@ -103,4 +110,38 @@ export async function deepSources(draft: string, deps: DeepContextDeps): Promise
     }),
   );
   return sources;
+}
+
+/** At most this many terms per question go to the symbol search, so a lookup stays quick. */
+const MAX_LOOKUP_TERMS = 5;
+
+/**
+ * Grounded options (#16): workspace file names (never secret files), and the files that define a term.
+ * Definitions come from the code tools, so the privacy policy decides which files count:
+ * all files in "workspace" mode, the referenced files in "prompt-files" mode, none when code sharing is off.
+ */
+export function deepGrounding(draft: string, deps: Pick<DeepContextDeps, "folders" | "includeCode" | "rgPath"> & { paths: string[] }): GroundingSource {
+  return {
+    async lookup(terms) {
+      const files = deps.paths.filter((p) => !isExcludedPath(normalizePolicyPath(p)));
+      const definitions = new Map<string, string[]>();
+      const folder = deps.folders[0];
+      if (!folder || deps.includeCode === "off") return { files, definitions };
+      const { policy } = await draftPolicy(draft, deps);
+      const cwd = folder.uri.fsPath;
+      const adapter = createVscodeCodeTools({ cwd, rgPath: deps.rgPath });
+      const tools = createCodeTools({ protocol: adapter, textSearch: adapter, policy, cwd });
+      for (const term of terms.filter((t) => /^[A-Za-z_]\w*$/.test(t)).slice(0, MAX_LOOKUP_TERMS)) {
+        const res = await tools.workspaceSymbols({ query: term });
+        // A text-search fallback returns every mention; keep only lines that define the term.
+        const define = new RegExp(`\\b(function|const|class|interface|type|let)\\s+${term}\\b`);
+        const paths = res.fallback === "text-search"
+          ? res.items.filter((m) => define.test(m.preview ?? "")).map((m) => m.path)
+          : res.items.filter((s) => s.name === term).map((s) => s.path);
+        const unique = [...new Set(paths.filter((p): p is string => !!p))];
+        if (unique.length) definitions.set(term, unique);
+      }
+      return { files, definitions };
+    },
+  };
 }

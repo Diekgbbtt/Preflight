@@ -201,7 +201,8 @@
     const name = esc(`q-${q.id}`);
     const radio = (/** @type {string} */ value, /** @type {string} */ label) =>
       `<label class="opt"><input type="radio" name="${name}" value="${value}"${a.choice === value ? " checked" : ""}${off}> ${label}</label>`;
-    return `<div class="qcard" data-id="${esc(q.id)}"><p>${md(q.question)}${q.why ? `<br><span class="muted">${esc(q.why)}</span>` : ""}</p>`
+    return `<div class="qcard" data-id="${esc(q.id)}"><p>${md(q.question)}${q.why ? `<br><span class="muted">${esc(q.why)}</span>` : ""}`
+      + (q.optionsFrom === "workspace" ? `<br><span class="muted">Options found in your workspace</span>` : "") + "</p>"
       + q.options.map((/** @type {string} */ o, /** @type {number} */ n) => radio(String(n), md(o))).join("")
       + radio("own", "Own answer:")
       + `<input type="text" class="own" maxlength="2000" aria-label="Own answer" value="${esc(a.text || "")}"${off}>`

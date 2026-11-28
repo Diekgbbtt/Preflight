@@ -46,13 +46,14 @@ try {
  assert(el('level').textContent.includes('Local checks'), 'error has no fabricated score');
  message({type:'review',mode:'quick',text:'Fix src/a.ts',review:{issues:[],questions:[],usage:{inputTokens:0,outputTokens:0,costUsd:0}}});
  assert(el('quick').hidden, 'late review ignored');
- const view = {state:'ready',madeAt:new Date().toISOString(),issues:[],openQuestions:[{id:'q1',question:'Which target?',why:'Locate the change',options:['src/a.ts','src/b.ts']}],assumptions:['The bug is in a.ts'],contextGaps:['No error message given'],qaHistory:[],manifest:{rows:[{label:'your draft',tokens:4,status:'included',facts:[]},{label:'.env',tokens:0,status:'left out',reason:'privacy settings',facts:[]}],totalTokens:4,budget:8000},actionable:true,canImprove:true};
+ const view = {state:'ready',madeAt:new Date().toISOString(),issues:[],openQuestions:[{id:'q1',question:'Which target?',why:'Locate the change',options:['src/a.ts','src/b.ts'],optionsFrom:'workspace'}],assumptions:['The bug is in a.ts'],contextGaps:['No error message given'],qaHistory:[],manifest:{rows:[{label:'your draft',tokens:4,status:'included',facts:[]},{label:'.env',tokens:0,status:'left out',reason:'privacy settings',facts:[]}],totalTokens:4,budget:8000},actionable:true,canImprove:true};
  message({type:'deepView',text:'Fix src/b.ts',draftId:'d1',view,usage:{inputTokens:1,outputTokens:1,costUsd:0}});
  assert(!!document.getElementById('improve'), 'deep questions enable separate rewrite');
  const card = () => el('deepOut').querySelector('.qcard');
  const lastAnswers = () => JSON.stringify(window.sent.filter(x => x.type === 'answers').at(-1));
  assert(card() && card().querySelectorAll('input[type="radio"]').length === 3 && card().textContent.includes('src/b.ts') && card().querySelector('.own').maxLength === 2000 && card().querySelector('.skip'), 'question card shows its options, an own answer (at most 2000 characters) and Skip');
  assert(el('improve').textContent === 'Rewrite without answers', 'open questions offer a rewrite without answers');
+ assert(card().textContent.includes('Options found in your workspace'), 'grounded options say where they come from');
  el('submitAnswers').click();
  assert(!window.sent.some(x => x.type === 'answers') && el('deepOut').textContent.includes('Answer or skip at least one question'), 'empty submit sends nothing and says why');
  card().querySelector('input[value="1"]').click();

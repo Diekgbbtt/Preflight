@@ -38,7 +38,7 @@ import {
   type ReviewMode,
 } from "@prompt-preflight/core";
 import type { JsonlRepository } from "./repository";
-import { deepSources } from "./deepContext";
+import { deepGrounding, deepSources } from "./deepContext";
 import { createInstructionLoader, readInstructionConfig } from "./instructionFiles";
 import { consentedIncludeCode, redact, type ConsentRecord, type IncludeCode } from "./privacy";
 import type { AgentUsageRecovery } from "./agentUsageRecovery";
@@ -417,6 +417,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
         redact,
         instructions: createInstructionLoader(),
         instructionConfig: readInstructionConfig(includeCode !== "off"),
+        grounding: deepGrounding(text, { folders, includeCode, paths: this.workspace.paths() }),
       }, ctrl.signal);
       if (!result.ok) throw result.error;
       if (ctrl.signal.aborted || text !== this.text || draft !== this.draft) return null;
