@@ -48,21 +48,11 @@ import { readModelConfig } from "./modelSettings";
 import { sendPrompt } from "./send";
 import type { StudyLog } from "./studyLog";
 import type { WorkspaceIndex } from "./workspace";
+import { parseWebviewMessage, type HostMessage } from "./protocol";
+import { INITIAL_STATE, transition, type PanelEvent, type PanelState } from "./panelState";
+import type { PromptService } from "./promptService";
 
-type FromWebview =
-  | { type: "ready" }
-  | { type: "input"; text: string }
-  | { type: "deepReview" }
-  | { type: "enhance" }
-  | { type: "useImproved" }
-  | { type: "improve" }
-  | { type: "send" }
-  | { type: "copy" }
-  | { type: "feedbackAction"; action: FeedbackAction }
-  | { type: "answers" };
-
-/** The deep review as the webview shows it: the C5 view of the review made for `text`. */
-type DeepViewMessage = { type: "deepView"; text: string; draftId: string; view: DeepView; usage?: ModelUsage };
+type DeepViewMessage = Extract<HostMessage, { type: "deepView" }>;
 
 /** Where deep reviews and their questions are stored, and the user's code-sharing consent. */
 export interface DeepStore {
@@ -107,6 +97,8 @@ export class PromptPanel implements vscode.WebviewViewProvider {
   private draft = newDraft();
   private pauseTimer?: NodeJS.Timeout;
   private running: Partial<Record<ReviewMode, AbortController>> = {};
+  private state: PanelState = INITIAL_STATE;
+  private restoreAttempted = false;
 
   constructor(
     private readonly extensionUri: vscode.Uri,
@@ -116,6 +108,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     private readonly debug: DebugTrace,
     private readonly usageRecovery: AgentUsageRecovery,
     private readonly store: DeepStore,
+    private readonly prompts: PromptService,
   ) {}
 
   resolveWebviewView(view: vscode.WebviewView): void {
@@ -138,8 +131,52 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     this.onInput(text);
   }
 
-  private post(msg: unknown): void {
+  private post(msg: HostMessage): void {
     void this.view?.webview.postMessage(msg);
+  }
+
+  private dispatch(event: PanelEvent): void {
+    const previous = this.state;
+    this.state = transition(previous, event);
+    if (this.state === previous) return;
+    this.debug.event("ui.state", {
+      "prompt_preflight.event": event.type,
+      "prompt_preflight.score_state": this.state.score,
+      "prompt_preflight.quick_state": this.state.quick,
+      "prompt_preflight.deep_state": this.state.deep,
+      "prompt_preflight.rewrite_state": this.state.rewrite,
+    }, "debug");
+  }
+
+  /** The score message always follows the state machine. */
+  private postScore(text = this.text): void {
+    this.post({ type: "score", text, state: this.state.score, score: this.state.score === "scored" ? this.score : null });
+  }
+
+  /** After a reload the host starts empty; bring back the last draft for this folder. */
+  private async restoreDraft(): Promise<void> {
+    if (this.restoreAttempted) return;
+    this.restoreAttempted = true;
+    const revision = this.revision;
+    const restored = await this.prompts.load();
+    // Typing or an editor selection during the read wins over the stored draft.
+    if (!restored || this.revision !== revision || this.text) return;
+    const draft = this.draft;
+    draft.id = restored.draftId;
+    this.setText(restored.text);
+    await this.restoreDeepReview(restored.text, draft);
+  }
+
+  /** After a VS Code restart: the stored deep review and its Q&A for the restored draft (#15). */
+  private async restoreDeepReview(text: string, draft: Draft): Promise<void> {
+    try {
+      const session = await loadDeepSession(draft.id, this.store);
+      if (!session.latest || draft !== this.draft || text !== this.text || this.running.deep || this.deepView) return;
+      // A review of an older text is still shown, dimmed as stale; only a current one can be answered or rewritten.
+      if (session.latest.promptHash === hashPrompt(text)) this.deep = { text, review: session.latest };
+      this.showDeepView({ type: "deepView", text, draftId: draft.id,
+        view: deepReviewView({ review: session.latest, questions: session.questions, draft: text }) });
+    } catch { console.error("Preflight could not restore the stored deep review"); }
   }
 
   private cfg() {
@@ -155,12 +192,12 @@ export class PromptPanel implements vscode.WebviewViewProvider {
   }
 
   private async onMessage(value: unknown): Promise<void> {
-    if (!value || typeof value !== "object" || Array.isArray(value)) return;
-    const candidate = value as Record<string, unknown>;
-    if (typeof candidate.type !== "string" || !["ready", "input", "enhance", "deepReview", "useImproved", "improve", "send", "copy", "feedbackAction", "answers"].includes(candidate.type)) return;
-    if (candidate.type === "input" && typeof candidate.text !== "string") return;
-    if (candidate.type === "feedbackAction" && !Object.hasOwn(ACTION_LABELS, String(candidate.action))) return;
-    const m = candidate as FromWebview;
+    const parsed = parseWebviewMessage(value);
+    if (!parsed.ok) {
+      this.debug.event("ui.invalid_message", { "prompt_preflight.reason": parsed.reason }, "warn");
+      return;
+    }
+    const m = parsed.message;
     if (m.type !== "input" && m.type !== "ready") {
       this.debug.event("ui.action", { "prompt_preflight.action": m.type }, "info");
     }
@@ -170,13 +207,14 @@ export class PromptPanel implements vscode.WebviewViewProvider {
         if (this.text) this.post({ type: "setText", text: this.text });
         this.onInput(this.text);
         if (this.deepView) this.post(this.deepView);
+        await this.restoreDraft();
         break;
       case "feedbackAction":
         runFeedbackAction(m.action, () => void this.enhance());
         break;
       case "answers":
-        // Validated by parseAnswersMessage inside submitAnswers.
-        await this.submitAnswers(value);
+        // Shape checked by the protocol; content by parseAnswersMessage inside submitAnswers.
+        await this.submitAnswers(m);
         break;
       case "input":
         this.onInput(m.text);
@@ -212,8 +250,10 @@ export class PromptPanel implements vscode.WebviewViewProvider {
 
   // Local rules run on every input. Models run only for an explicit enhancement.
   private onInput(text: string): void {
-    if (this.text !== text) this.revision++;
+    const changed = this.text !== text;
+    if (changed) this.revision++;
     this.text = text;
+    this.prompts.change(this.draft.id, text);
     this.improved = undefined;
     if (this.running.deep && !this.running.deep.signal.aborted) {
       this.running.deep.abort();
@@ -228,8 +268,8 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       "prompt_preflight.questions": this.analysis.questions.length,
       "prompt_preflight.prompt_hash": hashPrompt(text),
     }, "debug");
-    if (!isFreshScore(this.score, text)) this.post({ type: "score", text, state: this.score ? "stale" : "idle", score: null });
-    else this.post({ type: "score", text, state: "scored", score: this.score });
+    this.dispatch({ type: "input", changed, fresh: isFreshScore(this.score, text), hasScore: !!this.score });
+    this.postScore(text);
     // Keep highlights instant; visible advice waits for a pause.
     this.post({ type: "analysis", text, analysis: this.analysis, feedback: null });
 
@@ -320,8 +360,9 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     signal?.addEventListener("abort", abort, { once: true });
     this.running[mode] = ctrl;
     const started = Date.now();
+    this.dispatch({ type: "reviewStarted", mode });
     this.post({ type: "reviewing", mode, text });
-    if (mode === "quick") this.post({ type: "score", text, state: "scoring", score: null });
+    if (mode === "quick") this.postScore(text);
     let trace: ReviewTrace | undefined;
     try {
       const config = readModelConfig();
@@ -350,7 +391,8 @@ export class PromptPanel implements vscode.WebviewViewProvider {
         this.quickText = text;
         this.score = this.quick.score;
         if (draft.firstScore === undefined && this.score) draft.firstScore = this.score.score;
-        this.post({ type: "score", text, state: this.score ? "scored" : "error", score: this.score });
+        this.dispatch({ type: "reviewDone", mode, scored: !!this.score });
+        this.postScore(text);
         this.postFeedback();
         const feedback = presentFeedback(this.analysis!, this.quick);
         this.post({ type: "review", mode, text, review: { issues: feedback.issues, questions: [], usage } });
@@ -372,8 +414,9 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       if (this.running[mode] === ctrl) {
         delete this.running[mode];
         if (ctrl.signal.aborted) {
+          this.dispatch({ type: "reviewCancelled", mode });
           this.post({ type: "reviewCancelled", mode });
-          if (mode === "quick" && text === this.text) this.post({ type: "score", text, state: "idle", score: null });
+          if (mode === "quick" && text === this.text) this.postScore(text);
         }
       }
     }
@@ -394,6 +437,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     this.running.deep = ctrl;
     this.deep = undefined;
     this.deepView = undefined;
+    this.dispatch({ type: "reviewStarted", mode: "deep" });
     this.post({ type: "reviewing", mode: "deep", text });
     let trace: ReviewTrace | undefined;
     try {
@@ -422,6 +466,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       if (ctrl.signal.aborted || text !== this.text || draft !== this.draft) return null;
       const review = result.review;
       trace.parsed(review);
+      this.dispatch({ type: "reviewDone", mode: "deep" });
       this.deep = { text, review };
       draft.deepReviews++;
       draft.inputTokens += review.usage.inputTokens;
@@ -440,6 +485,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       trace?.end("error");
       if (ctrl.signal.aborted || text !== this.text || draft !== this.draft) return null;
       if (isRetryable(error) && attempt === 0 && !signal) return this.performDeepReview(1);
+      this.dispatch({ type: "reviewFailed", mode: "deep" });
       this.showDeepView({ type: "deepView", text, draftId: draft.id, view: deepReviewView({ review: null, questions: [], draft: text, error }) });
       showFeedbackError(error, () => void this.enhance());
       return null;
@@ -448,7 +494,10 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       signal?.removeEventListener("abort", abort);
       if (this.running.deep === ctrl) {
         delete this.running.deep;
-        if (ctrl.signal.aborted) this.post({ type: "reviewCancelled", mode: "deep" });
+        if (ctrl.signal.aborted) {
+          this.dispatch({ type: "reviewCancelled", mode: "deep" });
+          this.post({ type: "reviewCancelled", mode: "deep" });
+        }
       }
     }
   }
@@ -465,6 +514,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     const draft = this.draft;
     const ctrl = new AbortController();
     this.running.deep = ctrl;
+    this.dispatch({ type: "rewriteStarted" });
     this.post({ type: "rewriting", text: deep.text });
     let trace: ReviewTrace | undefined;
     try {
@@ -479,6 +529,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       if (!improved) throw new SyntaxError("Invalid rewrite JSON");
       trace.parsed(improved);
       this.improved = improved.text;
+      this.dispatch({ type: "rewriteDone" });
       draft.inputTokens += improved.usage.inputTokens; draft.outputTokens += improved.usage.outputTokens; draft.costUsd += improved.usage.costUsd;
       this.post({ type: "improved", text: deep.text, improved: improved.text });
       await this.record("review", { ...this.links(draft), reviewId: randomUUID() }, { ...profile, mode: "improve", latencyMs: improved.latency, tokens: improved.usage, cost: improved.usage.costUsd, promptVersion: improved.promptVersion, promptHash: hashPrompt(deep.text) });
@@ -487,6 +538,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       trace?.error(e, { code: error.code, action: error.action, retryable: error.retryable });
       trace?.end("error");
       if (!ctrl.signal.aborted) {
+        this.dispatch({ type: "rewriteFailed" });
         this.post({ type: "rewriteError", text: deep.text, error: feedbackMessage(error).message });
       }
     }
@@ -502,7 +554,8 @@ export class PromptPanel implements vscode.WebviewViewProvider {
    * action. No improved prompt and no review stats on failure.
    */
   private reportError(mode: ReviewMode, text: string, error: FeedbackError): void {
-    if (mode === "quick") this.post({ type: "score", text, state: "error", score: null });
+    this.dispatch({ type: "reviewFailed", mode });
+    if (mode === "quick") this.postScore(text);
     this.post({
       type: "review",
       mode,
@@ -561,8 +614,11 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       this.running.quick?.abort(); this.running.deep?.abort();
       this.draft = newDraft();
       this.score = null; this.quick = undefined; this.quickText = ""; this.improved = undefined; this.deep = undefined; this.deepView = undefined;
+      this.dispatch({ type: "sent" });
       if (this.revision === revision) this.setText("");
       else if (this.text.trim()) this.draft.startedAt = Date.now();
+      // The sent draft must not come back after a reload; text typed meanwhile is the next draft.
+      void this.prompts.saveNow(this.draft.id, this.text);
       this.post({ type: "sent", target });
       if (this.text.trim()) this.postFeedback();
       try { await this.sends.append({ id: draft.sendId, ts: new Date(sentAt).toISOString(), draftId: draft.id,

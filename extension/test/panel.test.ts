@@ -7,6 +7,8 @@ import { JsonlRepository } from "../src/repository";
 import { NOOP_DEBUG_TRACE, NOOP_REVIEW_TRACE } from "../src/debug/types";
 import { AgentUsageRecovery } from "../src/agentUsageRecovery";
 import { PromptPanel } from "../src/panel";
+import { PromptService } from "../src/promptService";
+import { PROTOCOL_VERSION } from "../src/protocol";
 import type { WorkspaceIndex } from "../src/workspace";
 import { StudyLog } from "../src/studyLog";
 import type * as vscode from "vscode";
@@ -45,6 +47,18 @@ let input = ""; process.stdin.on("data", d => input += d); process.stdin.on("end
   console.log(JSON.stringify({ result: JSON.stringify(result), usage: { input_tokens: 12, output_tokens: 7 }, total_cost_usd: 0.002 }));
 });
 `;
+let drafts: JsonlRepository<{ text: string; folderUri: string }>;
+let usageRecovery: AgentUsageRecovery;
+let log: StudyLog;
+const view = () => ({ webview: { options: {}, cspSource: "", asWebviewUri: () => "", postMessage: (m: unknown) => messages.push(m), onDidReceiveMessage: (fn: typeof receive) => { receive = fn; } }, onDidChangeVisibility: () => {} } as unknown as vscode.WebviewView);
+/** A new host over the same storage, as after a window reload. */
+function reloadPanel(): PromptPanel {
+  const next = new PromptPanel(platform.Uri.file(dir) as vscode.Uri, { root: dir, context: () => ({}), notes: () => "" } as unknown as WorkspaceIndex, log, sends, debug, usageRecovery,
+    { reviews: new JsonlRepository(path.join(dir, "reviews.jsonl")), questions: new JsonlRepository(path.join(dir, "questions.jsonl")), consent: () => consent },
+    new PromptService(drafts, { folderUri: `file://${dir}`, debounceMs: 300 }));
+  next.resolveWebviewView(view());
+  return next;
+}
 type TestPanel = { runReview(mode: "quick" | "deep"): Promise<unknown>; captureAgentUsage(links: { draftId: string; sendId: string; sessionId: string }): Promise<void> };
 beforeEach(async () => {
   dir = await mkdtemp(path.join(tmpdir(), "preflight-panel-"));
@@ -59,8 +73,7 @@ beforeEach(async () => {
   platform.settings.claudePath = cli;
   events = []; messages = [];
   consent = null;
-  const log = { enabled: true, participant: "", getEvents: async () => events, writeOnce: async (event: string, links: unknown, data: unknown, id: string) => { if (!events.some(e => e.id === id)) events.push({ event, ...links as object, ...data as object, id }); return true; }, write: async (event: string, links: unknown, data: unknown) => { events.push({ event, ...links as object, ...data as object }); } } as unknown as StudyLog;
-  const uri = platform.Uri.file(dir) as vscode.Uri;
+  log = { enabled: true, participant: "", getEvents: async () => events, writeOnce: async (event: string, links: unknown, data: unknown, id: string) => { if (!events.some(e => e.id === id)) events.push({ event, ...links as object, ...data as object, id }); return true; }, write: async (event: string, links: unknown, data: unknown) => { events.push({ event, ...links as object, ...data as object }); } } as unknown as StudyLog;
   sends = new JsonlRepository(path.join(dir, "sends.jsonl"));
   traces = [];
   debug = { ...NOOP_DEBUG_TRACE, event: vi.fn(), startReview: vi.fn(() => {
@@ -68,11 +81,13 @@ beforeEach(async () => {
     traces.push(trace);
     return trace;
   }) };
-  panel = new PromptPanel(uri, { root: dir, context: () => ({}), notes: () => "" } as unknown as WorkspaceIndex, log, sends, debug, new AgentUsageRecovery({ storagePath: dir, log, homeDir: path.join(dir, "home") }), { reviews: new JsonlRepository(path.join(dir, "reviews.jsonl")), questions: new JsonlRepository(path.join(dir, "questions.jsonl")), consent: () => consent });
-  panel.resolveWebviewView({ webview: { options: {}, cspSource: "", asWebviewUri: () => "", postMessage: (m: unknown) => messages.push(m), onDidReceiveMessage: (fn: typeof receive) => { receive = fn; } }, onDidChangeVisibility: () => {} } as unknown as vscode.WebviewView);
+  drafts = new JsonlRepository(path.join(dir, "drafts.jsonl"));
+  usageRecovery = new AgentUsageRecovery({ storagePath: dir, log, homeDir: path.join(dir, "home") });
+  panel = reloadPanel();
 });
 afterEach(async () => {
   panel.setText("");
+  await (panel as unknown as { prompts: PromptService }).prompts.dispose();
   await rm(dir, { recursive: true, force: true });
 });
 it("sends exactly the typed draft without a default modal or rule score", async () => {
@@ -337,11 +352,11 @@ it("posts the deep view again when the webview reloads, until the draft is sent"
   panel.setText("Add greet to an appropriate module");
   await receive({ type: "deepReview" });
   messages = [];
-  await receive({ type: "ready" });
+  await receive({ type: "ready", version: PROTOCOL_VERSION });
   expect(messages.filter(m => m.type === "deepView")).toHaveLength(1);
   await receive({ type: "send" });
   messages = [];
-  await receive({ type: "ready" });
+  await receive({ type: "ready", version: PROTOCOL_VERSION });
   expect(messages.some(m => m.type === "deepView")).toBe(false);
 });
 
@@ -378,4 +393,66 @@ it("rewrites without answers on request and stores nothing", async () => {
   expect((await readFile(log, "utf8")).split("\n---\n")[1]).toContain("No questions have been answered.");
   expect(messages.find(m => m.type === "improved").improved).toBe("Add greet to [target]");
   expect((await readFile(path.join(dir, "questions.jsonl"), "utf8")).trim().split("\n")).toHaveLength(1);
+});
+it("logs and ignores invalid messages, including a stale protocol version", async () => {
+  await receive({ type: "ready", version: PROTOCOL_VERSION + 1 });
+  await receive({ type: "input", text: 3 });
+  expect(messages).toHaveLength(0);
+  expect(debug.event).toHaveBeenCalledWith("ui.invalid_message", { "prompt_preflight.reason": "version-mismatch" }, "warn");
+  expect(debug.event).toHaveBeenCalledWith("ui.invalid_message", { "prompt_preflight.reason": "input.text-not-string" }, "warn");
+});
+it("marks the score stale on input and clears it on send", async () => {
+  panel.setText("Add a test in src/login.ts that expects a 200 status");
+  await (panel as unknown as TestPanel).runReview("quick");
+  expect(messages.filter(m => m.type === "score").at(-1)).toMatchObject({ state: "scored", score: { score: 100 } });
+  panel.setText("Add a test in src/login.ts that expects a 404 status");
+  expect(messages.filter(m => m.type === "score").at(-1)).toMatchObject({ state: "stale", score: null });
+  await receive({ type: "send" });
+  expect(messages.filter(m => m.type === "score").at(-1)).toMatchObject({ text: "", state: "idle", score: null });
+  expect((panel as unknown as { state: object }).state).toEqual({ score: "idle", quick: "idle", deep: "idle", rewrite: "idle" });
+});
+it("restores the draft after a reload through PromptService, and not after it was sent", async () => {
+  vi.useFakeTimers();
+  try {
+    panel.setText("Rename greet to welcome in src/greet.ts");
+    await vi.advanceTimersByTimeAsync(300);
+    const draftId = (panel as unknown as { draft: { id: string } }).draft.id;
+    messages = [];
+    const reloaded = reloadPanel();
+    await receive({ type: "ready", version: PROTOCOL_VERSION });
+    expect(messages.filter(m => m.type === "setText").at(-1).text).toBe("Rename greet to welcome in src/greet.ts");
+    expect((reloaded as unknown as { draft: { id: string } }).draft.id).toBe(draftId);
+    await receive({ type: "send" });
+    await vi.advanceTimersByTimeAsync(300);
+    messages = [];
+    reloadPanel();
+    await receive({ type: "ready", version: PROTOCOL_VERSION });
+    expect(messages.some(m => m.type === "setText")).toBe(false);
+  } finally { vi.useRealTimers(); }
+});
+it("does not overwrite text typed while the stored draft is loading", async () => {
+  vi.useFakeTimers();
+  try {
+    panel.setText("Stored draft");
+    await vi.advanceTimersByTimeAsync(300);
+    const reloaded = reloadPanel();
+    const ready = receive({ type: "ready", version: PROTOCOL_VERSION });
+    reloaded.setText("Typed during load");
+    await ready;
+    expect(messages.filter(m => m.type === "setText").at(-1).text).toBe("Typed during load");
+  } finally { vi.useRealTimers(); }
+});
+it("restores the deep review and its Q&A with the draft after a restart, and Submit still works", async () => {
+  const log = path.join(dir, "stdin.log");
+  await writeFile(platform.settings.claudePath as string, loggingCli(log));
+  panel.setText("Improve the greeting");
+  await receive({ type: "enhance" });
+  await (panel as unknown as { prompts: PromptService }).prompts.flush();
+  messages = [];
+  reloadPanel();
+  await receive({ type: "ready", version: PROTOCOL_VERSION });
+  const shown = messages.filter(m => m.type === "deepView").at(-1);
+  expect(shown).toMatchObject({ text: "Improve the greeting", view: { state: "ready" } });
+  await receive({ type: "answers", draftId: shown.draftId, answers: [{ id: shown.view.openQuestions[0].id, text: "src/a.ts" }] });
+  expect(messages.find(m => m.type === "improved").improved).toBe("Add greet to [target]");
 });
