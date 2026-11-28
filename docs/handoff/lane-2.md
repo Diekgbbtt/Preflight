@@ -18,16 +18,19 @@ All lane 2 PRs are drafts. None is merged yet.
 | #16 grounded options (reading B) | #63 | `lane-2/16-grounded-options` | `a6b00f9` | Evaluated; decision for reading B | Review; code PR follows |
 | #15 questions (core) | #64 | `lane-2/15-questions-core` | `2b4e09c` | Core done; part of #15 | #60; panel wiring not started |
 | #47 deep review view (core) | #65 | `lane-2/47-deep-view` | `1e9159d` | Core done; part of #47 | #64; webview not started |
+| #46 `FeedbackService.deep()` | #70 | `lane-2/deep-service` | `097bce6` | Done; part of #46 | #66; review by lane 3 |
 
-**Stack:** #58 ← #59 ← #60 ← #64 ← #65 (product code). #62 and #63 hang off #60 (evaluations only). #57 stands alone. Main (with #55 and the #56 fix) is merged into #58 and up the stack.
+**Stack:** #58 ← #59 ← #60 ← #64 ← #65 (product code) ← #66 (this ledger) ← #70. #62 and #63 hang off #60 (evaluations only). #57 stands alone. Main (with #55 and the #56 fix) is merged into #58 and up the stack.
 
-Each PR runs `npm run typecheck && npm test && npm run build`. At #65: 723 tests.
+Each PR runs `npm run typecheck && npm test && npm run build`. At #65: 723 tests. At #70: 725.
 
 ## Contracts
 
 ### C1 `deepFeedback` (#46): v1
 
 File: `core/src/deepFeedback.ts`. No VS Code imports.
+
+Entry point for the panel: `FeedbackService.deep(input, deps without clock, signal?)` in `core/src/quick.ts` (#70). It adds the service's clock and returns the same `DeepFeedbackResult`.
 
 ```ts
 deepFeedback(input: DeepFeedbackInput, deps: DeepFeedbackDeps, signal?): Promise<DeepFeedbackResult>
@@ -199,12 +202,10 @@ Evaluation data is under `docs/measurements/code-access-2026-11-24*`, `grounded-
 ## Open
 
 - **Panel wiring** for C1, C4, C5 and C6: question cards, Submit/Skip, the manifest drawer, stale and error states, draft id and `setState` restore. #55 is merged, so this can start.
-- **`FeedbackService.deep()`**, a thin wrapper over C1 next to `quick()` in `core/src/quick.ts` (#55).
 - **Panel restore through `PromptService`** (#43, lane 4, unassigned).
 - **#16 transport:** the JSON `questions` field or a real tool call (`ask_user`), asked on the ticket.
 - **Grounded options code** (#16): `groundOptions`, `Question.optionsFrom` (C4), a live check.
 - **Project navigation map** (#69): evaluation first.
-- **#59's PR text** has no closing keyword for #13.
 
 ## Change log
 
@@ -220,3 +221,4 @@ Evaluation data is under `docs/measurements/code-access-2026-11-24*`, `grounded-
 | 2026-11-26 | C5 deep review view | none | v1 | Initial (#65) |
 | 2026-11-26 | C6 deep review context | none | v1 | Recorded as a contract (code from #58) |
 | 2026-11-28 | C2 `buildDeepPrompt` | deep-v2 | deep-v2 | `user` is no longer neutralized, because the CLI adapter does it on stdin (#56 on main). `restoreMentions` removes one or more zero-width spaces. The CLI still receives one zero-width space, so the version stays (#58, `d36dd91`) |
+| 2026-11-28 | C1 `deepFeedback` | v1 | v1 | Additive: `FeedbackService.deep()` in `core/src/quick.ts`, the panel's entry point; it adds the service's clock (#70) |
