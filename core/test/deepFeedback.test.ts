@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   deepFeedback,
+  FeedbackService,
   answerEvent,
   deepReviewView,
   hashPrompt,
@@ -326,5 +327,25 @@ describe("manifestGaps", () => {
       "Cut to fit the context budget: the code outline",
       "2 referenced files were left out by the privacy settings",
     ]);
+  });
+});
+
+describe("FeedbackService.deep", () => {
+  it("runs deepFeedback with the service's clock and returns its result", async () => {
+    const { deps, reviews } = setup({ replies: [VAGUE] });
+    const { clock: _unused, ...rest } = deps;
+    const res = await new FeedbackService({ now: () => Date.UTC(2026, 10, 28) }).deep(input, rest);
+    if (!res.ok) throw new Error(res.error.code);
+    expect(res.review.questions.map((q) => q.question)).toEqual(["Which login page?", "What does broken mean?"]);
+    expect(reviews.events[0].ts).toBe("2026-11-28T00:00:00.000Z");
+  });
+
+  it("passes cancellation through", async () => {
+    const { deps } = setup();
+    const ctrl = new AbortController();
+    ctrl.abort();
+    const res = await new FeedbackService({ now: Date.now }).deep(input, deps, ctrl.signal);
+    expect(res.ok).toBe(false);
+    if (!res.ok) expect(res.error.code).toBe("cancelled");
   });
 });
