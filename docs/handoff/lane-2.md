@@ -11,11 +11,11 @@ All lane 2 PRs are drafts. None is merged yet.
 | Ticket | PR | Branch | Tip | State | Waiting on |
 |---|---|---|---|---|---|
 | #18 codebase access (decision) | #57 | `lane-2/18-code-access` | `3c6fc06` | Done; closes #18 | Review |
-| #18 re-run with `deep-v2` | #62 | `lane-2/18-recheck` | `c38c3b3` | Done | Review; merges #57's branch |
+| #18 re-run with `deep-v2` | #62 | `lane-2/18-recheck` | `212593b` | Done | Review; merges #57's branch |
 | #46 deep contract (core) | #58 | `lane-2/46-deep-contract` | `d36dd91` | Core done; part of #46 | Review; panel restore needs #43 |
 | #13 deep prompt | #59 | `lane-2/13-deep-prompt` | `8f6e2d6` | Done | #58 |
 | #48 instruction files | #60 | `lane-2/48-instruction-files` | `2918140` | Done; closes #48 | #59 |
-| #16 step 1 (grounded options) | #63 | `lane-2/16-grounded-options` | `b379039` | Evaluated | Clarification by the ticket author; #15 |
+| #16 grounded options (reading B) | #63 | `lane-2/16-grounded-options` | `a6b00f9` | Evaluated; decision for reading B | Review; code PR follows |
 | #15 questions (core) | #64 | `lane-2/15-questions-core` | `2b4e09c` | Core done; part of #15 | #60; panel wiring not started |
 | #47 deep review view (core) | #65 | `lane-2/47-deep-view` | `1e9159d` | Core done; part of #47 | #64; webview not started |
 
@@ -185,7 +185,7 @@ deepSources(draft, { folders, includeCode /* consented */, notes, sends, sendId?
 | Ticket | Decision | Document |
 |---|---|---|
 | #18 | Preflight selects the code (T0 and T1); no model tools; T2 off until a larger evaluation and #61 | `docs/decisions/deep-feedback-code-access.md` (#57, revised in #62) |
-| #16 | No agent loop for now; grounded options only for remaining lookup questions; reading A not yet confirmed | `docs/decisions/grounded-question-options.md` (#63) |
+| #16 | Reading B: one agent, no tools; questions in the JSON `questions` field, validated by `parseDeepReview`; grounded options replace the model's options for lookup questions; whether a real tool call is needed is asked on #16 | `docs/decisions/grounded-question-options.md` (#63) |
 
 Evaluation data is under `docs/measurements/code-access-2026-11-24*`, `grounded-options-2026-11-24` and `live-check-{46,13,48}-2026-11-24`. Scripts are in `scripts/`.
 
@@ -201,7 +201,9 @@ Evaluation data is under `docs/measurements/code-access-2026-11-24*`, `grounded-
 - **Panel wiring** for C1, C4, C5 and C6: question cards, Submit/Skip, the manifest drawer, stale and error states, draft id and `setState` restore. #55 is merged, so this can start.
 - **`FeedbackService.deep()`**, a thin wrapper over C1 next to `quick()` in `core/src/quick.ts` (#55).
 - **Panel restore through `PromptService`** (#43, lane 4, unassigned).
-- **The meaning of #16**, asked on the ticket.
+- **#16 transport:** the JSON `questions` field or a real tool call (`ask_user`), asked on the ticket.
+- **Grounded options code** (#16): `groundOptions`, `Question.optionsFrom` (C4), a live check.
+- **Project navigation map** (#69): evaluation first.
 - **#59's PR text** has no closing keyword for #13.
 
 ## Change log
