@@ -1,22 +1,33 @@
 # Decision: grounded options for lookup questions
 
-Ticket: [#16](https://github.com/Diekgbbtt/Preflight/issues/16). Status: proposed, step 1 only. Date: 2026-11-24.
+Ticket: [#16](https://github.com/Diekgbbtt/Preflight/issues/16). Status: proposed. Date: 2026-11-24, revised 2026-11-28 for reading B.
 Builds on: the #18 evaluation ([`deep-feedback-code-access.md`](deep-feedback-code-access.md), #62).
 
 ## Question
 
-#16 has only a title: "Agentic tool for writing question:[options] list". Lane 2 reads it as **A**: a question writer whose options are real candidates from the code, rather than generic guesses. The reading is not yet confirmed by the ticket author ([comment on #16](https://github.com/Diekgbbtt/Preflight/issues/16#issuecomment-7143802374)).
+#16 ("Agentic tool for writing question:[options] list") means **reading B** ([ticket author's comment](https://github.com/Diekgbbtt/Preflight/issues/16#issuecomment-7215283723)). The deep reviewer optionally writes its questions through a tool, and a symbolic layer validates them before they reach the questions panel.
 
-Before building an agent, step 1 tests the core idea without one: if Preflight replaces the options of a lookup question with real candidates from the code, are the questions easier to answer correctly?
+Most of this exists already:
+
+| #16 (reading B) | Lane 2 |
+|---|---|
+| Optional questions | The deep prompt allows 0 to 3 questions and says "never fill a limit" (#59) |
+| `question:[options]` | `questions: [{ question, why, options }]` in `DEEP_REPLY_SCHEMA`, at most 3 options |
+| Symbolic validation layer | `parseDeepReview` (types and limits), then `Question` records (#64) |
+| Questions panel | `deepReviewView` (#65), then the panel (#15) |
+
+This document asks one thing: can the validation layer improve a question's options without a model call? Lookup questions ask where existing code is, such as "Where is the assemble function?". The model guesses their options. Preflight can look up real candidates in the workspace instead.
 
 ## Decision
 
-1. **No agent loop for now.** The data does not justify a tool-using question writer (step 2).
-2. **Grounded options only as an addition, and only for lookup questions that remain.** Lookup questions ask where existing code is, such as "Where is the assemble function?". When such a question remains after the deep review, Preflight may offer up to 3 candidate paths:
+1. **One agent, no tools.** The deep reviewer writes both the feedback and the questions. A separate question-writer agent would need a second model call per round and a new contract. We try it only if an evaluation shows better questions than today's (88% useful in #62).
+2. **Questions keep coming through the `questions` field of the JSON reply.** That field is the tool's contract, and `parseDeepReview` is its validator. Whether #16 needs a real tool call instead, such as an `ask_user` MCP tool, is asked on [#16](https://github.com/Diekgbbtt/Preflight/issues/16#issuecomment-7240246408).
+3. **Grounded options in the validation layer.** For a lookup question, Preflight replaces the model's options with up to 3 candidate paths:
    - from the file list (names only, no code content, so no consent needed);
    - from a definition search, which reads code locally but sends only paths, so it is allowed only when `includeCode` is not `off`.
-3. **The better fix is not to ask.** Most lookup questions disappear when the context already contains the answer. With `CLAUDE.md` loaded (#48), all "where is the corpus" questions disappeared (#62). Grounded options are the fallback for the rest.
-4. **Reading A waits for the ticket author.** If #16 means B or C, this decision does not apply.
+
+   Other questions keep the model's options.
+4. **The better fix is not to ask.** Most lookup questions disappear when the context already contains the answer. With `CLAUDE.md` loaded (#48), all "where is the corpus" questions disappeared (#62). Grounded options are the fallback for the rest.
 
 ## Evaluation
 
@@ -70,12 +81,13 @@ Script: [`scripts/eval-grounded-options.ts`](../../scripts/eval-grounded-options
 - **Simple rule:** keyword matching, not semantic understanding. Distractors such as test files fill slots when only one real candidate exists.
 - **Offline only:** the grounded options were not shown to a model or used in a real round.
 
-## What to build, if reading A is confirmed
+## What to build
 
-- A pure core function that takes a remaining lookup question and the workspace file list and returns up to 3 candidate paths.
-- Use it in the deep path after parsing, only for questions that `isLookupQuestion` accepts.
-- Keep the user's free-text answer.
-- List the candidates in the manifest as code-generated, so "What the model saw" (#47) stays true.
-- No new model calls, no tool loop.
+In a separate PR on top of the questions core (#64, #65):
 
-Revisit step 2 (a tool-using question writer) only if a larger evaluation shows that grounded candidates still miss for questions that the context cannot close. Fix #61 first, because a tool loop would depend on the text-search fallback.
+- **`groundOptions(question, files, definitions)`** in core: pure. It returns up to 3 paths, or none when `isLookupQuestion` rejects the question.
+- **`deepFeedback`** calls it after `parseDeepReview` and before the `Question` records are stored. The extension supplies the file list and the definitions through a new optional dependency, like the instruction loader.
+- **A lookup question with candidates** stores them as its options and gets `optionsFrom: "workspace"`, an additive field in C4. The panel can then say where the options come from.
+- **The user's free-text answer** stays possible.
+- **No new model calls**, no tool loop.
+- **Before it is on by default:** a short live check with a few real rounds.
