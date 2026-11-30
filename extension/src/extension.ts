@@ -5,10 +5,12 @@ import { CONSENT_VERSION, consentKey, consentMessage, parseConsent, type Include
 import { AgentUsageRecovery, terminalSessionId } from "./agentUsageRecovery";
 import { DebugController } from "./debug/controller";
 import { PromptPanel } from "./panel";
+import { PromptService, type DraftRecord } from "./promptService";
 import { JsonlRepository } from "./repository";
 import { StudyLog } from "./studyLog";
 import { WorkspaceIndex } from "./workspace";
 
+let promptService: PromptService | undefined;
 let debugController: DebugController | undefined;
 
 export async function activate(context: vscode.ExtensionContext): Promise<{ debug: { acceptNotice(): Promise<void> } }> {
@@ -24,11 +26,16 @@ export async function activate(context: vscode.ExtensionContext): Promise<{ debu
   debugController = debug;
 
   const storage = context.globalStorageUri.fsPath;
-  const drafts = new JsonlRepository<Record<string, unknown>>(path.join(storage, "drafts.jsonl"));
+  const drafts = new JsonlRepository<DraftRecord>(path.join(storage, "drafts.jsonl"));
   const questions = new JsonlRepository<Record<string, unknown>>(path.join(storage, "questions.jsonl"));
   const reviews = new JsonlRepository<Record<string, unknown>>(path.join(storage, "reviews.jsonl"));
   const sends = new JsonlRepository<SendRecord>(path.join(storage, "sends.jsonl"));
-  const panel = new PromptPanel(context.extensionUri, workspace, log, sends, debug, usageRecovery);
+  const workspaceKey = vscode.workspace.workspaceFile?.toString() ??
+    vscode.workspace.workspaceFolders?.[0]?.uri.toString() ?? "";
+  const prompts = new PromptService(drafts, workspaceKey,
+    () => debug.event("ui.draftStorageError", {}, "warn"));
+  promptService = prompts;
+  const panel = new PromptPanel(context.extensionUri, workspace, log, sends, debug, usageRecovery, prompts);
 
   // Fire and forget: activation never waits on the answer.
   void ensureConsent(context);
@@ -75,6 +82,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<{ debu
       );
       if (answer !== "Delete") return;
       try {
+        await panel.clearHistory();
         const results = await Promise.all([drafts.clear(), questions.clear(), reviews.clear(), sends.clear()]);
         const deleted = results.reduce((sum, r) => sum + r.deleted, 0);
         void vscode.window.showInformationMessage(`Deleted ${deleted} stored event${deleted === 1 ? "" : "s"}.`);
@@ -87,6 +95,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<{ debu
 }
 
 export async function deactivate(): Promise<void> {
+  await promptService?.flush();
+  promptService = undefined;
   await debugController?.shutdown();
   debugController = undefined;
 }

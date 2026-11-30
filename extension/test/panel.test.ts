@@ -7,6 +7,8 @@ import { JsonlRepository } from "../src/repository";
 import { NOOP_DEBUG_TRACE, NOOP_REVIEW_TRACE } from "../src/debug/types";
 import { AgentUsageRecovery } from "../src/agentUsageRecovery";
 import { PromptPanel } from "../src/panel";
+import { PromptService } from "../src/promptService";
+import { PANEL_PROTOCOL_VERSION } from "../src/protocol";
 import type { WorkspaceIndex } from "../src/workspace";
 import { StudyLog } from "../src/studyLog";
 import type * as vscode from "vscode";
@@ -57,17 +59,17 @@ beforeEach(async () => {
     traces.push(trace);
     return trace;
   }) };
-  panel = new PromptPanel(uri, { root: dir, context: () => ({}), notes: () => "" } as unknown as WorkspaceIndex, log, sends, debug, new AgentUsageRecovery({ storagePath: dir, log, homeDir: path.join(dir, "home") }));
+  panel = new PromptPanel(uri, { root: dir, context: () => ({}), notes: () => "" } as unknown as WorkspaceIndex, log, sends, debug, new AgentUsageRecovery({ storagePath: dir, log, homeDir: path.join(dir, "home") }), new PromptService(new JsonlRepository(path.join(dir, "drafts.jsonl")), dir, () => {}));
   panel.resolveWebviewView({ webview: { options: {}, cspSource: "", asWebviewUri: () => "", postMessage: (m: unknown) => messages.push(m), onDidReceiveMessage: (fn: typeof receive) => { receive = fn; } }, onDidChangeVisibility: () => {} } as unknown as vscode.WebviewView);
 });
 afterEach(async () => {
-  panel.setText("");
+  await panel.clearHistory();
   await rm(dir, { recursive: true, force: true });
 });
 it("sends exactly the typed draft without a default modal or rule score", async () => {
   const text = "  Improve it with sk-1234567890abcdefghij [value]\n";
   panel.setText(text);
-  await receive({ type: "send" });
+  await receive({ version: PANEL_PROTOCOL_VERSION, type: "send" });
   expect(platform.window.showWarningMessage).not.toHaveBeenCalled();
   expect(platform.env.clipboard.writeText).toHaveBeenCalledWith(text);
   const send = events.find(e => e.event === "send");
@@ -79,18 +81,18 @@ it("keeps explicit model observations linked to later sends", async () => {
   platform.settings.gateSending = true;
   panel.setText("Add a test in src/login.ts that expects a 200 status");
   await (panel as unknown as TestPanel).runReview("quick");
-  await receive({ type: "send" });
+  await receive({ version: PANEL_PROTOCOL_VERSION, type: "send" });
   expect(platform.window.showWarningMessage).not.toHaveBeenCalled();
   const send = events.find(e => e.event === "send");
   expect(send).toMatchObject({ firstScore: 100, finalScore: 100, scoreSource: "quick", preflightInputTokens: 12, preflightOutputTokens: 7, agentInputTokens: null });
   for (const event of events) expect(event.sendId).toBe(send.sendId);
   expect(events.map(e => e.event)).toEqual(["score", "review", "send"]);
-  expect(messages.some(m => m.type === "score" && m.state === "scored")).toBe(true);
+  expect(messages.some(m => m.type === "panelState" && m.panel.score.state === "scored")).toBe(true);
 });
 it("keeps typing advice quiet until a pause and ignores malformed bridge messages", async () => {
   vi.useFakeTimers();
   try {
-    await receive(null); await receive({ type: "input", text: 3 }); await receive({ type: "unknown" });
+    await receive(null); await receive({ version: PANEL_PROTOCOL_VERSION, type: "input", text: 3 }); await receive({ version: PANEL_PROTOCOL_VERSION, type: "unknown" });
     panel.setText("Improve it");
     expect(messages.filter(m => m.type === "analysis").at(-1).feedback).toBeNull();
     await vi.advanceTimersByTimeAsync(10000);
@@ -105,20 +107,20 @@ it("discards a completed review after the draft changes", async () => {
   panel.setText("A different draft");
   await pending;
   expect(events).toHaveLength(0);
-  expect(messages.some(m => m.type === "score" && m.state === "scored")).toBe(false);
+  expect(messages.some(m => m.type === "panelState" && m.panel.score.state === "scored")).toBe(false);
 });
 it("Send does not wait for a running model review", async () => {
   platform.settings.gateSending = true;
   panel.setText("Add greet to src/a.ts and test the result");
   const pending = (panel as unknown as TestPanel).runReview("quick");
-  await receive({ type: "send" }); await pending;
+  await receive({ version: PANEL_PROTOCOL_VERSION, type: "send" }); await pending;
   expect(events.filter(e => e.event === "score")).toHaveLength(0);
   expect(events.filter(e => e.event === "send")).toHaveLength(1);
 });
 it("attaches separately accounted transcript usage to the exact send id", async () => {
   panel.setText("Add greet to src/a.ts and test the result");
   await (panel as unknown as TestPanel).runReview("quick");
-  await receive({ type: "send" });
+  await receive({ version: PANEL_PROTOCOL_VERSION, type: "send" });
   const send = events.find(e => e.event === "send");
   const sessionId = "test-session";
   const project = dir.replace(/[^A-Za-z0-9_-]/g, "-");
@@ -132,19 +134,19 @@ it("attaches separately accounted transcript usage to the exact send id", async 
 
 it("preserves the separate rewrite workflow without a deep score", async () => {
   panel.setText("Add greet to an appropriate module");
-  await receive({ type: "deepReview" });
-  const deep = messages.find(m => m.type === "review" && m.mode === "deep").review;
+  await receive({ version: PANEL_PROTOCOL_VERSION, type: "deepReview" });
+  const deep = messages.find(m => m.type === "panelState" && m.panel.deep.state === "reviewed").panel.deep.review;
   expect(deep).not.toHaveProperty("score"); expect(deep).not.toHaveProperty("improvedPrompt");
-  await receive({ type: "improve" });
+  await receive({ version: PANEL_PROTOCOL_VERSION, type: "improve" });
   expect(messages.find(m => m.type === "improved").improved).toBe("Add greet to [target]");
-  await receive({ type: "useImproved" });
+  await receive({ version: PANEL_PROTOCOL_VERSION, type: "useImproved" });
   expect(messages.filter(m => m.type === "setText").at(-1).text).toBe("Add greet to [target]");
 });
 it("uses local warnings for opt-in confirmation without calling the model", async () => {
   platform.settings.gateSending = true;
   await writeFile(platform.settings.claudePath as string, '#!/usr/bin/env node\nprocess.stdin.resume();process.stdin.on("end",()=>console.log(JSON.stringify({result:"not json"})));\n');
   panel.setText("Improve it");
-  await receive({ type: "send" });
+  await receive({ version: PANEL_PROTOCOL_VERSION, type: "send" });
   expect(platform.window.showWarningMessage).toHaveBeenCalledWith(expect.stringContaining("local checks"), { modal: true }, "Send anyway");
   expect(events.find(e => e.event === "send").finalScore).toBeNull();
   expect(events.some(e => e.event === "review" || e.event === "score")).toBe(false);
@@ -152,7 +154,7 @@ it("uses local warnings for opt-in confirmation without calling the model", asyn
 it("does not send a draft edited while confirmation is open", async () => {
   platform.settings.gateSending = true;
   panel.setText("Improve it");
-  const pending = receive({ type: "send" });
+  const pending = receive({ version: PANEL_PROTOCOL_VERSION, type: "send" });
   panel.setText("New draft while scoring");
   await pending;
   expect(platform.env.clipboard.writeText).not.toHaveBeenCalled();
@@ -165,7 +167,7 @@ it("publishes local advice even when a fast Send is declined", async () => {
     platform.settings.gateSending = true;
     platform.window.showWarningMessage.mockResolvedValueOnce(undefined);
     panel.setText("Improve it");
-    await receive({ type: "send" });
+    await receive({ version: PANEL_PROTOCOL_VERSION, type: "send" });
     await vi.advanceTimersByTimeAsync(300);
     expect(messages.filter(m => m.type === "analysis").at(-1).feedback.findings.length).toBeGreaterThan(0);
     expect(messages.filter(m => m.type === "sending").at(-1).busy).toBe(false);
@@ -183,9 +185,9 @@ it("cancels the pending session when the draft changes during tracking and track
     return tracked;
   });
   panel.setText("Original draft");
-  await receive({ type: "send" });
+  await receive({ version: PANEL_PROTOCOL_VERSION, type: "send" });
   expect(platform.window.createTerminal).not.toHaveBeenCalled();
-  await receive({ type: "send" });
+  await receive({ version: PANEL_PROTOCOL_VERSION, type: "send" });
   expect(platform.window.createTerminal).toHaveBeenCalledOnce();
   const jobs = (await readFile(path.join(dir, "agent-usage-pending.jsonl"), "utf8")).trim().split("\n").map(line => JSON.parse(line));
   expect(jobs.map(job => job.state)).toEqual(["pending", "cancelled", "pending"]);
@@ -195,9 +197,9 @@ it("cancels the pending session when the draft changes during tracking and track
 it("preserves text typed during clipboard handoff and assigns the next send its own ID", async () => {
   platform.env.clipboard.writeText.mockImplementationOnce(async () => { panel.setText("Next draft"); });
   panel.setText("First draft");
-  await receive({ type: "send" });
+  await receive({ version: PANEL_PROTOCOL_VERSION, type: "send" });
   expect(messages.filter(m => m.type === "setText").at(-1).text).toBe("Next draft");
-  await receive({ type: "send" });
+  await receive({ version: PANEL_PROTOCOL_VERSION, type: "send" });
   const sends = events.filter(e => e.event === "send");
   expect(new Set(sends.map(e => e.sendId)).size).toBe(2);
   expect(platform.env.clipboard.writeText.mock.calls).toEqual([["First draft"], ["Next draft"]]);
@@ -205,9 +207,9 @@ it("preserves text typed during clipboard handoff and assigns the next send its 
 
 it("reports malformed rewrites inline and retains the draft and review", async () => {
   panel.setText("Improve it");
-  await receive({ type: "deepReview" });
+  await receive({ version: PANEL_PROTOCOL_VERSION, type: "deepReview" });
   await writeFile(platform.settings.claudePath as string, '#!/usr/bin/env node\nprocess.stdin.resume();process.stdin.on("end",()=>console.log(JSON.stringify({result:"not JSON"})));\n');
-  await receive({ type: "improve" });
+  await receive({ version: PANEL_PROTOCOL_VERSION, type: "improve" });
   expect(messages.filter(m => m.type === "rewriteError").at(-1)).toMatchObject({ text: "Improve it", error: expect.stringContaining("unreadable") });
   expect(messages.filter(m => m.type === "setText").at(-1).text).toBe("Improve it");
 });
@@ -225,11 +227,11 @@ it("resumes legacy migration without importing the same line again", async () =>
 
 it("Enhance explicitly reviews and rewrites without changing the draft until applied", async () => {
   panel.setText("Improve the greeting");
-  await receive({ type: "enhance" });
+  await receive({ version: PANEL_PROTOCOL_VERSION, type: "enhance" });
   expect(events.filter(e => e.event === "review")).toHaveLength(2);
   expect(messages.find(m => m.type === "improved").improved).toBe("Add greet to [target]");
   expect(messages.filter(m => m.type === "setText").at(-1).text).toBe("Improve the greeting");
-  await receive({ type: "useImproved" });
+  await receive({ version: PANEL_PROTOCOL_VERSION, type: "useImproved" });
   expect(messages.filter(m => m.type === "setText").at(-1).text).toBe("Add greet to [target]");
 });
 
@@ -246,13 +248,13 @@ it("serializes concurrent duplicate usage writes and deduplicates them after res
 
 it("shares send history state across clear and subsequent sends", async () => {
   panel.setText("First send");
-  await receive({ type: "send" });
+  await receive({ version: PANEL_PROTOCOL_VERSION, type: "send" });
   expect((await sends.list()).events.map(event => event.seq)).toEqual([1]);
   expect(await sends.clear()).toEqual({ deleted: 1 });
   panel.setText("After clear");
-  await receive({ type: "send" });
+  await receive({ version: PANEL_PROTOCOL_VERSION, type: "send" });
   panel.setText("Next send");
-  await receive({ type: "send" });
+  await receive({ version: PANEL_PROTOCOL_VERSION, type: "send" });
   const stored = (await sends.list()).events;
   expect(stored.map(event => [event.seq, event.text])).toEqual([[1, "After clear"], [2, "Next send"]]);
   const disk = (await readFile(path.join(dir, "sends.jsonl"), "utf8")).trim().split("\n").map(line => JSON.parse(line));
@@ -261,7 +263,7 @@ it("shares send history state across clear and subsequent sends", async () => {
 it("traces explicit quick, Enhance and rewrite calls without health probes", async () => {
   panel.setText("Add greet to an appropriate module");
   await (panel as unknown as TestPanel).runReview("quick");
-  await receive({ type: "enhance" });
+  await receive({ version: PANEL_PROTOCOL_VERSION, type: "enhance" });
   expect(debug.startReview).toHaveBeenCalledTimes(3);
   for (const [index, mode] of ["quick", "deep", "improve"].entries()) {
     expect(debug.startReview).toHaveBeenNthCalledWith(index + 1, expect.objectContaining({ mode }));
@@ -272,4 +274,16 @@ it("traces explicit quick, Enhance and rewrite calls without health probes", asy
   }
   expect(debug.event).toHaveBeenCalledWith("ui.input", expect.any(Object), "debug");
   expect(debug.event).toHaveBeenCalledWith("ui.action", { "prompt_preflight.action": "enhance" }, "info");
+});
+
+it("reports score transitions, makes old results stale on edit, and resets on send", async () => {
+  const states = () => messages.filter(m => m.type === "panelState").map(m => m.panel);
+  panel.setText("Add greet to src/main.ts with a test");
+  await (panel as unknown as TestPanel).runReview("quick");
+  expect(states().map(s => s.score.state)).toEqual(["idle", "scoring", "scored"]);
+  expect(states().at(-1).quick.state).toBe("reviewed");
+  await receive({ version: PANEL_PROTOCOL_VERSION, type: "input", text: "Add greet to src/main.ts with a test " });
+  expect(states().at(-1)).toMatchObject({ score: { state: "stale", score: null }, quick: { state: "stale" } });
+  await receive({ version: PANEL_PROTOCOL_VERSION, type: "send" });
+  expect(states().at(-1)).toMatchObject({ score: { state: "idle", score: null }, quick: { state: "idle" }, deep: { state: "idle" } });
 });

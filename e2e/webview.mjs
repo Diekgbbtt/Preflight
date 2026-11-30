@@ -15,10 +15,14 @@ const test = `
 const results = [];
 const assert = (value, name) => { results.push({ name, passed: !!value }); };
 const el = id => document.getElementById(id);
-const message = data => window.dispatchEvent(new MessageEvent('message', { data }));
+const message = data => window.dispatchEvent(new MessageEvent('message', { data: { version: 1, ...data } }));
 const input = text => { el('prompt').value = text; el('prompt').dispatchEvent(new Event('input')); };
 const rules = {findings:[],questions:[]};
-const scored = text => message({type:'score',text,state:'scored',score:{score:90,level:'clear',dimensions:{target:25,action:25,scope:20,done:20}}});
+const idle = {state:'idle'};
+const panelState = (text, patch) => message({type:'panelState',text,panel:{
+  score:{state:'idle',score:null},quick:idle,deep:idle,questions:idle,contextManifest:idle,...patch}});
+const scored = text => panelState(text,{score:{state:'scored',score:{score:90,level:'clear',dimensions:{target:25,action:25,scope:20,done:20}}}});
+
 try {
  assert(el('level').textContent.includes('Local checks'), 'initially unscored');
  assert(el('send').disabled, 'empty send disabled');
@@ -40,13 +44,13 @@ try {
  assert(!el('findings').querySelector('button'), 'stale advice cannot select text in the next draft');
  scored('Fix src/a.ts');
  assert(el('level').textContent.includes('Local checks'), 'late score ignored');
- message({type:'score',text:'Fix src/b.ts',state:'scoring',score:null});
+ panelState('Fix src/b.ts',{score:{state:'scoring',score:null}});
  assert(el('level').textContent.includes('Local checks'), 'scoring state');
- message({type:'score',text:'Fix src/b.ts',state:'error',score:null});
+ panelState('Fix src/b.ts',{score:{state:'error',score:null}});
  assert(el('level').textContent.includes('Local checks'), 'error has no fabricated score');
- message({type:'review',mode:'quick',text:'Fix src/a.ts',review:{issues:[],questions:[],usage:{inputTokens:0,outputTokens:0,costUsd:0}}});
+ panelState('Fix src/a.ts',{quick:{state:'reviewed',review:{issues:[],questions:[],usage:{inputTokens:0,outputTokens:0,costUsd:0}}}});
  assert(el('quick').hidden, 'late review ignored');
- message({type:'review',mode:'deep',text:'Fix src/b.ts',review:{issues:[],questions:['Which target?'],usage:{inputTokens:1,outputTokens:1,costUsd:0}}});
+ panelState('Fix src/b.ts',{deep:{state:'reviewed',review:{issues:[],questions:['Which target?'],usage:{inputTokens:1,outputTokens:1,costUsd:0}}}});
  assert(!!document.getElementById('improve'), 'deep questions enable separate rewrite');
  message({type:'rewriting',text:'Fix src/b.ts'});
  assert(el('deep').disabled && el('deepOut').textContent.includes('Writing suggested prompt'), 'rewrite shows progress and disables duplicate requests');
@@ -57,8 +61,8 @@ try {
  input('<img src=x onerror=alert(1)>');
  message({type:'analysis',text:el('prompt').value,analysis:{findings:[{range:{start:0,end:4},severity:'warning',message:'x'}],questions:[]},feedback:null});
  assert(!el('highlights').querySelector('img'), 'highlight content escaped');
- message({type:'reviewing',mode:'deep',text:el('prompt').value});
- message({type:'reviewCancelled',mode:'deep'});
+ panelState(el('prompt').value,{deep:{state:'reviewing'}});
+ panelState(el('prompt').value,{deep:idle});
  assert(el('deepOut').hidden, 'cancelled deep review leaves no spinner');
  message({type:'sendTarget',target:'clipboard'});
  assert(el('send').textContent === 'Copy for Claude Code', 'destination matches clipboard setting');

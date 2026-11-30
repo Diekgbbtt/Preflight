@@ -10,8 +10,9 @@ This describes the active panel and the control-plane foundation merged through 
 | `core/src/review.ts` | Review prompts, `ModelRunner` contract, JSON extraction and review parsing |
 | `core/src/claudeCli.ts` | Node child-process adapter and CLI usage parsing |
 | `extension/src/extension.ts` | VS Code activation, commands, global storage and service wiring |
-| `extension/src/panel.ts` | Draft state, rule calls, timers, model reviews, send confirmation and study events |
-| `extension/media/panel.js`, `panel.css` | Plain JavaScript webview, highlights, feedback and saved webview text |
+| `extension/src/panel.ts` | Rule calls, review state, send confirmation and study events |
+| `extension/src/protocol.ts`, `promptService.ts` | Versioned webview messages, review state and workspace-scoped draft persistence |
+| `extension/media/panel.js`, `panel.css` | Plain JavaScript webview, highlights and feedback |
 | `extension/src/workspace.ts` | File-name index, git recent files and short project notes |
 | `extension/src/send.ts`, `studyLog.ts` | Terminal/clipboard handoff and optional JSONL storage |
 | `hook/src/hook.ts` | Rule-only Claude Code submission hook |
@@ -43,7 +44,7 @@ The legacy panel review parser tolerates JSON fences and surrounding text. Struc
 - `core/src/model.ts` resolves provider/model/effort profiles. Claude is implemented; Codex inference remains a stub. The panel uses the resolved profile and CLI health checks, then calls the legacy Claude runner. CLI timeout metadata is retained for classification and retry.
 - `core/src/context.ts` assembles bounded context with a manifest and injected redaction. Prompt-file resolution checks canonical workspace and target paths, including symlinks, before permitting reads.
 - `extension/src/privacy.ts` defines consent, inclusion policy and secret redaction. Activation prompts for consent; consumers must use the consent-adjusted policy.
-- `extension/src/repository.ts` implements JSONL persistence. Activation creates repositories and a Clear History command, but the panel does not yet persist drafts, Q&A, reviews or sends through them.
+- `extension/src/repository.ts` implements JSONL persistence. PromptService restores and saves the active draft through the draft repository. A successful handoff appends a send record and resets the draft. Clear History clears the repositories and the active panel.
 - Language/code tools support VS Code providers and bundled ripgrep fallback. Session modules discover and parse bounded Claude and Codex transcript slices.
 
 These context, persistence and session components are exercised through unit tests and the E2E facade. They are not yet wired into the normal panel review flow. Instruction loading and durable feedback-service orchestration remain follow-up work. See [the authoritative lane handoff](handoff/lane-1.md) for the implemented contracts and integration seams.

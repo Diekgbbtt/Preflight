@@ -106,7 +106,7 @@ The derived `SessionSlice` is stored inside the review record. There is no `slic
 
 The repository creates each file on its first append, including the global storage directory.
 
-The current panel writes exact sent prompts to `sends.jsonl`, shared with Clear History. It does not append draft, question, or review records yet.
+The panel saves the draft locally in `drafts.jsonl` after a 300 ms pause and restores it when you reopen the workspace. It records the exact text of a successful send in `sends.jsonl` and clears the active draft. **Prompt Preflight: Clear History** removes those local records.
 It writes the opt-in study log (`study-events-v2.jsonl`) on send, and the optional debug trace when `promptPreflight.debug` is on.
 The four JSONL interfaces above are the control-plane contract for the panel integration in #43, #46, and #47.
 Without the Claude CLI, Enhance reports `provider-missing`. Reviews invoke the CLI directly without a per-review health probe.

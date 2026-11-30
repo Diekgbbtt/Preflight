@@ -38,15 +38,8 @@ import { sendPrompt } from "./send";
 import type { StudyLog } from "./studyLog";
 import type { WorkspaceIndex } from "./workspace";
 
-type FromWebview =
-  | { type: "ready" }
-  | { type: "input"; text: string }
-  | { type: "deepReview" }
-  | { type: "enhance" }
-  | { type: "useImproved" }
-  | { type: "improve" }
-  | { type: "send" }
-  | { type: "copy" };
+import { editPanelState, initialPanelState, PANEL_PROTOCOL_VERSION, parseWebviewMessage, updateReview, type ToWebview } from "./protocol";
+import { PromptService, type ActiveDraft } from "./promptService";
 
 /** Per-draft numbers for the study log; reset after each send. */
 interface Draft {
@@ -62,15 +55,16 @@ interface Draft {
   usedImproved: boolean;
 }
 
-const newDraft = (): Draft => ({ id: randomUUID(), sendId: randomUUID(), quickReviews: 0, deepReviews: 0, inputTokens: 0, outputTokens: 0, costUsd: 0, usedImproved: false });
+const newDraft = ({ id, sendId }: ActiveDraft): Draft => ({ id, sendId, quickReviews: 0, deepReviews: 0, inputTokens: 0, outputTokens: 0, costUsd: 0, usedImproved: false });
 
 export class PromptPanel implements vscode.WebviewViewProvider {
   static readonly viewId = "promptPreflight.panel";
 
   private view?: vscode.WebviewView;
-  private text = "";
+  private get text(): string { return this.prompts.draft.text; }
   private analysis?: RuleReport;
-  private score: ScoreReport | null = null;
+  private panelState = initialPanelState();
+  private get score(): ScoreReport | null { return this.panelState.score.score; }
   private quick?: QuickReview;
   private quickText = "";
   private sending = false;
@@ -80,7 +74,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
   private readonly feedback = new FeedbackService({ now: Date.now });
   private improved?: string;
   private deep?: { text: string; review: DeepReview };
-  private draft = newDraft();
+  private draft: Draft;
   private pauseTimer?: NodeJS.Timeout;
   private running: Partial<Record<ReviewMode, AbortController>> = {};
 
@@ -91,7 +85,23 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     private readonly sends: JsonlRepository<SendRecord>,
     private readonly debug: DebugTrace,
     private readonly usageRecovery: AgentUsageRecovery,
-  ) {}
+    private readonly prompts: PromptService,
+  ) { this.draft = newDraft(prompts.draft); }
+
+  async clearHistory(): Promise<void> {
+    const discard = this.prompts.discard();
+    this.draft = newDraft(this.prompts.draft);
+    this.revision++;
+    this.running.quick?.abort();
+    this.running.deep?.abort();
+    this.panelState = initialPanelState();
+    this.quick = undefined;
+    this.quickText = "";
+    this.deep = undefined;
+    this.improved = undefined;
+    this.setText("");
+    await discard;
+  }
 
   resolveWebviewView(view: vscode.WebviewView): void {
     this.view = view;
@@ -113,8 +123,12 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     this.onInput(text);
   }
 
-  private post(msg: unknown): void {
-    void this.view?.webview.postMessage(msg);
+  private post(msg: ToWebview): void {
+    void this.view?.webview.postMessage({ ...msg, version: PANEL_PROTOCOL_VERSION });
+  }
+
+  private postPanelState(): void {
+    this.post({ type: "panelState", text: this.text, panel: { ...this.panelState } });
   }
 
   private cfg() {
@@ -130,20 +144,27 @@ export class PromptPanel implements vscode.WebviewViewProvider {
   }
 
   private async onMessage(value: unknown): Promise<void> {
-    if (!value || typeof value !== "object" || Array.isArray(value)) return;
-    const candidate = value as Record<string, unknown>;
-    if (typeof candidate.type !== "string" || !["ready", "input", "enhance", "deepReview", "useImproved", "improve", "send", "copy"].includes(candidate.type)) return;
-    if (candidate.type === "input" && typeof candidate.text !== "string") return;
-    const m = candidate as FromWebview;
+    const m = parseWebviewMessage(value);
+    if (!m) {
+      console.warn("Preflight ignored an invalid panel message");
+      return;
+    }
     if (m.type !== "input" && m.type !== "ready") {
       this.debug.event("ui.action", { "prompt_preflight.action": m.type }, "info");
     }
     switch (m.type) {
-      case "ready":
+      case "ready": {
+        const revision = this.revision;
         this.postSendTarget();
-        if (this.text) this.post({ type: "setText", text: this.text });
+        await this.prompts.load(m.legacyText);
+        if (this.revision !== revision) break;
+        if (this.draft.id !== this.prompts.draft.id) this.draft = newDraft(this.prompts.draft);
+        this.post({ type: "setText", text: this.text });
+        this.post({ type: "sending", busy: this.sending });
         this.onInput(this.text);
+        if (this.improved) this.post({ type: "improved", text: this.text, improved: this.improved });
         break;
+      }
       case "input":
         this.onInput(m.text);
         break;
@@ -178,12 +199,17 @@ export class PromptPanel implements vscode.WebviewViewProvider {
 
   // Local rules run on every input. Models run only for an explicit enhancement.
   private onInput(text: string): void {
-    if (this.text !== text) this.revision++;
-    this.text = text;
-    this.improved = undefined;
-    if (this.running.deep && !this.running.deep.signal.aborted) {
-      this.running.deep.abort();
-      this.post({ type: "reviewCancelled", mode: "deep" });
+    if (this.text !== text) {
+      this.revision++;
+      this.prompts.edit(text);
+      this.improved = undefined;
+      this.quick = undefined;
+      this.quickText = "";
+      this.panelState = editPanelState(this.panelState, text);
+      this.running.deep?.abort();
+      this.running.quick?.abort();
+      delete this.running.deep;
+      delete this.running.quick;
     }
     if (text.trim() && this.draft.startedAt === undefined) this.draft.startedAt = Date.now();
     this.analysis = analyzeRules(text, this.workspace.context());
@@ -194,18 +220,11 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       "prompt_preflight.questions": this.analysis.questions.length,
       "prompt_preflight.prompt_hash": hashPrompt(text),
     }, "debug");
-    if (!isFreshScore(this.score, text)) this.post({ type: "score", text, state: this.score ? "stale" : "idle", score: null });
-    else this.post({ type: "score", text, state: "scored", score: this.score });
+    this.postPanelState();
     // Keep highlights instant; visible advice waits for a pause.
     this.post({ type: "analysis", text, analysis: this.analysis, feedback: null });
 
     clearTimeout(this.pauseTimer);
-    const abortedQuick = this.running.quick;
-    if (abortedQuick && !abortedQuick.signal.aborted) {
-      abortedQuick.abort();
-      this.post({ type: "reviewCancelled", mode: "quick" });
-    }
-    if (abortedQuick && this.running.quick === abortedQuick) delete this.running.quick;
     // Local notes settle after a short pause; typing never schedules inference.
     this.pauseTimer = setTimeout(() => this.postFeedback(), Math.max(100, this.cfg().get<number>("feedbackPauseMs", 300)));
   }
@@ -237,7 +256,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
 
   private runReview(mode: ReviewMode, attempt = 0, signal?: AbortSignal): Promise<ScoreReport | null> {
     if (mode !== "quick") return this.performReview(mode, attempt, signal);
-    if (this.quickPending?.text === this.text && !this.running.quick?.signal.aborted) {
+    if (this.quickPending?.text === this.text && this.running.quick && !this.running.quick.signal.aborted) {
       const active = this.running.quick;
       const abort = () => active?.abort();
       const promise = this.quickPending.promise;
@@ -263,8 +282,9 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     this.running[mode] = ctrl;
     const started = Date.now();
     if (mode === "deep") this.deep = undefined;
-    this.post({ type: "reviewing", mode, text });
-    if (mode === "quick") this.post({ type: "score", text, state: "scoring", score: null });
+    this.panelState = updateReview(this.panelState, mode, { state: "reviewing" });
+    if (mode === "quick") this.panelState.score = { state: "scoring", score: null };
+    this.postPanelState();
     let trace: ReviewTrace | undefined;
     try {
       const config = readModelConfig();
@@ -298,18 +318,21 @@ export class PromptPanel implements vscode.WebviewViewProvider {
         trace.parsed(quick);
         this.quick = quick!;
         this.quickText = text;
-        this.score = this.quick.score;
-        if (draft.firstScore === undefined && this.score) draft.firstScore = this.score.score;
-        this.post({ type: "score", text, state: this.score ? "scored" : "error", score: this.score });
+        const score = this.quick.score;
+        this.panelState.score = score ? { state: "scored", score } : { state: "error", score: null };
+        if (draft.firstScore === undefined && score) draft.firstScore = score.score;
         this.postFeedback();
         const feedback = presentFeedback(this.analysis!, this.quick);
-        this.post({ type: "review", mode, text, review: { issues: feedback.issues, questions: [], usage } });
+        this.panelState = updateReview(this.panelState, mode, { state: "reviewed", review: { issues: feedback.issues, questions: [], usage } });
+        this.postPanelState();
         await this.record("score", links, { ...metadata, scoreSource: "quick", promptVersion: QUICK_PROMPT_VERSION, scoreAvailable: !!quick!.score, score: quick!.score });
       } else {
         const deep = parseDeepReview(response!.text, text, { usage, latency: latencyMs });
         trace.parsed(deep);
         this.deep = { text, review: deep };
-        this.post({ type: "review", mode, text, review: { ...deep, questions: deep.questions.map(q => q.question) } });
+        this.panelState = updateReview(this.panelState, mode, { state: "reviewed", review: { ...deep, questions: deep.questions.map(q => q.question) } });
+        this.panelState.questions = deep.questions.length ? { state: "open", items: deep.questions } : { state: "idle" };
+        this.postPanelState();
       }
       await this.record("review", links, { ...metadata, mode, issueCount: quick?.issues.length });
       return quick?.score ?? null;
@@ -319,7 +342,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       trace?.end("error");
       if (ctrl.signal.aborted || text !== this.text || draft !== this.draft) return null;
       if (isRetryable(error) && attempt === 0 && !signal) return this.performReview(mode, 1);
-      this.reportError(mode, text, error);
+      this.reportError(mode, error);
       return null;
     } finally {
       trace?.end(ctrl.signal.aborted || text !== this.text || draft !== this.draft ? "error" : "ok");
@@ -327,8 +350,9 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       if (this.running[mode] === ctrl) {
         delete this.running[mode];
         if (ctrl.signal.aborted) {
-          this.post({ type: "reviewCancelled", mode });
-          if (mode === "quick" && text === this.text) this.post({ type: "score", text, state: "idle", score: null });
+          this.panelState = updateReview(this.panelState, mode, { state: "idle" });
+          if (mode === "quick") this.panelState.score = { state: "idle", score: null };
+          this.postPanelState();
         }
       }
     }
@@ -375,14 +399,10 @@ export class PromptPanel implements vscode.WebviewViewProvider {
    * (which clears the loading state), keep the rule analysis, and surface one
    * action. No improved prompt and no review stats on failure.
    */
-  private reportError(mode: ReviewMode, text: string, error: FeedbackError): void {
-    if (mode === "quick") this.post({ type: "score", text, state: "error", score: null });
-    this.post({
-      type: "review",
-      mode,
-      text,
-      error: feedbackMessage(error).message,
-    });
+  private reportError(mode: ReviewMode, error: FeedbackError): void {
+    if (mode === "quick") this.panelState.score = { state: "error", score: null };
+    this.panelState = updateReview(this.panelState, mode, { state: "error", error: feedbackMessage(error).message, code: error.code });
+    this.postPanelState();
     showFeedbackError(error, () => void (mode === "deep" ? this.enhance() : this.runReview(mode)));
   }
 
@@ -433,12 +453,17 @@ export class PromptPanel implements vscode.WebviewViewProvider {
         "ui.send.text": text,
       }, "info");
       this.running.quick?.abort(); this.running.deep?.abort();
-      this.draft = newDraft();
-      this.score = null; this.quick = undefined; this.quickText = ""; this.improved = undefined; this.deep = undefined;
-      if (this.revision === revision) this.setText("");
-      else if (this.text.trim()) this.draft.startedAt = Date.now();
+      delete this.running.quick;
+      delete this.running.deep;
+      const nextText = this.revision === revision ? "" : this.text;
+      const cleared = this.prompts.clear(nextText);
+      this.draft = newDraft(this.prompts.draft);
+      this.panelState = initialPanelState();
+      this.quick = undefined; this.quickText = ""; this.improved = undefined; this.deep = undefined;
+      this.setText(nextText);
       this.post({ type: "sent", target });
       if (this.text.trim()) this.postFeedback();
+      await cleared;
       try { await this.sends.append({ id: draft.sendId, ts: new Date(sentAt).toISOString(), draftId: draft.id,
         folderUri: cwd ? vscode.Uri.file(cwd).toString() : "", text,
         promptHash: hashPrompt(text), sessionId: sessionId ?? undefined, target }); }

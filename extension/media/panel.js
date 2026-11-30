@@ -3,6 +3,9 @@
 (function () {
   // @ts-ignore provided by VS Code
   const vscode = acquireVsCodeApi();
+  const protocolVersion = 1;
+  /** @param {import("../src/protocol").FromWebview} message */
+  const post = message => vscode.postMessage({ ...message, version: protocolVersion });
   const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
   const ta = /** @type {HTMLTextAreaElement} */ ($("prompt"));
   const hl = $("highlights");
@@ -12,7 +15,7 @@
   /** @type {any} */ let deep = null;
   /** @type {any} */ let improved = null;
 
-  /** @type {any} */ let scoreState = { state: "idle", score: null, text: "" };
+  /** @type {import("../src/protocol").ScoreState & { text: string }} */ let scoreState = { state: "idle", score: null, text: "" };
   /** @type {any} */ let feedback = null;
   let clipboardTarget = false;
   let sending = false;
@@ -131,7 +134,7 @@
     const body = /** @type {HTMLElement} */ (sec.querySelector(".body"));
     sec.hidden = !r;
     if (!r) return;
-    const current = r.text === ta.value;
+    const current = !r.stale && r.text === ta.value;
     sec.classList.toggle("stale", !current);
     if (r.loading) {
       body.innerHTML = `<p class="muted" role="status">Reviewing draft…</p>`;
@@ -174,11 +177,11 @@
       /** @type {HTMLElement} */ (button).onclick = () => select(i.range);
     });
     const improve = body.querySelector("#improve");
-    if (improve) improve.onclick = () => vscode.postMessage({ type: "improve" });
+    if (improve) improve.onclick = () => post({ type: "improve" });
     const use = body.querySelector("#useImproved");
     if (use) /** @type {HTMLElement} */ (use).onclick = () => {
       ta.focus();
-      vscode.postMessage({ type: "useImproved" });
+      post({ type: "useImproved" });
     };
   }
 
@@ -188,14 +191,16 @@
     renderAnalysis();
     renderReview("quick", quick);
     renderReview("deepOut", deep);
-    vscode.setState({ text: ta.value });
   }
 
   ta.addEventListener("input", () => {
+    scoreState = { state: "stale", score: null, text: ta.value };
+    if (quick?.loading) quick = null;
+    if (deep?.loading) deep = null;
     improved = null;
     rewrite = null;
     $("actionStatus").hidden = true;
-    vscode.postMessage({ type: "input", text: ta.value });
+    post({ type: "input", text: ta.value });
     render();
   });
   function announce(/** @type {string} */ text) {
@@ -206,15 +211,17 @@
   ta.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !e.isComposing) {
       e.preventDefault();
-      if (!sending && ta.value.trim()) vscode.postMessage({ type: "send" });
+      if (!sending && ta.value.trim()) post({ type: "send" });
     }
   });
-  $("send").onclick = () => vscode.postMessage({ type: "send" });
-  $("deep").onclick = () => vscode.postMessage({ type: "enhance" });
-  $("copy").onclick = () => vscode.postMessage({ type: "copy" });
+  $("send").onclick = () => post({ type: "send" });
+  $("deep").onclick = () => post({ type: "enhance" });
+  $("copy").onclick = () => post({ type: "copy" });
 
   window.addEventListener("message", (ev) => {
+    /** @type {import("../src/protocol").HostMessage | undefined} */
     const m = ev.data;
+    if (m?.version !== protocolVersion) return;
     switch (m.type) {
       case "analysis":
         if (m.text !== ta.value) break;
@@ -230,30 +237,17 @@
         }
         ta.value = m.text;
         break;
-      case "score":
-        if (m.text === ta.value) scoreState = m;
-        break;
-      case "reviewing":
+      case "panelState": {
         if (m.text !== ta.value) break;
-        if (m.mode === "quick") quick = { text: m.text, loading: true };
-        else {
-          deep = { text: m.text, loading: true };
+        scoreState = { text: m.text, ...m.panel.score };
+        quick = reviewView(m.text, m.panel.quick, quick);
+        deep = reviewView(m.text, m.panel.deep, deep);
+        if (m.panel.deep.state === "reviewing") {
           improved = null;
           rewrite = null;
         }
         break;
-      case "review":
-        if (m.text !== ta.value) break;
-        if (m.mode === "quick") quick = m;
-        else deep = m;
-        break;
-      case "reviewCancelled":
-        if (m.mode === "quick") quick = null;
-        else {
-          if (deep?.loading) deep = null;
-          rewrite = null;
-        }
-        break;
+      }
       case "rewriting":
         if (m.text === ta.value) rewrite = { text: m.text };
         break;
@@ -285,9 +279,21 @@
     render();
   });
 
+  /** @param {string} text
+   * @param {import("../src/protocol").ReviewState} state
+   * @param {any} previous */
+  function reviewView(text, state, previous) {
+    switch (state.state) {
+      case "idle": return null;
+      case "stale": return previous?.loading || !previous ? null : { ...previous, stale: true };
+      case "reviewing": return { text, loading: true };
+      case "reviewed": return { text, review: state.review };
+      case "error": return { text, error: state.error };
+    }
+  }
+
   const saved = vscode.getState();
-  if (saved && saved.text) ta.value = saved.text;
-  vscode.postMessage({ type: "ready" });
-  if (ta.value) vscode.postMessage({ type: "input", text: ta.value });
+  post({ type: "ready", legacyText: typeof saved?.text === "string" ? saved.text : undefined });
+  if (saved) vscode.setState(undefined);
   render();
 })();
