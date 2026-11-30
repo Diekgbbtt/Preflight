@@ -14,7 +14,8 @@
     "e2e:webview": "node e2e/webview.mjs",
     "benchmark:quick": "node scripts/run-quick-benchmark.mjs",
     "live:privacy": "node e2e/live-privacy-check.mjs",
-    "package": "npm run package -w extension"
+    "package": "npm run package -w extension",
+    "benchmark": "node scripts/rule-benchmark.mjs"
   },
   "devDependencies": {
     "@types/node": "^20.11.0",
