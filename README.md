@@ -30,6 +30,11 @@ Typing, pauses and Send do not call the LLM. Enhance uses `claude -p` with the u
 
 Live feedback comes from local rules. The panel shows a local status and Target/Action/Scope/Done checklist, with detailed highlights, notes and questions. These are heuristic checks, not a model quality score. There is no automatic numeric model score.
 
+### Rule benchmark
+
+Run `npm run benchmark` for aggregate and per-rule results. The baseline caught **100.0%** of vague prompts (131/131) and flagged **53.3%** of well-specified prompts (72/135) on the development split. On the held-out split it caught **100.0%** (37/37) and flagged **51.5%** (17/33), respectively. The benchmark measures the hook's clarification decision without workspace context. See the [corpus sources and split method](core/benchmark/README.md).
+
+
 **Enhance** explicitly requests a model review and, when it identifies questions, a separate rewrite. The draft changes only when **Use this prompt** is clicked. The quick-scoring API remains available for experiments, but the panel does not schedule it automatically.
 
 Send is advisory by default. Enable `promptPreflight.gateSending` to confirm when local warnings remain; Send never calls a model. See [the current behavior](docs/USAGE.md#write-review-and-send).
