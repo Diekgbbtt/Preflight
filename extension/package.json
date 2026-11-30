@@ -83,7 +83,7 @@
   "scripts": {
     "build": "esbuild src/extension.ts --bundle --platform=node --target=node18 --format=cjs --external:vscode --outfile=dist/extension.js && node scripts/copy-rg.mjs",
     "watch": "npm run build -- --watch",
-    "package": "npm run build && vsce package --no-dependencies --readme-path ../README.md"
+    "package": "npm run build && node scripts/stage-package-readme.mjs && vsce package --no-dependencies --readme-path dist/README.md --githubBranch main"
   },
   "devDependencies": {
     "@prompt-preflight/core": "*",

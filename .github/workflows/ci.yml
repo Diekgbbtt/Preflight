@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck && npm test && npm run build
+      - name: Package extension
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: npm run package -w extension -- --target linux-x64
+      - name: Upload extension
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v7
+        with:
+          name: preflight-linux-x64-vsix
+          path: extension/*.vsix
+          if-no-files-found: error
