@@ -5,6 +5,8 @@
 
 import type { ModelRequest, ModelResponse, ReviewMode } from "./review";
 import { createClaudeProvider } from "./claudeCli";
+import { createCodexProvider } from "./codexCli";
+import type { LlmTrace } from "./observability";
 
 export type ProviderId = "claude" | "codex";
 
@@ -28,6 +30,7 @@ export interface Config {
   quickModel: string;
   deepModel: string;
   claudePath: string;
+  codexPath?: string;
 }
 
 export interface ModelCapabilities {
@@ -54,31 +57,13 @@ export interface ModelProvider {
  */
 export function resolveProfile(settings: Config, mode: ReviewMode): ModelProfile {
   const override = (mode === "quick" ? settings.quickModel : settings.deepModel).trim();
-  const model = override || settings.model.trim() || (mode === "quick" ? "haiku" : "sonnet");
+  const model = override || settings.model.trim() || (settings.provider === "codex" ? "gpt-5.4" : mode === "quick" ? "haiku" : "sonnet");
   return { provider: settings.provider, model, thinkingEffort: settings.thinkingEffort };
 }
 
-const CODEX_MESSAGE = "Codex provider is not implemented; use Claude.";
-
-/** Seam for #10: rejects until the real Codex adapter lands. Module-private; createProvider is the public factory. */
-function createCodexStubProvider(profile: ModelProfile): ModelProvider {
-  void profile;
-  return {
-    capabilities: {
-      structuredOutput: false,
-      thinkingEffort: false,
-      maxContextTokens: 0,
-      cost: { inputPerMTok: 0, outputPerMTok: 0 },
-      supportsInstructionFiles: false,
-    },
-    validateProfile: () => ({ ok: false, message: CODEX_MESSAGE }),
-    complete: () => Promise.reject(new Error(CODEX_MESSAGE)),
-  };
-}
-
 /** Factory, not a service: binds a resolved profile to a provider adapter. */
-export function createProvider(profile: ModelProfile, config: Config): ModelProvider {
-  if (profile.provider === "claude") return createClaudeProvider(profile, config);
-  if (profile.provider === "codex") return createCodexStubProvider(profile);
+export function createProvider(profile: ModelProfile, config: Config, execution?: { cwd?: string; trace?: LlmTrace }): ModelProvider {
+  if (profile.provider === "claude") return createClaudeProvider(profile, { ...config, ...execution });
+  if (profile.provider === "codex") return createCodexProvider(profile, { ...config, ...execution });
   throw new Error(`Unknown model provider: ${String(profile.provider)}. Use "claude" or "codex".`);
 }

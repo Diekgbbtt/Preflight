@@ -20,7 +20,7 @@ This describes the active panel and the control-plane foundation merged through 
 
 ## Review flow
 
-The webview posts input to `PromptPanel`. The host calls `analyze` with workspace path lookup, returns analysis, aborts the prior quick request and resets the pause timer. Quick and deep requests call `review` through an injected `ModelRunner`; the panel currently constructs the Claude runner directly. The CLI receives the review input through stdin and runs without a shell, with a 120-second timeout and a 10 MiB output buffer.
+The webview posts input to `PromptPanel`. The host calls `analyze` with workspace path lookup, returns analysis, aborts the prior quick request and resets the pause timer. Quick and deep requests call `review` through an injected `ModelRunner`; the panel binds the configured provider to this runner. The CLI receives the review input through stdin and runs without a shell, with a 120-second timeout and a 10 MiB output buffer.
 
 The workspace index scans filenames, lowercases them and supports suffix matching. It is not a code-content or symbol index. Git status and the last five commits supply up to eight recent names. The first workspace folder supplies the terminal/review working directory, while VS Code file search can span workspace folders. These approximations can produce ambiguous path results.
 
@@ -40,7 +40,7 @@ The legacy panel review parser tolerates JSON fences and surrounding text. Struc
 
 ## Merged control-plane foundation
 
-- `core/src/model.ts` resolves provider/model/effort profiles. Claude is implemented; Codex inference remains a stub. The panel uses the resolved profile and CLI health checks, then calls the legacy Claude runner. CLI timeout metadata is retained for classification and retry.
+- `core/src/model.ts` resolves provider/model/effort profiles. The panel uses the resolved profile to select the Claude or Codex adapter. Codex uses structured output for model reviews and rewriting. CLI timeout metadata is retained for classification and retry.
 - `core/src/context.ts` assembles bounded context with a manifest and injected redaction. Prompt-file resolution checks canonical workspace and target paths, including symlinks, before permitting reads.
 - `extension/src/privacy.ts` defines consent, inclusion policy and secret redaction. Activation prompts for consent; consumers must use the consent-adjusted policy.
 - `extension/src/repository.ts` implements JSONL persistence. Activation creates repositories and a Clear History command, but the panel does not yet persist drafts, Q&A, reviews or sends through them.

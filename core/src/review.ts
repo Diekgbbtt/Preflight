@@ -1,6 +1,9 @@
 import type { RuleReport, Range } from "./types";
 import {
   IMPROVE_REPLY_SCHEMA,
+  IMPROVE_OUTPUT_SCHEMA,
+  QUICK_OUTPUT_SCHEMA,
+  DEEP_OUTPUT_SCHEMA,
   DEEP_REPLY_SCHEMA,
   QUICK_REPLY_SCHEMA,
   RUBRIC_TEXT,
@@ -23,6 +26,7 @@ export interface ModelRequest {
   system: string;
   user: string;
   model: string;
+  responseSchema?: object;
 }
 
 export interface ModelResponse {
@@ -101,7 +105,8 @@ export function buildReviewRequest(prompt: string, mode: ReviewMode, model: stri
     );
   }
   if (ctx.projectNotes) parts.push(`Project context:\n${ctx.projectNotes}`);
-  return { system: mode === "quick" ? QUICK_SYSTEM : DEEP_SYSTEM, user: parts.join("\n\n"), model };
+  return { system: mode === "quick" ? QUICK_SYSTEM : DEEP_SYSTEM, user: parts.join("\n\n"), model,
+    responseSchema: mode === "quick" ? QUICK_OUTPUT_SCHEMA : DEEP_OUTPUT_SCHEMA };
 }
 
 /** Pull the first JSON object out of a model reply. Re-exported here for the review.ts public path; the single implementation lives in schema.ts. */
@@ -203,7 +208,7 @@ export function buildImprovedPromptRequest(
       ? `Answers:\n${qa.map((item) => `- ${item.question} ${item.answer}`).join("\n")}`
       : "No questions have been answered. Use [placeholders] for unknown details.",
   );
-  return { system: IMPROVE_SYSTEM, user: parts.join("\n\n"), model };
+  return { system: IMPROVE_SYSTEM, user: parts.join("\n\n"), model, responseSchema: IMPROVE_OUTPUT_SCHEMA };
 }
 
 /**

@@ -36,15 +36,16 @@
       "title": "Prompt Preflight",
       "properties": {
         "promptPreflight.claudePath": { "type": "string", "default": "claude", "description": "Path to the Claude Code CLI." },
+        "promptPreflight.codexPath": { "type": "string", "default": "codex", "description": "Path to the Codex CLI." },
         "promptPreflight.provider": {
           "type": "string",
           "enum": ["claude", "codex"],
           "default": "claude",
-          "description": "Model provider for preflight checks. Codex is not implemented yet; use claude."
+          "description": "Model provider for preflight checks."
         },
         "promptPreflight.model": {
           "type": "string",
-          "default": "sonnet",
+          "default": "",
           "description": "Fallback model used when the quick or deep model override is empty."
         },
         "promptPreflight.thinkingEffort": {
@@ -52,8 +53,8 @@
           "default": "medium",
           "description": "Provider-native thinking effort passed to the inference request. Claude Code accepts low, medium, high, xhigh, or max."
         },
-        "promptPreflight.quickModel": { "type": "string", "default": "haiku", "description": "Model for explicit quick-scoring experiments; typing never calls it. Empty falls back to promptPreflight.model, then haiku." },
-        "promptPreflight.deepModel": { "type": "string", "default": "sonnet", "description": "Model for detailed feedback. Empty falls back to promptPreflight.model, then sonnet." },
+        "promptPreflight.quickModel": { "type": "string", "default": "", "description": "Model for explicit quick-scoring experiments; typing never calls it. Empty falls back to promptPreflight.model, then the provider default." },
+        "promptPreflight.deepModel": { "type": "string", "default": "", "description": "Model for detailed feedback. Empty falls back to promptPreflight.model, then the provider default." },
         "promptPreflight.quickReviewOnPause": { "type": "boolean", "default": false, "deprecationMessage": "Automatic model reviews have been removed. Use Enhance to request model assistance.", "description": "Legacy setting; ignored. Typing uses local rules only." },
         "promptPreflight.feedbackPauseMs": { "type": "number", "default": 300, "minimum": 100, "description": "Milliseconds without typing before local notes and questions update. No model call." },
         "promptPreflight.gateSending": { "type": "boolean", "default": false, "description": "Ask for confirmation when local checks find warnings. Sending never calls a model." },

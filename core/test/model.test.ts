@@ -86,14 +86,14 @@ describe("createProvider", () => {
     expect(provider.capabilities.cost).toEqual(cost);
   });
 
-  it("binds a Codex profile to the stub with unknown capabilities", () => {
+  it("binds a Codex profile to the structured-output adapter", () => {
     const provider = createProvider(codexProfile, config);
     expect(provider.capabilities).toEqual({
-      structuredOutput: false,
-      thinkingEffort: false,
+      structuredOutput: true,
+      thinkingEffort: true,
       maxContextTokens: 0,
       cost: { inputPerMTok: 0, outputPerMTok: 0 },
-      supportsInstructionFiles: false,
+      supportsInstructionFiles: true,
     });
   });
 
@@ -129,19 +129,15 @@ describe("createProvider", () => {
     expect(result.ok).toBe(false);
   });
 
-  it("always rejects the Codex stub with a clear message", () => {
-    const provider = createProvider(codexProfile, config);
-    expect(provider.validateProfile(codexProfile)).toEqual({
-      ok: false,
-      message: "Codex provider is not implemented; use Claude.",
-    });
+  it("chooses a Codex default when no model is configured", () => {
+    expect(resolveProfile({ ...base, provider: "codex", model: "", quickModel: "", deepModel: "" }, "quick"))
+      .toEqual({ provider: "codex", model: "gpt-5.4", thinkingEffort: "medium" });
   });
 
-  it("rejects complete() on the Codex stub with the exact clear message", async () => {
+  it("validates a Codex profile and rejects a request targeting a different model", async () => {
     const provider = createProvider(codexProfile, config);
-    await expect(provider.complete({ system: "s", user: "u", model: "gpt-5" })).rejects.toThrow(
-      "Codex provider is not implemented; use Claude.",
-    );
+    expect(provider.validateProfile(codexProfile)).toEqual({ ok: true });
+    await expect(provider.complete({ system: "s", user: "u", model: "other" })).rejects.toMatchObject({ code: "provider-missing" });
   });
 
   it("throws for an unknown provider at runtime", () => {

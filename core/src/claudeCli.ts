@@ -63,7 +63,7 @@ function claudeModelCost(model: string): ModelCapabilities["cost"] {
   return { inputPerMTok: 0, outputPerMTok: 0 };
 }
 
-export function createClaudeProvider(profile: ModelProfile, config: { claudePath: string; trace?: LlmTrace }): ModelProvider {
+export function createClaudeProvider(profile: ModelProfile, config: { claudePath: string; cwd?: string; trace?: LlmTrace }): ModelProvider {
   return {
     capabilities: {
       // The CLI exposes --json-schema; #40 does not export a JSON Schema yet,
@@ -77,7 +77,7 @@ export function createClaudeProvider(profile: ModelProfile, config: { claudePath
       supportsInstructionFiles: true,
     },
     validateProfile: validateClaudeProfile,
-    complete: (request, signal) => execClaude({ claudePath: config.claudePath, trace: config.trace }, request, profile, signal),
+    complete: (request, signal) => execClaude(config, request, profile, signal),
   };
 }
 

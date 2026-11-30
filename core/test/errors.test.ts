@@ -260,18 +260,12 @@ describe("checkHealth", () => {
     expect(calls).toEqual([{ command: "/bin/claude", args: ["--version"], timeout: 2000 }]);
   });
 
-  it("fails fast with provider-missing for the codex stub and never spawns", async () => {
+  it("probes a valid Codex profile using its executable", async () => {
     const { exec, calls } = execResult(null);
-    const codexProfile = { provider: "codex" as const, model: "gpt", thinkingEffort: "low" as const };
+    const codexProfile = { provider: "codex" as const, model: "gpt", thinkingEffort: "low" };
     const codexProvider = createProvider(codexProfile, config);
-    const result = await checkHealth(codexProvider, codexProfile, "claude", exec);
-    expect(result.ok).toBe(false);
-    if (!result.ok) {
-      expect(result.error.code).toBe("provider-missing");
-      expect(result.error.action).toBe("open-settings");
-      expect(result.error.cause).toBe("Codex provider is not implemented; use Claude.");
-    }
-    expect(calls).toEqual([]);
+    expect(await checkHealth(codexProvider, codexProfile, "codex", exec)).toEqual({ ok: true });
+    expect(calls).toEqual([{ command: "codex", args: ["--version"], timeout: 2000 }]);
   });
 
   it("fails fast with provider-missing when the profile does not match the provider and never spawns", async () => {

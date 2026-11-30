@@ -17,7 +17,7 @@ import {
   type QuickReview,
   type SendRecord,
   type RuleReport,
-  claudeCliRunner,
+  CODEX_TIMEOUT_MS,
   CLAUDE_TIMEOUT_MS,
   createProvider,
   extractJson,
@@ -270,11 +270,11 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       const config = readModelConfig();
       const profile = resolveProfile(config, mode);
       trace = this.debug.startReview({ mode, attempt, prompt: text, profile });
-      const provider = createProvider(profile, config);
+      const provider = createProvider(profile, config, { cwd: this.workspace.root,
+        trace: trace.llm({ mode, generationMethod: "cli", timeoutMs: profile.provider === "codex" ? CODEX_TIMEOUT_MS : CLAUDE_TIMEOUT_MS }) });
       const validation = provider.validateProfile(profile);
       if (!validation.ok) throw new Error(validation.message);
-      const run = claudeCliRunner(config.claudePath, this.workspace.root, profile.thinkingEffort,
-        trace.llm({ mode, generationMethod: "cli", timeoutMs: CLAUDE_TIMEOUT_MS }));
+      const run = provider.complete;
       const context = { analysis: this.analysis, projectNotes: this.workspace.notes() };
       const quick = mode === "quick" ? await this.feedback.quick(text, run, profile, context, ctrl.signal) : null;
       const response = quick ? null : await run(buildReviewRequest(text, mode, profile.model, context), ctrl.signal);
@@ -346,8 +346,11 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       const config = readModelConfig();
       const profile = resolveProfile(config, "deep");
       trace = this.debug.startReview({ mode: "improve", attempt: 0, prompt: deep.text, profile });
-      const run = claudeCliRunner(config.claudePath, this.workspace.root, profile.thinkingEffort,
-        trace.llm({ mode: "improve", generationMethod: "cli", timeoutMs: CLAUDE_TIMEOUT_MS }));
+      const provider = createProvider(profile, config, { cwd: this.workspace.root,
+        trace: trace.llm({ mode: "improve", generationMethod: "cli", timeoutMs: profile.provider === "codex" ? CODEX_TIMEOUT_MS : CLAUDE_TIMEOUT_MS }) });
+      const validation = provider.validateProfile(profile);
+      if (!validation.ok) throw new Error(validation.message);
+      const run = provider.complete;
       const improved = await improvePrompt(deep.text, deep.review, [], run, profile.model, { now: Date.now }, ctrl.signal);
       if (ctrl.signal.aborted || deep.text !== this.text || draft !== this.draft) return;
       if (!improved) throw new SyntaxError("Invalid rewrite JSON");

@@ -15,7 +15,7 @@ code --install-extension extension/prompt-preflight-0.1.0.vsix
 
 Reload VS Code if prompted. Open the Prompt Preflight activity-bar view or run **Prompt Preflight: Open** from the Command Palette. The shortcut is Cmd+Alt+P on macOS and Ctrl+Alt+P elsewhere. You can also select editor text and run **Prompt Preflight: Check Selected Text**.
 
-Rule checks work without Claude Code. Model reviews and terminal sending require an installed Claude Code CLI and an authenticated account with access to the selected model. Set `promptPreflight.claudePath` if VS Code cannot find the executable. CLI authentication, model availability and account charges are managed outside this extension.
+Rule checks work without Claude Code. Model reviews require an installed Claude Code or Codex CLI and an authenticated account with access to the selected model. Terminal sending uses Claude Code. Set `promptPreflight.claudePath` or `promptPreflight.codexPath` if VS Code cannot find the executable. On Windows, select the native executable for CLI reviews. CLI authentication, model availability and account charges are managed outside this extension.
 
 ## Write, review and send
 
@@ -36,12 +36,13 @@ All settings below have the `promptPreflight.` prefix.
 | Setting | Default | Effect |
 |---|---|---|
 | `claudePath` | `claude` | CLI executable; review execution uses it directly, terminal sending launches it directly with argument arrays |
-| `provider` | `claude` | Review provider; Codex inference is not implemented |
-| `model` | `sonnet` | Fallback when a mode-specific model is empty |
-| `thinkingEffort` | `medium` | Passed through to the Claude CLI |
+| `codexPath` | `codex` | Codex CLI executable for model reviews |
+| `provider` | `claude` | Select `claude` or `codex` for model reviews |
+| `model` | empty | Fallback when a mode-specific model is empty |
+| `thinkingEffort` | `medium` | Passed through to the selected CLI |
 | `context.includeCode` | `prompt-files` | Policy for new context consumers after consent; the current panel does not yet attach this code context |
-| `quickModel` | `haiku` | Quick-review model |
-| `deepModel` | `sonnet` | Detailed-review model |
+| `quickModel` | empty | Quick-review model override. Defaults to Claude Haiku or GPT-5.4 for Codex if no global model is set. |
+| `deepModel` | empty | Detailed-review model override. Defaults to Claude Sonnet or GPT-5.4 for Codex if no global model is set. |
 | `quickReviewOnPause` | `false` | Deprecated and ignored; existing opt-ins cannot trigger model calls |
 | `feedbackPauseMs` | `300` | Pause before local advice updates; minimum 100 ms |
 | `gateSending` | `false` | Confirm when local warnings remain; never runs a model |
@@ -63,7 +64,7 @@ Enhance calls the model only when requested. Clipboard mode is useful for other 
 
 ## Data and logging
 
-Rules run locally. A model review sends the draft, rule messages, top-level workspace entry names and up to eight recently changed file names through the Claude CLI. The active panel does not explicitly attach file contents or session transcripts. The separate context assembler, redaction, canonical file resolver and session readers have merged, but their panel integration is pending. The CLI receives `--tools ""`, `--setting-sources ""` and a custom system prompt; canonical instruction-file isolation is a planned improvement, not a verified privacy guarantee.
+Rules run locally. A model review sends the draft, rule messages, top-level workspace entry names and up to eight recently changed file names through the selected CLI. The active panel does not explicitly attach file contents or session transcripts. The separate context assembler, redaction, canonical file resolver and session readers have merged, but their panel integration is pending. The CLI receives `--tools ""`, `--setting-sources ""` and a custom system prompt; canonical instruction-file isolation is a planned improvement, not a verified privacy guarantee.
 
 Secret detection reports findings but does not redact the draft or prevent an automatic or requested review from receiving it. Do not treat it as a privacy boundary. See [the improvement plan](IMPROVEMENTS.md#privacy-before-context-expansion).
 
@@ -74,6 +75,8 @@ Terminal sends assign an explicit Claude session ID. When that process closes, t
 Usage events are cumulative snapshots (`observation: "cumulative-snapshot"`); use the latest available observation per send instead of summing follow-up events. Only confirmed terminal exit makes an observation complete. When restored terminal metadata is unavailable, counters still recover but remain partial; idle time is not treated as completion. Missing/unreadable transcripts remain retryable. Logging off prevents transcript reads and study writes; a known terminal exit can still be checkpointed for later opt-in. Recovery runs locally and never calls the LLM.
 
 The old `study-log.jsonl` remains untouched. Its send events migrate once by deterministic line ID into the v2 log; symbolic scores are retained only as `legacyRuleScore`, never as first/final model scores. Run **Prompt Preflight: Open Study Log** to open the new file. Disabling logging stops future study events and leaves existing data in place. Send history is separate and can be cleared with **Clear History**. See [the schema](handoff/lane-3.md).
+
+Codex reviews run in an isolated temporary directory with project instruction loading disabled. The CLI reports token counts. When it omits cost, the extension records zero in the existing numeric usage field. That value provides no billing information.
 
 ## Troubleshooting
 

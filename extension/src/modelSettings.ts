@@ -7,12 +7,14 @@ import type { Config } from "@prompt-preflight/core";
  */
 export function readModelConfig(): Config {
   const c = vscode.workspace.getConfiguration("promptPreflight");
+  const provider = c.get<"claude" | "codex">("provider", "claude");
   return {
-    provider: c.get<"claude" | "codex">("provider", "claude"),
-    model: c.get("model", "sonnet"),
+    provider,
+    model: c.get("model", ""),
     thinkingEffort: c.get<string>("thinkingEffort", "medium"),
-    quickModel: c.get("quickModel", "haiku"),
-    deepModel: c.get("deepModel", "sonnet"),
+    quickModel: c.get("quickModel", ""),
+    deepModel: c.get("deepModel", ""),
     claudePath: c.get("claudePath", "claude"),
+    codexPath: c.get("codexPath", "codex"),
   };
 }

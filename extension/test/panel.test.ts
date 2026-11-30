@@ -273,3 +273,28 @@ it("traces explicit quick, Enhance and rewrite calls without health probes", asy
   expect(debug.event).toHaveBeenCalledWith("ui.input", expect.any(Object), "debug");
   expect(debug.event).toHaveBeenCalledWith("ui.action", { "prompt_preflight.action": "enhance" }, "info");
 });
+
+it.skipIf(process.platform === "win32")("runs Enhance and rewriting through the selected Codex provider", async () => {
+  const binary = path.join(dir, "fake-codex");
+  await writeFile(binary, `#!/usr/bin/env node
+const fs = require("node:fs");
+const args = process.argv.slice(2);
+fs.readFileSync(0);
+const schema = JSON.parse(fs.readFileSync(args[args.indexOf("--output-schema") + 1], "utf8"));
+const response = "improvedPrompt" in schema.properties ? { improvedPrompt: "Add greet to [target]" }
+  : { issues: [], questions: [{ question: "Where?", why: "Locate the change", options: [] }], assumptions: [], contextGaps: [] };
+console.log(JSON.stringify({ type: "item.completed", item: { type: "agent_message", text: JSON.stringify(response) } }));
+console.log(JSON.stringify({ type: "turn.completed", usage: { input_tokens: 5, output_tokens: 3 } }));
+`, { mode: 0o755 });
+  platform.settings.provider = "codex";
+  platform.settings.codexPath = binary;
+  try {
+    panel.setText("Add a greeting");
+    await receive({ type: "enhance" });
+    expect(messages.find(message => message.type === "improved")?.improved).toBe("Add greet to [target]");
+    expect(events.filter(event => event.event === "review").map(event => event.provider)).toEqual(["codex", "codex"]);
+  } finally {
+    delete platform.settings.provider;
+    delete platform.settings.codexPath;
+  }
+});
