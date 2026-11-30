@@ -298,3 +298,64 @@ console.log(JSON.stringify({ type: "turn.completed", usage: { input_tokens: 5, o
     delete platform.settings.codexPath;
   }
 });
+
+it.each(["claude", "codex"] as const)("shows the correct install action for an absent %s CLI", async (provider) => {
+  platform.settings.provider = provider;
+  platform.settings[`${provider}Path`] = path.join(dir, "missing-agent");
+  platform.env.openExternal.mockClear();
+  platform.window.showWarningMessage.mockResolvedValueOnce("Install CLI");
+  try {
+    panel.setText("Improve the greeting");
+    await receive({ type: "enhance" });
+    expect(messages.find(message => message.type === "review" && message.code === "provider-missing")?.error)
+      .toContain(provider === "codex" ? "Codex CLI" : "Claude Code CLI");
+    expect(platform.env.openExternal).toHaveBeenCalledWith(expect.objectContaining({ fsPath: provider === "codex"
+      ? "https://developers.openai.com/codex/cli" : "https://code.claude.com/docs/en/overview" }));
+    expect(events).toEqual([]);
+  } finally {
+    delete platform.settings.provider;
+    delete platform.settings.codexPath;
+  }
+});
+
+it.skipIf(process.platform === "win32")("maps nonzero Claude subscription output and keeps the draft usable", async () => {
+  const script = `#!/usr/bin/env node
+process.stdin.resume();
+process.stdin.on("end", () => {
+  console.log(JSON.stringify({is_error:true, result:"Claude subscription is not active. PRIVATE_DIAGNOSTIC"}));
+  process.exitCode = 1;
+});
+`;
+  await writeFile(platform.settings.claudePath as string, script);
+  panel.setText("Improve the greeting");
+  await receive({ type: "enhance" });
+  expect(messages.find(message => message.type === "review" && message.code === "auth-missing")?.error)
+    .toContain("Sign in to Claude Code");
+  expect(JSON.stringify(messages)).not.toContain("PRIVATE_DIAGNOSTIC");
+  await receive({ type: "copy" });
+  expect(platform.env.clipboard.writeText).toHaveBeenCalledWith("Improve the greeting");
+});
+
+it.skipIf(process.platform === "win32")("shows a sanitized Codex usage-limit message for a failed turn", async () => {
+  const binary = path.join(dir, "fake-codex-limit");
+  await writeFile(binary, `#!/usr/bin/env node
+process.stdin.resume();
+process.stdin.on("end", () => {
+  console.log(JSON.stringify({type:"turn.failed",error:{message:"usage_limit_reached PRIVATE_DIAGNOSTIC"}}));
+  process.exitCode = 1;
+});
+`, { mode: 0o755 });
+  platform.settings.provider = "codex";
+  platform.settings.codexPath = binary;
+  try {
+    panel.setText("Improve the greeting");
+    await receive({ type: "enhance" });
+    expect(messages.find(message => message.type === "review" && message.code === "quota")?.error)
+      .toContain("Codex reached a usage or billing limit");
+    expect(JSON.stringify(messages)).not.toContain("PRIVATE_DIAGNOSTIC");
+    expect(events).toEqual([]);
+  } finally {
+    delete platform.settings.provider;
+    delete platform.settings.codexPath;
+  }
+});

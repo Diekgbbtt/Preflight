@@ -82,7 +82,8 @@ Codex reviews run in an isolated temporary directory with project instruction lo
 
 | Symptom | Check |
 |---|---|
-| CLI not found | Ensure the executable is visible to VS Code or set `claudePath`; use clipboard sending if needed |
+| Review CLI missing | Install the selected CLI or set `claudePath` / `codexPath` so VS Code can find it |
+| Review sign-in or plan error | Run `codex login`, or run `claude` and enter `/login`. Confirm model access and account limits. Local checks remain available. |
 | Review fails | Check CLI login, model access and the reported error; local rule checks remain available |
 | No automatic model review | Expected: use Enhance when you want model assistance |
 | Missing-file warning seems wrong | Check the open workspace; the filename index is capped at 20,000 files and excludes common generated directories |

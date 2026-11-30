@@ -117,11 +117,16 @@ export function mapError(err: unknown): FeedbackError {
     return { ...makeError("provider-missing"), action: "fix-permissions" };
   }
   // 4. Quota: explicit status or provider quota/rate-limit wording.
-  if (status === 429 || /quota|rate.?limit|too.?many.?requests/.test(lower)) return makeError("quota");
+  const reportedStatus = lower.match(/\b(?:http(?: status)?|status(?: code)?)[ :=]+(\d{3})\b/)?.[1];
+  if (status === 429 || status === 402 || reportedStatus === "429" || reportedStatus === "402" ||
+    /quota|rate.?limit|too.?many.?requests|usage[ _-]?limit|you(?:'ve| have) hit your limit|credit balance|insufficient (?:credits|funds)/.test(lower)) {
+    return makeError("quota");
+  }
   // 5. Auth before timeout: an auth message may also mention timing out.
   if (
-    status === 401 || status === 403 ||
-    /unauthorized|forbidden|authentication (failed|required)|api key|login/.test(lower)
+    status === 401 || status === 403 || reportedStatus === "401" || reportedStatus === "403" ||
+    /unauthorized|forbidden|authentication (failed|required)|api key|login|log in|sign in|not authenticated/.test(lower) ||
+    /subscription.{0,45}(required|expired|inactive|not active)|(?:requires? an?|no) (?:active |paid )?subscription|(?:paid|eligible) (?:subscription|plan) required/.test(lower)
   ) {
     return makeError("auth-missing");
   }

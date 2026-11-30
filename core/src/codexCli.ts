@@ -123,7 +123,7 @@ async function completeCodex(profile: ModelProfile, options: CodexOptions, reque
           if (error) {
             let providerMessage: string | undefined;
             try { providerMessage = eventFailure(readEvents(stdout)); } catch { /* Use stderr for unstructured failures. */ }
-            const failure = Object.assign(new Error(providerMessage || stderr.trim() || error.message), {
+            const failure = Object.assign(new Error(providerMessage || stderr.trim() || "Codex CLI exited unsuccessfully."), {
               code: (error as NodeJS.ErrnoException).code, killed: error.killed, signal: error.signal,
             });
             throw failure;
