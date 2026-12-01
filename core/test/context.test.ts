@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assemble, estimateTokens, SOURCE_PRIORITIES } from "../src/context";
+import { assemble, estimateTokens, hashManifest, SOURCE_PRIORITIES } from "../src/context";
 import type { ContextSource, ContextSourceResult } from "../src/context";
 
 const fakeEstimate = estimateTokens;
@@ -417,5 +417,15 @@ describe("assemble", () => {
     expect(withEmpty.fragments).toHaveLength(0);
     const entry = withEmpty.manifest.sources.find((s) => s.source === "prompt-files");
     expect(entry?.omittedReason).toBe("budget");
+  });
+});
+
+describe("hashManifest (#7)", () => {
+  const manifest = { sources: [{ source: "draft", chars: 5, tokens: 2, included: true, truncated: false, redactions: 0 }], totalTokens: 2, budget: 100 };
+  it("is stable across key order and changes with the content", () => {
+    const reordered = { budget: 100, totalTokens: 2, sources: [{ redactions: 0, truncated: false, included: true, tokens: 2, chars: 5, source: "draft" }] };
+    expect(hashManifest(reordered)).toBe(hashManifest(manifest));
+    expect(hashManifest({ ...manifest, totalTokens: 3 })).not.toBe(hashManifest(manifest));
+    expect(hashManifest(manifest)).toMatch(/^[0-9a-f]{64}$/);
   });
 });

@@ -5,6 +5,7 @@ import {
   analyzeRules,
   deepReviewView,
   FeedbackService,
+  hashManifest,
   loadDeepSession,
   answerEvent,
   parseAnswersMessage,
@@ -430,7 +431,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       const session = await loadDeepSession(draft.id, this.store);
       this.showDeepView({ type: "deepView", text, draftId: draft.id, usage: review.usage, view: deepReviewView({ review: session.latest, questions: session.questions, draft: text }) });
       await this.record("review", { ...this.links(draft), reviewId: result.reviewId }, {
-        ...profile, mode: "deep", latencyMs: review.latency, contextManifestHash: null, tokens: review.usage, cost: review.usage.costUsd,
+        ...profile, mode: "deep", latencyMs: review.latency, contextManifestHash: hashManifest(review.contextManifest), tokens: review.usage, cost: review.usage.costUsd,
         promptHash: hashPrompt(text), promptVersion: review.promptVersion,
       });
       return null;

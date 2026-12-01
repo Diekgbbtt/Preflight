@@ -1,6 +1,7 @@
 // Bounded, deterministic context plane for model calls (ticket #36).
 // Pure Node/TypeScript only: no vscode import, no privacy import. The caller
 // injects `redact` and the total budget; the assembler never reads settings.
+import { createHash } from "node:crypto";
 import type { Range } from "./types";
 
 /** Why a source produced no included fragments. */
@@ -123,6 +124,18 @@ export interface ContextManifest {
   sources: ContextSourceEntry[];
   totalTokens: number;
   budget: number;
+}
+
+const canonical = (v: unknown): unknown =>
+  Array.isArray(v)
+    ? v.map(canonical)
+    : v && typeof v === "object"
+      ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, canonical((v as Record<string, unknown>)[k])]))
+      : v;
+
+/** Stable hash of a manifest, so a study event can name the context a review saw (#7). Key order does not matter. */
+export function hashManifest(manifest: ContextManifest): string {
+  return createHash("sha256").update(JSON.stringify(canonical(manifest)), "utf8").digest("hex");
 }
 
 /** The full bounded bundle a model call consumes. */

@@ -2,7 +2,7 @@ import { mkdtemp, writeFile, chmod, rm, readFile, mkdir } from "node:fs/promises
 import { tmpdir } from "node:os";
 import * as path from "node:path";
 import { beforeEach, afterEach, expect, it, vi } from "vitest";
-import { ACTION_LABELS, hashPrompt, INSTRUCTIONS_NOT_SHARED_GAP, type SendRecord } from "@prompt-preflight/core";
+import { ACTION_LABELS, hashManifest, hashPrompt, INSTRUCTIONS_NOT_SHARED_GAP, type SendRecord } from "@prompt-preflight/core";
 import { JsonlRepository } from "../src/repository";
 import { NOOP_DEBUG_TRACE, NOOP_REVIEW_TRACE } from "../src/debug/types";
 import { AgentUsageRecovery } from "../src/agentUsageRecovery";
@@ -309,6 +309,7 @@ it("shows the deep review as the C5 view and stores the review and its questions
   const [review] = await lines("reviews.jsonl");
   const questions = await lines("questions.jsonl");
   expect(questions.map(q => [q.question, q.reviewId, q.draftId])).toEqual([["Which target?", review.id, review.draftId]]);
+  expect(events.find(e => e.event === "review" && e.mode === "deep").contextManifestHash).toBe(hashManifest(review.contextManifest));
 });
 it("shares instruction files only after consent", async () => {
   panel.setText("Add greet to an appropriate module");
