@@ -380,3 +380,21 @@ it("rewrites without answers on request and stores nothing", async () => {
   expect(messages.find(m => m.type === "improved").improved).toBe("Add greet to [target]");
   expect((await readFile(path.join(dir, "questions.jsonl"), "utf8")).trim().split("\n")).toHaveLength(1);
 });
+it("refuses answers when the draft changes while the session loads, and stores a double Submit once", async () => {
+  panel.setText("Improve the greeting");
+  await receive({ type: "enhance" });
+  const shown = messages.filter(m => m.type === "deepView").at(-1);
+  const message = { type: "answers", draftId: shown.draftId, answers: [{ id: shown.view.openQuestions[0].id, text: "src/a.ts" }] };
+  const reviews = (panel as unknown as { store: { reviews: JsonlRepository<unknown> } }).store.reviews;
+  const byDraft = reviews.byDraft.bind(reviews);
+  vi.spyOn(reviews, "byDraft").mockImplementationOnce(async (id: string) => { panel.setText("Improve the greeting today"); return byDraft(id); });
+  await receive(message);
+  expect(messages.filter(m => m.type === "answersRejected").at(-1).reason).toBe("stale");
+  const lines = async () => (await readFile(path.join(dir, "questions.jsonl"), "utf8")).trim().split("\n").length;
+  expect(await lines()).toBe(1);
+
+  panel.setText("Improve the greeting");
+  await Promise.all([receive(message), receive(message)]);
+  expect(messages.filter(m => m.type === "answersRejected").at(-1).reason).toBe("busy");
+  expect(await lines()).toBe(2);
+});

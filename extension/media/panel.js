@@ -20,6 +20,7 @@
   /** Unsent answers by question id (#15); kept in the webview state across reloads. */
   /** @type {Record<string, { choice?: string, text?: string, skip?: boolean }>} */ let answers = {};
   /** @type {string | null} */ let answerHint = null;
+  let submittingAnswers = false;
   const DIMS = [["target", "Target"], ["action", "Action"], ["scope", "Scope"], ["done", "Done when"]];
   const RANK = { error: 0, warning: 1, info: 2, ai: 3 };
 
@@ -264,7 +265,7 @@
     if (v.openQuestions.length) {
       html += "<h4>Questions</h4>" + v.openQuestions.map((/** @type {any} */ q) => cardHtml(q, current)).join("");
       if (current && answerHint) html += `<p class="error-text" role="status">${esc(answerHint)}</p>`;
-      if (current && !busy) html += `<div class="answer-actions"><button id="submitAnswers">Submit answers</button>${improveButton("Rewrite without answers")}</div>`;
+      if (current && !busy) html += `<div class="answer-actions"><button id="submitAnswers"${submittingAnswers ? " disabled" : ""}>Submit answers</button>${improveButton("Rewrite without answers")}</div>`;
     }
     if (v.qaHistory.length) {
       html += "<h4>Q&amp;A so far</h4><ul>" + v.qaHistory.map((/** @type {any} */ i) =>
@@ -291,7 +292,10 @@
     if (submit) /** @type {HTMLElement} */ (submit).onclick = () => {
       const list = collectAnswers(v.openQuestions);
       answerHint = list.length ? null : "Answer or skip at least one question.";
-      if (list.length) vscode.postMessage({ type: "answers", draftId: r.draftId, answers: list });
+      if (list.length) {
+        submittingAnswers = true;
+        vscode.postMessage({ type: "answers", draftId: r.draftId, answers: list });
+      }
       render();
     };
     const improve = body.querySelector("#improve");
@@ -369,11 +373,15 @@
       case "deepView":
         deep = m;
         answerHint = null;
+        submittingAnswers = false;
         // Answers for questions that are no longer open (saved, or from an older review) are dropped.
         answers = Object.fromEntries(Object.entries(answers).filter(([id]) => m.view.openQuestions.some((/** @type {any} */ q) => q.id === id)));
         break;
       case "answersRejected":
-        if (deep && m.draftId === deep.draftId) answerHint = "Your answers could not be saved. Run Enhance again.";
+        if (deep && m.draftId === deep.draftId) {
+          submittingAnswers = false;
+          answerHint = m.reason === "busy" ? "Still working on the last request. Try again in a moment." : "Your answers could not be saved. Run Enhance again.";
+        }
         break;
       case "reviewCancelled":
         if (m.mode === "quick") quick = null;

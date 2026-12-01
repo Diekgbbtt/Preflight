@@ -58,6 +58,9 @@ try {
  card().querySelector('input[value="1"]').click();
  el('submitAnswers').click();
  assert(lastAnswers() === JSON.stringify({type:'answers',draftId:'d1',answers:[{id:'q1',text:'src/b.ts',option:1}]}), 'submit sends the chosen option with its text and the draft id');
+ assert(el('submitAnswers').disabled, 'submit is disabled while the answers are being saved');
+ message({type:'answersRejected',draftId:'d1',reason:'busy'});
+ assert(!el('submitAnswers').disabled && el('deepOut').textContent.includes('Still working on the last request'), 'a busy rejection says so and enables submit again');
  const own = card().querySelector('.own'); own.value = 'the login page'; own.dispatchEvent(new Event('input'));
  el('submitAnswers').click();
  assert(lastAnswers() === JSON.stringify({type:'answers',draftId:'d1',answers:[{id:'q1',text:'the login page'}]}), 'typing an own answer selects it over the option');
