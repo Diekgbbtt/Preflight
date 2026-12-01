@@ -5,6 +5,7 @@ import {
   analyzeRules,
   deepReviewView,
   FeedbackService,
+  hashManifest,
   loadDeepSession,
   answerEvent,
   parseAnswersMessage,
@@ -104,6 +105,8 @@ export class PromptPanel implements vscode.WebviewViewProvider {
   private improved?: string;
   private deep?: { text: string; review: DeepReview };
   private deepView?: DeepViewMessage;
+  /** One Submit at a time, so two quick clicks never store the answers twice. */
+  private submitting = false;
   private draft = newDraft();
   private pauseTimer?: NodeJS.Timeout;
   private running: Partial<Record<ReviewMode, AbortController>> = {};
@@ -273,17 +276,23 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     const deep = this.deep;
     const draft = this.draft;
     const reject = (reason: string) => this.post({ type: "answersRejected", draftId: draft.id, reason });
-    if (!deep || deep.text !== this.text || this.running.deep || this.sending) return reject("stale");
-    const session = await loadDeepSession(draft.id, this.store);
-    const asked = session.questions.filter(q => q.reviewId === session.latest?.id);
-    const parsed = parseAnswersMessage(raw, { draftId: draft.id, open: asked });
-    if (!parsed.ok) return reject(parsed.reason);
-    const now = new Date().toISOString();
-    const byId = new Map(asked.map(q => [q.id, q]));
-    for (const answer of parsed.answers) await this.store.questions.append(answerEvent(byId.get(answer.id)!, answer, now));
-    if (draft !== this.draft || deep.text !== this.text) return;
-    await this.refreshDeepView(deep.text, draft);
-    await this.runImprove();
+    if (this.submitting || this.running.deep || this.sending) return reject("busy");
+    if (!deep || deep.text !== this.text) return reject("stale");
+    this.submitting = true;
+    try {
+      const session = await loadDeepSession(draft.id, this.store);
+      // The draft can change while the session loads; never save answers for an edited draft.
+      if (draft !== this.draft || deep !== this.deep || deep.text !== this.text) return reject("stale");
+      const asked = session.questions.filter(q => q.reviewId === session.latest?.id);
+      const parsed = parseAnswersMessage(raw, { draftId: draft.id, open: asked });
+      if (!parsed.ok) return reject(parsed.reason);
+      const now = new Date().toISOString();
+      const byId = new Map(asked.map(q => [q.id, q]));
+      for (const answer of parsed.answers) await this.store.questions.append(answerEvent(byId.get(answer.id)!, answer, now));
+      if (draft !== this.draft || deep.text !== this.text) return;
+      await this.refreshDeepView(deep.text, draft);
+      await this.runImprove();
+    } finally { this.submitting = false; }
   }
 
   /** Posts the C5 view again from the stored review and questions, e.g. after answers were saved. */
@@ -431,7 +440,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       const session = await loadDeepSession(draft.id, this.store);
       this.showDeepView({ type: "deepView", text, draftId: draft.id, usage: review.usage, view: deepReviewView({ review: session.latest, questions: session.questions, draft: text }) });
       await this.record("review", { ...this.links(draft), reviewId: result.reviewId }, {
-        ...profile, mode: "deep", latencyMs: review.latency, contextManifestHash: null, tokens: review.usage, cost: review.usage.costUsd,
+        ...profile, mode: "deep", latencyMs: review.latency, contextManifestHash: hashManifest(review.contextManifest), tokens: review.usage, cost: review.usage.costUsd,
         promptHash: hashPrompt(text), promptVersion: review.promptVersion,
       });
       return null;

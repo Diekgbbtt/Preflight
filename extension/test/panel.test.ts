@@ -2,7 +2,7 @@ import { mkdtemp, writeFile, chmod, rm, readFile, mkdir } from "node:fs/promises
 import { tmpdir } from "node:os";
 import * as path from "node:path";
 import { beforeEach, afterEach, expect, it, vi } from "vitest";
-import { ACTION_LABELS, hashPrompt, INSTRUCTIONS_NOT_SHARED_GAP, type SendRecord } from "@prompt-preflight/core";
+import { ACTION_LABELS, hashManifest, hashPrompt, INSTRUCTIONS_NOT_SHARED_GAP, type SendRecord } from "@prompt-preflight/core";
 import { JsonlRepository } from "../src/repository";
 import { NOOP_DEBUG_TRACE, NOOP_REVIEW_TRACE } from "../src/debug/types";
 import { AgentUsageRecovery } from "../src/agentUsageRecovery";
@@ -311,6 +311,7 @@ it("shows the deep review as the C5 view and stores the review and its questions
   const [review] = await lines("reviews.jsonl");
   const questions = await lines("questions.jsonl");
   expect(questions.map(q => [q.question, q.reviewId, q.draftId])).toEqual([["Which target?", review.id, review.draftId]]);
+  expect(events.find(e => e.event === "review" && e.mode === "deep").contextManifestHash).toBe(hashManifest(review.contextManifest));
 });
 it("shares instruction files only after consent", async () => {
   panel.setText("Add greet to an appropriate module");
@@ -398,4 +399,22 @@ process.stdin.resume(); process.stdin.on("end", () => {
   expect(greet).toMatchObject({ options: ["src/Greet.ts", "test/greet.test.ts"], optionsFrom: "workspace" });
   expect(secret).toMatchObject({ options: ["config"] });
   expect(secret).not.toHaveProperty("optionsFrom");
+});
+it("refuses answers when the draft changes while the session loads, and stores a double Submit once", async () => {
+  panel.setText("Improve the greeting");
+  await receive({ type: "enhance" });
+  const shown = messages.filter(m => m.type === "deepView").at(-1);
+  const message = { type: "answers", draftId: shown.draftId, answers: [{ id: shown.view.openQuestions[0].id, text: "src/a.ts" }] };
+  const reviews = (panel as unknown as { store: { reviews: JsonlRepository<unknown> } }).store.reviews;
+  const byDraft = reviews.byDraft.bind(reviews);
+  vi.spyOn(reviews, "byDraft").mockImplementationOnce(async (id: string) => { panel.setText("Improve the greeting today"); return byDraft(id); });
+  await receive(message);
+  expect(messages.filter(m => m.type === "answersRejected").at(-1).reason).toBe("stale");
+  const lines = async () => (await readFile(path.join(dir, "questions.jsonl"), "utf8")).trim().split("\n").length;
+  expect(await lines()).toBe(1);
+
+  panel.setText("Improve the greeting");
+  await Promise.all([receive(message), receive(message)]);
+  expect(messages.filter(m => m.type === "answersRejected").at(-1).reason).toBe("busy");
+  expect(await lines()).toBe(2);
 });
