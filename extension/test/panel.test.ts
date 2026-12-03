@@ -418,3 +418,26 @@ it("refuses answers when the draft changes while the session loads, and stores a
   expect(messages.filter(m => m.type === "answersRejected").at(-1).reason).toBe("busy");
   expect(await lines()).toBe(2);
 });
+it("ignores Enhance while a Submit saves, and always answers the webview after a Submit", async () => {
+  panel.setText("Improve the greeting");
+  await receive({ type: "enhance" });
+  const shown = messages.filter(m => m.type === "deepView").at(-1);
+  const answer = (id: string) => ({ type: "answers", draftId: shown.draftId, answers: [{ id, text: "src/a.ts" }] });
+  const store = (panel as unknown as { store: { reviews: JsonlRepository<unknown>; questions: JsonlRepository<unknown> } }).store;
+  const reviewLines = async () => (await readFile(path.join(dir, "reviews.jsonl"), "utf8")).trim().split("\n").length;
+
+  const append = store.questions.append.bind(store.questions);
+  vi.spyOn(store.questions, "append").mockImplementationOnce(async (e) => { await receive({ type: "enhance" }); panel.setText("Improve the greeting today"); return append(e); });
+  await receive(answer(shown.view.openQuestions[0].id));
+  expect(await reviewLines()).toBe(1);
+  const after = messages.filter(m => m.type === "deepView").at(-1);
+  expect(after.view.qaHistory).toHaveLength(1);
+  expect(messages.some(m => m.type === "rewriting")).toBe(false);
+
+  panel.setText("Improve the greeting");
+  await receive({ type: "enhance" });
+  const next = messages.filter(m => m.type === "deepView").at(-1);
+  vi.spyOn(store.questions, "append").mockRejectedValueOnce(new Error("disk full"));
+  await receive(answer(next.view.openQuestions[0].id));
+  expect(messages.filter(m => m.type === "answersRejected").at(-1).reason).toBe("error");
+});

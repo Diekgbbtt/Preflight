@@ -289,9 +289,12 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       const now = new Date().toISOString();
       const byId = new Map(asked.map(q => [q.id, q]));
       for (const answer of parsed.answers) await this.store.questions.append(answerEvent(byId.get(answer.id)!, answer, now));
-      if (draft !== this.draft || deep.text !== this.text) return;
+      if (draft !== this.draft || deep !== this.deep) return reject("stale");
+      // Always answer the webview: the saved answers move to the history even if the text changed meanwhile.
       await this.refreshDeepView(deep.text, draft);
-      await this.runImprove();
+      if (deep.text === this.text) await this.runImprove();
+    } catch {
+      reject("error");
     } finally { this.submitting = false; }
   }
 
@@ -395,7 +398,8 @@ export class PromptPanel implements vscode.WebviewViewProvider {
   private async performDeepReview(attempt = 0, signal?: AbortSignal): Promise<null> {
     const text = this.text;
     const draft = this.draft;
-    if (!text.trim() || signal?.aborted) return null;
+    // A running Submit first saves its answers, so the next review sees them.
+    if (!text.trim() || signal?.aborted || this.submitting) return null;
     this.running.deep?.abort();
     const ctrl = new AbortController();
     const abort = () => ctrl.abort();
