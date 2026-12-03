@@ -99,7 +99,7 @@ const EXCLUDED_DIR_SEGMENTS = new Set([
 const EXCLUDED_BASENAMES = new Set(["credentials.json", "id_rsa", "id_ed25519"]);
 
 /** True when the workspace-relative path names an excluded secret-bearing file or directory. */
-function isExcludedPath(path: string): boolean {
+export function isExcludedPath(path: string): boolean {
   const segments = path.split("/");
   if (segments.some((s) => EXCLUDED_DIR_SEGMENTS.has(s.toLowerCase()))) return true;
   const base = segments[segments.length - 1].toLowerCase();

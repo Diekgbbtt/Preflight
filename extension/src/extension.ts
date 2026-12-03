@@ -1,6 +1,6 @@
 import * as path from "node:path";
 import * as vscode from "vscode";
-import type { SendRecord } from "@prompt-preflight/core";
+import type { DeepReviewRecord, Question, SendRecord } from "@prompt-preflight/core";
 import { CONSENT_VERSION, consentKey, consentMessage, parseConsent, type IncludeCode } from "./privacy";
 import { AgentUsageRecovery, terminalSessionId } from "./agentUsageRecovery";
 import { DebugController } from "./debug/controller";
@@ -25,10 +25,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<{ debu
 
   const storage = context.globalStorageUri.fsPath;
   const drafts = new JsonlRepository<Record<string, unknown>>(path.join(storage, "drafts.jsonl"));
-  const questions = new JsonlRepository<Record<string, unknown>>(path.join(storage, "questions.jsonl"));
-  const reviews = new JsonlRepository<Record<string, unknown>>(path.join(storage, "reviews.jsonl"));
+  const questions = new JsonlRepository<Question>(path.join(storage, "questions.jsonl"));
+  const reviews = new JsonlRepository<DeepReviewRecord>(path.join(storage, "reviews.jsonl"));
   const sends = new JsonlRepository<SendRecord>(path.join(storage, "sends.jsonl"));
-  const panel = new PromptPanel(context.extensionUri, workspace, log, sends, debug, usageRecovery);
+  const consent = () => parseConsent(context.globalState.get<unknown>(consentKey(CONSENT_VERSION)));
+  const panel = new PromptPanel(context.extensionUri, workspace, log, sends, debug, usageRecovery, { reviews, questions, consent });
 
   // Fire and forget: activation never waits on the answer.
   void ensureConsent(context);

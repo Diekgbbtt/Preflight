@@ -17,6 +17,10 @@
   let clipboardTarget = false;
   let sending = false;
   /** @type {{ text: string, error?: string } | null} */ let rewrite = null;
+  /** Unsent answers by question id (#15); kept in the webview state across reloads. */
+  /** @type {Record<string, { choice?: string, text?: string, skip?: boolean }>} */ let answers = {};
+  /** @type {string | null} */ let answerHint = null;
+  let submittingAnswers = false;
   const DIMS = [["target", "Target"], ["action", "Action"], ["scope", "Scope"], ["done", "Done when"]];
   const RANK = { error: 0, warning: 1, info: 2, ai: 3 };
 
@@ -126,55 +130,177 @@
     return esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
   }
 
-  function renderReview(/** @type {string} */ id, /** @type {any} */ r) {
+  /** Opens a review section; returns its body, or null when the section is hidden or still loading. */
+  function openSection(/** @type {string} */ id, /** @type {any} */ r) {
     const sec = $(id);
     const body = /** @type {HTMLElement} */ (sec.querySelector(".body"));
     sec.hidden = !r;
-    if (!r) return;
-    const current = r.text === ta.value;
-    sec.classList.toggle("stale", !current);
-    if (r.loading) {
-      body.innerHTML = `<p class="muted" role="status">Reviewing draft…</p>`;
-      return;
-    }
+    if (!r) return null;
+    sec.classList.toggle("stale", r.text !== ta.value);
+    if (!r.loading) return body;
+    body.innerHTML = `<p class="muted" role="status">Reviewing draft…</p>`;
+    return null;
+  }
+
+  function issuesHtml(/** @type {any[]} */ issues, /** @type {boolean} */ current) {
+    return issues.length ? "<ul>" + issues.map((i, n) => {
+      const problem = `<b>${esc(i.problem)}</b>`;
+      const label = i.range && current ? `<button class="feedback-link" data-n="${n}" title="Show in prompt">${problem}</button>` : problem;
+      return `<li class="issue">${label}<br><span class="muted">${esc(i.suggestion)}</span></li>`;
+    }).join("") + "</ul>" : "";
+  }
+
+  function listHtml(/** @type {string} */ title, /** @type {string[]} */ items) {
+    return items.length ? `<h4>${title}</h4><ul>` + items.map((s) => `<li>${md(s)}</li>`).join("") + "</ul>" : "";
+  }
+
+  function usageHtml(/** @type {any} */ u) {
+    u = u || { inputTokens: 0, outputTokens: 0, costUsd: 0 };
+    return `<p class="usage">${u.inputTokens + u.outputTokens} tokens · $${u.costUsd.toFixed(4)}</p>`;
+  }
+
+  function bindIssues(/** @type {HTMLElement} */ body, /** @type {any[]} */ issues) {
+    body.querySelectorAll("button[data-n]").forEach((button) => {
+      const i = issues[Number(/** @type {HTMLElement} */ (button).dataset.n)];
+      /** @type {HTMLElement} */ (button).onclick = () => select(i.range);
+    });
+  }
+
+  function age(/** @type {string} */ iso) {
+    const min = Math.floor((Date.now() - Date.parse(iso)) / 60000);
+    if (!(min >= 1)) return "just now";
+    return min < 60 ? `${min} min ago` : `${Math.floor(min / 60)} h ago`;
+  }
+
+  /** "What the model saw" (#47): one row per context source, closed by default. */
+  function manifestHtml(/** @type {any} */ m) {
+    if (!m) return "";
+    const rows = m.rows.map((/** @type {any} */ r) => {
+      const status = r.status === "left out" ? `left out: ${esc(r.reason || "")}` : `${r.tokens} tokens${r.status === "cut" ? ", cut" : ""}`;
+      const facts = r.facts.length ? `<br><span class="muted">${r.facts.map(esc).join("<br>")}</span>` : "";
+      return `<li>${esc(r.label)} <span class="muted">(${status})</span>${facts}</li>`;
+    }).join("");
+    return `<details class="manifest"><summary>What the model saw (${m.totalTokens} of ${m.budget} tokens)</summary><ul>${rows}</ul></details>`;
+  }
+
+  function renderQuick(/** @type {any} */ r) {
+    const body = openSection("quick", r);
+    if (!body) return;
     if (r.error) {
       body.innerHTML = `<p class="error-text">${esc(r.error)}</p>`;
       return;
     }
     const rv = r.review;
-    let html = "";
-    if (!rv.issues.length && !rv.questions.length) html += `<p class="muted">No further issues found.</p>`;
-    if (rv.issues.length) html += "<ul>" + rv.issues.map((i, n) => {
-      const problem = `<b>${esc(i.problem)}</b>`;
-      const label = i.range && current ? `<button class="feedback-link" data-n="${n}" title="Show in prompt">${problem}</button>` : problem;
-      return `<li class="issue">${label}<br><span class="muted">${esc(i.suggestion)}</span></li>`;
-    }).join("") + "</ul>";
-    if (rv.questions.length) {
-      html += "<h4>Questions</h4><ul>" + rv.questions.map((q) => `<li>${md(q)}</li>`).join("") + "</ul>";
+    body.innerHTML = (rv.issues.length ? "" : `<p class="muted">No further issues found.</p>`) + issuesHtml(rv.issues, r.text === ta.value) + usageHtml(rv.usage);
+    bindIssues(body, rv.issues);
+  }
+
+  /** One question card (#15): its options, an own answer and Skip. Disabled while the review is stale. */
+  function cardHtml(/** @type {any} */ q, /** @type {boolean} */ enabled) {
+    const a = answers[q.id] || {};
+    const off = enabled ? "" : " disabled";
+    const name = esc(`q-${q.id}`);
+    const radio = (/** @type {string} */ value, /** @type {string} */ label) =>
+      `<label class="opt"><input type="radio" name="${name}" value="${value}"${a.choice === value ? " checked" : ""}${off}> ${label}</label>`;
+    return `<div class="qcard" data-id="${esc(q.id)}"><p>${md(q.question)}${q.why ? `<br><span class="muted">${esc(q.why)}</span>` : ""}`
+      + (q.optionsFrom === "workspace" ? `<br><span class="muted">Options found in your workspace</span>` : "") + "</p>"
+      + q.options.map((/** @type {string} */ o, /** @type {number} */ n) => radio(String(n), md(o))).join("")
+      + radio("own", "Own answer:")
+      + `<input type="text" class="own" maxlength="2000" aria-label="Own answer" value="${esc(a.text || "")}"${off}>`
+      + `<label class="opt"><input type="checkbox" class="skip"${a.skip ? " checked" : ""}${off}> Skip</label></div>`;
+  }
+
+  function saveState() {
+    vscode.setState({ text: ta.value, answers });
+  }
+
+  /** The answers message for C4: skip, own text, or the chosen option; untouched questions stay open. */
+  function collectAnswers(/** @type {any[]} */ questions) {
+    /** @type {any[]} */ const list = [];
+    for (const q of questions) {
+      const a = answers[q.id];
+      if (!a) continue;
+      if (a.skip) list.push({ id: q.id, skip: true });
+      else if (a.choice === "own" && a.text?.trim()) list.push({ id: q.id, text: a.text.trim() });
+      else if (a.choice !== undefined && a.choice !== "own") list.push({ id: q.id, text: q.options[Number(a.choice)], option: Number(a.choice) });
     }
-    if (id === "deepOut" && current && improved?.text === ta.value) {
+    return list;
+  }
+
+  function bindCards(/** @type {HTMLElement} */ body) {
+    body.querySelectorAll(".qcard").forEach((card) => {
+      const id = /** @type {string} */ (/** @type {HTMLElement} */ (card).dataset.id);
+      const update = (/** @type {object} */ change) => { answers[id] = { ...answers[id], ...change }; saveState(); };
+      card.querySelectorAll('input[type="radio"]').forEach((input) => {
+        /** @type {HTMLInputElement} */ (input).onchange = () => update({ choice: /** @type {HTMLInputElement} */ (input).value });
+      });
+      const own = /** @type {HTMLInputElement} */ (card.querySelector(".own"));
+      own.oninput = () => {
+        /** @type {HTMLInputElement} */ (card.querySelector('input[value="own"]')).checked = true;
+        update({ choice: "own", text: own.value });
+      };
+      const skip = /** @type {HTMLInputElement} */ (card.querySelector(".skip"));
+      skip.onchange = () => update({ skip: skip.checked });
+    });
+  }
+
+  /** The deep review from its C5 view (#47). A stale review stays visible, dimmed and without actions. */
+  function renderDeep(/** @type {any} */ r) {
+    const body = openSection("deepOut", r);
+    if (!body) return;
+    const v = r.view;
+    if (v.error) {
+      body.innerHTML = `<p class="error-text">${esc(v.error.message)}</p>`
+        + (v.error.action === "dismiss" ? "" : `<button id="deepAction" class="secondary">${esc(v.error.actionLabel)}</button>`);
+      const action = body.querySelector("#deepAction");
+      if (action) /** @type {HTMLElement} */ (action).onclick = () => vscode.postMessage({ type: "feedbackAction", action: v.error.action });
+      return;
+    }
+    const current = r.text === ta.value;
+    let html = v.madeAt ? `<p class="muted">Reviewed ${age(v.madeAt)}${current ? "" : " · out of date: the draft has changed"}</p>` : "";
+    if (!v.issues.length && !v.openQuestions.length) html += `<p class="muted">No further issues found.</p>`;
+    html += issuesHtml(v.issues, current);
+    const busy = rewrite?.text === ta.value && !rewrite.error;
+    const error = current && rewrite?.text === ta.value && rewrite.error;
+    const improveButton = (/** @type {string} */ label) => `<button id="improve" class="secondary">${error ? "Retry rewrite" : label}</button>`;
+    if (v.openQuestions.length) {
+      html += "<h4>Questions</h4>" + v.openQuestions.map((/** @type {any} */ q) => cardHtml(q, current)).join("");
+      if (current && answerHint) html += `<p class="error-text" role="status">${esc(answerHint)}</p>`;
+      if (current && !busy) html += `<div class="answer-actions"><button id="submitAnswers"${submittingAnswers ? " disabled" : ""}>Submit answers</button>${improveButton("Rewrite without answers")}</div>`;
+    }
+    if (v.qaHistory.length) {
+      html += "<h4>Q&amp;A so far</h4><ul>" + v.qaHistory.map((/** @type {any} */ i) =>
+        `<li>${md(i.question)} → ${i.skipped ? `<span class="muted">skipped</span>` : esc(i.answer || "")}</li>`).join("") + "</ul>";
+    }
+    html += listHtml("Assumptions", v.assumptions) + listHtml("Context gaps", v.contextGaps);
+    if (current && improved?.text === ta.value) {
       html += `<h4>Improved prompt</h4><pre class="improved">${esc(improved.improved)}</pre>
         <p class="muted">Text in [brackets] is for you to fill in.</p>
         <button id="useImproved" class="secondary">Use this prompt</button>`;
     }
-    else if (id === "deepOut" && current && rv.questions.length) {
-      if (rewrite?.text === ta.value && !rewrite.error) {
-        html += `<p class="muted" role="status">Writing suggested prompt…</p>`;
-      } else {
-        const error = rewrite?.text === ta.value && rewrite.error;
+    else if (current && v.canImprove) {
+      if (busy) html += `<p class="muted" role="status">Writing suggested prompt…</p>`;
+      else {
         if (error) html += `<p class="error-text" role="status">${esc(error)}</p>`;
-        html += `<button id="improve" class="secondary">${error ? "Retry rewrite" : "Suggest improved prompt"}</button>`;
+        if (!v.openQuestions.length) html += improveButton("Suggest improved prompt");
       }
     }
-    const u = rv.usage || { inputTokens: 0, outputTokens: 0, costUsd: 0 };
-    html += `<p class="usage">${u.inputTokens + u.outputTokens} tokens · $${u.costUsd.toFixed(4)}</p>`;
+    html += manifestHtml(v.manifest) + usageHtml(r.usage);
     body.innerHTML = html;
-    body.querySelectorAll("button[data-n]").forEach((button) => {
-      const i = rv.issues[Number(/** @type {HTMLElement} */ (button).dataset.n)];
-      /** @type {HTMLElement} */ (button).onclick = () => select(i.range);
-    });
+    bindIssues(body, v.issues);
+    bindCards(body);
+    const submit = body.querySelector("#submitAnswers");
+    if (submit) /** @type {HTMLElement} */ (submit).onclick = () => {
+      const list = collectAnswers(v.openQuestions);
+      answerHint = list.length ? null : "Answer or skip at least one question.";
+      if (list.length) {
+        submittingAnswers = true;
+        vscode.postMessage({ type: "answers", draftId: r.draftId, answers: list });
+      }
+      render();
+    };
     const improve = body.querySelector("#improve");
-    if (improve) improve.onclick = () => vscode.postMessage({ type: "improve" });
+    if (improve) /** @type {HTMLElement} */ (improve).onclick = () => vscode.postMessage({ type: "improve" });
     const use = body.querySelector("#useImproved");
     if (use) /** @type {HTMLElement} */ (use).onclick = () => {
       ta.focus();
@@ -186,9 +312,9 @@
     autosize();
     renderHighlights();
     renderAnalysis();
-    renderReview("quick", quick);
-    renderReview("deepOut", deep);
-    vscode.setState({ text: ta.value });
+    renderQuick(quick);
+    renderDeep(deep);
+    saveState();
   }
 
   ta.addEventListener("input", () => {
@@ -243,9 +369,20 @@
         }
         break;
       case "review":
-        if (m.text !== ta.value) break;
-        if (m.mode === "quick") quick = m;
-        else deep = m;
+        if (m.text === ta.value && m.mode === "quick") quick = m;
+        break;
+      case "deepView":
+        deep = m;
+        answerHint = null;
+        submittingAnswers = false;
+        // Answers for questions that are no longer open (saved, or from an older review) are dropped.
+        answers = Object.fromEntries(Object.entries(answers).filter(([id]) => m.view.openQuestions.some((/** @type {any} */ q) => q.id === id)));
+        break;
+      case "answersRejected":
+        if (deep && m.draftId === deep.draftId) {
+          submittingAnswers = false;
+          answerHint = m.reason === "busy" ? "Still working on the last request. Try again in a moment." : "Your answers could not be saved. Run Enhance again.";
+        }
         break;
       case "reviewCancelled":
         if (m.mode === "quick") quick = null;
@@ -278,6 +415,7 @@
         break;
       case "sent":
         quick = deep = feedback = improved = rewrite = null;
+        answers = {};
         scoreState = { state: "idle", score: null, text: "" };
         announce(m.target === "clipboard" ? "Prompt copied." : "Prompt opened in the Claude Code terminal.");
         break;
@@ -287,6 +425,7 @@
 
   const saved = vscode.getState();
   if (saved && saved.text) ta.value = saved.text;
+  if (saved && saved.answers) answers = saved.answers;
   vscode.postMessage({ type: "ready" });
   if (ta.value) vscode.postMessage({ type: "input", text: ta.value });
   render();

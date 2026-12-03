@@ -22,6 +22,12 @@ describe("buildClaudeArgs", () => {
     ]);
   });
 
+  it("keeps instruction auto-load off so CLAUDE.md and AGENTS.md are not loaded twice (#48)", () => {
+    const args = buildClaudeArgs(request, { provider: "claude", model: "sonnet", thinkingEffort: "medium" });
+    expect(args[args.indexOf("--setting-sources") + 1]).toBe("");
+    expect(args[args.indexOf("--system-prompt") + 1]).toBe(request.system);
+  });
+
   it("does not put the user prompt in the args", () => {
     const profile: ModelProfile = { provider: "claude", model: "haiku", thinkingEffort: "low" };
     const args = buildClaudeArgs(request, profile).join(" ");
@@ -392,6 +398,19 @@ process.stdout.write(${JSON.stringify(OK_JSON)});`);
       // spawn cwd is now a temp dir, so the adapter must resolve it itself
       // against the caller cwd (issue #56, ADR 0002).
       const res = await claudeCliRunner("./" + path.basename(cliPath), FAKE_DIR)(request);
+      expect(res.text).toBe('{"verdict":"ready"}');
+    } finally {
+      removeCli(cliPath);
+    }
+  });
+
+  it("resolves a relative claudePath against the provider's cwd, as the runner does", async () => {
+    const cliPath = makeCli(`const fs = require("fs");
+fs.readFileSync(0, "utf8");
+process.stdout.write(${JSON.stringify(OK_JSON)});`);
+    try {
+      const profile: ModelProfile = { provider: "claude", model: "sonnet", thinkingEffort: "medium" };
+      const res = await createClaudeProvider(profile, { claudePath: "./" + path.basename(cliPath), cwd: FAKE_DIR }).complete(request);
       expect(res.text).toBe('{"verdict":"ready"}');
     } finally {
       removeCli(cliPath);
