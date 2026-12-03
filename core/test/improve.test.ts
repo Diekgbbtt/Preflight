@@ -120,6 +120,12 @@ describe("improvePrompt", () => {
     });
   });
 
+  it("restores @ mentions that the CLI adapter neutralized", async () => {
+    const run = vi.fn<ModelRunner>(async () => ({ text: '{"improvedPrompt":"Fix @\u200bsrc/auth.ts login"}', inputTokens: 1, outputTokens: 1, costUsd: 0 }));
+    const result = await improvePrompt("Fix @src/auth.ts", deep, [], run, "sonnet", { now: () => 0 });
+    expect(result?.text).toBe("Fix @src/auth.ts login");
+  });
+
   it("returns null on a malformed model reply", async () => {
     const run = vi.fn<ModelRunner>(async () => ({ text: "no json", inputTokens: 1, outputTokens: 1, costUsd: 0 }));
     const result = await improvePrompt("p", deep, [], run, "sonnet", { now: () => 0 });
