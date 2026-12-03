@@ -25,7 +25,7 @@ None is merged yet. #58 is ready for review (2026-12-01); the others are drafts.
 
 **Stack:** #58 ← #59 ← #60 ← #64 ← #65 (product code) ← #66 (this ledger) ← #70 ← #71 ← #72 ← #73. #62 and #63 hang off #60 (evaluations only). #57 stands alone. Main (with #55 and the #56 fix) is merged into #58 and up the stack.
 
-Each PR runs `npm run typecheck && npm test && npm run build`. At #65: 723 tests. At #70: 725. At #71: 730, plus `npm run e2e` (14/14) and `npm run e2e:webview` (31/31). At #72: 733, e2e 14/14, e2e:webview 40/40. At #73: 753, e2e 14/14, e2e:webview 43/43.
+Each PR runs `npm run typecheck && npm test && npm run build`. At #65: 723 tests. At #70: 725. At #71: 730, plus `npm run e2e` (14/14) and `npm run e2e:webview` (31/31). At #72: 733, e2e 14/14, e2e:webview 40/40. At #73: 760 (after the pre-merge review fixes), e2e 14/14, e2e:webview 43/43.
 
 ## Contracts
 
@@ -118,7 +118,7 @@ Both take basenames only. Glob characters are rejected.
 
 **Discovery:**
 
-- `findFiles` per folder, so `files.exclude` applies. `.git` and `node_modules` are dropped.
+- `findFiles` per folder, so `files.exclude` applies. Folders the privacy policy excludes (`isExcludedPath`: `.git`, `node_modules`, `dist`, `out`, `build`, `.venv`, `venv`, `__pycache__`, `.next`, `target`) are dropped.
 - Deduplicated by `realpath`. A symlink pointing outside the folder is rejected.
 - `shareCode: false` returns an empty block without touching the disk.
 
@@ -154,7 +154,7 @@ AnswerInput = { id; text; option? } | { id; skip: true }
   - **Reasons:** short codes, never answer text.
 - **Panel (#72, as updated on #15):** there is no separate `questions` message; open questions arrive in C5's `deepView`.
   - Webview → host: `{ type: "answers", draftId, answers }`. The host checks it against the latest review's questions and refuses a stale review.
-  - Host → webview on refusal: `{ type: "answersRejected", draftId, reason }`, with a C4 reason code, `stale` (the draft changed, also while the session loads) or `busy` (a Submit, review or rewrite is running). Nothing is saved.
+  - Host → webview on refusal: `{ type: "answersRejected", draftId, reason }`, with a C4 reason code, `stale` (the draft changed, also while the session loads) `busy` (a Submit, review or rewrite is running) or `error` (saving failed). Nothing is saved, except when only the text changed after saving: then the host sends the view with the answers in the history and skips the rewrite. No deep review starts while a Submit saves.
   - On success: one `answerEvent` per answer, then `improvePrompt` with `qaFrom` (every answer and skip of the draft so far).
   - Enhance only reviews. The `improve` message ("Rewrite without answers") rewrites with `qaFrom` too.
 
@@ -235,3 +235,7 @@ Evaluation data is under `docs/measurements/code-access-2026-11-24*`, `grounded-
 | 2026-11-28 | C5 deep review view | v1 | v1 | Additive: `openQuestions` items pass `optionsFrom` through (#73) |
 | 2026-12-01 | C4 questions | v1 | v1 | `answersRejected` gains the reason `busy`; the stale check also runs after the session loads; one Submit at a time (#72, lane 3 review) |
 | 2026-12-01 | Study log (lane 3) | – | – | The deep review event stores `contextManifestHash: hashManifest(review.contextManifest)` instead of `null` (#71, lane 3 review) |
+| 2026-12-03 | C1 `deepFeedback` | v1 | v1 | A review cancelled after the model call is neither grounded nor saved (`cancelled`) (#73, pre-merge review) |
+| 2026-12-03 | C3 instruction files | v1 | v1 | Discovery drops every folder `isExcludedPath` excludes, not only `.git` and `node_modules` (#73, pre-merge review) |
+| 2026-12-03 | C4 questions | v1 | v1 | `answersRejected` gains `error`; the host always answers a Submit (#73, pre-merge review) |
+| 2026-12-03 | Lane 1 adapter | – | – | `createClaudeProvider` takes `cwd` for a relative `claudePath`; `improvePrompt` restores `@` mentions (#73, pre-merge review) |
