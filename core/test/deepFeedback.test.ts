@@ -381,3 +381,17 @@ describe("grounded options (#16)", () => {
     }
   });
 });
+
+describe("cancellation after the model call", () => {
+  it("does not ground or save a review cancelled while the model answered", async () => {
+    const ctrl = new AbortController();
+    const { deps, reviews, questions } = setup({ replies: [() => { ctrl.abort(); return VAGUE; }] });
+    let looked = false;
+    const res = await deepFeedback(input, { ...deps, grounding: { lookup: async () => { looked = true; return { files: [], definitions: new Map() }; } } }, ctrl.signal);
+    expect(res.ok).toBe(false);
+    if (!res.ok) expect(res.error.code).toBe("cancelled");
+    expect(looked).toBe(false);
+    expect(reviews.events).toHaveLength(0);
+    expect(questions.events).toHaveLength(0);
+  });
+});

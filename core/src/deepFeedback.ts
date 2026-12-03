@@ -304,8 +304,12 @@ export async function deepFeedback(input: DeepFeedbackInput, deps: DeepFeedbackD
       contextManifest: bundle.manifest,
       ...(slice ? { sessionSlice: { content: slice.content, tokens: slice.tokens, truncated: slice.provenance.truncated } } : {}),
     };
+    // A cancelled review is neither grounded nor saved.
+    const cancelled = () => Object.assign(new Error("cancelled"), { code: "cancelled" });
+    if (signal?.aborted) throw cancelled();
     const grounding = deps.grounding;
     const grounded = grounding ? await Promise.all(review.questions.map((q) => groundOptions(q.question, grounding))) : [];
+    if (signal?.aborted) throw cancelled();
     return { ok: true, ...(await persist(review, input, deps, grounded)) };
   } catch (err) {
     return { ok: false, error: mapError(err) };

@@ -121,16 +121,17 @@ const MAX_LOOKUP_TERMS = 5;
  * all files in "workspace" mode, the referenced files in "prompt-files" mode, none when code sharing is off.
  */
 export function deepGrounding(draft: string, deps: Pick<DeepContextDeps, "folders" | "includeCode" | "rgPath"> & { paths: string[] }): GroundingSource {
+  let policy: ReturnType<typeof draftPolicy> | undefined; // resolved once per review, not once per question
   return {
     async lookup(terms) {
       const files = deps.paths.filter((p) => !isExcludedPath(normalizePolicyPath(p)));
       const definitions = new Map<string, string[]>();
       const folder = deps.folders[0];
       if (!folder || deps.includeCode === "off") return { files, definitions };
-      const { policy } = await draftPolicy(draft, deps);
+      policy ??= draftPolicy(draft, deps);
       const cwd = folder.uri.fsPath;
       const adapter = createVscodeCodeTools({ cwd, rgPath: deps.rgPath });
-      const tools = createCodeTools({ protocol: adapter, textSearch: adapter, policy, cwd });
+      const tools = createCodeTools({ protocol: adapter, textSearch: adapter, policy: (await policy).policy, cwd });
       for (const term of terms.filter((t) => /^[A-Za-z_]\w*$/.test(t)).slice(0, MAX_LOOKUP_TERMS)) {
         const res = await tools.workspaceSymbols({ query: term });
         // A text-search fallback returns every mention; keep only lines that define the term.
