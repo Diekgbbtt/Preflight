@@ -11,7 +11,7 @@ import {
   type InstructionLoader,
   type InstructionLoaderConfig,
 } from "@prompt-preflight/core";
-import { redact as defaultRedact } from "./privacy";
+import { isExcludedPath, redact as defaultRedact } from "./privacy";
 
 export const DEFAULT_INSTRUCTION_FILE_NAMES = ["AGENTS.md", "CLAUDE.md"];
 export const PER_FILE_TOKENS = 2000;
@@ -223,7 +223,6 @@ export interface InstructionLoaderDeps {
   estimateTokens?: (text: string) => number;
 }
 
-const SKIPPED_DIRS = new Set([".git", "node_modules"]);
 const inside = (root: string, p: string) => p === root || p.startsWith(root.endsWith(path.sep) ? root : root + path.sep);
 
 const vscodeDeps: InstructionLoaderDeps = {
@@ -279,7 +278,8 @@ export function createInstructionLoader(overrides: Partial<InstructionLoaderDeps
         const root = await deps.realpath(folder.fsPath).catch(() => folder.fsPath);
         for (const abs of await deps.findFiles(folder, all)) {
           const relativePath = path.relative(folder.fsPath, abs).split(path.sep).join("/");
-          if (relativePath.startsWith("..") || relativePath.split("/").some((s) => SKIPPED_DIRS.has(s))) continue;
+          // The same folders the privacy policy excludes: .git, node_modules, build output and virtual environments.
+          if (relativePath.startsWith("..") || isExcludedPath(relativePath)) continue;
           const base = path.posix.basename(relativePath);
           const kind: Kind = instructionNames.includes(base) ? "instructions" : "docs";
           const nameIndex = (kind === "instructions" ? instructionNames : docNames).indexOf(base);

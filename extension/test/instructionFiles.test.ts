@@ -64,9 +64,9 @@ describe("discovery", () => {
     expect(block.files.every((f) => f.included)).toBe(true);
   });
 
-  it("skips .git and node_modules, reads a symlinked duplicate once and rejects a link out of the folder", async () => {
+  it("skips .git, node_modules, build output and virtual environments, reads a symlinked duplicate once and rejects a link out of the folder", async () => {
     const { deps } = fakeFs(
-      { "/w/AGENTS.md": "root", "/w/node_modules/pkg/AGENTS.md": "dep", "/w/.git/CLAUDE.md": "git", "/home/secret/CLAUDE.md": "outside" },
+      { "/w/AGENTS.md": "root", "/w/node_modules/pkg/AGENTS.md": "dep", "/w/.git/CLAUDE.md": "git", "/w/dist/CLAUDE.md": "copy", "/w/.venv/lib/pkg/AGENTS.md": "vendored", "/home/secret/CLAUDE.md": "outside" },
       { "/w/docs/AGENTS.md": "/w/AGENTS.md", "/w/CLAUDE.md": "/home/secret/CLAUDE.md" },
     );
     const block = await load(deps);
