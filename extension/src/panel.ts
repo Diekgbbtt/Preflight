@@ -410,7 +410,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       const profile = resolveProfile(config, "deep");
       trace = this.debug.startReview({ mode: "deep", attempt, prompt: text, profile });
       const llm = trace.llm({ mode: "deep", generationMethod: "cli", timeoutMs: CLAUDE_TIMEOUT_MS });
-      const provider = profile.provider === "claude" ? createClaudeProvider(profile, { claudePath: config.claudePath, trace: llm }) : createProvider(profile, config);
+      const provider = profile.provider === "claude" ? createClaudeProvider(profile, { claudePath: config.claudePath, cwd: this.workspace.root, trace: llm }) : createProvider(profile, config);
       const validation = provider.validateProfile(profile);
       if (!validation.ok) throw new Error(validation.message);
       const includeCode = consentedIncludeCode(this.cfg().get<IncludeCode>("context.includeCode", "prompt-files"), this.store.consent());
