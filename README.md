@@ -35,6 +35,8 @@ Live feedback comes from local rules. The panel shows a local status and Target/
 Send is advisory by default. Enable `promptPreflight.gateSending` to confirm when local warnings remain; Send never calls a model. See [the current behavior](docs/USAGE.md#write-review-and-send).
 
 
+**Rules benchmark** (`npm run benchmark`, held-out 30%, 2026-11-28): the rules ask for clarification on **61 of 61 vague prompts (100%)** and wrongly on **30 of 64 good prompts (46.9%)**. Most false alarms come from the placeholder rule, which treats code like `[1, 2]` or `In [11]:` as an unfilled placeholder. The good prompts are SWE-bench Verified bug reports, not prompts written for an agent; see [the data and its limits](core/test/benchmark/README.md).
+
 Rule ideas borrowed (MIT) from [akg268/prompt-preflight](https://github.com/akg268/prompt-preflight) (gate on ambiguity, question lists, `[preflight:skip]`, calibration corpus) and [preflight-dev/preflight](https://github.com/preflight-dev/preflight) (four-part score, vague verbs and pronouns, candidate files in questions).
 
 ## Privacy and data flow
@@ -174,6 +176,7 @@ npm test              # vitest: unit tests + corpus
 npm run typecheck
 npm run build         # extension/dist, hook/dist
 npm run package       # extension/prompt-preflight-0.1.0.vsix
+npm run benchmark     # rules: vague prompts caught, good prompts wrongly flagged
 npm run live:privacy  # manual: privacy boundary against the real Claude CLI
 ```
 
