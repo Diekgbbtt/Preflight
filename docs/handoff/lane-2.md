@@ -6,25 +6,26 @@ Lane 2 tickets (#28): #46, #13, #48, #18, #15, #47, #16.
 
 ## Status
 
-All lane 2 PRs are drafts. None is merged yet.
+None is merged yet. #58 is ready for review (2026-12-01); the others are drafts. #57 was closed without merging: its evaluation artifacts stay on the branch.
 
 | Ticket | PR | Branch | Tip | State | Waiting on |
 |---|---|---|---|---|---|
-| #18 codebase access (decision) | #57 | `lane-2/18-code-access` | `3c6fc06` | Done; closes #18 | Review |
+| #18 codebase access (decision) | #57 | `lane-2/18-code-access` | `3c6fc06` | Closed without merging (2026-12-01) | Where the decision document lives, asked on #57 |
 | #18 re-run with `deep-v2` | #62 | `lane-2/18-recheck` | `212593b` | Done | Review; merges #57's branch |
-| #46 deep contract (core) | #58 | `lane-2/46-deep-contract` | `d36dd91` | Core done; part of #46 | Review; panel restore needs #43 |
+| #46 deep contract (core) | #58 | `lane-2/46-deep-contract` | `d36dd91` | Core done; part of #46; ready for review | Review; panel restore needs #43 |
 | #13 deep prompt | #59 | `lane-2/13-deep-prompt` | `8f6e2d6` | Done | #58 |
 | #48 instruction files | #60 | `lane-2/48-instruction-files` | `2918140` | Done; closes #48 | #59 |
-| #16 grounded options (reading B) | #63 | `lane-2/16-grounded-options` | `a6b00f9` | Evaluated; decision for reading B | Review; code PR follows |
+| #16 grounded options (reading B) | #63 | `lane-2/16-grounded-options` | `f61fac8` | Evaluated; decision for reading B | Review; built in #73 |
 | #15 questions (core) | #64 | `lane-2/15-questions-core` | `2b4e09c` | Core done; part of #15 | #60 |
 | #47 deep review view (core) | #65 | `lane-2/47-deep-view` | `1e9159d` | Core done; part of #47 | #64; webview not started |
-| #46 `FeedbackService.deep()` | #70 | `lane-2/deep-service` | `097bce6` | Done; part of #46 | #66; review by lane 3 |
-| #47 panel: deep review view | #71 | `lane-2/panel-deep` | `52345aa` | Done; part of #47; F5 smoke check passed | #70; review by lane 3 |
-| #15 panel: answering questions | #72 | `lane-2/panel-questions` | `6373c61` | Done; closes #15; F5 smoke check passed | #71; review by lane 3 |
+| #46 `FeedbackService.deep()` | #70 | `lane-2/deep-service` | `097bce6` | Done; part of #46; approved by lane 3 | #66 |
+| #47 panel: deep review view | #71 | `lane-2/panel-deep` | `1fb7c5e` | Done; part of #47; F5 smoke check passed; lane 3 review addressed | #70 |
+| #15 panel: answering questions | #72 | `lane-2/panel-questions` | `dcb1f26` | Done; closes #15; F5 smoke check passed; lane 3 review addressed | #71; #43 (#80) builds on it |
+| #16 grounded options (code) | #73 | `lane-2/grounded-options` | `7c9efad` | Done; part of #16; live check and F5 smoke check passed | #72; #16 transport question |
 
-**Stack:** #58 ← #59 ← #60 ← #64 ← #65 (product code) ← #66 (this ledger) ← #70 ← #71 ← #72. #62 and #63 hang off #60 (evaluations only). #57 stands alone. Main (with #55 and the #56 fix) is merged into #58 and up the stack.
+**Stack:** #58 ← #59 ← #60 ← #64 ← #65 (product code) ← #66 (this ledger) ← #70 ← #71 ← #72 ← #73. #62 and #63 hang off #60 (evaluations only). #57 stands alone. Main (with #55 and the #56 fix) is merged into #58 and up the stack.
 
-Each PR runs `npm run typecheck && npm test && npm run build`. At #65: 723 tests. At #70: 725. At #71: 730, plus `npm run e2e` (14/14) and `npm run e2e:webview` (31/31). At #72: 733, e2e 14/14, e2e:webview 40/40.
+Each PR runs `npm run typecheck && npm test && npm run build`. At #65: 723 tests. At #70: 725. At #71: 730, plus `npm run e2e` (14/14) and `npm run e2e:webview` (31/31). At #72: 733, e2e 14/14, e2e:webview 40/40. At #73: 760 (after the pre-merge review fixes), e2e 14/14, e2e:webview 43/43.
 
 ## Contracts
 
@@ -39,7 +40,8 @@ deepFeedback(input: DeepFeedbackInput, deps: DeepFeedbackDeps, signal?): Promise
 DeepFeedbackInput = { draftId; draft; folders: string[] /* folder URIs */; sessionId? /* agent session */ }
 DeepFeedbackDeps  = { provider; model; clock; ids; reviews: Repository<DeepReviewRecord>; questions: Repository<Question>;
                       sources(draft): ContextSource[] | Promise<…>; redact; estimateTokens?;
-                      instructions?: InstructionLoader; instructionConfig?: InstructionLoaderConfig }
+                      instructions?: InstructionLoader; instructionConfig?: InstructionLoaderConfig;
+                      grounding?: GroundingSource /* #73: lookup(terms) → { files; definitions } */ }
 DeepFeedbackResult = { ok: true; reviewId; review: DeepReviewRecord } | { ok: false; error: FeedbackError }
 loadDeepSession(draftId, { reviews, questions }) → { latest: Event<DeepReviewRecord> | null; questions: Event<Question>[] }
 qaFrom(questions) → Array<{ question; answer }>
@@ -116,7 +118,7 @@ Both take basenames only. Glob characters are rejected.
 
 **Discovery:**
 
-- `findFiles` per folder, so `files.exclude` applies. `.git` and `node_modules` are dropped.
+- `findFiles` per folder, so `files.exclude` applies. Folders the privacy policy excludes (`isExcludedPath`: `.git`, `node_modules`, `dist`, `out`, `build`, `.venv`, `venv`, `__pycache__`, `.next`, `target`) are dropped.
 - Deduplicated by `realpath`. A symlink pointing outside the folder is rejected.
 - `shareCode: false` returns an empty block without touching the disk.
 
@@ -135,7 +137,7 @@ Both take basenames only. Glob characters are rejected.
 Files: `core/src/questions.ts` and `Question` in `core/src/deepFeedback.ts`.
 
 ```ts
-Question = { draftId; sessionId?; reviewId; question; why; options /* ≤ 3 */; answer?: { text; option?; answeredAt }; skippedAt? }
+Question = { draftId; sessionId?; reviewId; question; why; options /* ≤ 3 */; optionsFrom?: "workspace" /* #73 */; answer?: { text; option?; answeredAt }; skippedAt? }
 isOpen · openQuestions · answerEvent(question, input: AnswerInput, nowIso) · parseAnswersMessage(raw, { draftId, open })
 AnswerInput = { id; text; option? } | { id; skip: true }
 ```
@@ -152,7 +154,7 @@ AnswerInput = { id; text; option? } | { id; skip: true }
   - **Reasons:** short codes, never answer text.
 - **Panel (#72, as updated on #15):** there is no separate `questions` message; open questions arrive in C5's `deepView`.
   - Webview → host: `{ type: "answers", draftId, answers }`. The host checks it against the latest review's questions and refuses a stale review.
-  - Host → webview on refusal: `{ type: "answersRejected", draftId, reason }`, with a C4 reason code or `stale`. Nothing is saved.
+  - Host → webview on refusal: `{ type: "answersRejected", draftId, reason }`, with a C4 reason code, `stale` (the draft changed, also while the session loads) `busy` (a Submit, review or rewrite is running) or `error` (saving failed). Nothing is saved, except when only the text changed after saving: then the host sends the view with the answers in the history and skips the rewrite. No deep review starts while a Submit saves.
   - On success: one `answerEvent` per answer, then `improvePrompt` with `qaFrom` (every answer and skip of the draft so far).
   - Enhance only reviews. The `improve` message ("Rewrite without answers") rewrites with `qaFrom` too.
 
@@ -169,7 +171,7 @@ manifestRows(manifest) → ManifestRow[] /* { label; tokens; status: "included" 
 
 - **State priority:** `running` > `error` > `none` > `stale` > `ready`. Stale means `promptHash ≠ hashPrompt(currentDraft)`, and a review without a hash counts as stale.
 - **Actions:** `actionable` only in `ready`. `canImprove` requires `ready` and at least one question.
-- **Questions:** `openQuestions` covers the latest review only. `qaHistory` covers every answered or skipped question of the draft, oldest first.
+- **Questions:** `openQuestions` covers the latest review only. `qaHistory` covers every answered or skipped question of the draft, oldest first. An item carries `optionsFrom: "workspace"` when its options are grounded (#73).
 - **Errors:** an error has exactly one action, from `feedbackMessage` and `ACTION_LABELS`.
 - **No score:** the deep review has none (lane 1 v2). The quick score belongs to lane 3 (#27).
 - **Panel messages (#71, `draftId` from #72):** host to webview `{ type: "deepView", text, draftId, view: DeepView, usage? }`, where `text` is the draft the review was made for; the webview dims the review when the draft differs. Webview to host `{ type: "feedbackAction", action }` for the error button; the host accepts only actions in `ACTION_LABELS`. The host posts the last `deepView` again on `ready`, until the draft is sent.
@@ -201,14 +203,13 @@ Evaluation data is under `docs/measurements/code-access-2026-11-24*`, `grounded-
 
 | Issue | Lane | Gist | Lane 2 safeguard |
 |---|---|---|---|
-| #56 | 1 | The Claude CLI reads `@file` mentions in the prompt itself, outside the privacy policy (a `.env` file included). The working directory also reaches the model. Fixed on main (`0bbae69`): the adapter neutralizes stdin and runs the CLI in a temp directory | C2 neutralizes the instruction text in the system prompt, which the adapter does not touch |
+| #56 | 1 | The Claude CLI reads `@file` mentions in the prompt itself, outside the privacy policy (a `.env` file included). The working directory also reaches the model. Fixed on main (`0bbae69`): the adapter neutralizes stdin and runs the CLI in a temp directory. Closed 2026-11-30 | C2 neutralizes the instruction text in the system prompt, which the adapter does not touch |
 | #61 | 1 | The text-search fallback caps before the privacy filter and is not deterministic. Fixed by #68 | C6 passes no query, so it does not reach the fallback. T2 stays off |
 
 ## Open
 
 - **Panel restore through `PromptService`** (#43, lane 4, unassigned).
 - **#16 transport:** the JSON `questions` field or a real tool call (`ask_user`), asked on the ticket.
-- **Grounded options code** (#16): `groundOptions`, `Question.optionsFrom` (C4), a live check.
 - **Project navigation map** (#69): evaluation first.
 
 ## Change log
@@ -229,3 +230,12 @@ Evaluation data is under `docs/measurements/code-access-2026-11-24*`, `grounded-
 | 2026-11-28 | C5 deep review view | v1 | v1 | Additive: used by the panel through the `deepView` and `feedbackAction` messages (#71) |
 | 2026-11-28 | C4 questions | v1 | v1 | Used by the panel (#72): the `answers` and `answersRejected` messages; the planned `questions` message is dropped in favour of C5's `deepView` |
 | 2026-11-28 | C5 deep review view | v1 | v1 | Additive: `deepView` carries `draftId` (#72) |
+| 2026-11-28 | C1 `deepFeedback` | v1 | v1 | Additive: optional `grounding` dependency; lookup questions get up to 3 real paths, and the review record keeps the model's options (#73) |
+| 2026-11-28 | C4 questions | v1 | v1 | Additive: `Question.optionsFrom: "workspace"` for grounded options (#73) |
+| 2026-11-28 | C5 deep review view | v1 | v1 | Additive: `openQuestions` items pass `optionsFrom` through (#73) |
+| 2026-12-01 | C4 questions | v1 | v1 | `answersRejected` gains the reason `busy`; the stale check also runs after the session loads; one Submit at a time (#72, lane 3 review) |
+| 2026-12-01 | Study log (lane 3) | – | – | The deep review event stores `contextManifestHash: hashManifest(review.contextManifest)` instead of `null` (#71, lane 3 review) |
+| 2026-12-03 | C1 `deepFeedback` | v1 | v1 | A review cancelled after the model call is neither grounded nor saved (`cancelled`) (#73, pre-merge review) |
+| 2026-12-03 | C3 instruction files | v1 | v1 | Discovery drops every folder `isExcludedPath` excludes, not only `.git` and `node_modules` (#73, pre-merge review) |
+| 2026-12-03 | C4 questions | v1 | v1 | `answersRejected` gains `error`; the host always answers a Submit (#73, pre-merge review) |
+| 2026-12-03 | Lane 1 adapter | – | – | `createClaudeProvider` takes `cwd` for a relative `claudePath`; `improvePrompt` restores `@` mentions (#73, pre-merge review) |

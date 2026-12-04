@@ -5,6 +5,7 @@ import {
   analyzeRules,
   deepReviewView,
   FeedbackService,
+  hashManifest,
   loadDeepSession,
   answerEvent,
   parseAnswersMessage,
@@ -38,7 +39,7 @@ import {
   type ReviewMode,
 } from "@prompt-preflight/core";
 import type { JsonlRepository } from "./repository";
-import { deepSources } from "./deepContext";
+import { deepGrounding, deepSources } from "./deepContext";
 import { createInstructionLoader, readInstructionConfig } from "./instructionFiles";
 import { consentedIncludeCode, redact, type ConsentRecord, type IncludeCode } from "./privacy";
 import type { AgentUsageRecovery } from "./agentUsageRecovery";
@@ -94,6 +95,8 @@ export class PromptPanel implements vscode.WebviewViewProvider {
   private improved?: string;
   private deep?: { text: string; review: DeepReview };
   private deepView?: DeepViewMessage;
+  /** One Submit at a time, so two quick clicks never store the answers twice. */
+  private submitting = false;
   private draft = newDraft();
   private pauseTimer?: NodeJS.Timeout;
   private running: Partial<Record<ReviewMode, AbortController>> = {};
@@ -313,17 +316,26 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     const deep = this.deep;
     const draft = this.draft;
     const reject = (reason: string) => this.post({ type: "answersRejected", draftId: draft.id, reason });
-    if (!deep || deep.text !== this.text || this.running.deep || this.sending) return reject("stale");
-    const session = await loadDeepSession(draft.id, this.store);
-    const asked = session.questions.filter(q => q.reviewId === session.latest?.id);
-    const parsed = parseAnswersMessage(raw, { draftId: draft.id, open: asked });
-    if (!parsed.ok) return reject(parsed.reason);
-    const now = new Date().toISOString();
-    const byId = new Map(asked.map(q => [q.id, q]));
-    for (const answer of parsed.answers) await this.store.questions.append(answerEvent(byId.get(answer.id)!, answer, now));
-    if (draft !== this.draft || deep.text !== this.text) return;
-    await this.refreshDeepView(deep.text, draft);
-    await this.runImprove();
+    if (this.submitting || this.running.deep || this.sending) return reject("busy");
+    if (!deep || deep.text !== this.text) return reject("stale");
+    this.submitting = true;
+    try {
+      const session = await loadDeepSession(draft.id, this.store);
+      // The draft can change while the session loads; never save answers for an edited draft.
+      if (draft !== this.draft || deep !== this.deep || deep.text !== this.text) return reject("stale");
+      const asked = session.questions.filter(q => q.reviewId === session.latest?.id);
+      const parsed = parseAnswersMessage(raw, { draftId: draft.id, open: asked });
+      if (!parsed.ok) return reject(parsed.reason);
+      const now = new Date().toISOString();
+      const byId = new Map(asked.map(q => [q.id, q]));
+      for (const answer of parsed.answers) await this.store.questions.append(answerEvent(byId.get(answer.id)!, answer, now));
+      if (draft !== this.draft || deep !== this.deep) return reject("stale");
+      // Always answer the webview: the saved answers move to the history even if the text changed meanwhile.
+      await this.refreshDeepView(deep.text, draft);
+      if (deep.text === this.text) await this.runImprove();
+    } catch {
+      reject("error");
+    } finally { this.submitting = false; }
   }
 
   /** Posts the C5 view again from the stored review and questions, e.g. after answers were saved. */
@@ -429,7 +441,8 @@ export class PromptPanel implements vscode.WebviewViewProvider {
   private async performDeepReview(attempt = 0, signal?: AbortSignal): Promise<null> {
     const text = this.text;
     const draft = this.draft;
-    if (!text.trim() || signal?.aborted) return null;
+    // A running Submit first saves its answers, so the next review sees them.
+    if (!text.trim() || signal?.aborted || this.submitting) return null;
     this.running.deep?.abort();
     const ctrl = new AbortController();
     const abort = () => ctrl.abort();
@@ -445,7 +458,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       const profile = resolveProfile(config, "deep");
       trace = this.debug.startReview({ mode: "deep", attempt, prompt: text, profile });
       const llm = trace.llm({ mode: "deep", generationMethod: "cli", timeoutMs: CLAUDE_TIMEOUT_MS });
-      const provider = profile.provider === "claude" ? createClaudeProvider(profile, { claudePath: config.claudePath, trace: llm }) : createProvider(profile, config);
+      const provider = profile.provider === "claude" ? createClaudeProvider(profile, { claudePath: config.claudePath, cwd: this.workspace.root, trace: llm }) : createProvider(profile, config);
       const validation = provider.validateProfile(profile);
       if (!validation.ok) throw new Error(validation.message);
       const includeCode = consentedIncludeCode(this.cfg().get<IncludeCode>("context.includeCode", "prompt-files"), this.store.consent());
@@ -461,6 +474,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
         redact,
         instructions: createInstructionLoader(),
         instructionConfig: readInstructionConfig(includeCode !== "off"),
+        grounding: deepGrounding(text, { folders, includeCode, paths: this.workspace.paths() }),
       }, ctrl.signal);
       if (!result.ok) throw result.error;
       if (ctrl.signal.aborted || text !== this.text || draft !== this.draft) return null;
@@ -475,7 +489,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       const session = await loadDeepSession(draft.id, this.store);
       this.showDeepView({ type: "deepView", text, draftId: draft.id, usage: review.usage, view: deepReviewView({ review: session.latest, questions: session.questions, draft: text }) });
       await this.record("review", { ...this.links(draft), reviewId: result.reviewId }, {
-        ...profile, mode: "deep", latencyMs: review.latency, contextManifestHash: null, tokens: review.usage, cost: review.usage.costUsd,
+        ...profile, mode: "deep", latencyMs: review.latency, contextManifestHash: hashManifest(review.contextManifest), tokens: review.usage, cost: review.usage.costUsd,
         promptHash: hashPrompt(text), promptVersion: review.promptVersion,
       });
       return null;

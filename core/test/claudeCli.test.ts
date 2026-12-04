@@ -404,6 +404,19 @@ process.stdout.write(${JSON.stringify(OK_JSON)});`);
     }
   });
 
+  it("resolves a relative claudePath against the provider's cwd, as the runner does", async () => {
+    const cliPath = makeCli(`const fs = require("fs");
+fs.readFileSync(0, "utf8");
+process.stdout.write(${JSON.stringify(OK_JSON)});`);
+    try {
+      const profile: ModelProfile = { provider: "claude", model: "sonnet", thinkingEffort: "medium" };
+      const res = await createClaudeProvider(profile, { claudePath: "./" + path.basename(cliPath), cwd: FAKE_DIR }).complete(request);
+      expect(res.text).toBe('{"verdict":"ready"}');
+    } finally {
+      removeCli(cliPath);
+    }
+  });
+
   it("records request, process, stdin, stdout and response on success", async () => {
     const cliPath = makeCli(`const fs = require("fs");
 fs.readFileSync(0, "utf8");

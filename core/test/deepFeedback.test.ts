@@ -349,3 +349,49 @@ describe("FeedbackService.deep", () => {
     if (!res.ok) expect(res.error.code).toBe("cancelled");
   });
 });
+
+describe("grounded options (#16)", () => {
+  const LOOKUP = reply({
+    questions: [
+      { question: "Where is the assemble function?", why: "Locate the change", options: ["core/src/index.ts"] },
+      { question: "What should happen on a timeout?", why: "No behaviour given", options: ["retry", "fail"] },
+    ],
+  });
+  const grounding = { lookup: async () => ({ files: ["core/src/index.ts", "core/src/context.ts"], definitions: new Map([["assemble", ["core/src/context.ts"]]]) }) };
+
+  it("replaces the options of lookup questions with real paths and marks them; the review keeps the model's options", async () => {
+    const { deps, reviews, questions } = setup({ replies: [LOOKUP] });
+    const res = await deepFeedback(input, { ...deps, grounding });
+    if (!res.ok) throw new Error(res.error.code);
+    expect(questions.events.map((q) => [q.options, q.optionsFrom])).toEqual([
+      [["core/src/context.ts"], "workspace"],
+      [["retry", "fail"], undefined],
+    ]);
+    expect(reviews.events[0].questions[0].options).toEqual(["core/src/index.ts"]);
+    const view = deepReviewView({ review: reviews.events[0], questions: questions.events, draft: input.draft });
+    expect(view.openQuestions[0].optionsFrom).toBe("workspace");
+  });
+
+  it("keeps the model's options when nothing is found or there is no grounding", async () => {
+    for (const extra of [{ grounding: { lookup: async () => ({ files: [], definitions: new Map() }) } }, {}]) {
+      const { deps, questions } = setup({ replies: [LOOKUP] });
+      await deepFeedback(input, { ...deps, ...extra });
+      expect(questions.events[0]).toMatchObject({ options: ["core/src/index.ts"] });
+      expect(questions.events[0]).not.toHaveProperty("optionsFrom");
+    }
+  });
+});
+
+describe("cancellation after the model call", () => {
+  it("does not ground or save a review cancelled while the model answered", async () => {
+    const ctrl = new AbortController();
+    const { deps, reviews, questions } = setup({ replies: [() => { ctrl.abort(); return VAGUE; }] });
+    let looked = false;
+    const res = await deepFeedback(input, { ...deps, grounding: { lookup: async () => { looked = true; return { files: [], definitions: new Map() }; } } }, ctrl.signal);
+    expect(res.ok).toBe(false);
+    if (!res.ok) expect(res.error.code).toBe("cancelled");
+    expect(looked).toBe(false);
+    expect(reviews.events).toHaveLength(0);
+    expect(questions.events).toHaveLength(0);
+  });
+});

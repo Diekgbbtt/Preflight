@@ -36,7 +36,7 @@ export interface DeepView {
   madeAt?: string;
   issues: ReviewIssue[];
   /** Open questions of the shown review only, so earlier rounds do not show up twice. */
-  openQuestions: Array<{ id: string; question: string; why: string; options: string[] }>;
+  openQuestions: Array<{ id: string; question: string; why: string; options: string[]; optionsFrom?: "workspace" }>;
   assumptions: string[];
   contextGaps: string[];
   /** Every answered or skipped question of the draft, oldest first. */
@@ -96,7 +96,7 @@ export function deepReviewView(input: DeepViewInput): DeepView {
     ...(review ? { madeAt: review.ts } : {}),
     issues: review?.issues ?? [],
     openQuestions: review
-      ? openQuestions(input.questions.filter((q) => q.reviewId === review.id)).map((q) => ({ id: q.id, question: q.question, why: q.why, options: q.options }))
+      ? openQuestions(input.questions.filter((q) => q.reviewId === review.id)).map((q) => ({ id: q.id, question: q.question, why: q.why, options: q.options, ...(q.optionsFrom ? { optionsFrom: q.optionsFrom } : {}) }))
       : [],
     assumptions: review?.assumptions ?? [],
     contextGaps: review?.contextGaps ?? [],

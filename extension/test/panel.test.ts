@@ -2,7 +2,7 @@ import { mkdtemp, writeFile, chmod, rm, readFile, mkdir } from "node:fs/promises
 import { tmpdir } from "node:os";
 import * as path from "node:path";
 import { beforeEach, afterEach, expect, it, vi } from "vitest";
-import { ACTION_LABELS, hashPrompt, INSTRUCTIONS_NOT_SHARED_GAP, type SendRecord } from "@prompt-preflight/core";
+import { ACTION_LABELS, hashManifest, hashPrompt, INSTRUCTIONS_NOT_SHARED_GAP, type SendRecord } from "@prompt-preflight/core";
 import { JsonlRepository } from "../src/repository";
 import { NOOP_DEBUG_TRACE, NOOP_REVIEW_TRACE } from "../src/debug/types";
 import { AgentUsageRecovery } from "../src/agentUsageRecovery";
@@ -38,6 +38,7 @@ let sends: JsonlRepository<SendRecord>;
 let debug: typeof NOOP_DEBUG_TRACE;
 let traces: Array<typeof NOOP_REVIEW_TRACE>;
 let consent: { version: number; decision: "accepted" | "declined"; decidedAt: string } | null;
+let paths: string[];
 /** A fake CLI that logs each stdin payload and asks one question with two options. */
 const loggingCli = (log: string) => `#!/usr/bin/env node
 let input = ""; process.stdin.on("data", d => input += d); process.stdin.on("end", () => {
@@ -74,6 +75,9 @@ beforeEach(async () => {
   events = []; messages = [];
   consent = null;
   log = { enabled: true, participant: "", getEvents: async () => events, writeOnce: async (event: string, links: unknown, data: unknown, id: string) => { if (!events.some(e => e.id === id)) events.push({ event, ...links as object, ...data as object, id }); return true; }, write: async (event: string, links: unknown, data: unknown) => { events.push({ event, ...links as object, ...data as object }); } } as unknown as StudyLog;
+  paths = [];
+  const log = { enabled: true, participant: "", getEvents: async () => events, writeOnce: async (event: string, links: unknown, data: unknown, id: string) => { if (!events.some(e => e.id === id)) events.push({ event, ...links as object, ...data as object, id }); return true; }, write: async (event: string, links: unknown, data: unknown) => { events.push({ event, ...links as object, ...data as object }); } } as unknown as StudyLog;
+  const uri = platform.Uri.file(dir) as vscode.Uri;
   sends = new JsonlRepository(path.join(dir, "sends.jsonl"));
   traces = [];
   debug = { ...NOOP_DEBUG_TRACE, event: vi.fn(), startReview: vi.fn(() => {
@@ -84,6 +88,8 @@ beforeEach(async () => {
   drafts = new JsonlRepository(path.join(dir, "drafts.jsonl"));
   usageRecovery = new AgentUsageRecovery({ storagePath: dir, log, homeDir: path.join(dir, "home") });
   panel = reloadPanel();
+  panel = new PromptPanel(uri, { root: dir, context: () => ({}), notes: () => "", paths: () => paths } as unknown as WorkspaceIndex, log, sends, debug, new AgentUsageRecovery({ storagePath: dir, log, homeDir: path.join(dir, "home") }), { reviews: new JsonlRepository(path.join(dir, "reviews.jsonl")), questions: new JsonlRepository(path.join(dir, "questions.jsonl")), consent: () => consent });
+  panel.resolveWebviewView({ webview: { options: {}, cspSource: "", asWebviewUri: () => "", postMessage: (m: unknown) => messages.push(m), onDidReceiveMessage: (fn: typeof receive) => { receive = fn; } }, onDidChangeVisibility: () => {} } as unknown as vscode.WebviewView);
 });
 afterEach(async () => {
   panel.setText("");
@@ -324,6 +330,7 @@ it("shows the deep review as the C5 view and stores the review and its questions
   const [review] = await lines("reviews.jsonl");
   const questions = await lines("questions.jsonl");
   expect(questions.map(q => [q.question, q.reviewId, q.draftId])).toEqual([["Which target?", review.id, review.draftId]]);
+  expect(events.find(e => e.event === "review" && e.mode === "deep").contextManifestHash).toBe(hashManifest(review.contextManifest));
 });
 it("shares instruction files only after consent", async () => {
   panel.setText("Add greet to an appropriate module");
@@ -455,4 +462,62 @@ it("restores the deep review and its Q&A with the draft after a restart, and Sub
   expect(shown).toMatchObject({ text: "Improve the greeting", view: { state: "ready" } });
   await receive({ type: "answers", draftId: shown.draftId, answers: [{ id: shown.view.openQuestions[0].id, text: "src/a.ts" }] });
   expect(messages.find(m => m.type === "improved").improved).toBe("Add greet to [target]");
+it("grounds the options of a lookup question in workspace file names, never secret files (#16)", async () => {
+  await writeFile(platform.settings.claudePath as string, `#!/usr/bin/env node
+process.stdin.resume(); process.stdin.on("end", () => {
+  const result = { issues: [], questions: [
+    { question: "Where is the greet function?", why: "Locate the change", options: ["src/a.ts"] },
+    { question: "Where are the credentials stored?", why: "Locate the secret", options: ["config"] },
+  ], assumptions: [], contextGaps: [] };
+  console.log(JSON.stringify({ result: JSON.stringify(result), usage: { input_tokens: 12, output_tokens: 7 }, total_cost_usd: 0.002 }));
+});
+`);
+  paths = ["src/Greet.ts", "test/greet.test.ts", "credentials.json", "README.md"];
+  panel.setText("Change the greeting");
+  await receive({ type: "deepReview" });
+  const [greet, secret] = messages.filter(m => m.type === "deepView").at(-1).view.openQuestions;
+  expect(greet).toMatchObject({ options: ["src/Greet.ts", "test/greet.test.ts"], optionsFrom: "workspace" });
+  expect(secret).toMatchObject({ options: ["config"] });
+  expect(secret).not.toHaveProperty("optionsFrom");
+});
+it("refuses answers when the draft changes while the session loads, and stores a double Submit once", async () => {
+  panel.setText("Improve the greeting");
+  await receive({ type: "enhance" });
+  const shown = messages.filter(m => m.type === "deepView").at(-1);
+  const message = { type: "answers", draftId: shown.draftId, answers: [{ id: shown.view.openQuestions[0].id, text: "src/a.ts" }] };
+  const reviews = (panel as unknown as { store: { reviews: JsonlRepository<unknown> } }).store.reviews;
+  const byDraft = reviews.byDraft.bind(reviews);
+  vi.spyOn(reviews, "byDraft").mockImplementationOnce(async (id: string) => { panel.setText("Improve the greeting today"); return byDraft(id); });
+  await receive(message);
+  expect(messages.filter(m => m.type === "answersRejected").at(-1).reason).toBe("stale");
+  const lines = async () => (await readFile(path.join(dir, "questions.jsonl"), "utf8")).trim().split("\n").length;
+  expect(await lines()).toBe(1);
+
+  panel.setText("Improve the greeting");
+  await Promise.all([receive(message), receive(message)]);
+  expect(messages.filter(m => m.type === "answersRejected").at(-1).reason).toBe("busy");
+  expect(await lines()).toBe(2);
+});
+it("ignores Enhance while a Submit saves, and always answers the webview after a Submit", async () => {
+  panel.setText("Improve the greeting");
+  await receive({ type: "enhance" });
+  const shown = messages.filter(m => m.type === "deepView").at(-1);
+  const answer = (id: string) => ({ type: "answers", draftId: shown.draftId, answers: [{ id, text: "src/a.ts" }] });
+  const store = (panel as unknown as { store: { reviews: JsonlRepository<unknown>; questions: JsonlRepository<unknown> } }).store;
+  const reviewLines = async () => (await readFile(path.join(dir, "reviews.jsonl"), "utf8")).trim().split("\n").length;
+
+  const append = store.questions.append.bind(store.questions);
+  vi.spyOn(store.questions, "append").mockImplementationOnce(async (e) => { await receive({ type: "enhance" }); panel.setText("Improve the greeting today"); return append(e); });
+  await receive(answer(shown.view.openQuestions[0].id));
+  expect(await reviewLines()).toBe(1);
+  const after = messages.filter(m => m.type === "deepView").at(-1);
+  expect(after.view.qaHistory).toHaveLength(1);
+  expect(messages.some(m => m.type === "rewriting")).toBe(false);
+
+  panel.setText("Improve the greeting");
+  await receive({ type: "enhance" });
+  const next = messages.filter(m => m.type === "deepView").at(-1);
+  vi.spyOn(store.questions, "append").mockRejectedValueOnce(new Error("disk full"));
+  await receive(answer(next.view.openQuestions[0].id));
+  expect(messages.filter(m => m.type === "answersRejected").at(-1).reason).toBe("error");
 });
