@@ -1,0 +1,116 @@
+/**
+ * Message contract between the panel host (`panel.ts`) and its webview (`media/panel.js`).
+ * No `vscode` import, so tests and the webview's JSDoc can use it.
+ *
+ * Inbound messages cross a trust boundary: the host passes every one through
+ * `parseWebviewMessage` and ignores what it rejects. Outbound messages are
+ * typed at compile time only.
+ *
+ * Bump `PROTOCOL_VERSION` on any breaking change, and change the copy in
+ * `media/panel.js` with it (a test checks they match).
+ */
+import { ACTION_LABELS, type DeepView, type FeedbackAction, type ModelUsage, type ReviewIssue, type RuleReport, type ScoreReport } from "@prompt-preflight/core";
+
+export const PROTOCOL_VERSION = 1;
+
+export type ReviewMode = "quick" | "deep";
+export type SendTarget = "terminal" | "clipboard";
+
+/** Score display state. Defined by `panelState.ts`. */
+export type ScoreState = "idle" | "scoring" | "scored" | "stale" | "error";
+
+// ---- webview -> host
+
+export type WebviewMessage =
+  | { type: "ready"; version: number }
+  | { type: "input"; text: string }
+  | { type: "enhance" }
+  | { type: "deepReview" }
+  | { type: "improve" }
+  | { type: "useImproved" }
+  | { type: "send" }
+  | { type: "copy" }
+  /** The panel's error button: runs the error's one action. */
+  | { type: "feedbackAction"; action: FeedbackAction }
+  /** Answers to deep-review questions (#15). Entries are checked by `parseAnswersMessage` against the open questions. */
+  | { type: "answers"; draftId: string; answers: unknown[] };
+
+export type WebviewMessageType = WebviewMessage["type"];
+
+/** Messages that carry nothing but their type. */
+const BARE: ReadonlySet<string> = new Set<WebviewMessageType>(["enhance", "deepReview", "improve", "useImproved", "send", "copy"]);
+
+/** Longest draft the host accepts. Far above any real prompt; stops a runaway message. */
+export const MAX_INPUT_CHARS = 200_000;
+
+export type ParseResult =
+  | { ok: true; message: WebviewMessage }
+  /** `reason` is safe to log: it never contains prompt text. */
+  | { ok: false; reason: string };
+
+/** Validates one inbound message. Unknown extra fields are ignored. */
+export function parseWebviewMessage(value: unknown): ParseResult {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return { ok: false, reason: "not-an-object" };
+  const m = value as Record<string, unknown>;
+  if (typeof m.type !== "string") return { ok: false, reason: "missing-type" };
+  if (BARE.has(m.type)) return { ok: true, message: { type: m.type } as WebviewMessage };
+  switch (m.type) {
+    case "ready":
+      if (m.version !== PROTOCOL_VERSION) return { ok: false, reason: "version-mismatch" };
+      return { ok: true, message: { type: "ready", version: PROTOCOL_VERSION } };
+    case "input":
+      if (typeof m.text !== "string") return { ok: false, reason: "input.text-not-string" };
+      if (m.text.length > MAX_INPUT_CHARS) return { ok: false, reason: "input.text-too-long" };
+      return { ok: true, message: { type: "input", text: m.text } };
+    case "feedbackAction":
+      if (typeof m.action !== "string" || !Object.hasOwn(ACTION_LABELS, m.action)) return { ok: false, reason: "feedbackAction.unknown-action" };
+      return { ok: true, message: { type: "feedbackAction", action: m.action as FeedbackAction } };
+    case "answers":
+      if (typeof m.draftId !== "string") return { ok: false, reason: "answers.draftId-not-string" };
+      if (!Array.isArray(m.answers)) return { ok: false, reason: "answers.answers-not-array" };
+      return { ok: true, message: { type: "answers", draftId: m.draftId, answers: m.answers } };
+    default:
+      return { ok: false, reason: "unknown-type" };
+  }
+}
+
+// ---- host -> webview
+
+export interface PresentedFeedback {
+  findings: RuleReport["findings"];
+  issues: ReviewIssue[];
+  questions: string[];
+}
+
+/** A review as the webview shows it. Deep questions are flattened to their text. */
+export interface ReviewView {
+  issues: ReviewIssue[];
+  questions: string[];
+  usage?: ModelUsage;
+  assumptions?: string[];
+  contextGaps?: string[];
+}
+
+export type HostMessage =
+  | { type: "setText"; text: string }
+  | { type: "sendTarget"; target: SendTarget }
+  /** `feedback` is null while typing; it arrives after the pause. */
+  | { type: "analysis"; text: string; analysis: RuleReport; feedback: PresentedFeedback | null }
+  | { type: "score"; text: string; state: ScoreState; score: ScoreReport | null }
+  | { type: "reviewing"; mode: ReviewMode; text: string }
+  | { type: "review"; mode: ReviewMode; text: string; review: ReviewView }
+  | { type: "review"; mode: ReviewMode; text: string; error: string }
+  /** The deep review (C5 view) made for `text`, re-posted on `ready`. */
+  | { type: "deepView"; text: string; draftId: string; view: DeepView; usage?: ModelUsage }
+  /** `reason` comes from `parseAnswersMessage`, or "stale". */
+  | { type: "answersRejected"; draftId: string; reason: string }
+  | { type: "reviewCancelled"; mode: ReviewMode }
+  | { type: "rewriting"; text: string }
+  | { type: "rewriteError"; text: string; error: string }
+  | { type: "improved"; text: string; improved: string }
+  | { type: "sending"; busy: boolean }
+  | { type: "copied" }
+  | { type: "sent"; target: SendTarget };
+
+export type HostMessageType = HostMessage["type"];
+

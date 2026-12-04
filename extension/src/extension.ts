@@ -5,11 +5,13 @@ import { CONSENT_VERSION, consentKey, consentMessage, parseConsent, type Include
 import { AgentUsageRecovery, terminalSessionId } from "./agentUsageRecovery";
 import { DebugController } from "./debug/controller";
 import { PromptPanel } from "./panel";
+import { PromptService } from "./promptService";
 import { JsonlRepository } from "./repository";
 import { StudyLog } from "./studyLog";
 import { WorkspaceIndex } from "./workspace";
 
 let debugController: DebugController | undefined;
+let promptService: PromptService | undefined;
 
 export async function activate(context: vscode.ExtensionContext): Promise<{ debug: { acceptNotice(): Promise<void> } }> {
   const workspace = new WorkspaceIndex();
@@ -24,12 +26,17 @@ export async function activate(context: vscode.ExtensionContext): Promise<{ debu
   debugController = debug;
 
   const storage = context.globalStorageUri.fsPath;
-  const drafts = new JsonlRepository<Record<string, unknown>>(path.join(storage, "drafts.jsonl"));
+  const drafts = new JsonlRepository<{ text: string; folderUri: string }>(path.join(storage, "drafts.jsonl"));
   const questions = new JsonlRepository<Question>(path.join(storage, "questions.jsonl"));
   const reviews = new JsonlRepository<DeepReviewRecord>(path.join(storage, "reviews.jsonl"));
   const sends = new JsonlRepository<SendRecord>(path.join(storage, "sends.jsonl"));
   const consent = () => parseConsent(context.globalState.get<unknown>(consentKey(CONSENT_VERSION)));
-  const panel = new PromptPanel(context.extensionUri, workspace, log, sends, debug, usageRecovery, { reviews, questions, consent });
+  const prompts = new PromptService(drafts, {
+    folderUri: workspace.root ? vscode.Uri.file(workspace.root).toString() : "",
+    onError: operation => console.error(`Preflight could not ${operation} the stored draft`),
+  });
+  promptService = prompts;
+  const panel = new PromptPanel(context.extensionUri, workspace, log, sends, debug, usageRecovery, { reviews, questions, consent }, prompts);
 
   // Fire and forget: activation never waits on the answer.
   void ensureConsent(context);
@@ -76,7 +83,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<{ debu
       );
       if (answer !== "Delete") return;
       try {
-        const results = await Promise.all([drafts.clear(), questions.clear(), reviews.clear(), sends.clear()]);
+        const results = await Promise.all([prompts.clearHistory(), questions.clear(), reviews.clear(), sends.clear()]);
         const deleted = results.reduce((sum, r) => sum + r.deleted, 0);
         void vscode.window.showInformationMessage(`Deleted ${deleted} stored event${deleted === 1 ? "" : "s"}.`);
       } catch {
@@ -88,6 +95,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<{ debu
 }
 
 export async function deactivate(): Promise<void> {
+  await promptService?.dispose();
+  promptService = undefined;
   await debugController?.shutdown();
   debugController = undefined;
 }
