@@ -15,3 +15,8 @@ export * from "./gate";
 export * from "./feedback";
 export * from "./quick";
 export * from "./observability";
+export * from "./deepPrompt";
+export * from "./deepFeedback";
+export * from "./questions";
+export * from "./deepView";
+export * from "./groundedOptions";

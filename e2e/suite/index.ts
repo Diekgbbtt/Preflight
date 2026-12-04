@@ -10,6 +10,7 @@ import { DebugController } from "../../extension/src/debug/controller";
 import { NOOP_DEBUG_TRACE } from "../../extension/src/debug/types";
 import { JsonlRepository } from "../../extension/src/repository";
 import { PromptPanel } from "../../extension/src/panel";
+import { PromptService } from "../../extension/src/promptService";
 import { StudyLog } from "../../extension/src/studyLog";
 import type { WorkspaceIndex } from "../../extension/src/workspace";
 import { checkHealth, createClaudeProvider, hashPrompt, mapError } from "@prompt-preflight/core";
@@ -286,7 +287,8 @@ fs.writeFileSync(path.join(${JSON.stringify(transcriptDir)}, sessionId + '.jsonl
     let receive!: (m: unknown) => Promise<void>;
     const storage = vscode.Uri.file(dir);
     const log = new StudyLog(storage);
-    const panel = new PromptPanel(storage, { root: cwd, context: () => ({}), notes: () => "" } as unknown as WorkspaceIndex, log, new JsonlRepository(path.join(dir, "sends.jsonl")), NOOP_DEBUG_TRACE, new AgentUsageRecovery({ storagePath: dir, log, homeDir: home }));
+    const panel = new PromptPanel(storage, { root: cwd, context: () => ({}), notes: () => "" } as unknown as WorkspaceIndex, log, new JsonlRepository(path.join(dir, "sends.jsonl")), NOOP_DEBUG_TRACE, new AgentUsageRecovery({ storagePath: dir, log, homeDir: home }), { reviews: new JsonlRepository(path.join(dir, "reviews.jsonl")), questions: new JsonlRepository(path.join(dir, "questions.jsonl")), consent: () => null },
+      new PromptService(new JsonlRepository(path.join(dir, "drafts.jsonl")), { folderUri: vscode.Uri.file(cwd).toString() }));
     panel.resolveWebviewView({ webview: { options: {}, cspSource: "", asWebviewUri: () => "", postMessage: () => Promise.resolve(true), onDidReceiveMessage: (fn: typeof receive) => { receive = fn; } }, onDidChangeVisibility: () => {} } as unknown as vscode.WebviewView);
     const text = "Explain greet in src/greet.ts in one sentence";
     panel.setText(text);
@@ -380,7 +382,8 @@ test("E14: debug tracing writes OTel spans and full LLM packets for a real panel
     try {
       const log = new StudyLog(storage);
       const panel = new PromptPanel(storage, { root: workspaceRoot(), context: () => ({}), notes: () => "" } as unknown as WorkspaceIndex,
-        log, new JsonlRepository(path.join(dir, "sends.jsonl")), debug, new AgentUsageRecovery({ storagePath: dir, log }));
+        log, new JsonlRepository(path.join(dir, "sends.jsonl")), debug, new AgentUsageRecovery({ storagePath: dir, log }), { reviews: new JsonlRepository(path.join(dir, "reviews.jsonl")), questions: new JsonlRepository(path.join(dir, "questions.jsonl")), consent: () => null },
+        new PromptService(new JsonlRepository(path.join(dir, "drafts.jsonl")), { folderUri: "" }));
       let receive!: (message: unknown) => Promise<void>;
       panel.resolveWebviewView({ webview: { options: {}, cspSource: "", asWebviewUri: () => "", postMessage: () => Promise.resolve(true), onDidReceiveMessage: (fn: typeof receive) => { receive = fn; } }, onDidChangeVisibility: () => {} } as unknown as vscode.WebviewView);
       panel.setText("Explain greet in src/greet.ts in one sentence");

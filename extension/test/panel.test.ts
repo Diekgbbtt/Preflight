@@ -2,11 +2,13 @@ import { mkdtemp, writeFile, chmod, rm, readFile, mkdir } from "node:fs/promises
 import { tmpdir } from "node:os";
 import * as path from "node:path";
 import { beforeEach, afterEach, expect, it, vi } from "vitest";
-import { hashPrompt, type SendRecord } from "@prompt-preflight/core";
+import { ACTION_LABELS, hashManifest, hashPrompt, INSTRUCTIONS_NOT_SHARED_GAP, type SendRecord } from "@prompt-preflight/core";
 import { JsonlRepository } from "../src/repository";
 import { NOOP_DEBUG_TRACE, NOOP_REVIEW_TRACE } from "../src/debug/types";
 import { AgentUsageRecovery } from "../src/agentUsageRecovery";
 import { PromptPanel } from "../src/panel";
+import { PromptService } from "../src/promptService";
+import { PROTOCOL_VERSION } from "../src/protocol";
 import type { WorkspaceIndex } from "../src/workspace";
 import { StudyLog } from "../src/studyLog";
 import type * as vscode from "vscode";
@@ -35,6 +37,29 @@ let events: any[];
 let sends: JsonlRepository<SendRecord>;
 let debug: typeof NOOP_DEBUG_TRACE;
 let traces: Array<typeof NOOP_REVIEW_TRACE>;
+let consent: { version: number; decision: "accepted" | "declined"; decidedAt: string } | null;
+let paths: string[];
+/** A fake CLI that logs each stdin payload and asks one question with two options. */
+const loggingCli = (log: string) => `#!/usr/bin/env node
+let input = ""; process.stdin.on("data", d => input += d); process.stdin.on("end", () => {
+  require("node:fs").appendFileSync(${JSON.stringify(log)}, input + "\\n---\\n");
+  const result = process.argv.join(" ").includes("improvedPrompt") ? { improvedPrompt: "Add greet to [target]" }
+    : { issues: [], questions: [{ question: "Which target?", why: "Locate the change", options: ["src/a.ts", "src/b.ts"] }], assumptions: [], contextGaps: [] };
+  console.log(JSON.stringify({ result: JSON.stringify(result), usage: { input_tokens: 12, output_tokens: 7 }, total_cost_usd: 0.002 }));
+});
+`;
+let drafts: JsonlRepository<{ text: string; folderUri: string }>;
+let usageRecovery: AgentUsageRecovery;
+let log: StudyLog;
+const view = () => ({ webview: { options: {}, cspSource: "", asWebviewUri: () => "", postMessage: (m: unknown) => messages.push(m), onDidReceiveMessage: (fn: typeof receive) => { receive = fn; } }, onDidChangeVisibility: () => {} } as unknown as vscode.WebviewView);
+/** A new host over the same storage, as after a window reload. */
+function reloadPanel(): PromptPanel {
+  const next = new PromptPanel(platform.Uri.file(dir) as vscode.Uri, { root: dir, context: () => ({}), notes: () => "" } as unknown as WorkspaceIndex, log, sends, debug, usageRecovery,
+    { reviews: new JsonlRepository(path.join(dir, "reviews.jsonl")), questions: new JsonlRepository(path.join(dir, "questions.jsonl")), consent: () => consent },
+    new PromptService(drafts, { folderUri: `file://${dir}`, debounceMs: 300 }));
+  next.resolveWebviewView(view());
+  return next;
+}
 type TestPanel = { runReview(mode: "quick" | "deep"): Promise<unknown>; captureAgentUsage(links: { draftId: string; sendId: string; sessionId: string }): Promise<void> };
 beforeEach(async () => {
   dir = await mkdtemp(path.join(tmpdir(), "preflight-panel-"));
@@ -48,6 +73,9 @@ beforeEach(async () => {
   await chmod(cli, 0o755);
   platform.settings.claudePath = cli;
   events = []; messages = [];
+  consent = null;
+  log = { enabled: true, participant: "", getEvents: async () => events, writeOnce: async (event: string, links: unknown, data: unknown, id: string) => { if (!events.some(e => e.id === id)) events.push({ event, ...links as object, ...data as object, id }); return true; }, write: async (event: string, links: unknown, data: unknown) => { events.push({ event, ...links as object, ...data as object }); } } as unknown as StudyLog;
+  paths = [];
   const log = { enabled: true, participant: "", getEvents: async () => events, writeOnce: async (event: string, links: unknown, data: unknown, id: string) => { if (!events.some(e => e.id === id)) events.push({ event, ...links as object, ...data as object, id }); return true; }, write: async (event: string, links: unknown, data: unknown) => { events.push({ event, ...links as object, ...data as object }); } } as unknown as StudyLog;
   const uri = platform.Uri.file(dir) as vscode.Uri;
   sends = new JsonlRepository(path.join(dir, "sends.jsonl"));
@@ -57,11 +85,15 @@ beforeEach(async () => {
     traces.push(trace);
     return trace;
   }) };
-  panel = new PromptPanel(uri, { root: dir, context: () => ({}), notes: () => "" } as unknown as WorkspaceIndex, log, sends, debug, new AgentUsageRecovery({ storagePath: dir, log, homeDir: path.join(dir, "home") }));
+  drafts = new JsonlRepository(path.join(dir, "drafts.jsonl"));
+  usageRecovery = new AgentUsageRecovery({ storagePath: dir, log, homeDir: path.join(dir, "home") });
+  panel = reloadPanel();
+  panel = new PromptPanel(uri, { root: dir, context: () => ({}), notes: () => "", paths: () => paths } as unknown as WorkspaceIndex, log, sends, debug, new AgentUsageRecovery({ storagePath: dir, log, homeDir: path.join(dir, "home") }), { reviews: new JsonlRepository(path.join(dir, "reviews.jsonl")), questions: new JsonlRepository(path.join(dir, "questions.jsonl")), consent: () => consent });
   panel.resolveWebviewView({ webview: { options: {}, cspSource: "", asWebviewUri: () => "", postMessage: (m: unknown) => messages.push(m), onDidReceiveMessage: (fn: typeof receive) => { receive = fn; } }, onDidChangeVisibility: () => {} } as unknown as vscode.WebviewView);
 });
 afterEach(async () => {
   panel.setText("");
+  await (panel as unknown as { prompts: PromptService }).prompts.dispose();
   await rm(dir, { recursive: true, force: true });
 });
 it("sends exactly the typed draft without a default modal or rule score", async () => {
@@ -133,8 +165,9 @@ it("attaches separately accounted transcript usage to the exact send id", async 
 it("preserves the separate rewrite workflow without a deep score", async () => {
   panel.setText("Add greet to an appropriate module");
   await receive({ type: "deepReview" });
-  const deep = messages.find(m => m.type === "review" && m.mode === "deep").review;
+  const deep = messages.find(m => m.type === "deepView").view;
   expect(deep).not.toHaveProperty("score"); expect(deep).not.toHaveProperty("improvedPrompt");
+  expect(deep.openQuestions.map((q: { question: string }) => q.question)).toEqual(["Which target?"]);
   await receive({ type: "improve" });
   expect(messages.find(m => m.type === "improved").improved).toBe("Add greet to [target]");
   await receive({ type: "useImproved" });
@@ -223,10 +256,20 @@ it("resumes legacy migration without importing the same line again", async () =>
   expect(rows[0]).toMatchObject({ firstScore: null, finalScore: null, legacyRuleScore: 95 });
 });
 
-it("Enhance explicitly reviews and rewrites without changing the draft until applied", async () => {
+it("Enhance only reviews; Submit saves the answers and rewrites with them, without changing the draft until applied (#15)", async () => {
+  const log = path.join(dir, "stdin.log");
+  await writeFile(platform.settings.claudePath as string, loggingCli(log));
   panel.setText("Improve the greeting");
   await receive({ type: "enhance" });
-  expect(events.filter(e => e.event === "review")).toHaveLength(2);
+  expect(events.filter(e => e.event === "review")).toHaveLength(1);
+  expect(messages.some(m => m.type === "improved" || m.type === "rewriting")).toBe(false);
+  const shown = messages.filter(m => m.type === "deepView").at(-1);
+  const [q] = shown.view.openQuestions;
+  await receive({ type: "answers", draftId: shown.draftId, answers: [{ id: q.id, text: "src/b.ts", option: 1 }] });
+  expect((await readFile(log, "utf8")).split("\n---\n")[1]).toContain("Answers:\n- Which target? src/b.ts");
+  const after = messages.filter(m => m.type === "deepView").at(-1).view;
+  expect(after.openQuestions).toEqual([]);
+  expect(after.qaHistory).toEqual([{ question: "Which target?", answer: "src/b.ts", skipped: false }]);
   expect(messages.find(m => m.type === "improved").improved).toBe("Add greet to [target]");
   expect(messages.filter(m => m.type === "setText").at(-1).text).toBe("Improve the greeting");
   await receive({ type: "useImproved" });
@@ -262,6 +305,8 @@ it("traces explicit quick, Enhance and rewrite calls without health probes", asy
   panel.setText("Add greet to an appropriate module");
   await (panel as unknown as TestPanel).runReview("quick");
   await receive({ type: "enhance" });
+  const shown = messages.filter(m => m.type === "deepView").at(-1);
+  await receive({ type: "answers", draftId: shown.draftId, answers: [{ id: shown.view.openQuestions[0].id, text: "src/a.ts" }] });
   expect(debug.startReview).toHaveBeenCalledTimes(3);
   for (const [index, mode] of ["quick", "deep", "improve"].entries()) {
     expect(debug.startReview).toHaveBeenNthCalledWith(index + 1, expect.objectContaining({ mode }));
@@ -358,4 +403,205 @@ process.stdin.on("end", () => {
     delete platform.settings.provider;
     delete platform.settings.codexPath;
   }
+it("shows the deep review as the C5 view and stores the review and its questions (#47)", async () => {
+  panel.setText("Add greet to an appropriate module");
+  await receive({ type: "deepReview" });
+  const msg = messages.find(m => m.type === "deepView");
+  expect(msg).toMatchObject({ text: "Add greet to an appropriate module", usage: { inputTokens: 12, outputTokens: 7 },
+    view: { state: "ready", actionable: true, canImprove: true, assumptions: [], qaHistory: [] } });
+  expect(msg.view.manifest.rows.map((r: { label: string }) => r.label)).toContain("your draft");
+  const lines = async (file: string) => (await readFile(path.join(dir, file), "utf8")).trim().split("\n").map(line => JSON.parse(line));
+  const [review] = await lines("reviews.jsonl");
+  const questions = await lines("questions.jsonl");
+  expect(questions.map(q => [q.question, q.reviewId, q.draftId])).toEqual([["Which target?", review.id, review.draftId]]);
+  expect(events.find(e => e.event === "review" && e.mode === "deep").contextManifestHash).toBe(hashManifest(review.contextManifest));
+});
+it("shares instruction files only after consent", async () => {
+  panel.setText("Add greet to an appropriate module");
+  await receive({ type: "deepReview" });
+  expect(messages.filter(m => m.type === "deepView").at(-1).view.contextGaps).toContain(INSTRUCTIONS_NOT_SHARED_GAP);
+  consent = { version: 1, decision: "accepted", decidedAt: "2026-11-28T00:00:00.000Z" };
+  panel.setText("Add greet to another module");
+  await receive({ type: "deepReview" });
+  expect(messages.filter(m => m.type === "deepView").at(-1).view.contextGaps).not.toContain(INSTRUCTIONS_NOT_SHARED_GAP);
+});
+it("shows a deep review error with exactly one action and keeps the notification", async () => {
+  platform.settings.claudePath = path.join(dir, "missing-claude");
+  panel.setText("Add greet to an appropriate module");
+  await receive({ type: "deepReview" });
+  const view = messages.filter(m => m.type === "deepView").at(-1).view;
+  expect(view).toMatchObject({ state: "error", actionable: false, error: { action: "install-cli", actionLabel: ACTION_LABELS["install-cli"] } });
+  expect(platform.window.showWarningMessage).toHaveBeenCalledWith(view.error.message, ACTION_LABELS["install-cli"]);
+});
+it("runs a valid panel error action and ignores unknown ones", async () => {
+  platform.commands.executeCommand.mockClear();
+  await receive({ type: "feedbackAction", action: "open-settings" });
+  await receive({ type: "feedbackAction", action: "rm -rf" });
+  expect(platform.commands.executeCommand.mock.calls).toEqual([["workbench.action.openSettings", "promptPreflight"]]);
+});
+it("posts the deep view again when the webview reloads, until the draft is sent", async () => {
+  panel.setText("Add greet to an appropriate module");
+  await receive({ type: "deepReview" });
+  messages = [];
+  await receive({ type: "ready", version: PROTOCOL_VERSION });
+  expect(messages.filter(m => m.type === "deepView")).toHaveLength(1);
+  await receive({ type: "send" });
+  messages = [];
+  await receive({ type: "ready", version: PROTOCOL_VERSION });
+  expect(messages.some(m => m.type === "deepView")).toBe(false);
+});
+
+it("sends a skipped question to the rewrite as not answered", async () => {
+  const log = path.join(dir, "stdin.log");
+  await writeFile(platform.settings.claudePath as string, loggingCli(log));
+  panel.setText("Improve the greeting");
+  await receive({ type: "enhance" });
+  const shown = messages.filter(m => m.type === "deepView").at(-1);
+  await receive({ type: "answers", draftId: shown.draftId, answers: [{ id: shown.view.openQuestions[0].id, skip: true }] });
+  expect((await readFile(log, "utf8")).split("\n---\n")[1]).toContain("- Which target? The user chose not to answer this.");
+  expect(messages.filter(m => m.type === "deepView").at(-1).view.qaHistory).toEqual([{ question: "Which target?", skipped: true }]);
+});
+it("rejects answers for another draft or a stale review and saves nothing", async () => {
+  panel.setText("Improve the greeting");
+  await receive({ type: "enhance" });
+  const shown = messages.filter(m => m.type === "deepView").at(-1);
+  const answer = { id: shown.view.openQuestions[0].id, text: "src/a.ts" };
+  const stored = async () => (await readFile(path.join(dir, "questions.jsonl"), "utf8")).trim().split("\n").length;
+  await receive({ type: "answers", draftId: "another-draft", answers: [answer] });
+  expect(messages.filter(m => m.type === "answersRejected").at(-1)).toMatchObject({ draftId: shown.draftId, reason: "wrong-draft" });
+  panel.setText("Improve the greeting today");
+  await receive({ type: "answers", draftId: shown.draftId, answers: [answer] });
+  expect(messages.filter(m => m.type === "answersRejected").at(-1).reason).toBe("stale");
+  expect(await stored()).toBe(1);
+  expect(messages.some(m => m.type === "rewriting")).toBe(false);
+});
+it("rewrites without answers on request and stores nothing", async () => {
+  const log = path.join(dir, "stdin.log");
+  await writeFile(platform.settings.claudePath as string, loggingCli(log));
+  panel.setText("Improve the greeting");
+  await receive({ type: "enhance" });
+  await receive({ type: "improve" });
+  expect((await readFile(log, "utf8")).split("\n---\n")[1]).toContain("No questions have been answered.");
+  expect(messages.find(m => m.type === "improved").improved).toBe("Add greet to [target]");
+  expect((await readFile(path.join(dir, "questions.jsonl"), "utf8")).trim().split("\n")).toHaveLength(1);
+});
+it("logs and ignores invalid messages, including a stale protocol version", async () => {
+  await receive({ type: "ready", version: PROTOCOL_VERSION + 1 });
+  await receive({ type: "input", text: 3 });
+  expect(messages).toHaveLength(0);
+  expect(debug.event).toHaveBeenCalledWith("ui.invalid_message", { "prompt_preflight.reason": "version-mismatch" }, "warn");
+  expect(debug.event).toHaveBeenCalledWith("ui.invalid_message", { "prompt_preflight.reason": "input.text-not-string" }, "warn");
+});
+it("marks the score stale on input and clears it on send", async () => {
+  panel.setText("Add a test in src/login.ts that expects a 200 status");
+  await (panel as unknown as TestPanel).runReview("quick");
+  expect(messages.filter(m => m.type === "score").at(-1)).toMatchObject({ state: "scored", score: { score: 100 } });
+  panel.setText("Add a test in src/login.ts that expects a 404 status");
+  expect(messages.filter(m => m.type === "score").at(-1)).toMatchObject({ state: "stale", score: null });
+  await receive({ type: "send" });
+  expect(messages.filter(m => m.type === "score").at(-1)).toMatchObject({ text: "", state: "idle", score: null });
+  expect((panel as unknown as { state: object }).state).toEqual({ score: "idle", quick: "idle", deep: "idle", rewrite: "idle" });
+});
+it("restores the draft after a reload through PromptService, and not after it was sent", async () => {
+  vi.useFakeTimers();
+  try {
+    panel.setText("Rename greet to welcome in src/greet.ts");
+    await vi.advanceTimersByTimeAsync(300);
+    const draftId = (panel as unknown as { draft: { id: string } }).draft.id;
+    messages = [];
+    const reloaded = reloadPanel();
+    await receive({ type: "ready", version: PROTOCOL_VERSION });
+    expect(messages.filter(m => m.type === "setText").at(-1).text).toBe("Rename greet to welcome in src/greet.ts");
+    expect((reloaded as unknown as { draft: { id: string } }).draft.id).toBe(draftId);
+    await receive({ type: "send" });
+    await vi.advanceTimersByTimeAsync(300);
+    messages = [];
+    reloadPanel();
+    await receive({ type: "ready", version: PROTOCOL_VERSION });
+    expect(messages.some(m => m.type === "setText")).toBe(false);
+  } finally { vi.useRealTimers(); }
+});
+it("does not overwrite text typed while the stored draft is loading", async () => {
+  vi.useFakeTimers();
+  try {
+    panel.setText("Stored draft");
+    await vi.advanceTimersByTimeAsync(300);
+    const reloaded = reloadPanel();
+    const ready = receive({ type: "ready", version: PROTOCOL_VERSION });
+    reloaded.setText("Typed during load");
+    await ready;
+    expect(messages.filter(m => m.type === "setText").at(-1).text).toBe("Typed during load");
+  } finally { vi.useRealTimers(); }
+});
+it("restores the deep review and its Q&A with the draft after a restart, and Submit still works", async () => {
+  const log = path.join(dir, "stdin.log");
+  await writeFile(platform.settings.claudePath as string, loggingCli(log));
+  panel.setText("Improve the greeting");
+  await receive({ type: "enhance" });
+  await (panel as unknown as { prompts: PromptService }).prompts.flush();
+  messages = [];
+  reloadPanel();
+  await receive({ type: "ready", version: PROTOCOL_VERSION });
+  const shown = messages.filter(m => m.type === "deepView").at(-1);
+  expect(shown).toMatchObject({ text: "Improve the greeting", view: { state: "ready" } });
+  await receive({ type: "answers", draftId: shown.draftId, answers: [{ id: shown.view.openQuestions[0].id, text: "src/a.ts" }] });
+  expect(messages.find(m => m.type === "improved").improved).toBe("Add greet to [target]");
+it("grounds the options of a lookup question in workspace file names, never secret files (#16)", async () => {
+  await writeFile(platform.settings.claudePath as string, `#!/usr/bin/env node
+process.stdin.resume(); process.stdin.on("end", () => {
+  const result = { issues: [], questions: [
+    { question: "Where is the greet function?", why: "Locate the change", options: ["src/a.ts"] },
+    { question: "Where are the credentials stored?", why: "Locate the secret", options: ["config"] },
+  ], assumptions: [], contextGaps: [] };
+  console.log(JSON.stringify({ result: JSON.stringify(result), usage: { input_tokens: 12, output_tokens: 7 }, total_cost_usd: 0.002 }));
+});
+`);
+  paths = ["src/Greet.ts", "test/greet.test.ts", "credentials.json", "README.md"];
+  panel.setText("Change the greeting");
+  await receive({ type: "deepReview" });
+  const [greet, secret] = messages.filter(m => m.type === "deepView").at(-1).view.openQuestions;
+  expect(greet).toMatchObject({ options: ["src/Greet.ts", "test/greet.test.ts"], optionsFrom: "workspace" });
+  expect(secret).toMatchObject({ options: ["config"] });
+  expect(secret).not.toHaveProperty("optionsFrom");
+});
+it("refuses answers when the draft changes while the session loads, and stores a double Submit once", async () => {
+  panel.setText("Improve the greeting");
+  await receive({ type: "enhance" });
+  const shown = messages.filter(m => m.type === "deepView").at(-1);
+  const message = { type: "answers", draftId: shown.draftId, answers: [{ id: shown.view.openQuestions[0].id, text: "src/a.ts" }] };
+  const reviews = (panel as unknown as { store: { reviews: JsonlRepository<unknown> } }).store.reviews;
+  const byDraft = reviews.byDraft.bind(reviews);
+  vi.spyOn(reviews, "byDraft").mockImplementationOnce(async (id: string) => { panel.setText("Improve the greeting today"); return byDraft(id); });
+  await receive(message);
+  expect(messages.filter(m => m.type === "answersRejected").at(-1).reason).toBe("stale");
+  const lines = async () => (await readFile(path.join(dir, "questions.jsonl"), "utf8")).trim().split("\n").length;
+  expect(await lines()).toBe(1);
+
+  panel.setText("Improve the greeting");
+  await Promise.all([receive(message), receive(message)]);
+  expect(messages.filter(m => m.type === "answersRejected").at(-1).reason).toBe("busy");
+  expect(await lines()).toBe(2);
+});
+it("ignores Enhance while a Submit saves, and always answers the webview after a Submit", async () => {
+  panel.setText("Improve the greeting");
+  await receive({ type: "enhance" });
+  const shown = messages.filter(m => m.type === "deepView").at(-1);
+  const answer = (id: string) => ({ type: "answers", draftId: shown.draftId, answers: [{ id, text: "src/a.ts" }] });
+  const store = (panel as unknown as { store: { reviews: JsonlRepository<unknown>; questions: JsonlRepository<unknown> } }).store;
+  const reviewLines = async () => (await readFile(path.join(dir, "reviews.jsonl"), "utf8")).trim().split("\n").length;
+
+  const append = store.questions.append.bind(store.questions);
+  vi.spyOn(store.questions, "append").mockImplementationOnce(async (e) => { await receive({ type: "enhance" }); panel.setText("Improve the greeting today"); return append(e); });
+  await receive(answer(shown.view.openQuestions[0].id));
+  expect(await reviewLines()).toBe(1);
+  const after = messages.filter(m => m.type === "deepView").at(-1);
+  expect(after.view.qaHistory).toHaveLength(1);
+  expect(messages.some(m => m.type === "rewriting")).toBe(false);
+
+  panel.setText("Improve the greeting");
+  await receive({ type: "enhance" });
+  const next = messages.filter(m => m.type === "deepView").at(-1);
+  vi.spyOn(store.questions, "append").mockRejectedValueOnce(new Error("disk full"));
+  await receive(answer(next.view.openQuestions[0].id));
+  expect(messages.filter(m => m.type === "answersRejected").at(-1).reason).toBe("error");
 });

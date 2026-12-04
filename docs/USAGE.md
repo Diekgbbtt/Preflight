@@ -25,6 +25,8 @@ Rule checks work without Claude Code. Model reviews require an installed Claude 
 4. **Enhance** explicitly requests a model review and then a separate improved prompt when the review identifies questions. Unknown details remain `[placeholders]`. **Use this prompt** applies the suggestion; the draft otherwise stays unchanged.
 5. **Send to Claude Code** or Cmd/Ctrl+Enter starts a fresh terminal session. With the clipboard destination, the same action is labeled **Copy for Claude Code**. Both clear the submitted draft after handoff. **Copy** keeps the draft in the editor and skips the study event.
 
+The draft is saved locally while you type and comes back after a window reload. A sent or emptied draft does not come back. **Clear History** deletes saved drafts.
+
 Send has no confirmation by default. With `gateSending` enabled, local warnings ask for confirmation. An absent model score never triggers a model request. Text changed while a confirmation is open is not sent as the previously approved draft. Empty prompts are ignored. The extension has no skip or trivial execution mode.
 
 The separately installed hook retains its opt-in symbolic gate, skip marker and trivial classification. It cannot read VS Code settings.

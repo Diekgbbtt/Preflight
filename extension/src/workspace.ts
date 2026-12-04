@@ -6,6 +6,7 @@ import { git } from "./exec";
 /** Knows the project's files and recent git changes, so checks can be project-aware. */
 export class WorkspaceIndex implements vscode.Disposable {
   private files: string[] = [];
+  private original: string[] = [];
   private recent: string[] = [];
   private disposables: vscode.Disposable[] = [];
   private refreshTimer?: NodeJS.Timeout;
@@ -30,11 +31,13 @@ export class WorkspaceIndex implements vscode.Disposable {
   async refresh(): Promise<void> {
     if (!this.root) {
       this.files = [];
+      this.original = [];
       this.recent = [];
       return;
     }
     const uris = await vscode.workspace.findFiles("**/*", EXCLUDE_GLOB, 20000);
-    this.files = uris.map((u) => vscode.workspace.asRelativePath(u, false).toLowerCase());
+    this.original = uris.map((u) => vscode.workspace.asRelativePath(u, false));
+    this.files = this.original.map((p) => p.toLowerCase());
     this.recent = await gitRecentFiles(this.root);
   }
 
@@ -56,6 +59,11 @@ export class WorkspaceIndex implements vscode.Disposable {
         f.endsWith("/" + r) ||
         (isDir && (f.startsWith(r + "/") || f.includes("/" + r + "/"))),
     );
+  }
+
+  /** Workspace-relative file paths in their original case, e.g. for grounded options (#16). */
+  paths(): string[] {
+    return this.original;
   }
 
   /** Short project facts for the model review. */

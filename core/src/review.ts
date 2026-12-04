@@ -1,4 +1,5 @@
 import type { RuleReport, Range } from "./types";
+import { restoreMentions } from "./deepPrompt";
 import {
   IMPROVE_REPLY_SCHEMA,
   IMPROVE_OUTPUT_SCHEMA,
@@ -229,5 +230,6 @@ export async function improvePrompt(
   const started = clock.now();
   const res = await run(buildImprovedPromptRequest(prompt, review, qa, model), signal);
   const latency = clock.now() - started;
-  return parseImprovedPrompt(res.text, { inputTokens: res.inputTokens, outputTokens: res.outputTokens, costUsd: res.costUsd }, latency);
+  // The CLI adapter adds a zero-width space after every @ (#56); without this, "Use this prompt" would break @file mentions.
+  return parseImprovedPrompt(restoreMentions(res.text), { inputTokens: res.inputTokens, outputTokens: res.outputTokens, costUsd: res.costUsd }, latency);
 }
