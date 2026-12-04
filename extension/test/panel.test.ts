@@ -54,7 +54,7 @@ let log: StudyLog;
 const view = () => ({ webview: { options: {}, cspSource: "", asWebviewUri: () => "", postMessage: (m: unknown) => messages.push(m), onDidReceiveMessage: (fn: typeof receive) => { receive = fn; } }, onDidChangeVisibility: () => {} } as unknown as vscode.WebviewView);
 /** A new host over the same storage, as after a window reload. */
 function reloadPanel(): PromptPanel {
-  const next = new PromptPanel(platform.Uri.file(dir) as vscode.Uri, { root: dir, context: () => ({}), notes: () => "" } as unknown as WorkspaceIndex, log, sends, debug, usageRecovery,
+  const next = new PromptPanel(platform.Uri.file(dir) as vscode.Uri, { root: dir, context: () => ({}), notes: () => "", paths: () => paths } as unknown as WorkspaceIndex, log, sends, debug, usageRecovery,
     { reviews: new JsonlRepository(path.join(dir, "reviews.jsonl")), questions: new JsonlRepository(path.join(dir, "questions.jsonl")), consent: () => consent },
     new PromptService(drafts, { folderUri: `file://${dir}`, debounceMs: 300 }));
   next.resolveWebviewView(view());
@@ -74,10 +74,8 @@ beforeEach(async () => {
   platform.settings.claudePath = cli;
   events = []; messages = [];
   consent = null;
-  log = { enabled: true, participant: "", getEvents: async () => events, writeOnce: async (event: string, links: unknown, data: unknown, id: string) => { if (!events.some(e => e.id === id)) events.push({ event, ...links as object, ...data as object, id }); return true; }, write: async (event: string, links: unknown, data: unknown) => { events.push({ event, ...links as object, ...data as object }); } } as unknown as StudyLog;
   paths = [];
-  const log = { enabled: true, participant: "", getEvents: async () => events, writeOnce: async (event: string, links: unknown, data: unknown, id: string) => { if (!events.some(e => e.id === id)) events.push({ event, ...links as object, ...data as object, id }); return true; }, write: async (event: string, links: unknown, data: unknown) => { events.push({ event, ...links as object, ...data as object }); } } as unknown as StudyLog;
-  const uri = platform.Uri.file(dir) as vscode.Uri;
+  log = { enabled: true, participant: "", getEvents: async () => events, writeOnce: async (event: string, links: unknown, data: unknown, id: string) => { if (!events.some(e => e.id === id)) events.push({ event, ...links as object, ...data as object, id }); return true; }, write: async (event: string, links: unknown, data: unknown) => { events.push({ event, ...links as object, ...data as object }); } } as unknown as StudyLog;
   sends = new JsonlRepository(path.join(dir, "sends.jsonl"));
   traces = [];
   debug = { ...NOOP_DEBUG_TRACE, event: vi.fn(), startReview: vi.fn(() => {
@@ -88,8 +86,6 @@ beforeEach(async () => {
   drafts = new JsonlRepository(path.join(dir, "drafts.jsonl"));
   usageRecovery = new AgentUsageRecovery({ storagePath: dir, log, homeDir: path.join(dir, "home") });
   panel = reloadPanel();
-  panel = new PromptPanel(uri, { root: dir, context: () => ({}), notes: () => "", paths: () => paths } as unknown as WorkspaceIndex, log, sends, debug, new AgentUsageRecovery({ storagePath: dir, log, homeDir: path.join(dir, "home") }), { reviews: new JsonlRepository(path.join(dir, "reviews.jsonl")), questions: new JsonlRepository(path.join(dir, "questions.jsonl")), consent: () => consent });
-  panel.resolveWebviewView({ webview: { options: {}, cspSource: "", asWebviewUri: () => "", postMessage: (m: unknown) => messages.push(m), onDidReceiveMessage: (fn: typeof receive) => { receive = fn; } }, onDidChangeVisibility: () => {} } as unknown as vscode.WebviewView);
 });
 afterEach(async () => {
   panel.setText("");
@@ -462,6 +458,8 @@ it("restores the deep review and its Q&A with the draft after a restart, and Sub
   expect(shown).toMatchObject({ text: "Improve the greeting", view: { state: "ready" } });
   await receive({ type: "answers", draftId: shown.draftId, answers: [{ id: shown.view.openQuestions[0].id, text: "src/a.ts" }] });
   expect(messages.find(m => m.type === "improved").improved).toBe("Add greet to [target]");
+});
+
 it("grounds the options of a lookup question in workspace file names, never secret files (#16)", async () => {
   await writeFile(platform.settings.claudePath as string, `#!/usr/bin/env node
 process.stdin.resume(); process.stdin.on("end", () => {
