@@ -1,6 +1,12 @@
 // Webview script for the Prompt Preflight panel. Plain JS, no build step.
+// Message shapes: extension/src/protocol.ts. The host restores the draft (PromptService),
+// so this script keeps no copy of it in webview state.
 // @ts-check
+/** @typedef {import("../src/protocol").HostMessage} HostMessage */
+/** @typedef {import("../src/protocol").WebviewMessage} WebviewMessage */
 (function () {
+  // Must equal PROTOCOL_VERSION in extension/src/protocol.ts.
+  const PROTOCOL_VERSION = 1;
   // @ts-ignore provided by VS Code
   const vscode = acquireVsCodeApi();
   const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
@@ -211,7 +217,7 @@
   }
 
   function saveState() {
-    vscode.setState({ text: ta.value, answers });
+    vscode.setState({ answers });
   }
 
   /** The answers message for C4: skip, own text, or the chosen option; untouched questions stay open. */
@@ -340,7 +346,7 @@
   $("copy").onclick = () => vscode.postMessage({ type: "copy" });
 
   window.addEventListener("message", (ev) => {
-    const m = ev.data;
+    const m = /** @type {HostMessage} */ (ev.data);
     switch (m.type) {
       case "analysis":
         if (m.text !== ta.value) break;
@@ -424,9 +430,8 @@
   });
 
   const saved = vscode.getState();
-  if (saved && saved.text) ta.value = saved.text;
+  // Unsent answers only; the host restores the draft text (PromptService).
   if (saved && saved.answers) answers = saved.answers;
-  vscode.postMessage({ type: "ready" });
-  if (ta.value) vscode.postMessage({ type: "input", text: ta.value });
+  vscode.postMessage(/** @type {WebviewMessage} */ ({ type: "ready", version: PROTOCOL_VERSION }));
   render();
 })();

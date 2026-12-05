@@ -35,11 +35,13 @@ Live feedback comes from local rules. The panel shows a local status and Target/
 Send is advisory by default. Enable `promptPreflight.gateSending` to confirm when local warnings remain; Send never calls a model. See [the current behavior](docs/USAGE.md#write-review-and-send).
 
 
+**Rules benchmark** (`npm run benchmark`, held-out 30%, 2026-11-28): the rules ask for clarification on **61 of 61 vague prompts (100%)** and wrongly on **30 of 64 good prompts (46.9%)**. Most false alarms come from the placeholder rule, which treats code like `[1, 2]` or `In [11]:` as an unfilled placeholder. The good prompts are SWE-bench Verified bug reports, not prompts written for an agent; see [the data and its limits](core/test/benchmark/README.md).
+
 Rule ideas borrowed (MIT) from [akg268/prompt-preflight](https://github.com/akg268/prompt-preflight) (gate on ambiguity, question lists, `[preflight:skip]`, calibration corpus) and [preflight-dev/preflight](https://github.com/preflight-dev/preflight) (four-part score, vague verbs and pronouns, candidate files in questions).
 
 ## Privacy and data flow
 
-The control-plane foundation is merged, but the current panel still uses the legacy review path: it sends the draft, rule findings and short workspace filename notes. It does not yet attach code files, session slices or Q&A, or persist draft and review records through the new repositories. Draft redaction is not applied on that legacy path. The policy below describes the new context consumers; panel integration remains follow-up work in #43, #46 and #47.
+The control-plane foundation is merged, but the current panel still uses the legacy review path: it sends the draft, rule findings and short workspace filename notes. It does not yet attach code files, session slices or Q&A, or persist review records through the new repositories. Draft redaction is not applied on that legacy path. The policy below describes the new context consumers; panel integration remains follow-up work in #43, #46 and #47.
 
 ### What is sent to the model provider
 
@@ -98,7 +100,7 @@ For VS Code stable on macOS, that resolves to:
 The same directory holds:
 
 - `sends.jsonl` - exact sent text and prompt hashes
-- `drafts.jsonl`
+- `drafts.jsonl` - draft snapshots per workspace folder, for restore after a reload
 - `questions.jsonl`
 
 Quick and deep review records share `reviews.jsonl`.
@@ -106,9 +108,9 @@ The derived `SessionSlice` is stored inside the review record. There is no `slic
 
 The repository creates each file on its first append, including the global storage directory.
 
-The current panel writes exact sent prompts to `sends.jsonl`, shared with Clear History. It does not append draft, question, or review records yet.
+The current panel writes exact sent prompts to `sends.jsonl` and draft snapshots to `drafts.jsonl` (300 ms after typing stops), both shared with Clear History. It does not append question or review records yet.
 It writes the opt-in study log (`study-events-v2.jsonl`) on send, and the optional debug trace when `promptPreflight.debug` is on.
-The four JSONL interfaces above are the control-plane contract for the panel integration in #43, #46, and #47.
+The four JSONL interfaces above are the control-plane contract for the panel integration in #43, #46, and #47. Panel and webview messages are defined in `extension/src/protocol.ts`; the host validates every inbound message and ignores invalid ones.
 Without the Claude CLI, Enhance reports `provider-missing`. Reviews invoke the CLI directly without a per-review health probe.
 
 ### Debug trace
@@ -174,6 +176,7 @@ npm test              # vitest: unit tests + corpus
 npm run typecheck
 npm run build         # extension/dist, hook/dist
 npm run package       # extension/prompt-preflight-0.1.0.vsix
+npm run benchmark     # rules: vague prompts caught, good prompts wrongly flagged
 npm run live:privacy  # manual: privacy boundary against the real Claude CLI
 ```
 

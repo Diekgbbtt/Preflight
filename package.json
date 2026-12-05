@@ -12,7 +12,8 @@
     "build": "npm run build -w extension && npm run build -w hook",
     "e2e": "npm run build && node e2e/run.mjs",
     "e2e:webview": "node e2e/webview.mjs",
-    "benchmark:quick": "node scripts/run-quick-benchmark.mjs",
+    "benchmark": "node scripts/run-ts.mjs scripts/rules-benchmark.ts",
+    "benchmark:quick": "node scripts/run-ts.mjs scripts/quick-benchmark.ts",
     "live:privacy": "node e2e/live-privacy-check.mjs",
     "package": "npm run package -w extension"
   },
@@ -21,11 +22,6 @@
     "esbuild": "^0.25.0",
     "typescript": "^5.8.0",
     "vitest": "^3.2.0"
-  },
-  "overrides": {
-    "https-proxy-agent": "^7.0.6",
-    "http-proxy-agent": "^7.0.2",
-    "agent-base": "^7.1.3"
   },
   "engines": {
     "node": ">=20"
