@@ -16,7 +16,7 @@ describe("CLI failure classification through the provider", () => {
     spawn.mockImplementation((_command, _args, _options, callback) => {
       const error: ExecFileException = Object.assign(new Error("Command failed: fake-claude"), { killed, signal });
       queueMicrotask(() => callback(error, "", stderr));
-      return { stdin: { end() {} } };
+      return { stdin: { on() {}, end() {} } };
     });
     const provider = createClaudeProvider(
       { provider: "claude", model: "sonnet", thinkingEffort: "medium" }, { claudePath: "fake-claude" },
@@ -34,7 +34,7 @@ describe("CLI failure classification through the provider", () => {
         signal: "SIGTERM" as const,
       });
       queueMicrotask(() => callback(error, "", ""));
-      return { stdin: { end() {} } };
+      return { stdin: { on() {}, end() {} } };
     });
     const errors: unknown[][] = [];
     const trace: LlmTrace = {

@@ -198,9 +198,13 @@ function execClaude(
     );
     opts.trace?.process(args, spawnDir, child.pid);
     // The stdin event records what the CLI receives; the request event above
-    // records the user's original draft (issue #56, ADR 0001).
+    // records the user's original draft (issue #56, ADR 0001). A failed spawn
+    // tears down the pipe and the write errors; the process callback already
+    // reports the failure, so the stream error is swallowed (same guard as the
+    // Codex adapter).
     const stdinPayload = neutralizeMentions(request.user);
     opts.trace?.stdin(stdinPayload);
+    child.stdin?.on("error", () => { /* The process callback reports the failure. */ });
     child.stdin?.end(stdinPayload);
   });
 }
