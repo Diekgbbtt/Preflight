@@ -443,6 +443,71 @@ test("E14: debug tracing writes OTel spans and full LLM packets for a real panel
   }
 });
 
+test("E15: a missing CLI fails closed in the panel and the terminal send", async () => {
+  const config = vscode.workspace.getConfiguration("promptPreflight");
+  const before = {
+    claudePath: config.get<string>("claudePath", "claude"),
+    codexPath: config.get<string>("codexPath", "codex"),
+    provider: config.get<string>("provider", "claude"),
+    sendTo: config.get<string>("sendTo", "terminal"),
+    gateSending: config.get<boolean>("gateSending", false),
+  };
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "preflight-e2e-panel-"));
+  const storage = vscode.Uri.file(dir);
+  const log = new StudyLog(storage);
+  const preflightTerminals = () => vscode.window.terminals.filter((terminal) => terminal.name.endsWith("(Preflight)"));
+  try {
+    await config.update("sendTo", "terminal", vscode.ConfigurationTarget.Global);
+    await config.update("gateSending", false, vscode.ConfigurationTarget.Global);
+    await config.update("claudePath", path.join(dir, "missing-claude"), vscode.ConfigurationTarget.Global);
+    await config.update("codexPath", path.join(dir, "missing-codex"), vscode.ConfigurationTarget.Global);
+    await sleep(300);
+    const panel = new PromptPanel(storage, { root: workspaceRoot(), context: () => ({}), notes: () => "", paths: () => [] } as unknown as WorkspaceIndex,
+      log, new JsonlRepository(path.join(dir, "sends.jsonl")), NOOP_DEBUG_TRACE, new AgentUsageRecovery({ storagePath: dir, log }),
+      { reviews: new JsonlRepository(path.join(dir, "reviews.jsonl")), questions: new JsonlRepository(path.join(dir, "questions.jsonl")), consent: () => null },
+      new PromptService(new JsonlRepository(path.join(dir, "drafts.jsonl")), { folderUri: "" }));
+    const posted: Array<Record<string, unknown>> = [];
+    let receive!: (message: unknown) => Promise<void>;
+    panel.resolveWebviewView({ webview: { options: {}, cspSource: "", asWebviewUri: () => "", postMessage: (m: unknown) => { posted.push(m as Record<string, unknown>); return Promise.resolve(true); }, onDidReceiveMessage: (fn: typeof receive) => { receive = fn; } }, onDidChangeVisibility: () => {} } as unknown as vscode.WebviewView);
+
+    panel.setText("Fix the login bug");
+    await receive({ type: "enhance" });
+    const deepView = posted.filter((m) => m.type === "deepView").at(-1);
+    const error = (deepView?.view as { error?: { message?: string; action?: string; actionLabel?: string } })?.error;
+    assert.equal(error?.action, "set-cli-path");
+    assert.equal(error?.actionLabel, "Set CLI path");
+    assert.equal(error?.message, "The Claude Code CLI was not found. Set promptPreflight.claudePath in settings to the full path of the claude executable.");
+
+    const terminalsBefore = preflightTerminals().length;
+    await receive({ type: "send" });
+    const failed = posted.filter((m) => m.type === "sendFailed").at(-1);
+    assert.equal(failed?.message, "The Claude Code CLI was not found. Set promptPreflight.claudePath in settings to the full path of the claude executable.");
+    assert.equal(failed?.action, "set-cli-path");
+    assert.equal(preflightTerminals().length, terminalsBefore, "no terminal may spawn for a missing CLI");
+
+    await config.update("provider", "codex", vscode.ConfigurationTarget.Global);
+    await receive({ type: "send" });
+    const codexFailed = posted.filter((m) => m.type === "sendFailed").at(-1);
+    assert.equal(codexFailed?.message, "The Codex CLI was not found. Set promptPreflight.codexPath in settings to the full path of the codex executable.");
+    assert.equal(preflightTerminals().length, terminalsBefore, "no terminal may spawn for a missing Codex CLI");
+
+    const cli = await createFakeCli();
+    await config.update("provider", "claude", vscode.ConfigurationTarget.Global);
+    await config.update("claudePath", cli, vscode.ConfigurationTarget.Global);
+    await receive({ type: "send" });
+    assert.equal(preflightTerminals().length, terminalsBefore + 1, "a present CLI spawns the terminal");
+    preflightTerminals().at(-1)?.dispose();
+  } finally {
+    await config.update("claudePath", before.claudePath, vscode.ConfigurationTarget.Global);
+    await config.update("codexPath", before.codexPath, vscode.ConfigurationTarget.Global);
+    await config.update("provider", before.provider, vscode.ConfigurationTarget.Global);
+    await config.update("sendTo", before.sendTo, vscode.ConfigurationTarget.Global);
+    await config.update("gateSending", before.gateSending, vscode.ConfigurationTarget.Global);
+    await sleep(200);
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
+
 export async function run(): Promise<void> {
   const failures: Array<{ name: string; error: unknown }> = [];
   for (const item of tests) {
