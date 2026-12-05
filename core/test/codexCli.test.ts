@@ -70,6 +70,6 @@ it.skipIf(process.platform === "win32")("returns a reported cost and accepts JSO
 
 it("maps a missing executable and cancellation to FeedbackError", async () => {
   const provider = createCodexProvider(profile, { codexPath: path.join(dir, "missing") });
-  await expect(provider.complete(request)).rejects.toMatchObject({ code: "provider-missing", action: "install-cli" });
+  await expect(provider.complete(request)).rejects.toMatchObject({ code: "provider-missing", action: "set-cli-path" });
   await expect(provider.complete(request, AbortSignal.abort())).rejects.toMatchObject({ code: "cancelled" });
 });

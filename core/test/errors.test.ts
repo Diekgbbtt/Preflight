@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   ACTION_LABELS,
+  cliMissingError,
   exceedsBudget,
   exceedsContext,
   feedbackLogMessage,
@@ -18,7 +19,7 @@ function raw(message: string, extra: Record<string, unknown> = {}): Error {
 
 describe("mapError", () => {
   it.each([
-    ["ENOENT missing binary", raw('Claude Code CLI not found at "/no/such/claude".', { code: "ENOENT" }), "provider-missing", "install-cli"],
+    ["ENOENT missing binary", raw('Claude Code CLI not found at "/no/such/claude".', { code: "ENOENT" }), "provider-missing", "set-cli-path"],
     ["EACCES permission denied", raw("permission denied", { code: "EACCES" }), "provider-missing", "fix-permissions"],
     ["EPERM operation not permitted", raw("operation not permitted", { code: "EPERM" }), "provider-missing", "fix-permissions"],
     ["status 429", raw("Too Many Requests", { code: 429 }), "quota", "open-settings"],
@@ -184,7 +185,7 @@ describe("ACTION_LABELS", () => {
   it("labels each action", () => {
     expect(ACTION_LABELS).toEqual({
       "open-settings": "Open Settings",
-      "install-cli": "Install CLI",
+      "set-cli-path": "Set CLI path",
       "fix-permissions": "Fix Permissions",
       retry: "Retry",
       "reduce-context": "Reduce Context",
@@ -210,6 +211,17 @@ describe("feedbackLogMessage", () => {
     const line = feedbackLogMessage(error, "id-1");
     expect(line).not.toContain("boom");
     expect(line).not.toContain("Something went wrong");
+  });
+});
+
+describe("cliMissingError", () => {
+  it("carries the approved fail-closed sentence for each provider", () => {
+    const claude = cliMissingError("claude");
+    expect(claude).toMatchObject({ code: "provider-missing", action: "set-cli-path", retryable: false });
+    expect(claude.message).toBe("The Claude Code CLI was not found. Set promptPreflight.claudePath in settings to the full path of the claude executable.");
+    const codex = cliMissingError("codex");
+    expect(codex).toMatchObject({ code: "provider-missing", action: "set-cli-path", retryable: false });
+    expect(codex.message).toBe("The Codex CLI was not found. Set promptPreflight.codexPath in settings to the full path of the codex executable.");
   });
 });
 
@@ -296,13 +308,13 @@ describe("checkHealth", () => {
     }
   });
 
-  it("maps a missing CLI to provider-missing with install-cli", async () => {
+  it("maps a missing CLI to provider-missing with set-cli-path", async () => {
     const { exec } = execResult(Object.assign(new Error("spawn claude ENOENT"), { code: "ENOENT" }));
     const result = await checkHealth(provider, profile, "claude", exec);
     expect(result.ok).toBe(false);
     if (!result.ok) {
       expect(result.error.code).toBe("provider-missing");
-      expect(result.error.action).toBe("install-cli");
+      expect(result.error.action).toBe("set-cli-path");
     }
   });
 

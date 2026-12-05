@@ -15,7 +15,7 @@ code --install-extension extension/prompt-preflight-0.1.0.vsix
 
 Reload VS Code if prompted. Open the Prompt Preflight activity-bar view or run **Prompt Preflight: Open** from the Command Palette. The shortcut is Cmd+Alt+P on macOS and Ctrl+Alt+P elsewhere. You can also select editor text and run **Prompt Preflight: Check Selected Text**.
 
-Rule checks work without Claude Code. Model reviews require an installed Claude Code or Codex CLI and an authenticated account with access to the selected model. Terminal sending uses Claude Code. Set `promptPreflight.claudePath` or `promptPreflight.codexPath` if VS Code cannot find the executable. On Windows, select the native executable for CLI reviews. CLI authentication, model availability and account charges are managed outside this extension.
+Rule checks work without Claude Code. Model reviews require an installed Claude Code or Codex CLI and an authenticated account with access to the selected model. Terminal sending starts the configured agent's CLI. Set `promptPreflight.claudePath` or `promptPreflight.codexPath` to the full path of the executable if VS Code cannot find it; the panel names the exact setting when a CLI is missing. On Windows, select the native executable for CLI reviews. CLI authentication, model availability and account charges are managed outside this extension.
 
 ## Write, review and send
 
@@ -37,8 +37,8 @@ All settings below have the `promptPreflight.` prefix.
 
 | Setting | Default | Effect |
 |---|---|---|
-| `claudePath` | `claude` | CLI executable; review execution uses it directly, terminal sending launches it directly with argument arrays |
-| `codexPath` | `codex` | Codex CLI executable for model reviews |
+| `claudePath` | `claude` | Full path of the claude executable; review execution uses it directly, terminal sending launches it directly with argument arrays |
+| `codexPath` | `codex` | Full path of the codex executable for model reviews and terminal sending |
 | `provider` | `claude` | Select `claude` or `codex` for model reviews |
 | `model` | empty | Fallback when a mode-specific model is empty |
 | `thinkingEffort` | `medium` | Passed through to the selected CLI |
@@ -84,12 +84,12 @@ Codex reviews run in an isolated temporary directory with project instruction lo
 
 | Symptom | Check |
 |---|---|
-| Review CLI missing | Install the selected CLI or set `claudePath` / `codexPath` so VS Code can find it |
+| Review CLI missing | The panel shows the exact setting to set to the full path of the executable, for example `promptPreflight.claudePath` |
 | Review sign-in or plan error | Run `codex login`, or run `claude` and enter `/login`. Confirm model access and account limits. Local checks remain available. |
 | Review fails | Check CLI login, model access and the reported error; local rule checks remain available |
 | No automatic model review | Expected: use Deep review when you want model assistance |
 | Missing-file warning seems wrong | Check the open workspace; the filename index is capped at 20,000 files and excludes common generated directories |
-| Terminal command fails | Check `claudePath` points to a CLI executable; use clipboard mode for other integrations |
+| Terminal command fails | Check the path setting points to the full path of a CLI executable; use clipboard mode for other integrations |
 | No study log | Enable logging, then Send; opening the panel or using Copy creates no event |
 
 Stale model output is dimmed. Late responses from a previous draft are ignored.

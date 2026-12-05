@@ -99,18 +99,20 @@ export type HostMessage =
   | { type: "score"; text: string; state: ScoreState; score: ScoreReport | null }
   | { type: "reviewing"; mode: ReviewMode; text: string }
   | { type: "review"; mode: ReviewMode; text: string; review: ReviewView }
-  | { type: "review"; mode: ReviewMode; text: string; error: string; code?: FeedbackErrorCode }
+  | { type: "review"; mode: ReviewMode; text: string; error: string; code?: FeedbackErrorCode; action?: FeedbackAction; actionLabel?: string }
   /** The deep review (C5 view) made for `text`, re-posted on `ready`. */
   | { type: "deepView"; text: string; draftId: string; view: DeepView; usage?: ModelUsage }
   /** `reason` comes from `parseAnswersMessage`, or "stale". */
   | { type: "answersRejected"; draftId: string; reason: string }
   | { type: "reviewCancelled"; mode: ReviewMode }
   | { type: "rewriting"; text: string }
-  | { type: "rewriteError"; text: string; error: string }
+  | { type: "rewriteError"; text: string; error: string; action?: FeedbackAction; actionLabel?: string }
   | { type: "improved"; text: string; improved: string }
   | { type: "sending"; busy: boolean }
   | { type: "copied" }
-  | { type: "sent"; target: SendTarget };
+  | { type: "sent"; target: SendTarget; agent?: string }
+  /** #82: the terminal send failed closed before spawning; the panel renders the message and action. */
+  | { type: "sendFailed"; message: string; action: FeedbackAction; actionLabel: string };
 
 export type HostMessageType = HostMessage["type"];
 

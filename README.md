@@ -71,7 +71,7 @@ On first activation the extension shows a modal notice that links each provider'
 - Claude Code: https://code.claude.com/docs/en/data-usage
 - Codex: https://openai.com/policies/privacy-policy/
 
-Set `promptPreflight.provider` to `codex` to use the Codex CLI for model reviews. Set `promptPreflight.codexPath` if VS Code cannot find the executable. Use clipboard sending to paste the draft into another agent.
+Set `promptPreflight.provider` to `codex` to use the Codex CLI for model reviews. Terminal sending starts the configured agent's CLI; the Codex send passes the draft as its only argument. Set `promptPreflight.claudePath` or `promptPreflight.codexPath` to the full path of the executable if VS Code cannot find it.
 
 Your decision is stored once in VS Code global state under `promptPreflight.consent.v1` (consent version 1). Declining turns `includeCode` off and does not block the rest of the extension. Dismissing the notice without choosing shows it again on the next start. A later consent version asks again.
 
