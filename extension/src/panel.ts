@@ -29,6 +29,7 @@ import {
   CODEX_TIMEOUT_MS,
   CLAUDE_TIMEOUT_MS,
   createProvider,
+  cliMissingError,
   feedbackLogMessage,
   feedbackMessage,
   isRetryable,
@@ -563,7 +564,8 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       trace?.end("error");
       if (!ctrl.signal.aborted) {
         this.dispatch({ type: "rewriteFailed" });
-        this.post({ type: "rewriteError", text: deep.text, error: providerErrorMessage(error, providerId) });
+        this.post({ type: "rewriteError", text: deep.text, error: providerErrorMessage(error, providerId),
+          action: error.action, actionLabel: ACTION_LABELS[error.action] });
         if (error.code === "provider-missing" || error.code === "auth-missing" || error.code === "quota") {
           showFeedbackError(error, undefined, providerId);
         }
@@ -589,6 +591,8 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       text,
       error: providerErrorMessage(error, provider),
       code: error.code,
+      action: error.action,
+      actionLabel: ACTION_LABELS[error.action],
     });
     showFeedbackError(error, () => void (mode === "deep" ? this.enhance() : this.runReview(mode)), provider);
   }
@@ -716,13 +720,20 @@ export class PromptPanel implements vscode.WebviewViewProvider {
   }
 }
 
+/** The CLI path setting of a provider (#82). */
+function cliPathSetting(provider?: ProviderId): string {
+  return provider === "codex" ? "promptPreflight.codexPath" : "promptPreflight.claudePath";
+}
+
 /**
  * User-facing feedback error surfacing (#42): one fixed message, one action,
  * no stack trace. Logs only the correlation id and the error code; never the
- * message, cause, prompt, or stderr.
+ * message, cause, prompt, or stderr. A missing CLI (#82) fails closed in the
+ * panel only, so no popup is shown for provider-missing.
  */
 export function showFeedbackError(error: FeedbackError, retry?: () => void, provider?: ProviderId): void {
   console.error(feedbackLogMessage(error, randomUUID()));
+  if (error.code === "provider-missing") return;
   const label = ACTION_LABELS[error.action];
   void vscode.window.showWarningMessage(providerErrorMessage(error, provider), label).then((choice) => {
     if (choice === label) runFeedbackAction(error.action, retry, provider);
@@ -735,12 +746,11 @@ export function runFeedbackAction(action: FeedbackAction, retry?: () => void, pr
     case "open-settings":
       void vscode.commands.executeCommand("workbench.action.openSettings", "promptPreflight");
       break;
-    case "install-cli":
-      void vscode.env.openExternal(vscode.Uri.parse(provider === "codex"
-        ? "https://developers.openai.com/codex/cli" : "https://code.claude.com/docs/en/overview"));
+    case "set-cli-path":
+      void vscode.commands.executeCommand("workbench.action.openSettings", cliPathSetting(provider));
       break;
     case "fix-permissions":
-      void vscode.commands.executeCommand("workbench.action.openSettings", provider === "codex" ? "promptPreflight.codexPath" : "promptPreflight.claudePath");
+      void vscode.commands.executeCommand("workbench.action.openSettings", cliPathSetting(provider));
       break;
     case "reduce-context":
       void vscode.commands.executeCommand("workbench.action.openSettings", "promptPreflight.context.includeCode");

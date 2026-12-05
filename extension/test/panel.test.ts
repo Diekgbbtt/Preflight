@@ -342,18 +342,20 @@ console.log(JSON.stringify({ type: "turn.completed", usage: { input_tokens: 5, o
   }
 });
 
-it.each(["claude", "codex"] as const)("shows the correct install action for an absent %s CLI", async (provider) => {
+it.each(["claude", "codex"] as const)("names the setting and skips the popup for an absent %s CLI", async (provider) => {
   platform.settings.provider = provider;
   platform.settings[`${provider}Path`] = path.join(dir, "missing-agent");
   platform.env.openExternal.mockClear();
-  platform.window.showWarningMessage.mockResolvedValueOnce("Install CLI");
   try {
     panel.setText("Improve the greeting");
     await receive({ type: "enhance" });
     const view = messages.filter(m => m.type === "deepView").at(-1).view;
-    expect(view.error?.message).toContain(provider === "codex" ? "Codex CLI" : "Claude Code CLI");
-    expect(platform.env.openExternal).toHaveBeenCalledWith(expect.objectContaining({ fsPath: provider === "codex"
-      ? "https://developers.openai.com/codex/cli" : "https://code.claude.com/docs/en/overview" }));
+    expect(view.error?.action).toBe("set-cli-path");
+    expect(view.error?.message).toBe(provider === "codex"
+      ? "The Codex CLI was not found. Set promptPreflight.codexPath in settings to the full path of the codex executable."
+      : "The Claude Code CLI was not found. Set promptPreflight.claudePath in settings to the full path of the claude executable.");
+    expect(platform.window.showWarningMessage).not.toHaveBeenCalled();
+    expect(platform.env.openExternal).not.toHaveBeenCalled();
     expect(events).toEqual([]);
   } finally {
     delete platform.settings.provider;
@@ -424,13 +426,35 @@ it("shares instruction files only after consent", async () => {
   await receive({ type: "deepReview" });
   expect(messages.filter(m => m.type === "deepView").at(-1).view.contextGaps).not.toContain(INSTRUCTIONS_NOT_SHARED_GAP);
 });
-it("shows a deep review error with exactly one action and keeps the notification", async () => {
+it("keeps the deep error action in the panel and skips the notification for a missing CLI", async () => {
   platform.settings.claudePath = path.join(dir, "missing-claude");
   panel.setText("Add greet to an appropriate module");
   await receive({ type: "deepReview" });
   const view = messages.filter(m => m.type === "deepView").at(-1).view;
-  expect(view).toMatchObject({ state: "error", actionable: false, error: { action: "install-cli", actionLabel: ACTION_LABELS["install-cli"] } });
-  expect(platform.window.showWarningMessage).toHaveBeenCalledWith(view.error.message, ACTION_LABELS["install-cli"]);
+  expect(view).toMatchObject({ state: "error", actionable: false,
+    error: { action: "set-cli-path", actionLabel: ACTION_LABELS["set-cli-path"] } });
+  expect(platform.window.showWarningMessage).not.toHaveBeenCalled();
+});
+it("reports a quick review failure in the panel without a popup for a missing CLI", async () => {
+  platform.settings.claudePath = path.join(dir, "missing-claude");
+  panel.setText("Add greet to an appropriate module");
+  await (panel as unknown as TestPanel).runReview("quick");
+  const review = messages.filter(m => m.type === "review" && m.error).at(-1);
+  expect(review).toMatchObject({ mode: "quick", code: "provider-missing",
+    action: "set-cli-path", actionLabel: ACTION_LABELS["set-cli-path"] });
+  expect(review.error).toBe("The Claude Code CLI was not found. Set promptPreflight.claudePath in settings to the full path of the claude executable.");
+  expect(platform.window.showWarningMessage).not.toHaveBeenCalled();
+});
+it("reports a rewrite failure in the panel with the setting action for a missing CLI", async () => {
+  panel.setText("Add greet to an appropriate module");
+  await receive({ type: "deepReview" });
+  platform.settings.claudePath = path.join(dir, "missing-claude");
+  await receive({ type: "improve" });
+  const err = messages.filter(m => m.type === "rewriteError").at(-1);
+  expect(err).toMatchObject({ text: "Add greet to an appropriate module",
+    action: "set-cli-path", actionLabel: ACTION_LABELS["set-cli-path"] });
+  expect(err.error).toBe("The Claude Code CLI was not found. Set promptPreflight.claudePath in settings to the full path of the claude executable.");
+  expect(platform.window.showWarningMessage).not.toHaveBeenCalled();
 });
 it("runs a valid panel error action and ignores unknown ones", async () => {
   platform.commands.executeCommand.mockClear();
@@ -438,12 +462,13 @@ it("runs a valid panel error action and ignores unknown ones", async () => {
   await receive({ type: "feedbackAction", action: "rm -rf" });
   expect(platform.commands.executeCommand.mock.calls).toEqual([["workbench.action.openSettings", "promptPreflight"]]);
 });
-it("runs the provider-specific install action from the panel error button", async () => {
-  platform.settings.provider = "codex";
-  platform.env.openExternal.mockClear();
+it.each(["claude", "codex"] as const)("opens the %s CLI path setting from the panel error button", async (provider) => {
+  platform.settings.provider = provider;
+  platform.commands.executeCommand.mockClear();
   try {
-    await receive({ type: "feedbackAction", action: "install-cli" });
-    expect(platform.env.openExternal).toHaveBeenCalledWith(expect.objectContaining({ fsPath: "https://developers.openai.com/codex/cli" }));
+    await receive({ type: "feedbackAction", action: "set-cli-path" });
+    expect(platform.commands.executeCommand).toHaveBeenCalledWith("workbench.action.openSettings",
+      provider === "codex" ? "promptPreflight.codexPath" : "promptPreflight.claudePath");
   } finally {
     delete platform.settings.provider;
   }
