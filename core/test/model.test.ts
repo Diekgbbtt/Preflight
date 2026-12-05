@@ -91,7 +91,7 @@ describe("createProvider", () => {
     expect(provider.capabilities).toEqual({
       structuredOutput: true,
       thinkingEffort: true,
-      maxContextTokens: 0,
+      maxContextTokens: 200_000,
       cost: { inputPerMTok: 0, outputPerMTok: 0 },
       supportsInstructionFiles: true,
     });

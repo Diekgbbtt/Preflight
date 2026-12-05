@@ -15,7 +15,7 @@
  */
 
 import { execFile } from "node:child_process";
-import type { ModelProfile, ModelProvider, ProfileValidation } from "./model";
+import type { ModelProfile, ModelProvider, ProfileValidation, ProviderId } from "./model";
 
 export type FeedbackErrorCode =
   | "provider-missing"
@@ -85,6 +85,27 @@ const CODES: readonly FeedbackErrorCode[] = [
   "invalid-response", "context-too-large", "cancelled", "unknown",
 ];
 const ACTIONS_SET: readonly string[] = Object.keys(ACTION_LABELS);
+
+/**
+ * Provider-specific sentence for an error. It never contains stderr or prompt text.
+ * The provider is optional, so callers without a profile keep the fixed message.
+ */
+export function providerErrorMessage(error: FeedbackError, provider?: ProviderId): string {
+  const message = feedbackMessage(error).message;
+  if (!provider) return message;
+  const name = provider === "codex" ? "Codex" : "Claude Code";
+  if (error.code === "auth-missing") {
+    const signIn = provider === "codex" ? "codex login" : "claude, then /login";
+    return `Sign in to ${name} (${signIn}) and check that your account has access. Local checks are still available.`;
+  }
+  if (error.code === "quota") {
+    return `${name} reached a usage or billing limit. Check your plan or choose another review provider. Local checks are still available.`;
+  }
+  if (error.action === "install-cli") {
+    return `VS Code could not find the ${name} CLI. Install it or set its path in Prompt Preflight settings.`;
+  }
+  return message;
+}
 
 export function isFeedbackError(value: unknown): value is FeedbackError {
   if (typeof value !== "object" || value === null) return false;

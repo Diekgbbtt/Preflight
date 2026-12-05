@@ -332,6 +332,8 @@ console.log(JSON.stringify({ type: "turn.completed", usage: { input_tokens: 5, o
   try {
     panel.setText("Add a greeting");
     await receive({ type: "enhance" });
+    const shown = messages.filter(m => m.type === "deepView").at(-1);
+    await receive({ type: "answers", draftId: shown.draftId, answers: [{ id: shown.view.openQuestions[0].id, text: "src/a.ts" }] });
     expect(messages.find(message => message.type === "improved")?.improved).toBe("Add greet to [target]");
     expect(events.filter(event => event.event === "review").map(event => event.provider)).toEqual(["codex", "codex"]);
   } finally {
@@ -348,8 +350,8 @@ it.each(["claude", "codex"] as const)("shows the correct install action for an a
   try {
     panel.setText("Improve the greeting");
     await receive({ type: "enhance" });
-    expect(messages.find(message => message.type === "review" && message.code === "provider-missing")?.error)
-      .toContain(provider === "codex" ? "Codex CLI" : "Claude Code CLI");
+    const view = messages.filter(m => m.type === "deepView").at(-1).view;
+    expect(view.error?.message).toContain(provider === "codex" ? "Codex CLI" : "Claude Code CLI");
     expect(platform.env.openExternal).toHaveBeenCalledWith(expect.objectContaining({ fsPath: provider === "codex"
       ? "https://developers.openai.com/codex/cli" : "https://code.claude.com/docs/en/overview" }));
     expect(events).toEqual([]);
@@ -370,8 +372,8 @@ process.stdin.on("end", () => {
   await writeFile(platform.settings.claudePath as string, script);
   panel.setText("Improve the greeting");
   await receive({ type: "enhance" });
-  expect(messages.find(message => message.type === "review" && message.code === "auth-missing")?.error)
-    .toContain("Sign in to Claude Code");
+  const view = messages.filter(m => m.type === "deepView").at(-1).view;
+  expect(view.error?.message).toContain("Sign in to Claude Code");
   expect(JSON.stringify(messages)).not.toContain("PRIVATE_DIAGNOSTIC");
   await receive({ type: "copy" });
   expect(platform.env.clipboard.writeText).toHaveBeenCalledWith("Improve the greeting");
@@ -391,14 +393,15 @@ process.stdin.on("end", () => {
   try {
     panel.setText("Improve the greeting");
     await receive({ type: "enhance" });
-    expect(messages.find(message => message.type === "review" && message.code === "quota")?.error)
-      .toContain("Codex reached a usage or billing limit");
+    const view = messages.filter(m => m.type === "deepView").at(-1).view;
+    expect(view.error?.message).toContain("Codex reached a usage or billing limit");
     expect(JSON.stringify(messages)).not.toContain("PRIVATE_DIAGNOSTIC");
     expect(events).toEqual([]);
   } finally {
     delete platform.settings.provider;
     delete platform.settings.codexPath;
   }
+});
 it("shows the deep review as the C5 view and stores the review and its questions (#47)", async () => {
   panel.setText("Add greet to an appropriate module");
   await receive({ type: "deepReview" });
@@ -434,6 +437,16 @@ it("runs a valid panel error action and ignores unknown ones", async () => {
   await receive({ type: "feedbackAction", action: "open-settings" });
   await receive({ type: "feedbackAction", action: "rm -rf" });
   expect(platform.commands.executeCommand.mock.calls).toEqual([["workbench.action.openSettings", "promptPreflight"]]);
+});
+it("runs the provider-specific install action from the panel error button", async () => {
+  platform.settings.provider = "codex";
+  platform.env.openExternal.mockClear();
+  try {
+    await receive({ type: "feedbackAction", action: "install-cli" });
+    expect(platform.env.openExternal).toHaveBeenCalledWith(expect.objectContaining({ fsPath: "https://developers.openai.com/codex/cli" }));
+  } finally {
+    delete platform.settings.provider;
+  }
 });
 it("posts the deep view again when the webview reloads, until the draft is sent", async () => {
   panel.setText("Add greet to an appropriate module");

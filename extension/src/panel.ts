@@ -28,11 +28,11 @@ import {
   type RuleReport,
   CODEX_TIMEOUT_MS,
   CLAUDE_TIMEOUT_MS,
-  createClaudeProvider,
   createProvider,
   feedbackLogMessage,
   feedbackMessage,
   isRetryable,
+  providerErrorMessage,
   mapError,
   resolveProfile,
   type FeedbackError,
@@ -214,7 +214,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
         await this.restoreDraft();
         break;
       case "feedbackAction":
-        runFeedbackAction(m.action, () => void this.enhance());
+        runFeedbackAction(m.action, () => void this.enhance(), readModelConfig().provider);
         break;
       case "answers":
         // Shape checked by the protocol; content by parseAnswersMessage inside submitAnswers.
@@ -456,12 +456,14 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     this.dispatch({ type: "reviewStarted", mode: "deep" });
     this.post({ type: "reviewing", mode: "deep", text });
     let trace: ReviewTrace | undefined;
+    let providerId: ProviderId | undefined;
     try {
       const config = readModelConfig();
       const profile = resolveProfile(config, "deep");
+      providerId = profile.provider;
       trace = this.debug.startReview({ mode: "deep", attempt, prompt: text, profile });
-      const llm = trace.llm({ mode: "deep", generationMethod: "cli", timeoutMs: CLAUDE_TIMEOUT_MS });
-      const provider = profile.provider === "claude" ? createClaudeProvider(profile, { claudePath: config.claudePath, cwd: this.workspace.root, trace: llm }) : createProvider(profile, config);
+      const llm = trace.llm({ mode: "deep", generationMethod: "cli", timeoutMs: profile.provider === "codex" ? CODEX_TIMEOUT_MS : CLAUDE_TIMEOUT_MS });
+      const provider = createProvider(profile, config, { cwd: this.workspace.root, trace: llm });
       const validation = provider.validateProfile(profile);
       if (!validation.ok) throw new Error(validation.message);
       const includeCode = consentedIncludeCode(this.cfg().get<IncludeCode>("context.includeCode", "prompt-files"), this.store.consent());
@@ -503,8 +505,8 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       if (ctrl.signal.aborted || text !== this.text || draft !== this.draft) return null;
       if (isRetryable(error) && attempt === 0 && !signal) return this.performDeepReview(1);
       this.dispatch({ type: "reviewFailed", mode: "deep" });
-      this.showDeepView({ type: "deepView", text, draftId: draft.id, view: deepReviewView({ review: null, questions: [], draft: text, error }) });
-      showFeedbackError(error, () => void this.enhance());
+      this.showDeepView({ type: "deepView", text, draftId: draft.id, view: deepReviewView({ review: null, questions: [], draft: text, error, provider: providerId }) });
+      showFeedbackError(error, () => void this.enhance(), providerId);
       return null;
     } finally {
       trace?.end(ctrl.signal.aborted || text !== this.text || draft !== this.draft ? "error" : "ok");
@@ -545,9 +547,6 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       const validation = provider.validateProfile(profile);
       if (!validation.ok) throw new Error(validation.message);
       const run = provider.complete;
-      const improved = await improvePrompt(deep.text, deep.review, [], run, profile.model, { now: Date.now }, ctrl.signal);
-      const run = claudeCliRunner(config.claudePath, this.workspace.root, profile.thinkingEffort,
-        trace.llm({ mode: "improve", generationMethod: "cli", timeoutMs: CLAUDE_TIMEOUT_MS }));
       const qa = qaFrom((await loadDeepSession(draft.id, this.store)).questions);
       const improved = await improvePrompt(deep.text, deep.review, qa, run, profile.model, { now: Date.now }, ctrl.signal);
       if (ctrl.signal.aborted || deep.text !== this.text || draft !== this.draft) return;
@@ -563,12 +562,11 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       trace?.error(e, { code: error.code, action: error.action, retryable: error.retryable });
       trace?.end("error");
       if (!ctrl.signal.aborted) {
+        this.dispatch({ type: "rewriteFailed" });
         this.post({ type: "rewriteError", text: deep.text, error: providerErrorMessage(error, providerId) });
         if (error.code === "provider-missing" || error.code === "auth-missing" || error.code === "quota") {
           showFeedbackError(error, undefined, providerId);
         }
-        this.dispatch({ type: "rewriteFailed" });
-        this.post({ type: "rewriteError", text: deep.text, error: feedbackMessage(error).message });
       }
     }
     finally {
@@ -583,8 +581,6 @@ export class PromptPanel implements vscode.WebviewViewProvider {
    * action. No improved prompt and no review stats on failure.
    */
   private reportError(mode: ReviewMode, text: string, error: FeedbackError, provider?: ProviderId): void {
-    if (mode === "quick") this.post({ type: "score", text, state: "error", score: null });
-  private reportError(mode: ReviewMode, text: string, error: FeedbackError): void {
     this.dispatch({ type: "reviewFailed", mode });
     if (mode === "quick") this.postScore(text);
     this.post({
@@ -720,22 +716,6 @@ export class PromptPanel implements vscode.WebviewViewProvider {
   }
 }
 
-function providerErrorMessage(error: FeedbackError, provider?: ProviderId): string {
-  if (!provider) return feedbackMessage(error).message;
-  const name = provider === "codex" ? "Codex" : "Claude Code";
-  if (error.code === "auth-missing") {
-    const signIn = provider === "codex" ? "codex login" : "claude, then /login";
-    return `Sign in to ${name} (${signIn}) and check that your account has access. Local checks are still available.`;
-  }
-  if (error.code === "quota") {
-    return `${name} reached a usage or billing limit. Check your plan or choose another review provider. Local checks are still available.`;
-  }
-  if (error.action === "install-cli") {
-    return `VS Code could not find the ${name} CLI. Install it or set its path in Prompt Preflight settings.`;
-  }
-  return feedbackMessage(error).message;
-}
-
 /**
  * User-facing feedback error surfacing (#42): one fixed message, one action,
  * no stack trace. Logs only the correlation id and the error code; never the
@@ -745,43 +725,22 @@ export function showFeedbackError(error: FeedbackError, retry?: () => void, prov
   console.error(feedbackLogMessage(error, randomUUID()));
   const label = ACTION_LABELS[error.action];
   void vscode.window.showWarningMessage(providerErrorMessage(error, provider), label).then((choice) => {
-    if (choice !== label) return;
-    switch (error.action) {
-      case "open-settings":
-        void vscode.commands.executeCommand("workbench.action.openSettings", "promptPreflight");
-        break;
-      case "install-cli":
-        void vscode.env.openExternal(vscode.Uri.parse(provider === "codex"
-          ? "https://developers.openai.com/codex/cli" : "https://code.claude.com/docs/en/overview"));
-        break;
-      case "fix-permissions":
-        void vscode.commands.executeCommand("workbench.action.openSettings", provider === "codex" ? "promptPreflight.codexPath" : "promptPreflight.claudePath");
-        break;
-      case "reduce-context":
-        void vscode.commands.executeCommand("workbench.action.openSettings", "promptPreflight.context.includeCode");
-        break;
-      case "retry":
-        retry?.();
-        break;
-      case "dismiss":
-        break;
-    }
-  void vscode.window.showWarningMessage(feedbackMessage(error).message, label).then((choice) => {
-    if (choice === label) runFeedbackAction(error.action, retry);
+    if (choice === label) runFeedbackAction(error.action, retry, provider);
   });
 }
 
 /** Runs the one action of a feedback error, from the notification or the panel's error button. */
-export function runFeedbackAction(action: FeedbackAction, retry?: () => void): void {
+export function runFeedbackAction(action: FeedbackAction, retry?: () => void, provider?: ProviderId): void {
   switch (action) {
     case "open-settings":
       void vscode.commands.executeCommand("workbench.action.openSettings", "promptPreflight");
       break;
     case "install-cli":
-      void vscode.env.openExternal(vscode.Uri.parse("https://code.claude.com/docs/en/overview"));
+      void vscode.env.openExternal(vscode.Uri.parse(provider === "codex"
+        ? "https://developers.openai.com/codex/cli" : "https://code.claude.com/docs/en/overview"));
       break;
     case "fix-permissions":
-      void vscode.commands.executeCommand("workbench.action.openSettings", "promptPreflight.claudePath");
+      void vscode.commands.executeCommand("workbench.action.openSettings", provider === "codex" ? "promptPreflight.codexPath" : "promptPreflight.claudePath");
       break;
     case "reduce-context":
       void vscode.commands.executeCommand("workbench.action.openSettings", "promptPreflight.context.includeCode");

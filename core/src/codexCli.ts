@@ -11,6 +11,10 @@ import { extractJson } from "./schema";
 
 export const CODEX_TIMEOUT_MS = 120_000;
 
+// Pinned to the same conservative window as Claude until the Codex model matrix
+// exposes a real context size. A zero budget makes every deep review too large.
+const CODEX_MAX_CONTEXT_TOKENS = 200_000;
+
 function validateCodexProfile(profile: ModelProfile): ProfileValidation {
   if (profile.provider !== "codex") return { ok: false, message: "The Codex adapter requires a Codex profile." };
   if (!profile.model.trim()) return { ok: false, message: "Model must not be empty." };
@@ -85,7 +89,7 @@ export function createCodexProvider(profile: ModelProfile, options: CodexOptions
     capabilities: {
       structuredOutput: true,
       thinkingEffort: true,
-      maxContextTokens: 0,
+      maxContextTokens: CODEX_MAX_CONTEXT_TOKENS,
       cost: { inputPerMTok: 0, outputPerMTok: 0 },
       supportsInstructionFiles: true,
     },
