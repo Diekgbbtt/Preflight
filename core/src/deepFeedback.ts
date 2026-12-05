@@ -4,7 +4,7 @@ import { buildDeepPrompt, DEEP_PROMPT_VERSION, restoreMentions } from "./deepPro
 import { exceedsBudget, exceedsContext, mapError, type FeedbackError } from "./errors";
 import type { ModelProvider } from "./model";
 import type { Clock, Event, IdGenerator, Repository } from "./repository";
-import { extractJson, hashPrompt, parseDeepReview, type DeepReview } from "./schema";
+import { DEEP_OUTPUT_SCHEMA, extractJson, hashPrompt, parseDeepReview, type DeepReview } from "./schema";
 import { SKIPPED_ANSWER } from "./questions";
 import { groundOptions, type GroundingSource } from "./groundedOptions";
 
@@ -277,7 +277,7 @@ export async function deepFeedback(input: DeepFeedbackInput, deps: DeepFeedbackD
     }
 
     const started = deps.clock.now();
-    const res = await deps.provider.complete({ system: prompt.system, user: prompt.user, model: deps.model }, signal);
+    const res = await deps.provider.complete({ system: prompt.system, user: prompt.user, model: deps.model, responseSchema: DEEP_OUTPUT_SCHEMA }, signal);
     const latency = Math.max(0, deps.clock.now() - started);
     const text = restoreMentions(res.text);
     const raw = extractJson(text) as { issues?: unknown; questions?: unknown } | null;

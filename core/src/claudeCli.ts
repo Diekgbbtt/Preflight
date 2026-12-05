@@ -173,7 +173,7 @@ function execClaude(
             return reject(missing);
           }
           const failure: Error & { code?: string | number; killed?: boolean; signal?: string | null } =
-            new Error(stderr.trim() || err.message);
+            new Error(claudeFailureMessage(stdout) || stderr.trim() || "Claude CLI exited unsuccessfully.");
           // execFile identifies a silent timeout through these fields, not its message.
           failure.killed = err.killed;
           failure.signal = err.signal;
@@ -203,6 +203,13 @@ function execClaude(
     opts.trace?.stdin(stdinPayload);
     child.stdin?.end(stdinPayload);
   });
+}
+
+function claudeFailureMessage(stdout: string): string | undefined {
+  try {
+    const output = JSON.parse(stdout) as { is_error?: boolean; result?: unknown } | null;
+    if (output?.is_error && typeof output.result === "string") return output.result;
+  } catch { /* A process can fail before it emits JSON. */ }
 }
 
 export function parseCliOutput(stdout: string): ModelResponse {

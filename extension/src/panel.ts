@@ -26,16 +26,17 @@ import {
   type QuickReview,
   type SendRecord,
   type RuleReport,
-  claudeCliRunner,
+  CODEX_TIMEOUT_MS,
   CLAUDE_TIMEOUT_MS,
-  createClaudeProvider,
   createProvider,
   feedbackLogMessage,
   feedbackMessage,
   isRetryable,
+  providerErrorMessage,
   mapError,
   resolveProfile,
   type FeedbackError,
+  type ProviderId,
   type ReviewMode,
 } from "@prompt-preflight/core";
 import type { JsonlRepository } from "./repository";
@@ -213,7 +214,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
         await this.restoreDraft();
         break;
       case "feedbackAction":
-        runFeedbackAction(m.action, () => void this.enhance());
+        runFeedbackAction(m.action, () => void this.enhance(), readModelConfig().provider);
         break;
       case "answers":
         // Shape checked by the protocol; content by parseAnswersMessage inside submitAnswers.
@@ -376,15 +377,17 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     this.post({ type: "reviewing", mode, text });
     if (mode === "quick") this.postScore(text);
     let trace: ReviewTrace | undefined;
+    let providerId: ProviderId | undefined;
     try {
       const config = readModelConfig();
       const profile = resolveProfile(config, mode);
+      providerId = profile.provider;
       trace = this.debug.startReview({ mode, attempt, prompt: text, profile });
-      const provider = createProvider(profile, config);
+      const provider = createProvider(profile, config, { cwd: this.workspace.root,
+        trace: trace.llm({ mode, generationMethod: "cli", timeoutMs: profile.provider === "codex" ? CODEX_TIMEOUT_MS : CLAUDE_TIMEOUT_MS }) });
       const validation = provider.validateProfile(profile);
       if (!validation.ok) throw new Error(validation.message);
-      const run = claudeCliRunner(config.claudePath, this.workspace.root, profile.thinkingEffort,
-        trace.llm({ mode, generationMethod: "cli", timeoutMs: CLAUDE_TIMEOUT_MS }));
+      const run = provider.complete;
       const context = { analysis: this.analysis, projectNotes: this.workspace.notes() };
       const quick = await this.feedback.quick(text, run, profile, context, ctrl.signal);
       if (ctrl.signal.aborted || text !== this.text || draft !== this.draft) return null;
@@ -418,7 +421,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       trace?.end("error");
       if (ctrl.signal.aborted || text !== this.text || draft !== this.draft) return null;
       if (isRetryable(error) && attempt === 0 && !signal) return this.performReview(mode, 1);
-      this.reportError(mode, text, error);
+      this.reportError(mode, text, error, providerId);
       return null;
     } finally {
       trace?.end(ctrl.signal.aborted || text !== this.text || draft !== this.draft ? "error" : "ok");
@@ -453,12 +456,14 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     this.dispatch({ type: "reviewStarted", mode: "deep" });
     this.post({ type: "reviewing", mode: "deep", text });
     let trace: ReviewTrace | undefined;
+    let providerId: ProviderId | undefined;
     try {
       const config = readModelConfig();
       const profile = resolveProfile(config, "deep");
+      providerId = profile.provider;
       trace = this.debug.startReview({ mode: "deep", attempt, prompt: text, profile });
-      const llm = trace.llm({ mode: "deep", generationMethod: "cli", timeoutMs: CLAUDE_TIMEOUT_MS });
-      const provider = profile.provider === "claude" ? createClaudeProvider(profile, { claudePath: config.claudePath, cwd: this.workspace.root, trace: llm }) : createProvider(profile, config);
+      const llm = trace.llm({ mode: "deep", generationMethod: "cli", timeoutMs: profile.provider === "codex" ? CODEX_TIMEOUT_MS : CLAUDE_TIMEOUT_MS });
+      const provider = createProvider(profile, config, { cwd: this.workspace.root, trace: llm });
       const validation = provider.validateProfile(profile);
       if (!validation.ok) throw new Error(validation.message);
       const includeCode = consentedIncludeCode(this.cfg().get<IncludeCode>("context.includeCode", "prompt-files"), this.store.consent());
@@ -500,8 +505,8 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       if (ctrl.signal.aborted || text !== this.text || draft !== this.draft) return null;
       if (isRetryable(error) && attempt === 0 && !signal) return this.performDeepReview(1);
       this.dispatch({ type: "reviewFailed", mode: "deep" });
-      this.showDeepView({ type: "deepView", text, draftId: draft.id, view: deepReviewView({ review: null, questions: [], draft: text, error }) });
-      showFeedbackError(error, () => void this.enhance());
+      this.showDeepView({ type: "deepView", text, draftId: draft.id, view: deepReviewView({ review: null, questions: [], draft: text, error, provider: providerId }) });
+      showFeedbackError(error, () => void this.enhance(), providerId);
       return null;
     } finally {
       trace?.end(ctrl.signal.aborted || text !== this.text || draft !== this.draft ? "error" : "ok");
@@ -531,12 +536,17 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     this.dispatch({ type: "rewriteStarted" });
     this.post({ type: "rewriting", text: deep.text });
     let trace: ReviewTrace | undefined;
+    let providerId: ProviderId | undefined;
     try {
       const config = readModelConfig();
       const profile = resolveProfile(config, "deep");
+      providerId = profile.provider;
       trace = this.debug.startReview({ mode: "improve", attempt: 0, prompt: deep.text, profile });
-      const run = claudeCliRunner(config.claudePath, this.workspace.root, profile.thinkingEffort,
-        trace.llm({ mode: "improve", generationMethod: "cli", timeoutMs: CLAUDE_TIMEOUT_MS }));
+      const provider = createProvider(profile, config, { cwd: this.workspace.root,
+        trace: trace.llm({ mode: "improve", generationMethod: "cli", timeoutMs: profile.provider === "codex" ? CODEX_TIMEOUT_MS : CLAUDE_TIMEOUT_MS }) });
+      const validation = provider.validateProfile(profile);
+      if (!validation.ok) throw new Error(validation.message);
+      const run = provider.complete;
       const qa = qaFrom((await loadDeepSession(draft.id, this.store)).questions);
       const improved = await improvePrompt(deep.text, deep.review, qa, run, profile.model, { now: Date.now }, ctrl.signal);
       if (ctrl.signal.aborted || deep.text !== this.text || draft !== this.draft) return;
@@ -553,7 +563,10 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       trace?.end("error");
       if (!ctrl.signal.aborted) {
         this.dispatch({ type: "rewriteFailed" });
-        this.post({ type: "rewriteError", text: deep.text, error: feedbackMessage(error).message });
+        this.post({ type: "rewriteError", text: deep.text, error: providerErrorMessage(error, providerId) });
+        if (error.code === "provider-missing" || error.code === "auth-missing" || error.code === "quota") {
+          showFeedbackError(error, undefined, providerId);
+        }
       }
     }
     finally {
@@ -567,16 +580,17 @@ export class PromptPanel implements vscode.WebviewViewProvider {
    * (which clears the loading state), keep the rule analysis, and surface one
    * action. No improved prompt and no review stats on failure.
    */
-  private reportError(mode: ReviewMode, text: string, error: FeedbackError): void {
+  private reportError(mode: ReviewMode, text: string, error: FeedbackError, provider?: ProviderId): void {
     this.dispatch({ type: "reviewFailed", mode });
     if (mode === "quick") this.postScore(text);
     this.post({
       type: "review",
       mode,
       text,
-      error: feedbackMessage(error).message,
+      error: providerErrorMessage(error, provider),
+      code: error.code,
     });
-    showFeedbackError(error, () => void (mode === "deep" ? this.enhance() : this.runReview(mode)));
+    showFeedbackError(error, () => void (mode === "deep" ? this.enhance() : this.runReview(mode)), provider);
   }
 
   private async send(): Promise<void> {
@@ -707,25 +721,26 @@ export class PromptPanel implements vscode.WebviewViewProvider {
  * no stack trace. Logs only the correlation id and the error code; never the
  * message, cause, prompt, or stderr.
  */
-export function showFeedbackError(error: FeedbackError, retry?: () => void): void {
+export function showFeedbackError(error: FeedbackError, retry?: () => void, provider?: ProviderId): void {
   console.error(feedbackLogMessage(error, randomUUID()));
   const label = ACTION_LABELS[error.action];
-  void vscode.window.showWarningMessage(feedbackMessage(error).message, label).then((choice) => {
-    if (choice === label) runFeedbackAction(error.action, retry);
+  void vscode.window.showWarningMessage(providerErrorMessage(error, provider), label).then((choice) => {
+    if (choice === label) runFeedbackAction(error.action, retry, provider);
   });
 }
 
 /** Runs the one action of a feedback error, from the notification or the panel's error button. */
-export function runFeedbackAction(action: FeedbackAction, retry?: () => void): void {
+export function runFeedbackAction(action: FeedbackAction, retry?: () => void, provider?: ProviderId): void {
   switch (action) {
     case "open-settings":
       void vscode.commands.executeCommand("workbench.action.openSettings", "promptPreflight");
       break;
     case "install-cli":
-      void vscode.env.openExternal(vscode.Uri.parse("https://code.claude.com/docs/en/overview"));
+      void vscode.env.openExternal(vscode.Uri.parse(provider === "codex"
+        ? "https://developers.openai.com/codex/cli" : "https://code.claude.com/docs/en/overview"));
       break;
     case "fix-permissions":
-      void vscode.commands.executeCommand("workbench.action.openSettings", "promptPreflight.claudePath");
+      void vscode.commands.executeCommand("workbench.action.openSettings", provider === "codex" ? "promptPreflight.codexPath" : "promptPreflight.claudePath");
       break;
     case "reduce-context":
       void vscode.commands.executeCommand("workbench.action.openSettings", "promptPreflight.context.includeCode");

@@ -1,9 +1,10 @@
 // What the panel shows for a deep review (#47): one pure view model, so the webview only renders.
 import { OMIT_REASONS, promptFileFacts, sourceName, type DeepReviewRecord, type Question } from "./deepFeedback";
-import { ACTION_LABELS, feedbackMessage, type FeedbackAction, type FeedbackError } from "./errors";
+import { ACTION_LABELS, providerErrorMessage, type FeedbackAction, type FeedbackError } from "./errors";
 import { openQuestions } from "./questions";
 import type { Event } from "./repository";
 import { canImprove, type ReviewIssue } from "./review";
+import type { ProviderId } from "./model";
 import { hashPrompt } from "./schema";
 
 /**
@@ -73,6 +74,8 @@ export interface DeepViewInput {
   draft: string;
   running?: boolean;
   error?: FeedbackError;
+  /** Selects the provider-specific sentence for an error. */
+  provider?: ProviderId;
 }
 
 export function deepReviewView(input: DeepViewInput): DeepView {
@@ -87,8 +90,8 @@ export function deepReviewView(input: DeepViewInput): DeepView {
 
   let error: DeepView["error"];
   if (state === "error" && input.error) {
-    const { message, action } = feedbackMessage(input.error);
-    error = { message, action, actionLabel: ACTION_LABELS[action] };
+    const { action } = input.error;
+    error = { message: providerErrorMessage(input.error, input.provider), action, actionLabel: ACTION_LABELS[action] };
   }
 
   return {

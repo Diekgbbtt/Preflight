@@ -31,6 +31,29 @@ export const DEEP_REPLY_SCHEMA = `{"issues":[{"quote":"exact words from the prom
 /** Improved-prompt reply shape. Unknown details stay as [placeholders]. */
 export const IMPROVE_REPLY_SCHEMA = `{"improvedPrompt":"..."}`;
 
+// CLI structured output follows the same fields as the textual reply contracts.
+const stringSchema = { type: "string" };
+const arraySchema = (items: object) => ({ type: "array", items });
+const objectSchema = (properties: Record<string, object>) => ({
+  type: "object", properties, required: Object.keys(properties), additionalProperties: false,
+});
+const issueSchema = objectSchema({ quote: stringSchema, problem: stringSchema, suggestion: stringSchema });
+const dimensionSchema = { type: "integer", enum: [0, 5, 10, 15, 20, 25] };
+
+export const QUICK_OUTPUT_SCHEMA = objectSchema({
+  dimensions: objectSchema({ target: dimensionSchema, action: dimensionSchema, scope: dimensionSchema, done: dimensionSchema }),
+  confidence: { type: "number" },
+  issues: arraySchema(issueSchema),
+  questions: arraySchema(stringSchema),
+});
+export const DEEP_OUTPUT_SCHEMA = objectSchema({
+  issues: arraySchema(issueSchema),
+  questions: arraySchema(objectSchema({ question: stringSchema, why: stringSchema, options: arraySchema(stringSchema) })),
+  assumptions: arraySchema(stringSchema),
+  contextGaps: arraySchema(stringSchema),
+});
+export const IMPROVE_OUTPUT_SCHEMA = objectSchema({ improvedPrompt: stringSchema });
+
 export function hashPrompt(text: string): string {
   return createHash("sha256").update(text.trim().replace(/\r\n/g, "\n"), "utf8").digest("hex");
 }

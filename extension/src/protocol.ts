@@ -9,7 +9,7 @@
  * Bump `PROTOCOL_VERSION` on any breaking change, and change the copy in
  * `media/panel.js` with it (a test checks they match).
  */
-import { ACTION_LABELS, type DeepView, type FeedbackAction, type ModelUsage, type ReviewIssue, type RuleReport, type ScoreReport } from "@prompt-preflight/core";
+import { ACTION_LABELS, type DeepView, type FeedbackAction, type FeedbackErrorCode, type ModelUsage, type ReviewIssue, type RuleReport, type ScoreReport } from "@prompt-preflight/core";
 
 export const PROTOCOL_VERSION = 1;
 
@@ -99,7 +99,7 @@ export type HostMessage =
   | { type: "score"; text: string; state: ScoreState; score: ScoreReport | null }
   | { type: "reviewing"; mode: ReviewMode; text: string }
   | { type: "review"; mode: ReviewMode; text: string; review: ReviewView }
-  | { type: "review"; mode: ReviewMode; text: string; error: string }
+  | { type: "review"; mode: ReviewMode; text: string; error: string; code?: FeedbackErrorCode }
   /** The deep review (C5 view) made for `text`, re-posted on `ready`. */
   | { type: "deepView"; text: string; draftId: string; view: DeepView; usage?: ModelUsage }
   /** `reason` comes from `parseAnswersMessage`, or "stale". */

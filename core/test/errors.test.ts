@@ -24,6 +24,11 @@ describe("mapError", () => {
     ["status 429", raw("Too Many Requests", { code: 429 }), "quota", "open-settings"],
     ["quota message", raw("quota exceeded for this month"), "quota", "open-settings"],
     ["rate limit message", raw("You have hit the rate limit"), "quota", "open-settings"],
+    ["Codex usage limit", raw("usage_limit_reached"), "quota", "open-settings"],
+    ["Claude credits", raw("Credit balance is too low"), "quota", "open-settings"],
+    ["expired subscription", raw("Your Claude subscription is not active"), "auth-missing", "open-settings"],
+    ["subscription required", raw("This feature requires an active subscription"), "auth-missing", "open-settings"],
+    ["Codex reported 401", raw("Request failed (HTTP status: 401)"), "auth-missing", "open-settings"],
     ["status 401", raw("Unauthorized", { code: 401 }), "auth-missing", "open-settings"],
     ["status 403", raw("Forbidden", { code: 403 }), "auth-missing", "open-settings"],
     ["auth message", raw("authentication required"), "auth-missing", "open-settings"],
@@ -260,18 +265,12 @@ describe("checkHealth", () => {
     expect(calls).toEqual([{ command: "/bin/claude", args: ["--version"], timeout: 2000 }]);
   });
 
-  it("fails fast with provider-missing for the codex stub and never spawns", async () => {
+  it("probes a valid Codex profile using its executable", async () => {
     const { exec, calls } = execResult(null);
-    const codexProfile = { provider: "codex" as const, model: "gpt", thinkingEffort: "low" as const };
+    const codexProfile = { provider: "codex" as const, model: "gpt", thinkingEffort: "low" };
     const codexProvider = createProvider(codexProfile, config);
-    const result = await checkHealth(codexProvider, codexProfile, "claude", exec);
-    expect(result.ok).toBe(false);
-    if (!result.ok) {
-      expect(result.error.code).toBe("provider-missing");
-      expect(result.error.action).toBe("open-settings");
-      expect(result.error.cause).toBe("Codex provider is not implemented; use Claude.");
-    }
-    expect(calls).toEqual([]);
+    expect(await checkHealth(codexProvider, codexProfile, "codex", exec)).toEqual({ ok: true });
+    expect(calls).toEqual([{ command: "codex", args: ["--version"], timeout: 2000 }]);
   });
 
   it("fails fast with provider-missing when the profile does not match the provider and never spawns", async () => {

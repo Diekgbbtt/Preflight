@@ -71,7 +71,7 @@ On first activation the extension shows a modal notice that links each provider'
 - Claude Code: https://code.claude.com/docs/en/data-usage
 - Codex: https://openai.com/policies/privacy-policy/
 
-The Codex provider adapter is not implemented yet (ticket #10); the link is here for when you can select it as provider.
+Set `promptPreflight.provider` to `codex` to use the Codex CLI for model reviews. Set `promptPreflight.codexPath` if VS Code cannot find the executable. Use clipboard sending to paste the draft into another agent.
 
 Your decision is stored once in VS Code global state under `promptPreflight.consent.v1` (consent version 1). Declining turns `includeCode` off and does not block the rest of the extension. Dismissing the notice without choosing shows it again on the next start. A later consent version asks again.
 

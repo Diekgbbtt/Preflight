@@ -315,6 +315,93 @@ it("traces explicit quick, Enhance and rewrite calls without health probes", asy
   expect(debug.event).toHaveBeenCalledWith("ui.action", { "prompt_preflight.action": "enhance" }, "info");
 });
 
+it.skipIf(process.platform === "win32")("runs Enhance and rewriting through the selected Codex provider", async () => {
+  const binary = path.join(dir, "fake-codex");
+  await writeFile(binary, `#!/usr/bin/env node
+const fs = require("node:fs");
+const args = process.argv.slice(2);
+fs.readFileSync(0);
+const schema = JSON.parse(fs.readFileSync(args[args.indexOf("--output-schema") + 1], "utf8"));
+const response = "improvedPrompt" in schema.properties ? { improvedPrompt: "Add greet to [target]" }
+  : { issues: [], questions: [{ question: "Where?", why: "Locate the change", options: [] }], assumptions: [], contextGaps: [] };
+console.log(JSON.stringify({ type: "item.completed", item: { type: "agent_message", text: JSON.stringify(response) } }));
+console.log(JSON.stringify({ type: "turn.completed", usage: { input_tokens: 5, output_tokens: 3 } }));
+`, { mode: 0o755 });
+  platform.settings.provider = "codex";
+  platform.settings.codexPath = binary;
+  try {
+    panel.setText("Add a greeting");
+    await receive({ type: "enhance" });
+    const shown = messages.filter(m => m.type === "deepView").at(-1);
+    await receive({ type: "answers", draftId: shown.draftId, answers: [{ id: shown.view.openQuestions[0].id, text: "src/a.ts" }] });
+    expect(messages.find(message => message.type === "improved")?.improved).toBe("Add greet to [target]");
+    expect(events.filter(event => event.event === "review").map(event => event.provider)).toEqual(["codex", "codex"]);
+  } finally {
+    delete platform.settings.provider;
+    delete platform.settings.codexPath;
+  }
+});
+
+it.each(["claude", "codex"] as const)("shows the correct install action for an absent %s CLI", async (provider) => {
+  platform.settings.provider = provider;
+  platform.settings[`${provider}Path`] = path.join(dir, "missing-agent");
+  platform.env.openExternal.mockClear();
+  platform.window.showWarningMessage.mockResolvedValueOnce("Install CLI");
+  try {
+    panel.setText("Improve the greeting");
+    await receive({ type: "enhance" });
+    const view = messages.filter(m => m.type === "deepView").at(-1).view;
+    expect(view.error?.message).toContain(provider === "codex" ? "Codex CLI" : "Claude Code CLI");
+    expect(platform.env.openExternal).toHaveBeenCalledWith(expect.objectContaining({ fsPath: provider === "codex"
+      ? "https://developers.openai.com/codex/cli" : "https://code.claude.com/docs/en/overview" }));
+    expect(events).toEqual([]);
+  } finally {
+    delete platform.settings.provider;
+    delete platform.settings.codexPath;
+  }
+});
+
+it.skipIf(process.platform === "win32")("maps nonzero Claude subscription output and keeps the draft usable", async () => {
+  const script = `#!/usr/bin/env node
+process.stdin.resume();
+process.stdin.on("end", () => {
+  console.log(JSON.stringify({is_error:true, result:"Claude subscription is not active. PRIVATE_DIAGNOSTIC"}));
+  process.exitCode = 1;
+});
+`;
+  await writeFile(platform.settings.claudePath as string, script);
+  panel.setText("Improve the greeting");
+  await receive({ type: "enhance" });
+  const view = messages.filter(m => m.type === "deepView").at(-1).view;
+  expect(view.error?.message).toContain("Sign in to Claude Code");
+  expect(JSON.stringify(messages)).not.toContain("PRIVATE_DIAGNOSTIC");
+  await receive({ type: "copy" });
+  expect(platform.env.clipboard.writeText).toHaveBeenCalledWith("Improve the greeting");
+});
+
+it.skipIf(process.platform === "win32")("shows a sanitized Codex usage-limit message for a failed turn", async () => {
+  const binary = path.join(dir, "fake-codex-limit");
+  await writeFile(binary, `#!/usr/bin/env node
+process.stdin.resume();
+process.stdin.on("end", () => {
+  console.log(JSON.stringify({type:"turn.failed",error:{message:"usage_limit_reached PRIVATE_DIAGNOSTIC"}}));
+  process.exitCode = 1;
+});
+`, { mode: 0o755 });
+  platform.settings.provider = "codex";
+  platform.settings.codexPath = binary;
+  try {
+    panel.setText("Improve the greeting");
+    await receive({ type: "enhance" });
+    const view = messages.filter(m => m.type === "deepView").at(-1).view;
+    expect(view.error?.message).toContain("Codex reached a usage or billing limit");
+    expect(JSON.stringify(messages)).not.toContain("PRIVATE_DIAGNOSTIC");
+    expect(events).toEqual([]);
+  } finally {
+    delete platform.settings.provider;
+    delete platform.settings.codexPath;
+  }
+});
 it("shows the deep review as the C5 view and stores the review and its questions (#47)", async () => {
   panel.setText("Add greet to an appropriate module");
   await receive({ type: "deepReview" });
@@ -350,6 +437,16 @@ it("runs a valid panel error action and ignores unknown ones", async () => {
   await receive({ type: "feedbackAction", action: "open-settings" });
   await receive({ type: "feedbackAction", action: "rm -rf" });
   expect(platform.commands.executeCommand.mock.calls).toEqual([["workbench.action.openSettings", "promptPreflight"]]);
+});
+it("runs the provider-specific install action from the panel error button", async () => {
+  platform.settings.provider = "codex";
+  platform.env.openExternal.mockClear();
+  try {
+    await receive({ type: "feedbackAction", action: "install-cli" });
+    expect(platform.env.openExternal).toHaveBeenCalledWith(expect.objectContaining({ fsPath: "https://developers.openai.com/codex/cli" }));
+  } finally {
+    delete platform.settings.provider;
+  }
 });
 it("posts the deep view again when the webview reloads, until the draft is sent", async () => {
   panel.setText("Add greet to an appropriate module");
