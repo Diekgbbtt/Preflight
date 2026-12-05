@@ -42,7 +42,7 @@ export interface DeepView {
   contextGaps: string[];
   /** Every answered or skipped question of the draft, oldest first. */
   qaHistory: QaItem[];
-  /** "What the model saw"; null when there is no review. */
+  /** "Session context"; null when there is no review. */
   manifest: { rows: ManifestRow[]; totalTokens: number; budget: number } | null;
   /** Answers, the rewrite and other actions are allowed only when the review matches the draft. */
   actionable: boolean;

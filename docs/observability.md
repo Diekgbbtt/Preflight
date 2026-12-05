@@ -75,7 +75,7 @@ This avoids changing process-wide OpenTelemetry state in the VS Code extension h
 | `review.improve` | INTERNAL | session | prompt hash, model, effort, question count |
 | `llm.call` | CLIENT | review | `gen_ai.*`, provider, mode, generation method, effort, timeout, RTT, exit code, signal, cost |
 
-The panel calls the CLI directly on Enhance; it does not run or emit a `health.check` span for each review. The health tracing API remains available for explicit diagnostics.
+The panel calls the CLI directly on Deep review; it does not run or emit a `health.check` span for each review. The health tracing API remains available for explicit diagnostics.
 
 `llm.call` carries span events for `request`, `process`, `stdin`, `stdout`, `stderr`, `response`, and `error`.
 The full request and response payloads are log records, not span attributes.
