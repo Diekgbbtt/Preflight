@@ -252,7 +252,7 @@ it("resumes legacy migration without importing the same line again", async () =>
   expect(rows[0]).toMatchObject({ firstScore: null, finalScore: null, legacyRuleScore: 95 });
 });
 
-it("Enhance only reviews; Submit saves the answers and rewrites with them, without changing the draft until applied (#15)", async () => {
+it("Deep review only reviews; Submit saves the answers and rewrites with them, without changing the draft until applied (#15)", async () => {
   const log = path.join(dir, "stdin.log");
   await writeFile(platform.settings.claudePath as string, loggingCli(log));
   panel.setText("Improve the greeting");
@@ -297,7 +297,7 @@ it("shares send history state across clear and subsequent sends", async () => {
   const disk = (await readFile(path.join(dir, "sends.jsonl"), "utf8")).trim().split("\n").map(line => JSON.parse(line));
   expect(disk).toEqual(stored);
 });
-it("traces explicit quick, Enhance and rewrite calls without health probes", async () => {
+it("traces explicit quick, deep review and rewrite calls without health probes", async () => {
   panel.setText("Add greet to an appropriate module");
   await (panel as unknown as TestPanel).runReview("quick");
   await receive({ type: "enhance" });
@@ -593,7 +593,7 @@ it("refuses answers when the draft changes while the session loads, and stores a
   expect(messages.filter(m => m.type === "answersRejected").at(-1).reason).toBe("busy");
   expect(await lines()).toBe(2);
 });
-it("ignores Enhance while a Submit saves, and always answers the webview after a Submit", async () => {
+it("ignores a deep review request while a Submit saves, and always answers the webview after a Submit", async () => {
   panel.setText("Improve the greeting");
   await receive({ type: "enhance" });
   const shown = messages.filter(m => m.type === "deepView").at(-1);

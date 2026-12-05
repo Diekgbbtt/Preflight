@@ -22,6 +22,9 @@ const scored = text => message({type:'score',text,state:'scored',score:{score:90
 try {
  assert(el('level').textContent.includes('Local checks'), 'initially unscored');
  assert(el('send').disabled, 'empty send disabled');
+ assert(el('send').textContent === 'Take off', 'send button names the handoff');
+ assert(el('deep').textContent === 'Deep review', 'model review button names the deep review');
+ assert(el('questions').querySelector('h3').textContent === 'Suggestions', 'rule suggestions section is named Suggestions');
  input('Fix src/a.ts');
  const finding={category:'action',message:'Clarify the action',severity:'warning',range:{start:0,end:3}};
  message({type:'analysis',text:'Fix src/a.ts',analysis:{findings:[finding]},feedback:{findings:[finding],questions:['What should happen?'],issues:[]}});
@@ -31,7 +34,7 @@ try {
  assert(el('level').textContent.includes('90/100') && el('fill').style.width === '90%', 'current model score rendered');
  assert(!el('questions').hidden, 'coaching displayed');
  el('deep').click();
- assert(window.sent.some(x => x.type === 'enhance'), 'Enhance explicitly requests model assistance');
+ assert(window.sent.some(x => x.type === 'enhance'), 'Deep review explicitly requests model assistance');
  input('Fix src/b.ts');
  assert(el('level').textContent.includes('Local checks') && el('fill').style.width === '0%', 'editing immediately invalidates score');
  message({type:'analysis',text:'Fix src/b.ts',analysis:rules,feedback:null});
@@ -76,6 +79,7 @@ try {
  assert(el('deepOut').textContent.includes('The bug is in a.ts') && el('deepOut').textContent.includes('No error message given'), 'deep review shows assumptions and context gaps');
  const drawer = el('deepOut').querySelector('details.manifest');
  assert(drawer && !drawer.open && drawer.textContent.includes('4 of 8000 tokens') && drawer.textContent.includes('left out: privacy settings'), 'manifest drawer lists sources, sizes and omissions, closed by default');
+ assert(drawer.textContent.includes('Session context'), 'context summary names the session context');
  message({type:'rewriting',text:'Fix src/b.ts'});
  assert(el('deep').disabled && el('deepOut').textContent.includes('Writing suggested prompt'), 'rewrite shows progress and disables duplicate requests');
  message({type:'rewriteError',text:'Fix src/b.ts',error:'Try again'});
@@ -96,7 +100,7 @@ try {
  message({type:'reviewCancelled',mode:'deep'});
  assert(el('deepOut').hidden, 'cancelled deep review leaves no spinner');
  message({type:'sendTarget',target:'clipboard'});
- assert(el('send').textContent === 'Copy for Claude Code', 'destination matches clipboard setting');
+ assert(el('send').textContent === 'Copy for coding agent', 'destination matches clipboard setting');
  message({type:'sending',busy:true});
  assert(el('send').disabled && el('send').textContent === 'Copying…', 'handoff shows progress');
  message({type:'sending',busy:false});
