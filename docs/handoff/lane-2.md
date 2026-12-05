@@ -6,26 +6,24 @@ Lane 2 tickets (#28): #46, #13, #48, #18, #15, #47, #16.
 
 ## Status
 
-None is merged yet. #58 is ready for review (2026-12-01); the others are drafts. #57 was closed without merging: its evaluation artifacts stay on the branch.
+**Merged into `main` on 2026-12-03** as `e0d84f7`, in one asynchronous merge of the GitHub stack #81: #58, #59, #60, #64, #65, #66, #70, #71, #72, #73. On `main`: 760 tests, `npm run e2e` 14/14, `npm run e2e:webview` 43/43.
 
-| Ticket | PR | Branch | Tip | State | Waiting on |
-|---|---|---|---|---|---|
-| #18 codebase access (decision) | #57 | `lane-2/18-code-access` | `3c6fc06` | Closed without merging (2026-12-01) | Where the decision document lives, asked on #57 |
-| #18 re-run with `deep-v2` | #62 | `lane-2/18-recheck` | `212593b` | Done | Review; merges #57's branch |
-| #46 deep contract (core) | #58 | `lane-2/46-deep-contract` | `d36dd91` | Core done; part of #46; ready for review | Review; panel restore needs #43 |
-| #13 deep prompt | #59 | `lane-2/13-deep-prompt` | `8f6e2d6` | Done | #58 |
-| #48 instruction files | #60 | `lane-2/48-instruction-files` | `2918140` | Done; closes #48 | #59 |
-| #16 grounded options (reading B) | #63 | `lane-2/16-grounded-options` | `f61fac8` | Evaluated; decision for reading B | Review; built in #73 |
-| #15 questions (core) | #64 | `lane-2/15-questions-core` | `2b4e09c` | Core done; part of #15 | #60 |
-| #47 deep review view (core) | #65 | `lane-2/47-deep-view` | `1e9159d` | Core done; part of #47 | #64; webview not started |
-| #46 `FeedbackService.deep()` | #70 | `lane-2/deep-service` | `097bce6` | Done; part of #46; approved by lane 3 | #66 |
-| #47 panel: deep review view | #71 | `lane-2/panel-deep` | `1fb7c5e` | Done; part of #47; F5 smoke check passed; lane 3 review addressed | #70 |
-| #15 panel: answering questions | #72 | `lane-2/panel-questions` | `dcb1f26` | Done; closes #15; F5 smoke check passed; lane 3 review addressed | #71; #43 (#80) builds on it |
-| #16 grounded options (code) | #73 | `lane-2/grounded-options` | `7c9efad` | Done; part of #16; live check and F5 smoke check passed | #72; #16 transport question |
+| Ticket | PR | State | Open |
+|---|---|---|---|
+| #46 deep contract | #58, #70 | Merged; #46 closed (panel restore landed with #80) | – |
+| #13 deep prompt | #59 | Merged; #13 closed | – |
+| #48 instruction files | #60 | Merged; #48 closed | – |
+| #15 questions | #64, #72 | Merged; #15 closed | – |
+| #47 deep review view | #65, #71 | Merged; #47 closed | – |
+| Lane 2 ledger | #66 | Merged | – |
+| #16 grounded options | #73 | Merged | #16 stays open: JSON field or a real tool call, asked on the ticket |
+| #18 codebase access (decision) | #57 | Closed without merging (2026-12-01); its evaluation artifacts stay on `lane-2/18-code-access`. #18 closed 2026-12-05 | – |
+| #18 re-run with `deep-v2` | #62 | Closed without merging (2026-12-05), like #57; artifacts stay on `lane-2/18-recheck` | – |
+| #16 evaluation and decision (reading B) | #63 | Open, base `lane-2/18-recheck` | Merge or keep on the branch, asked on #63 |
 
-**Stack:** #58 ← #59 ← #60 ← #64 ← #65 (product code) ← #66 (this ledger) ← #70 ← #71 ← #72 ← #73. #62 and #63 hang off #60 (evaluations only). #57 stands alone. Main (with #55 and the #56 fix) is merged into #58 and up the stack.
+The merged branches were deleted. `lane-2/48-instruction-files` and `lane-2/panel-questions` were recreated, because deleting them closed #62 and #80; both PRs were reopened with base `main`.
 
-Each PR runs `npm run typecheck && npm test && npm run build`. At #65: 723 tests. At #70: 725. At #71: 730, plus `npm run e2e` (14/14) and `npm run e2e:webview` (31/31). At #72: 733, e2e 14/14, e2e:webview 40/40. At #73: 760 (after the pre-merge review fixes), e2e 14/14, e2e:webview 43/43.
+**#43 landed with #80** (2026-12-04; #75 was closed as a duplicate). The lane 2 panel messages are typed in `extension/src/protocol.ts`, and a draft restore loads the last deep review again (`loadDeepSession`). #83 repaired `panel.test.ts` after that merge; CI on `main` is green (825 tests).
 
 ## Contracts
 
@@ -174,7 +172,7 @@ manifestRows(manifest) → ManifestRow[] /* { label; tokens; status: "included" 
 - **Questions:** `openQuestions` covers the latest review only. `qaHistory` covers every answered or skipped question of the draft, oldest first. An item carries `optionsFrom: "workspace"` when its options are grounded (#73).
 - **Errors:** an error has exactly one action, from `feedbackMessage` and `ACTION_LABELS`.
 - **No score:** the deep review has none (lane 1 v2). The quick score belongs to lane 3 (#27).
-- **Panel messages (#71, `draftId` from #72):** host to webview `{ type: "deepView", text, draftId, view: DeepView, usage? }`, where `text` is the draft the review was made for; the webview dims the review when the draft differs. Webview to host `{ type: "feedbackAction", action }` for the error button; the host accepts only actions in `ACTION_LABELS`. The host posts the last `deepView` again on `ready`, until the draft is sent.
+- **Panel messages (#71, `draftId` from #72; typed in `extension/src/protocol.ts` since #80):** host to webview `{ type: "deepView", text, draftId, view: DeepView, usage? }`, where `text` is the draft the review was made for; the webview dims the review when the draft differs. Webview to host `{ type: "feedbackAction", action }` for the error button; the host accepts only actions in `ACTION_LABELS`. The host posts the last `deepView` again on `ready`, until the draft is sent.
 
 ### C6 Deep review context (#46 / #18): v1
 
@@ -205,10 +203,10 @@ Evaluation data is under `docs/measurements/code-access-2026-11-24*`, `grounded-
 |---|---|---|---|
 | #56 | 1 | The Claude CLI reads `@file` mentions in the prompt itself, outside the privacy policy (a `.env` file included). The working directory also reaches the model. Fixed on main (`0bbae69`): the adapter neutralizes stdin and runs the CLI in a temp directory. Closed 2026-11-30 | C2 neutralizes the instruction text in the system prompt, which the adapter does not touch |
 | #61 | 1 | The text-search fallback caps before the privacy filter and is not deterministic. Fixed by #68 | C6 passes no query, so it does not reach the fallback. T2 stays off |
+| #82 | 1 | With `claudePath: "claude"`, the CLI is not found when VS Code starts without the shell `PATH` (for example from the Dock); Enhance reports "Install CLI". Proposal: fall back to common install locations | Workaround: an absolute `claudePath` |
 
 ## Open
 
-- **Panel restore through `PromptService`** (#43, lane 4, unassigned).
 - **#16 transport:** the JSON `questions` field or a real tool call (`ask_user`), asked on the ticket.
 - **Project navigation map** (#69): evaluation first.
 
