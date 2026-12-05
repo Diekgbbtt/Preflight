@@ -305,7 +305,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     catch { console.error("Preflight study log write failed"); }
   }
 
-  // Enhance only reviews; the rewrite runs after Submit or "Rewrite without answers" (#15).
+  // Deep review only reviews; the rewrite runs after Submit or "Rewrite without answers" (#15).
   private async enhance(): Promise<void> {
     if (this.enhancing || this.running.deep || this.sending || !this.text.trim()) return;
     this.enhancing = true;
@@ -715,12 +715,12 @@ export class PromptPanel implements vscode.WebviewViewProvider {
   </div>
   <p id="actionStatus" class="action-status" role="status" hidden></p>
   <div class="actions">
-    <button id="send" title="Cmd/Ctrl+Enter">Send to Claude Code</button>
-    <button id="deep" class="secondary" title="Use the model to review and improve this draft">Enhance</button>
+    <button id="send" title="Cmd/Ctrl+Enter">Take off</button>
+    <button id="deep" class="secondary" title="Use the model to review and improve this draft">Deep review</button>
     <button id="copy" class="secondary icon" title="Copy and keep the draft">Copy</button>
   </div>
   <div id="sendError" class="send-error" hidden></div>
-  <section id="questions" hidden><h3>Questions to answer</h3><ul></ul></section>
+  <section id="questions" hidden><h3>Suggestions</h3><ul></ul></section>
   <section id="findings" hidden><h3>Notes</h3><ul></ul></section>
   <section id="quick" hidden><h3>Quick check <span class="tag">small model</span></h3><div class="body"></div></section>
   <section id="deepOut" hidden><h3>Enhancement</h3><div class="body"></div></section>

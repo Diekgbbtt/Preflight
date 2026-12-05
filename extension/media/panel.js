@@ -126,7 +126,7 @@
 
     const send = /** @type {HTMLButtonElement} */ ($("send"));
     send.disabled = empty || sending;
-    send.textContent = sending ? (clipboardTarget ? "Copying…" : "Sending…") : clipboardTarget ? "Copy for Claude Code" : "Send to Claude Code";
+    send.textContent = sending ? (clipboardTarget ? "Copying…" : "Sending…") : clipboardTarget ? "Copy for coding agent" : "Take off";
     send.title = clipboardTarget ? "Copy and clear the draft (Cmd/Ctrl+Enter)" : "Send and clear the draft (Cmd/Ctrl+Enter)";
     /** @type {HTMLButtonElement} */ ($("deep")).disabled = empty || sending || !!(deep?.loading && deep.text === ta.value) || !!(rewrite?.text === ta.value && !rewrite.error);
     /** @type {HTMLButtonElement} */ ($("copy")).disabled = empty || sending;
@@ -179,7 +179,7 @@
     return min < 60 ? `${min} min ago` : `${Math.floor(min / 60)} h ago`;
   }
 
-  /** "What the model saw" (#47): one row per context source, closed by default. */
+  /** "Session context" (#47): one row per context source, closed by default. */
   function manifestHtml(/** @type {any} */ m) {
     if (!m) return "";
     const rows = m.rows.map((/** @type {any} */ r) => {
@@ -187,7 +187,7 @@
       const facts = r.facts.length ? `<br><span class="muted">${r.facts.map(esc).join("<br>")}</span>` : "";
       return `<li>${esc(r.label)} <span class="muted">(${status})</span>${facts}</li>`;
     }).join("");
-    return `<details class="manifest"><summary>What the model saw (${m.totalTokens} of ${m.budget} tokens)</summary><ul>${rows}</ul></details>`;
+    return `<details class="manifest"><summary>Session context (${m.totalTokens} of ${m.budget} tokens)</summary><ul>${rows}</ul></details>`;
   }
 
   function renderQuick(/** @type {any} */ r) {
@@ -409,7 +409,7 @@
       case "answersRejected":
         if (deep && m.draftId === deep.draftId) {
           submittingAnswers = false;
-          answerHint = m.reason === "busy" ? "Still working on the last request. Try again in a moment." : "Your answers could not be saved. Run Enhance again.";
+          answerHint = m.reason === "busy" ? "Still working on the last request. Try again in a moment." : "Your answers could not be saved. Run Deep review again.";
         }
         break;
       case "reviewCancelled":

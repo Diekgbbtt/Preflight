@@ -22,8 +22,8 @@ Rule checks work without Claude Code. Model reviews require an installed Claude 
 1. Name the target, concrete action, scope and expected result. For example: “In core/src/review.ts, add a test for malformed JSON. The test should assert that parsing throws; leave valid-response behavior unchanged.”
 2. Local rules highlight missing targets, vague actions, broad scope, unclear references, missing success criteria, placeholders, risks and possible secrets. Notes and questions settle after a short pause (300 ms by default); no model is called.
 3. The top status and Target/Action/Scope/Done checklist summarize these local checks. There is no automatic numeric model score.
-4. **Enhance** explicitly requests a model review and then a separate improved prompt when the review identifies questions. Unknown details remain `[placeholders]`. **Use this prompt** applies the suggestion; the draft otherwise stays unchanged.
-5. **Send to Claude Code** or Cmd/Ctrl+Enter starts a fresh terminal session. With the clipboard destination, the same action is labeled **Copy for Claude Code**. Both clear the submitted draft after handoff. **Copy** keeps the draft in the editor and skips the study event.
+4. **Deep review** explicitly requests a model review and then a separate improved prompt when the review identifies questions. Unknown details remain `[placeholders]`. **Use this prompt** applies the suggestion; the draft otherwise stays unchanged.
+5. **Take off** or Cmd/Ctrl+Enter starts a fresh terminal session. With the clipboard destination, the same action is labeled **Copy for coding agent**. Both clear the submitted draft after handoff. **Copy** keeps the draft in the editor and skips the study event.
 
 The draft is saved locally while you type and comes back after a window reload. A sent or emptied draft does not come back. **Clear History** deletes saved drafts.
 
@@ -62,7 +62,7 @@ To use local checks without automatic model calls:
 }
 ```
 
-Enhance calls the model only when requested. Clipboard mode is useful for other agents and shells: terminal sending launches the executable directly and has no direct integration with Claude Code or Codex chat inputs.
+Deep review calls the model only when requested. Clipboard mode is useful for other agents and shells: terminal sending launches the executable directly and has no direct integration with Claude Code or Codex chat inputs.
 
 ## Data and logging
 
@@ -87,7 +87,7 @@ Codex reviews run in an isolated temporary directory with project instruction lo
 | Review CLI missing | The panel shows the exact setting to set to the full path of the executable, for example `promptPreflight.claudePath` |
 | Review sign-in or plan error | Run `codex login`, or run `claude` and enter `/login`. Confirm model access and account limits. Local checks remain available. |
 | Review fails | Check CLI login, model access and the reported error; local rule checks remain available |
-| No automatic model review | Expected: use Enhance when you want model assistance |
+| No automatic model review | Expected: use Deep review when you want model assistance |
 | Missing-file warning seems wrong | Check the open workspace; the filename index is capped at 20,000 files and excludes common generated directories |
 | Terminal command fails | Check the path setting points to the full path of a CLI executable; use clipboard mode for other integrations |
 | No study log | Enable logging, then Send; opening the panel or using Copy creates no event |
