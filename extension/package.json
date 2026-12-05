@@ -35,8 +35,8 @@
     "configuration": {
       "title": "Prompt Preflight",
       "properties": {
-        "promptPreflight.claudePath": { "type": "string", "default": "claude", "description": "Path to the Claude Code CLI." },
-        "promptPreflight.codexPath": { "type": "string", "default": "codex", "description": "Path to the Codex CLI." },
+        "promptPreflight.claudePath": { "type": "string", "default": "claude", "description": "Full path of the claude executable; a bare name is looked up on PATH." },
+        "promptPreflight.codexPath": { "type": "string", "default": "codex", "description": "Full path of the codex executable; a bare name is looked up on PATH." },
         "promptPreflight.provider": {
           "type": "string",
           "enum": ["claude", "codex"],
