@@ -20,7 +20,8 @@
 
   /** @type {any} */ let scoreState = { state: "idle", score: null, text: "" };
   /** @type {any} */ let feedback = null;
-  let clipboardTarget = false;
+  /** @type {any} */ let clipboardTarget = false;
+  /** @type {any} */ let sendError = null; // { message, action, actionLabel }
   let sending = false;
   /** @type {{ text: string, error?: string } | null} */ let rewrite = null;
   /** Unsent answers by question id (#15); kept in the webview state across reloads. */
@@ -324,6 +325,7 @@
 
   function render() {
     autosize();
+    renderSendError();
     renderHighlights();
     renderAnalysis();
     renderQuick(quick);
@@ -334,6 +336,7 @@
   ta.addEventListener("input", () => {
     improved = null;
     rewrite = null;
+    sendError = null;
     $("actionStatus").hidden = true;
     vscode.postMessage({ type: "input", text: ta.value });
     render();
@@ -342,6 +345,17 @@
     const status = $("actionStatus");
     status.hidden = false;
     status.textContent = text;
+  }
+  /** #82: the fail-closed send failure lives in the panel, with its one action. */
+  function renderSendError() {
+    const box = $("sendError");
+    if (!box) return;
+    if (!sendError) { box.hidden = true; box.innerHTML = ""; return; }
+    box.hidden = false;
+    box.innerHTML = `<p class="error-text">${esc(sendError.message)}</p>`
+      + (sendError.action && sendError.action !== "dismiss" ? `<button id="sendErrorAction" class="secondary">${esc(sendError.actionLabel || "")}</button>` : "");
+    const action = box.querySelector("#sendErrorAction");
+    if (action) /** @type {HTMLElement} */ (action).onclick = () => vscode.postMessage({ type: "feedbackAction", action: sendError.action });
   }
   ta.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !e.isComposing) {
@@ -427,11 +441,15 @@
       case "copied":
         announce("Prompt copied.");
         break;
+      case "sendFailed":
+        sendError = m;
+        break;
       case "sent":
         quick = deep = feedback = improved = rewrite = null;
         answers = {};
+        sendError = null;
         scoreState = { state: "idle", score: null, text: "" };
-        announce(m.target === "clipboard" ? "Prompt copied." : "Prompt opened in the Claude Code terminal.");
+        announce(m.target === "clipboard" ? "Prompt copied." : `Prompt opened in the ${m.agent || "Claude Code"} terminal.`);
         break;
     }
     render();

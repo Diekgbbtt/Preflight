@@ -143,6 +143,65 @@ it("Send does not wait for a running model review", async () => {
   expect(events.filter(e => e.event === "score")).toHaveLength(0);
   expect(events.filter(e => e.event === "send")).toHaveLength(1);
 });
+it("keeps the Claude terminal send with its session id", async () => {
+  platform.settings.sendTo = "terminal";
+  panel.setText("Add greet to an appropriate module");
+  await receive({ type: "send" });
+  expect(platform.window.createTerminal).toHaveBeenCalledWith(expect.objectContaining({
+    name: "Claude Code (Preflight)",
+    shellPath: platform.settings.claudePath,
+    shellArgs: ["--session-id", expect.any(String), "--", "Add greet to an appropriate module"],
+    env: { PREFLIGHT_AGENT_SESSION_ID: expect.any(String) },
+  }));
+  expect(messages.filter(m => m.type === "sent").at(-1)).toMatchObject({ target: "terminal", agent: "Claude Code" });
+});
+it("fails the terminal send closed for a missing CLI and creates no terminal", async () => {
+  platform.settings.sendTo = "terminal";
+  platform.settings.claudePath = path.join(dir, "missing-claude");
+  panel.setText("Add greet to an appropriate module");
+  await receive({ type: "send" });
+  expect(platform.window.createTerminal).not.toHaveBeenCalled();
+  expect(platform.env.clipboard.writeText).not.toHaveBeenCalled();
+  const failed = messages.filter(m => m.type === "sendFailed").at(-1);
+  expect(failed).toMatchObject({ action: "set-cli-path", actionLabel: ACTION_LABELS["set-cli-path"] });
+  expect(failed.message).toBe("The Claude Code CLI was not found. Set promptPreflight.claudePath in settings to the full path of the claude executable.");
+  expect(events.filter(e => e.event === "send")).toHaveLength(0);
+});
+it("fails the codex terminal send closed for a missing codex CLI", async () => {
+  platform.settings.sendTo = "terminal";
+  platform.settings.provider = "codex";
+  platform.settings.codexPath = path.join(dir, "missing-codex");
+  try {
+    panel.setText("Add greet to an appropriate module");
+    await receive({ type: "send" });
+    expect(platform.window.createTerminal).not.toHaveBeenCalled();
+    const failed = messages.filter(m => m.type === "sendFailed").at(-1);
+    expect(failed.message).toBe("The Codex CLI was not found. Set promptPreflight.codexPath in settings to the full path of the codex executable.");
+    expect(events.filter(e => e.event === "send")).toHaveLength(0);
+  } finally {
+    delete platform.settings.provider;
+    delete platform.settings.codexPath;
+  }
+});
+it("hands the terminal send to the codex CLI without a session id", async () => {
+  const cli = path.join(dir, "fake-codex");
+  await writeFile(cli, "#!/usr/bin/env node\nprocess.stdin.resume();\n");
+  await chmod(cli, 0o755);
+  platform.settings.sendTo = "terminal";
+  platform.settings.provider = "codex";
+  platform.settings.codexPath = cli;
+  try {
+    panel.setText("Add greet to an appropriate module");
+    await receive({ type: "send" });
+    expect(platform.window.createTerminal).toHaveBeenCalledWith(expect.objectContaining({
+      name: "Codex (Preflight)", shellPath: cli, shellArgs: ["Add greet to an appropriate module"], env: undefined,
+    }));
+    expect(messages.filter(m => m.type === "sent").at(-1)).toMatchObject({ target: "terminal", agent: "Codex" });
+  } finally {
+    delete platform.settings.provider;
+    delete platform.settings.codexPath;
+  }
+});
 it("attaches separately accounted transcript usage to the exact send id", async () => {
   panel.setText("Add greet to src/a.ts and test the result");
   await (panel as unknown as TestPanel).runReview("quick");

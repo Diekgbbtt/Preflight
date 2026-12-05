@@ -30,6 +30,8 @@ import {
   CLAUDE_TIMEOUT_MS,
   createProvider,
   cliMissingError,
+  cliPathKey,
+  cliPresent,
   feedbackLogMessage,
   feedbackMessage,
   isRetryable,
@@ -613,11 +615,18 @@ export class PromptPanel implements vscode.WebviewViewProvider {
         scoreRequired: false,
       });
       const target = this.sendTarget();
+      const provider = readModelConfig().provider;
+      if (target === "terminal" && !cliPresent(this.cfg().get<string>(cliPathKey(provider), provider), { cwd: this.workspace.root })) {
+        // #82: fail closed before spawning; the panel carries the message and the Set CLI path action.
+        const missing = cliMissingError(provider);
+        this.post({ type: "sendFailed", message: missing.message, action: missing.action, actionLabel: ACTION_LABELS[missing.action] });
+        return;
+      }
       if (decision.action === "confirm") {
         const choice = await vscode.window.showWarningMessage(decision.reasons.join(" ") + " Send anyway?", { modal: true }, "Send anyway");
         if (choice !== "Send anyway" || this.revision !== revision) return;
       }
-      const sessionId = target === "terminal" ? randomUUID() : null;
+      const sessionId = target === "terminal" && provider === "claude" ? randomUUID() : null;
       const links = { ...this.links(draft), sessionId };
       const sentAt = Date.now();
       const cwd = this.workspace.root;
@@ -630,7 +639,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
         if (tracking) await this.usageRecovery.cancel(links.sendId).catch(() => {});
         return;
       }
-      await sendPrompt(text, cwd, target, sessionId ?? undefined,
+      await sendPrompt(text, cwd, target, provider, sessionId ?? undefined,
           tracking ? () => { void this.captureAgentUsage(links, cwd); } : undefined).catch(async error => {
         if (tracking) await this.usageRecovery.cancel(links.sendId).catch(() => {});
         throw error;
@@ -651,7 +660,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       else if (this.text.trim()) this.draft.startedAt = Date.now();
       // The sent draft must not come back after a reload; text typed meanwhile is the next draft.
       void this.prompts.saveNow(this.draft.id, this.text);
-      this.post({ type: "sent", target });
+      this.post({ type: "sent", target, agent: provider === "codex" ? "Codex" : "Claude Code" });
       if (this.text.trim()) this.postFeedback();
       try { await this.sends.append({ id: draft.sendId, ts: new Date(sentAt).toISOString(), draftId: draft.id,
         folderUri: cwd ? vscode.Uri.file(cwd).toString() : "", text,
@@ -710,6 +719,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     <button id="deep" class="secondary" title="Use the model to review and improve this draft">Enhance</button>
     <button id="copy" class="secondary icon" title="Copy and keep the draft">Copy</button>
   </div>
+  <div id="sendError" class="send-error" hidden></div>
   <section id="questions" hidden><h3>Questions to answer</h3><ul></ul></section>
   <section id="findings" hidden><h3>Notes</h3><ul></ul></section>
   <section id="quick" hidden><h3>Quick check <span class="tag">small model</span></h3><div class="body"></div></section>

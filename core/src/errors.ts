@@ -55,10 +55,15 @@ export const ACTION_LABELS: Record<FeedbackAction, string> = {
 };
 
 /** Per-provider display name, executable name, and CLI path setting. */
-const PROVIDER_META: Record<ProviderId, { name: string; executable: string; pathSetting: string }> = {
-  claude: { name: "Claude Code", executable: "claude", pathSetting: "promptPreflight.claudePath" },
-  codex: { name: "Codex", executable: "codex", pathSetting: "promptPreflight.codexPath" },
+const PROVIDER_META: Record<ProviderId, { name: string; executable: string; pathSetting: string; pathKey: string }> = {
+  claude: { name: "Claude Code", executable: "claude", pathSetting: "promptPreflight.claudePath", pathKey: "claudePath" },
+  codex: { name: "Codex", executable: "codex", pathSetting: "promptPreflight.codexPath", pathKey: "codexPath" },
 };
+
+/** The bare settings key (under promptPreflight) that holds a provider's CLI path. */
+export function cliPathKey(provider: ProviderId): string {
+  return PROVIDER_META[provider].pathKey;
+}
 
 const MESSAGES: Record<FeedbackErrorCode, string> = {
   "provider-missing": "The selected model provider is not available. Install its CLI or choose another provider in settings.",
