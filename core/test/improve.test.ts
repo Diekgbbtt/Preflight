@@ -4,7 +4,6 @@ import {
   IMPROVE_REPLY_SCHEMA,
   RUBRIC_TEXT,
   buildImprovedPromptRequest,
-  canImprove,
   improvePrompt,
   parseImprovedPrompt,
   type DeepReview,
@@ -22,16 +21,6 @@ const review = (questions: DeepReview["questions"]): DeepReview => ({
   usage,
   latency: 12,
   promptVersion: "v1",
-});
-
-describe("canImprove", () => {
-  it("is false without a deep question", () => {
-    expect(canImprove(review([]))).toBe(false);
-  });
-
-  it("is true with at least one deep question", () => {
-    expect(canImprove(review([{ question: "What should happen?", why: "Done needs a goal", options: [] }]))).toBe(true);
-  });
 });
 
 describe("parseImprovedPrompt", () => {
@@ -93,11 +82,11 @@ describe("buildImprovedPromptRequest", () => {
 describe("improvePrompt", () => {
   const deep = review([{ question: "What should happen?", why: "Done needs a goal", options: [] }]);
 
-  it("does not call the model when no deep question exists", async () => {
-    const run = vi.fn<ModelRunner>();
+  it("rewrites a draft whose review has no questions", async () => {
+    const run = vi.fn<ModelRunner>(async () => ({ text: '{"improvedPrompt":"Fix the login bug"}', inputTokens: 1, outputTokens: 1, costUsd: 0 }));
     const result = await improvePrompt("p", review([]), [], run, "sonnet", { now: () => 100 });
-    expect(result).toBeNull();
-    expect(run).not.toHaveBeenCalled();
+    expect(result?.text).toBe("Fix the login bug");
+    expect(run).toHaveBeenCalledOnce();
   });
 
   it("calls the model and returns the parsed rewrite with measured latency", async () => {

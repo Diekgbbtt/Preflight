@@ -20,6 +20,7 @@ Lane 2 tickets (#28): #46, #13, #48, #18, #15, #47, #16.
 | #18 codebase access (decision) | #57 | Closed without merging (2026-12-01); its evaluation artifacts stay on `lane-2/18-code-access`. #18 closed 2026-12-05 | – |
 | #18 re-run with `deep-v2` | #62 | Closed without merging (2026-12-05), like #57; artifacts stay on `lane-2/18-recheck` | – |
 | #16 evaluation and decision (reading B) | #63 | Open, base `lane-2/18-recheck` | Merge or keep on the branch, asked on #63 |
+| #89 Submit only saves, Improve rewrites | PR for #89 | Open | – |
 
 The merged branches were deleted. `lane-2/48-instruction-files` and `lane-2/panel-questions` were recreated, because deleting them closed #62 and #80; both PRs were reopened with base `main`.
 
@@ -152,9 +153,9 @@ AnswerInput = { id; text; option? } | { id; skip: true }
   - **Reasons:** short codes, never answer text.
 - **Panel (#72, as updated on #15):** there is no separate `questions` message; open questions arrive in C5's `deepView`.
   - Webview → host: `{ type: "answers", draftId, answers }`. The host checks it against the latest review's questions and refuses a stale review.
-  - Host → webview on refusal: `{ type: "answersRejected", draftId, reason }`, with a C4 reason code, `stale` (the draft changed, also while the session loads) `busy` (a Submit, review or rewrite is running) or `error` (saving failed). Nothing is saved, except when only the text changed after saving: then the host sends the view with the answers in the history and skips the rewrite. No deep review starts while a Submit saves.
-  - On success: one `answerEvent` per answer, then `improvePrompt` with `qaFrom` (every answer and skip of the draft so far).
-  - Enhance only reviews. The `improve` message ("Rewrite without answers") rewrites with `qaFrom` too.
+  - Host → webview on refusal: `{ type: "answersRejected", draftId, reason }`, with a C4 reason code, `stale` (the draft changed, also while the session loads) `busy` (a Submit, review or rewrite is running) or `error` (saving failed). Nothing is saved, except when only the text changed after saving: then the host still sends the view with the answers in the history. No deep review starts while a Submit saves.
+  - On success: one `answerEvent` per answer, then the `deepView` with the answers in the history. **No model call (#89):** the next deep review gets them through `qaFrom`, and an improved prompt from before them is dropped.
+  - Deep review only reviews. Only the `improve` message ("Improve prompt") rewrites, always with `qaFrom` (every answer and skip of the draft so far).
 
 ### C5 Deep review view (#47): v1
 
@@ -168,7 +169,7 @@ manifestRows(manifest) → ManifestRow[] /* { label; tokens; status: "included" 
 ```
 
 - **State priority:** `running` > `error` > `none` > `stale` > `ready`. Stale means `promptHash ≠ hashPrompt(currentDraft)`, and a review without a hash counts as stale.
-- **Actions:** `actionable` only in `ready`. `canImprove` requires `ready` and at least one question.
+- **Actions:** `actionable` only in `ready`. `canImprove` equals `actionable`: every current review, with or without questions (#89; lane 1's `canImprove(review)` was removed).
 - **Questions:** `openQuestions` covers the latest review only. `qaHistory` covers every answered or skipped question of the draft, oldest first. An item carries `optionsFrom: "workspace"` when its options are grounded (#73).
 - **Errors:** an error has exactly one action, from `feedbackMessage` and `ACTION_LABELS`.
 - **No score:** the deep review has none (lane 1 v2). The quick score belongs to lane 3 (#27).
@@ -237,3 +238,5 @@ Evaluation data is under `docs/measurements/code-access-2026-11-24*`, `grounded-
 | 2026-12-03 | C3 instruction files | v1 | v1 | Discovery drops every folder `isExcludedPath` excludes, not only `.git` and `node_modules` (#73, pre-merge review) |
 | 2026-12-03 | C4 questions | v1 | v1 | `answersRejected` gains `error`; the host always answers a Submit (#73, pre-merge review) |
 | 2026-12-03 | Lane 1 adapter | – | – | `createClaudeProvider` takes `cwd` for a relative `claudePath`; `improvePrompt` restores `@` mentions (#73, pre-merge review) |
+| 2026-12-05 | C4 questions | v1 | v1 | Submit only saves; only `improve` rewrites, with every answer; an improved prompt older than the answers is dropped (#89) |
+| 2026-12-05 | C5 deep review view | v1 | v1 | `canImprove` no longer needs a question; lane 1's `canImprove(review)` and the no-question guard in `improvePrompt` are removed (#89) |

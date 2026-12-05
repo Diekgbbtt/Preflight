@@ -311,7 +311,7 @@ it("resumes legacy migration without importing the same line again", async () =>
   expect(rows[0]).toMatchObject({ firstScore: null, finalScore: null, legacyRuleScore: 95 });
 });
 
-it("Deep review only reviews; Submit saves the answers and rewrites with them, without changing the draft until applied (#15)", async () => {
+it("Deep review only reviews; Submit only saves; Improve rewrites with every answer, without changing the draft until applied (#15, #89)", async () => {
   const log = path.join(dir, "stdin.log");
   await writeFile(platform.settings.claudePath as string, loggingCli(log));
   panel.setText("Improve the greeting");
@@ -321,10 +321,15 @@ it("Deep review only reviews; Submit saves the answers and rewrites with them, w
   const shown = messages.filter(m => m.type === "deepView").at(-1);
   const [q] = shown.view.openQuestions;
   await receive({ type: "answers", draftId: shown.draftId, answers: [{ id: q.id, text: "src/b.ts", option: 1 }] });
-  expect((await readFile(log, "utf8")).split("\n---\n")[1]).toContain("Answers:\n- Which target? src/b.ts");
+  const calls = async () => (await readFile(log, "utf8")).split("\n---\n").filter(Boolean);
+  expect(await calls()).toHaveLength(1);
+  expect(messages.some(m => m.type === "improved" || m.type === "rewriting")).toBe(false);
   const after = messages.filter(m => m.type === "deepView").at(-1).view;
   expect(after.openQuestions).toEqual([]);
   expect(after.qaHistory).toEqual([{ question: "Which target?", answer: "src/b.ts", skipped: false }]);
+  expect(after.canImprove).toBe(true);
+  await receive({ type: "improve" });
+  expect((await calls())[1]).toContain("Answers:\n- Which target? src/b.ts");
   expect(messages.find(m => m.type === "improved").improved).toBe("Add greet to [target]");
   expect(messages.filter(m => m.type === "setText").at(-1).text).toBe("Improve the greeting");
   await receive({ type: "useImproved" });
@@ -362,6 +367,8 @@ it("traces explicit quick, deep review and rewrite calls without health probes",
   await receive({ type: "enhance" });
   const shown = messages.filter(m => m.type === "deepView").at(-1);
   await receive({ type: "answers", draftId: shown.draftId, answers: [{ id: shown.view.openQuestions[0].id, text: "src/a.ts" }] });
+  expect(debug.startReview).toHaveBeenCalledTimes(2);
+  await receive({ type: "improve" });
   expect(debug.startReview).toHaveBeenCalledTimes(3);
   for (const [index, mode] of ["quick", "deep", "improve"].entries()) {
     expect(debug.startReview).toHaveBeenNthCalledWith(index + 1, expect.objectContaining({ mode }));
@@ -393,6 +400,7 @@ console.log(JSON.stringify({ type: "turn.completed", usage: { input_tokens: 5, o
     await receive({ type: "enhance" });
     const shown = messages.filter(m => m.type === "deepView").at(-1);
     await receive({ type: "answers", draftId: shown.draftId, answers: [{ id: shown.view.openQuestions[0].id, text: "src/a.ts" }] });
+    await receive({ type: "improve" });
     expect(messages.find(message => message.type === "improved")?.improved).toBe("Add greet to [target]");
     expect(events.filter(event => event.event === "review").map(event => event.provider)).toEqual(["codex", "codex"]);
   } finally {
@@ -551,6 +559,7 @@ it("sends a skipped question to the rewrite as not answered", async () => {
   await receive({ type: "enhance" });
   const shown = messages.filter(m => m.type === "deepView").at(-1);
   await receive({ type: "answers", draftId: shown.draftId, answers: [{ id: shown.view.openQuestions[0].id, skip: true }] });
+  await receive({ type: "improve" });
   expect((await readFile(log, "utf8")).split("\n---\n")[1]).toContain("- Which target? The user chose not to answer this.");
   expect(messages.filter(m => m.type === "deepView").at(-1).view.qaHistory).toEqual([{ question: "Which target?", skipped: true }]);
 });
@@ -568,7 +577,44 @@ it("rejects answers for another draft or a stale review and saves nothing", asyn
   expect(await stored()).toBe(1);
   expect(messages.some(m => m.type === "rewriting")).toBe(false);
 });
-it("rewrites without answers on request and stores nothing", async () => {
+it("sends a saved answer to the next deep review without a rewrite (#89)", async () => {
+  const log = path.join(dir, "stdin.log");
+  await writeFile(platform.settings.claudePath as string, loggingCli(log));
+  panel.setText("Improve the greeting");
+  await receive({ type: "enhance" });
+  const shown = messages.filter(m => m.type === "deepView").at(-1);
+  await receive({ type: "answers", draftId: shown.draftId, answers: [{ id: shown.view.openQuestions[0].id, text: "src/b.ts" }] });
+  await receive({ type: "deepReview" });
+  const calls = (await readFile(log, "utf8")).split("\n---\n").filter(Boolean);
+  expect(calls).toHaveLength(2);
+  expect(calls[1]).toContain("Q: Which target?\nA: src/b.ts");
+  expect(messages.some(m => m.type === "rewriting")).toBe(false);
+});
+it("drops an improved prompt made before new answers until Improve runs again (#89)", async () => {
+  panel.setText("Improve the greeting");
+  await receive({ type: "enhance" });
+  await receive({ type: "improve" });
+  const shown = messages.filter(m => m.type === "deepView").at(-1);
+  await receive({ type: "answers", draftId: shown.draftId, answers: [{ id: shown.view.openQuestions[0].id, text: "src/a.ts" }] });
+  const setTexts = () => messages.filter(m => m.type === "setText").length;
+  const before = setTexts();
+  await receive({ type: "useImproved" });
+  expect(setTexts()).toBe(before);
+});
+it("offers Improve after a review without questions (#89)", async () => {
+  await writeFile(platform.settings.claudePath as string, `#!/usr/bin/env node
+process.stdin.resume(); process.stdin.on("end", () => {
+  const result = process.argv.join(" ").includes("improvedPrompt") ? { improvedPrompt: "Add greet to src/a.ts" } : { issues: [], questions: [], assumptions: [], contextGaps: [] };
+  console.log(JSON.stringify({ result: JSON.stringify(result), usage: { input_tokens: 12, output_tokens: 7 }, total_cost_usd: 0.002 }));
+});
+`);
+  panel.setText("Add greet to src/a.ts");
+  await receive({ type: "enhance" });
+  expect(messages.filter(m => m.type === "deepView").at(-1).view.canImprove).toBe(true);
+  await receive({ type: "improve" });
+  expect(messages.find(m => m.type === "improved").improved).toBe("Add greet to src/a.ts");
+});
+it("Improve with no answers keeps placeholders and stores nothing", async () => {
   const log = path.join(dir, "stdin.log");
   await writeFile(platform.settings.claudePath as string, loggingCli(log));
   panel.setText("Improve the greeting");
@@ -638,6 +684,8 @@ it("restores the deep review and its Q&A with the draft after a restart, and Sub
   const shown = messages.filter(m => m.type === "deepView").at(-1);
   expect(shown).toMatchObject({ text: "Improve the greeting", view: { state: "ready" } });
   await receive({ type: "answers", draftId: shown.draftId, answers: [{ id: shown.view.openQuestions[0].id, text: "src/a.ts" }] });
+  expect(messages.filter(m => m.type === "deepView").at(-1).view.qaHistory).toHaveLength(1);
+  await receive({ type: "improve" });
   expect(messages.find(m => m.type === "improved").improved).toBe("Add greet to [target]");
 });
 

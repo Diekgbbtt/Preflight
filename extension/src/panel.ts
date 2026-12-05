@@ -315,7 +315,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     } finally { this.enhancing = false; }
   }
 
-  /** Saves the answers through C4 (all or nothing), then rewrites with every answer so far. */
+  /** Saves the answers through C4 (all or nothing). No model call: only Improve rewrites (#89). */
   private async submitAnswers(raw: unknown): Promise<void> {
     const deep = this.deep;
     const draft = this.draft;
@@ -334,9 +334,10 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       const byId = new Map(asked.map(q => [q.id, q]));
       for (const answer of parsed.answers) await this.store.questions.append(answerEvent(byId.get(answer.id)!, answer, now));
       if (draft !== this.draft || deep !== this.deep) return reject("stale");
+      // An improved prompt from before these answers is outdated; Improve writes a new one (#89).
+      this.improved = undefined;
       // Always answer the webview: the saved answers move to the history even if the text changed meanwhile.
       await this.refreshDeepView(deep.text, draft);
-      if (deep.text === this.text) await this.runImprove();
     } catch {
       reject("error");
     } finally { this.submitting = false; }
@@ -532,7 +533,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
 
   private async runImprove(): Promise<void> {
     const deep = this.deep;
-    if (!deep || deep.text !== this.text || !deep.review.questions.length || this.running.deep || this.sending) return;
+    if (!deep || deep.text !== this.text || this.running.deep || this.sending) return;
     const draft = this.draft;
     const ctrl = new AbortController();
     this.running.deep = ctrl;

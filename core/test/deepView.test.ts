@@ -89,8 +89,8 @@ describe("deepReviewView states", () => {
     expect(v.actionable).toBe(false);
   });
 
-  it("does not offer the rewrite after a review without questions", () => {
-    expect(deepReviewView({ review: review("r1", { questions: [] }), questions: [], draft: DRAFT }).canImprove).toBe(false);
+  it("offers the rewrite after a review without questions (#89)", () => {
+    expect(deepReviewView({ review: review("r1", { questions: [] }), questions: [], draft: DRAFT }).canImprove).toBe(true);
   });
 });
 

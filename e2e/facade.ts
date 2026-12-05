@@ -10,7 +10,6 @@ import {
   QUICK_REPLY_SCHEMA,
   RUBRIC_TEXT,
   assemble,
-  canImprove,
   claudeCliRunner,
   estimateTokens,
   findPromptFileRefs,
@@ -114,10 +113,6 @@ export async function deepReview(draft: string, cliPath: string): Promise<DeepRe
 export async function improvedPrompt(draft: string, review: DeepReview, cliPath: string) {
   const runner = claudeCliRunner(cliPath, workspaceRoot(), "high");
   return improvePrompt(draft, review, [], runner, "sonnet", { now: () => Date.now() });
-}
-
-export function canImproveDeep(review: DeepReview): boolean {
-  return canImprove(review);
 }
 
 export function promptHash(draft: string): string {
