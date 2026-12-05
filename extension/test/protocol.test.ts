@@ -10,7 +10,7 @@ describe("parseWebviewMessage", () => {
     [{ type: "input", text: "Add a test" }],
     [{ type: "enhance" }], [{ type: "deepReview" }], [{ type: "improve" }],
     [{ type: "useImproved" }], [{ type: "send" }], [{ type: "copy" }],
-    [{ type: "feedbackAction", action: "install-cli" }],
+    [{ type: "feedbackAction", action: "set-cli-path" }],
     [{ type: "answers", draftId: "d1", answers: [{ id: "q1", skip: true }] }],
   ])("accepts %j", (m) => {
     expect(parseWebviewMessage(m)).toEqual({ ok: true, message: m });
