@@ -3,7 +3,7 @@ import { OMIT_REASONS, promptFileFacts, sourceName, type DeepReviewRecord, type 
 import { ACTION_LABELS, providerErrorMessage, type FeedbackAction, type FeedbackError } from "./errors";
 import { openQuestions } from "./questions";
 import type { Event } from "./repository";
-import { canImprove, type ReviewIssue } from "./review";
+import type { ReviewIssue } from "./review";
 import type { ProviderId } from "./model";
 import { hashPrompt } from "./schema";
 
@@ -106,7 +106,7 @@ export function deepReviewView(input: DeepViewInput): DeepView {
     qaHistory,
     manifest: review ? { rows: manifestRows(review.contextManifest), totalTokens: review.contextManifest.totalTokens, budget: review.contextManifest.budget } : null,
     actionable,
-    canImprove: actionable && !!review && canImprove(review),
+    canImprove: actionable && !!review,
     ...(error ? { error } : {}),
   };
 }

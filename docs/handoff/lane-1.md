@@ -81,9 +81,9 @@ When this document conflicts with a per-ticket section, this section wins.
 - `IMPROVE_PROMPT_VERSION = "v1"`.
 - `IMPROVE_REPLY_SCHEMA` is the separate rewrite schema.
 - `parseImprovedPrompt(text, usage, latency)` returns `ImprovedPrompt | null`.
-- `canImprove(review)` is true only when `review.questions.length > 0`.
+- `canImprove` was removed in #89: the rewrite is offered for every current deep review, with or without questions.
 - `buildImprovedPromptRequest(prompt, review, qa, model)` includes the prompt, issues, questions, answers, assumptions, gaps, and the placeholder instruction. It never includes the rubric.
-- `improvePrompt(prompt, review, qa, run, model, clock, signal?)` returns `ImprovedPrompt | null`. It does not call the model when `canImprove` is false.
+- `improvePrompt(prompt, review, qa, run, model, clock, signal?)` returns `ImprovedPrompt | null` (`null` when the reply is not valid).
 - `MAX_ISSUES = 20`, `MAX_QUESTIONS = 20`, `MAX_OPTIONS = 3`.
 - `LEGACY_DEEP_REPLY_SCHEMA` in `review.ts` is deprecated. #46 removes it with the legacy `Review` path.
 
@@ -318,13 +318,11 @@ const deep = parseDeepReview(res.text, draft, {
 ### Separate improved prompt
 
 ```ts
-if (canImprove(deep)) {
-  const improved = await improvePrompt(draft, deep, qa, run, profile.model, { now: Date.now });
-  if (improved) panel.showImprovedPrompt(improved.text);
-}
+const improved = await improvePrompt(draft, deep, qa, run, profile.model, { now: Date.now });
+if (improved) panel.showImprovedPrompt(improved.text);
 ```
 
-- The action is disabled while `canImprove(deep)` is false.
+- The action is available for every deep review of the current draft (#89).
 - The request includes the original prompt, issues, questions, answers, assumptions, and context gaps.
 - Unanswered details stay as `[placeholders]`.
 - `improved` has `text`, `usage`, `latency`, and `promptVersion`.

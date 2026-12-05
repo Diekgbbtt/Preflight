@@ -16,7 +16,6 @@ import type { WorkspaceIndex } from "../../extension/src/workspace";
 import { checkHealth, createClaudeProvider, hashPrompt, mapError } from "@prompt-preflight/core";
 import {
   assembleContext,
-  canImproveDeep,
   createFakeCli,
   deepReview,
   folderUri,
@@ -84,7 +83,6 @@ test("E2: deep review has no score or improved prompt, and the separate action r
   assert.equal(deep.questions.length, 1);
   assert.equal("score" in deep, false, "deep review must not score");
   assert.equal("improvedPrompt" in deep, false, "deep review must not carry the improved prompt");
-  assert.equal(canImproveDeep(deep), true);
   const improved = await improvedPrompt("Fix the login bug", deep, cli);
   assert.ok(improved, "improved prompt missing");
   assert.match(improved.text, /\[expected result\]/);
