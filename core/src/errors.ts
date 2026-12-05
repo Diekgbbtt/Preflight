@@ -29,7 +29,7 @@ export type FeedbackErrorCode =
 
 export type FeedbackAction =
   | "open-settings"
-  | "install-cli"
+  | "set-cli-path"
   | "fix-permissions"
   | "retry"
   | "reduce-context"
@@ -47,11 +47,17 @@ export interface FeedbackError {
 
 export const ACTION_LABELS: Record<FeedbackAction, string> = {
   "open-settings": "Open Settings",
-  "install-cli": "Install CLI",
+  "set-cli-path": "Set CLI path",
   "fix-permissions": "Fix Permissions",
   retry: "Retry",
   "reduce-context": "Reduce Context",
   dismiss: "Dismiss",
+};
+
+/** Per-provider display name, executable name, and CLI path setting. */
+const PROVIDER_META: Record<ProviderId, { name: string; executable: string; pathSetting: string }> = {
+  claude: { name: "Claude Code", executable: "claude", pathSetting: "promptPreflight.claudePath" },
+  codex: { name: "Codex", executable: "codex", pathSetting: "promptPreflight.codexPath" },
 };
 
 const MESSAGES: Record<FeedbackErrorCode, string> = {
@@ -93,18 +99,24 @@ const ACTIONS_SET: readonly string[] = Object.keys(ACTION_LABELS);
 export function providerErrorMessage(error: FeedbackError, provider?: ProviderId): string {
   const message = feedbackMessage(error).message;
   if (!provider) return message;
-  const name = provider === "codex" ? "Codex" : "Claude Code";
+  const meta = PROVIDER_META[provider];
   if (error.code === "auth-missing") {
     const signIn = provider === "codex" ? "codex login" : "claude, then /login";
-    return `Sign in to ${name} (${signIn}) and check that your account has access. Local checks are still available.`;
+    return `Sign in to ${meta.name} (${signIn}) and check that your account has access. Local checks are still available.`;
   }
   if (error.code === "quota") {
-    return `${name} reached a usage or billing limit. Check your plan or choose another review provider. Local checks are still available.`;
+    return `${meta.name} reached a usage or billing limit. Check your plan or choose another review provider. Local checks are still available.`;
   }
-  if (error.action === "install-cli") {
-    return `VS Code could not find the ${name} CLI. Install it or set its path in Prompt Preflight settings.`;
+  if (error.action === "set-cli-path") {
+    return `The ${meta.name} CLI was not found. Set ${meta.pathSetting} in settings to the full path of the ${meta.executable} executable.`;
   }
   return message;
+}
+
+/** The fixed fail-closed error for an absent coding-agent CLI (#82). */
+export function cliMissingError(provider: ProviderId): FeedbackError {
+  const error: FeedbackError = { code: "provider-missing", message: "", action: "set-cli-path", retryable: false };
+  return { ...error, message: providerErrorMessage(error, provider) };
 }
 
 export function isFeedbackError(value: unknown): value is FeedbackError {
@@ -131,7 +143,7 @@ export function mapError(err: unknown): FeedbackError {
   if (code === "cancelled" || e?.name === "AbortError" || code === "ABORT_ERR") return makeError("cancelled");
   // 2. Missing binary.
   if (code === "ENOENT") {
-    return { ...makeError("provider-missing"), action: "install-cli" };
+    return { ...makeError("provider-missing"), action: "set-cli-path" };
   }
   // 3. Permission problems are a provider availability problem, not auth.
   if (code === "EACCES" || code === "EPERM") {
