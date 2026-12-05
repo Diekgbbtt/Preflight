@@ -193,7 +193,10 @@
     const body = openSection("quick", r);
     if (!body) return;
     if (r.error) {
-      body.innerHTML = `<p class="error-text">${esc(r.error)}</p>`;
+      body.innerHTML = `<p class="error-text">${esc(r.error)}</p>`
+        + (r.action && r.action !== "dismiss" ? `<button id="quickAction" class="secondary">${esc(r.actionLabel || "")}</button>` : "");
+      const action = body.querySelector("#quickAction");
+      if (action) /** @type {HTMLElement} */ (action).onclick = () => vscode.postMessage({ type: "feedbackAction", action: r.action });
       return;
     }
     const rv = r.review;
@@ -287,7 +290,10 @@
     else if (current && v.canImprove) {
       if (busy) html += `<p class="muted" role="status">Writing suggested prompt…</p>`;
       else {
-        if (error) html += `<p class="error-text" role="status">${esc(error)}</p>`;
+        if (error) {
+          html += `<p class="error-text" role="status">${esc(error)}</p>`
+            + (rewrite.action && rewrite.action !== "dismiss" ? `<button id="rewriteAction" class="secondary">${esc(rewrite.actionLabel || "")}</button>` : "");
+        }
         if (!v.openQuestions.length) html += improveButton("Suggest improved prompt");
       }
     }
@@ -307,6 +313,8 @@
     };
     const improve = body.querySelector("#improve");
     if (improve) /** @type {HTMLElement} */ (improve).onclick = () => vscode.postMessage({ type: "improve" });
+    const rewriteAction = body.querySelector("#rewriteAction");
+    if (rewriteAction) /** @type {HTMLElement} */ (rewriteAction).onclick = () => vscode.postMessage({ type: "feedbackAction", action: rewrite.action });
     const use = body.querySelector("#useImproved");
     if (use) /** @type {HTMLElement} */ (use).onclick = () => {
       ta.focus();
