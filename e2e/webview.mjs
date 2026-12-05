@@ -86,10 +86,10 @@ try {
  assert(el('deepOut').classList.contains('stale') && !document.getElementById('improve') && !document.getElementById('useImproved'), 'stale deep review is dimmed and not actionable');
  message({type:'deepView',text:'Fix src/b.ts',draftId:'d1',view,usage:{inputTokens:1,outputTokens:1,costUsd:0}});
  assert(card() && [...card().querySelectorAll('input')].every(i => i.disabled) && !el('submitAnswers'), 'stale question cards are disabled and cannot be submitted');
- message({type:'deepView',text:el('prompt').value,view:{...view,state:'error',manifest:null,actionable:false,canImprove:false,error:{message:'Install the Claude CLI.',action:'install-cli',actionLabel:'Install CLI'}}});
+ message({type:'deepView',text:el('prompt').value,view:{...view,state:'error',manifest:null,actionable:false,canImprove:false,error:{message:'The Claude Code CLI was not found. Set promptPreflight.claudePath in settings to the full path of the claude executable.',action:'set-cli-path',actionLabel:'Set CLI path'}}});
  assert(el('deepOut').querySelectorAll('button').length === 1, 'deep review error shows exactly one action');
  el('deepAction').click();
- assert(window.sent.some(x => x.type === 'feedbackAction' && x.action === 'install-cli'), 'error action reaches host bridge');
+ assert(window.sent.some(x => x.type === 'feedbackAction' && x.action === 'set-cli-path'), 'error action reaches host bridge');
  message({type:'analysis',text:el('prompt').value,analysis:{findings:[{range:{start:0,end:4},severity:'warning',message:'x'}],questions:[]},feedback:null});
  assert(!el('highlights').querySelector('img'), 'highlight content escaped');
  message({type:'reviewing',mode:'deep',text:el('prompt').value});
