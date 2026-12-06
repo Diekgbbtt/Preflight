@@ -7,7 +7,7 @@ import {
   type ContextFragment,
   type ContextSourceResult,
 } from "@prompt-preflight/core";
-import { isOutsideWorkspace, shouldInclude, type IncludePolicy } from "./privacy";
+import { isOutsideWorkspace, normalizePolicyPath, shouldInclude, type IncludePolicy } from "./privacy";
 
 /** One workspace folder root, in the shape the resolver needs. */
 export interface WorkspaceRoot {
@@ -47,6 +47,15 @@ export interface PromptFileContent {
 }
 
 /**
+ * The workspace-relative POSIX path a mention names, or null when it points
+ * outside every workspace folder. The resolver and the rule notes both start here.
+ */
+export function promptFilePath(ref: string): string | null {
+  const normalized = normalizePolicyPath(ref);
+  return normalized === "" || isOutsideWorkspace(normalized) ? null : normalized;
+}
+
+/**
  * Resolves @ references across workspace roots. A reference that exists in
  * more than one root is ambiguous and is never guessed. Paths that leave a
  * root (including through symlinks), absolute paths, and drive-letter paths are outside.
@@ -69,8 +78,8 @@ export async function resolvePromptFileRefs(
   let duplicate = 0;
 
   for (const ref of refs) {
-    const normalized = ref.replace(/\\/g, "/").replace(/^\.\//, "");
-    if (normalized === "" || isOutsideWorkspace(normalized)) {
+    const normalized = promptFilePath(ref);
+    if (normalized === null) {
       outside.push(ref);
       continue;
     }

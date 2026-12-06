@@ -249,7 +249,7 @@ const vscodeDeps: InstructionLoaderDeps = {
 
 /** Draft path references, resolved per folder. Absolute, outside and unresolved paths are ignored. */
 async function resolveDraftRefs(draft: string, folders: readonly LoaderFolder[], stat: InstructionLoaderDeps["stat"]) {
-  const refs = [...new Set(findPathRefs(draft).map((m) => m.text.replace(/^@/, "").replace(/^\.\//, "").replace(/\/+$/, "")))];
+  const refs = [...new Set(findPathRefs(draft).map((m) => m.text.replace(/^\.\//, "").replace(/\/+$/, "")))];
   const out: Array<{ folderIndex: number; path: string }> = [];
   for (const [folderIndex, folder] of folders.entries()) {
     for (const ref of refs) {

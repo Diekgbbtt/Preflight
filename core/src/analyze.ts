@@ -1,9 +1,15 @@
 import * as P from "./patterns";
-import type { Analysis, Dimensions, Finding, Level, Range, WorkspaceContext } from "./types";
+import { findPromptFileMentions } from "./promptFiles";
+import type { Analysis, Dimensions, Finding, Level, PathRefKind, Range, WorkspaceContext } from "./types";
 import { levelForScore } from "./schema";
 
 interface Match extends Range {
   text: string;
+}
+
+/** A file or folder the draft names. The text never includes the @ of a mention. */
+export interface PathRef extends Match {
+  kind: PathRefKind;
 }
 
 function findAll(text: string, re: RegExp): Match[] {
@@ -26,11 +32,30 @@ function wordCount(text: string): number {
   return text.trim().split(/\s+/).filter(Boolean).length;
 }
 
-/** File and folder references, without framework names like "Node.js". */
-export function findPathRefs(text: string): Match[] {
-  const files = findAll(text, P.FILE_REF).filter((m) => !P.NOT_FILES.has(m.text.toLowerCase()));
-  const dirs = findAll(text, P.DIR_REF).filter((d) => !files.some((f) => overlaps(f, d)));
-  return [...files, ...dirs];
+/**
+ * File and folder references, without framework names like "Node.js".
+ * Mentions of files are read as the prompt-files policy reads them (quotes and
+ * trailing punctuation removed), so the notes check the paths the deep review resolves.
+ */
+export function findPathRefs(text: string): PathRef[] {
+  const mentions = findPromptFileMentions(text)
+    .filter((m) => P.FILE_EXTENSION.test(m.text) && !P.NOT_FILES.has(m.text.toLowerCase()))
+    .map((m): PathRef => ({ ...m, kind: "mention" }));
+  const files = findAll(text, P.FILE_REF)
+    .filter((m) => !P.NOT_FILES.has(m.text.toLowerCase()))
+    .map((m) => pathRef(text, m))
+    .filter((f) => !mentions.some((m) => overlaps(m, f)));
+  const taken = [...mentions, ...files];
+  const dirs = findAll(text, P.DIR_REF)
+    .map((m) => pathRef(text, m))
+    .filter((d) => !taken.some((f) => overlaps(f, d)));
+  return [...taken, ...dirs];
+}
+
+/** The @ of a mention is not part of the path, whether or not the pattern matched it. */
+function pathRef(text: string, m: Match): PathRef {
+  if (m.text.startsWith("@")) return { text: m.text.slice(1), start: m.start + 1, end: m.end, kind: "mention" };
+  return { ...m, kind: text[m.start - 1] === "@" ? "mention" : "path" };
 }
 
 function findIdentifiers(text: string): Match[] {
@@ -71,7 +96,7 @@ export function analyze(prompt: string, ctx: WorkspaceContext = {}, legacyModes 
   const paths = findPathRefs(text);
   const identifiers = findIdentifiers(text);
   // Paths that don't exist in the project don't count as a concrete target.
-  const missing = ctx.fileExists ? paths.filter((p) => !ctx.fileExists!(p.text)) : [];
+  const missing = ctx.fileExists ? paths.filter((p) => !ctx.fileExists!(p.text, p.kind)) : [];
   const concreteTarget = paths.length > missing.length || identifiers.length > 0;
   const componentTarget = P.COMPONENT_WORDS.test(text) || missing.length > 0;
 

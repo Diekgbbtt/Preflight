@@ -5,11 +5,14 @@ const FILE_EXT =
   "ts|tsx|js|jsx|mjs|cjs|py|ipynb|java|kt|go|rs|rb|php|cs|c|h|cpp|hpp|swift|scala|sql|sh|bash|zsh|ps1|" +
   "html|css|scss|less|vue|svelte|json|ya?ml|toml|ini|env|md|mdx|txt|csv|xml|gradle|tf|lock";
 
-/** src/auth/jwt.ts, ./index.js, user.test.ts, package.json */
+/** src/auth/jwt.ts, ./index.js, user.test.ts, package.json, .github/workflows/ci.yml */
 export const FILE_REF = new RegExp(
-  String.raw`(?<![\w/.@-])((?:\.{1,2}/)?(?:[\w@-]+/)*[\w.-]*[\w-]\.(?:${FILE_EXT}))(?![\w])`,
+  String.raw`(?<![\w/.@-])((?:\.{1,2}/)?(?:\.?[\w@-]+/)*[\w.-]*[\w-]\.(?:${FILE_EXT}))(?![\w])`,
   "gi",
 );
+
+/** A name that ends in one of the file extensions above. */
+export const FILE_EXTENSION = new RegExp(String.raw`\.(?:${FILE_EXT})$`, "i");
 
 /** Framework names that look like files ("Node.js") but are not. */
 export const NOT_FILES = new Set([
@@ -19,9 +22,9 @@ export const NOT_FILES = new Set([
 
 const KNOWN_DIRS = "src|lib|app|apps|test|tests|spec|packages|components|pages|api|server|client|public|scripts|docs|config|core|utils";
 
-/** /api/users, src/auth/, ./scripts/build, components/Header */
+/** /api/users, src/auth/, ./scripts/build, components/Header, .github/workflows */
 export const DIR_REF = new RegExp(
-  String.raw`(?<![\w/.-])((?:\.{1,2}/|/)[\w@.-]+(?:/[\w@.-]+)*/?|(?:${KNOWN_DIRS})/[\w@.-]*(?:/[\w@.-]+)*/?|[\w@-]+/[\w@.-]+/[\w@./-]*)`,
+  String.raw`(?<![\w/.-])((?:\.{1,2}/|/)[\w@.-]+(?:/[\w@.-]+)*/?|\.[\w-]+/(?:[\w@.-]+(?:/[\w@.-]+)*/?)?|(?:${KNOWN_DIRS})/[\w@.-]*(?:/[\w@.-]+)*/?|[\w@-]+/[\w@.-]+/[\w@./-]*)`,
   "g",
 );
 

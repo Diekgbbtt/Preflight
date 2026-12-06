@@ -9,6 +9,7 @@ import {
   consentMessage,
   consentedIncludeCode,
   EXCLUDE_GLOB,
+  inExcludedFolder,
   rgExcludeIglobs,
   type ConsentRecord,
   type IncludeKind,
@@ -301,6 +302,16 @@ describe("EXCLUDE_GLOB", () => {
     for (const dir of ["dist", "out", "build", ".venv", "venv", "__pycache__", ".next", "target"]) {
       expect(EXCLUDE_GLOB).toContain(dir);
     }
+  });
+});
+
+describe("inExcludedFolder", () => {
+  it("matches the folders EXCLUDE_GLOB skips, by path segment", () => {
+    expect(inExcludedFolder("dist/extension.js")).toBe(true);
+    expect(inExcludedFolder("packages/a/node_modules/x/index.js")).toBe(true);
+    expect(inExcludedFolder("Build/out.txt")).toBe(true);
+    expect(inExcludedFolder("src/distance.ts")).toBe(false);
+    expect(inExcludedFolder(".env")).toBe(false);
   });
 });
 
