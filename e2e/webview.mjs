@@ -43,6 +43,7 @@ try {
  assert(el('level').textContent.includes('Local checks') && el('fill').style.width === '0%', 'editing immediately invalidates score');
  message({type:'analysis',text:'Fix src/b.ts',analysis:rules,feedback:null});
  assert(el('dims').textContent.includes('Target') && el('fill').parentElement.hidden, 'typing shows a local checklist without a score bar');
+ assert(el('dims').textContent.includes('Success criteria') && !el('dims').textContent.includes('Done when'), 'checklist names the fourth dimension success criteria');
  assert(el('questions').classList.contains('stale'), 'previous coaching stays stable and dimmed');
  assert(!el('findings').querySelector('button'), 'stale advice cannot select text in the next draft');
  scored('Fix src/a.ts');

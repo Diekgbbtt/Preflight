@@ -66,9 +66,9 @@ export const BROAD =
 export const BOUNDED =
   /\b(?:only|just|single|don'?t|do not|without|keep|leave|except|limit(?:ed)? to|nothing else|no other)\b/i;
 
-/** Expected behaviour or a check that shows the task is done. */
+/** Success criteria: expected behaviour, an end state, or a check that proves the task is done. */
 export const DONE_STRONG =
-  /\b(?:so that|should|must|expect(?:ed|s)?|done when|acceptance|ensure|make sure|verify|until|pass(?:es|ing)?|instead of|rather than|returns?|outputs?|results? in|criteria|assert|e\.g\.|for example|(?:add|write) (?:a |an |some )?(?:unit |integration |e2e )?tests?|tests? (?:for|that|cover))\b|->|→|=>/i;
+  /\b(?:so that|should|must|expect(?:ed|s)?|acceptance|ensure|make sure|verify|verifies|verified (?:that|by|the|it)|guarantee(?:s|d)?|until|pass(?:es|ing)?|instead of|rather than|returns?|outputs?|results? in|criteri(?:a|on)|success (?:criteria|looks like|means)|definition of done|exit criteria|end (?:state|result|condition)|final (?:state|result)|check that|you'?ll see|you will see|assert|e\.g\.|for example|(?:add|write) (?:a |an |some )?(?:unit |integration |e2e )?tests?|tests? (?:for|that|cover))\b|->|→|=>/i;
 
 /** Describes what is wrong now, but not what should happen. */
 export const DONE_PARTIAL =

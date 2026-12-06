@@ -27,7 +27,7 @@
   /** @type {Record<string, { choice?: string, text?: string, skip?: boolean }>} */ let answers = {};
   /** @type {string | null} */ let answerHint = null;
   let submittingAnswers = false;
-  const DIMS = [["target", "Target"], ["action", "Action"], ["scope", "Scope"], ["done", "Done when"]];
+  const DIMS = [["target", "Target"], ["action", "Action"], ["scope", "Scope"], ["done", "Success criteria"]];
   const RANK = { error: 0, warning: 1, info: 2, ai: 3 };
 
   const esc = (/** @type {string} */ s) =>

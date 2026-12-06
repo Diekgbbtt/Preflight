@@ -12,6 +12,10 @@ The vocabulary below is used verbatim in code, tests, docs, and tickets.
 The free, instant tier 1 score that `analyze()` computes from the four dimensions.
 _Avoid_: pre-score, rule score
 
+**Success criteria**:
+The fourth rule dimension (internal key `done`): the draft states the expected behaviour, an end state, or a check that proves the task is done. The checklist labels it "Success criteria".
+_Avoid_: done when, done condition, end conditions
+
 **Quick review**:
 The one model call after a typing pause; the only producer of a model score.
 _Avoid_: fast review, tier 2 score
