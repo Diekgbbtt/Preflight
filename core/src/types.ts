@@ -54,10 +54,13 @@ export interface Analysis extends RuleReport {
   shouldClarify: boolean;
 }
 
+/** How the draft names a path: plainly, or as a mention (`@path`), which resolves from a workspace folder. */
+export type PathRefKind = "path" | "mention";
+
 /** What the checker may know about the user's project. All optional. */
 export interface WorkspaceContext {
-  /** Whether a referenced path exists in the project. */
-  fileExists?(ref: string): boolean;
+  /** Whether a referenced path exists in the project. `ref` never starts with the @ of a mention; `kind` says whether it was one. */
+  fileExists?(ref: string, kind: PathRefKind): boolean;
   /** Recently changed files (e.g. from git status), offered as candidates. */
   recentFiles?: string[];
 }

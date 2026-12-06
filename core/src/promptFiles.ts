@@ -23,20 +23,24 @@ function isFilePath(token: string): boolean {
 }
 
 /**
- * Finds unique @ file references in prompt order. Email addresses, decorators,
- * npm scopes without an extension, bare paths, and directory references are
- * ignored. Quotes are stripped from the returned text.
+ * Finds every @ file reference in prompt order, repeats included. Email
+ * addresses, decorators, npm scopes without an extension, bare paths, and
+ * directory references are ignored. Quotes are stripped from the returned text.
  */
-export function findPromptFileRefs(text: string): PromptFileRef[] {
+export function findPromptFileMentions(text: string): PromptFileRef[] {
   const refs: PromptFileRef[] = [];
-  const seen = new Set<string>();
   for (const match of text.matchAll(MENTION)) {
     const raw = match[2] ?? match[3] ?? match[4] ?? "";
     const token = raw.replace(TRAILING_PUNCTUATION, "");
-    if (!isFilePath(token) || seen.has(token)) continue;
-    seen.add(token);
+    if (!isFilePath(token)) continue;
     const start = match.index! + match[0].indexOf(raw);
     refs.push({ text: token, start, end: start + token.length });
   }
   return refs;
+}
+
+/** The unique @ file references in prompt order: findPromptFileMentions without repeats. */
+export function findPromptFileRefs(text: string): PromptFileRef[] {
+  const seen = new Set<string>();
+  return findPromptFileMentions(text).filter((ref) => !seen.has(ref.text) && seen.add(ref.text));
 }

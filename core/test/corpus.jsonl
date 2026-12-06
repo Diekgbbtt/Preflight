@@ -1,5 +1,6 @@
 # Reviewed prompts. should_clarify: the tool should stop or ask before sending.
 # expected_rules: rule ids that must appear. Add a line for every wrong result you find.
+# absent_rules: rule ids that must not appear, for false alarms.
 {"id":"v-01","prompt":"Improve the app","should_clarify":true,"expected_level":"vague","expected_rules":["vague-verb","broad-scope","no-done"]}
 {"id":"v-02","prompt":"fix it","should_clarify":true,"expected_level":"vague","expected_rules":["unclear-reference","too-short"]}
 {"id":"v-03","prompt":"fix the auth bug","should_clarify":true,"expected_rules":["vague-verb"]}
@@ -40,3 +41,15 @@
 {"id":"s-01","prompt":"[preflight:skip] fix it","should_clarify":false}
 {"id":"s-02","prompt":"[preflight:skip] password=hunter22secret","should_clarify":true,"expected_rules":["secret"]}
 {"id":"v-22","prompt":"Please improve the app and fix it so it is faster. Also check src/missing.ts","should_clarify":true,"expected_level":"vague","expected_rules":["vague-verb","unclear-reference","multi-task"],"note":"found in UI test: scored 80 because the missing file counted as a target"}
+{"id":"m-01","prompt":"Fix the crash in @core/src/analyze.ts when the prompt is empty","should_clarify":false,"expected_level":"clear","absent_rules":["missing-file"],"note":"#85: the @ of a mention was checked as part of the path, so an existing file was reported as not found"}
+{"id":"m-02","prompt":"Fix the crash in @core/src/missing.ts when the prompt is empty","should_clarify":true,"expected_rules":["missing-file"]}
+{"id":"m-03","prompt":"Fix the failing lint step in @.github/workflows/verify.yml","should_clarify":false,"expected_level":"clear","absent_rules":["missing-file"],"note":"#85: paths under dot-directories were not seen as paths"}
+{"id":"m-04","prompt":"Fix the failing lint step in @.github/workflows/missing.yml","should_clarify":true,"expected_rules":["missing-file"]}
+{"id":"m-05","prompt":"Fix the failing lint step in .github/workflows/verify.yml","should_clarify":false,"expected_level":"clear","absent_rules":["missing-file"]}
+{"id":"m-06","prompt":"Fix the failing lint step in .github/workflows/missing.yml","should_clarify":true,"expected_rules":["missing-file"]}
+{"id":"m-07","prompt":"Fix the broken link in @README.md","should_clarify":false,"expected_level":"clear","absent_rules":["missing-file"],"note":"#85: a mention of a top-level file did not count as a target"}
+{"id":"m-08","prompt":"Fix the broken link in @missing.md","should_clarify":true,"expected_rules":["missing-file"]}
+{"id":"m-09","prompt":"Fix the broken imports in @core/src/","should_clarify":false,"expected_level":"clear","absent_rules":["missing-file"]}
+{"id":"m-10","prompt":"Fix the broken imports in @core/missing/","should_clarify":true,"expected_rules":["missing-file"]}
+{"id":"m-11","prompt":"Fix the broken link in @'docs/user guide.md'","should_clarify":false,"expected_level":"clear","absent_rules":["missing-file"],"note":"#85: a quoted mention is one path, as the prompt-files policy reads it"}
+{"id":"m-12","prompt":"Fix the broken link in @'docs/missing guide.md'","should_clarify":true,"expected_rules":["missing-file"]}
