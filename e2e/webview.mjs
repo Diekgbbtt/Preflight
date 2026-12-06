@@ -55,7 +55,7 @@ try {
  const card = () => el('deepOut').querySelector('.qcard');
  const lastAnswers = () => JSON.stringify(window.sent.filter(x => x.type === 'answers').at(-1));
  assert(card() && card().querySelectorAll('input[type="radio"]').length === 3 && card().textContent.includes('src/b.ts') && card().querySelector('.own').maxLength === 2000 && card().querySelector('.skip'), 'question card shows its options, an own answer (at most 2000 characters) and Skip');
- assert(el('improve').textContent === 'Rewrite without answers', 'open questions offer a rewrite without answers');
+ assert(el('improve').textContent === 'Improve prompt' && !el('deepOut').textContent.includes('Rewrite without answers'), 'Improve is offered next to open questions, with no rewrite-without-answers variant');
  assert(card().textContent.includes('Options found in your workspace'), 'grounded options say where they come from');
  el('submitAnswers').click();
  assert(!window.sent.some(x => x.type === 'answers') && el('deepOut').textContent.includes('Answer or skip at least one question'), 'empty submit sends nothing and says why');
@@ -75,7 +75,7 @@ try {
  assert(lastAnswers() === JSON.stringify({type:'answers',draftId:'d1',answers:[{id:'q1',skip:true}]}), 'skip sends a skipped answer');
  message({type:'deepView',text:'Fix src/b.ts',draftId:'d1',view:{...view,openQuestions:[],qaHistory:[{question:'Which target?',answer:'src/b.ts',skipped:false},{question:'Which browser?',skipped:true}]},usage:{inputTokens:1,outputTokens:1,costUsd:0}});
  assert(!card() && el('deepOut').textContent.includes('Q&A so far') && el('deepOut').textContent.includes('Which target? → src/b.ts') && el('deepOut').textContent.includes('Which browser? → skipped'), 'answered questions move to the Q&A history, oldest first');
- assert(el('improve').textContent === 'Suggest improved prompt', 'without open questions the rewrite is offered directly');
+ assert(el('improve').textContent === 'Improve prompt', 'without open questions Improve stays offered');
  assert(el('deepOut').textContent.includes('The bug is in a.ts') && el('deepOut').textContent.includes('No error message given'), 'deep review shows assumptions and context gaps');
  const drawer = el('deepOut').querySelector('details.manifest');
  assert(drawer && !drawer.open && drawer.textContent.includes('4 of 8000 tokens') && drawer.textContent.includes('left out: privacy settings'), 'manifest drawer lists sources, sizes and omissions, closed by default');
@@ -83,9 +83,15 @@ try {
  message({type:'rewriting',text:'Fix src/b.ts'});
  assert(el('deep').disabled && el('deepOut').textContent.includes('Writing suggested prompt'), 'rewrite shows progress and disables duplicate requests');
  message({type:'rewriteError',text:'Fix src/b.ts',error:'Try again'});
- assert(el('improve').textContent === 'Retry rewrite' && !el('deep').disabled, 'failed rewrite offers a retry');
+ assert(el('improve').textContent === 'Retry' && !el('deep').disabled, 'failed rewrite offers a retry');
  message({type:'improved',text:'Fix src/b.ts',improved:'Fix [target]'});
  assert(!!document.getElementById('useImproved'), 'separate rewrite can be applied');
+ message({type:'deepView',text:'Fix src/b.ts',draftId:'d1',view:{...view,openQuestions:[{...view.openQuestions[0],id:'q2'}]},usage:{inputTokens:1,outputTokens:1,costUsd:0}});
+ card().querySelector('.skip').click();
+ el('submitAnswers').click();
+ assert(window.sent.at(-1).type === 'answers', 'submit sends only the answers, no rewrite request');
+ message({type:'deepView',text:'Fix src/b.ts',draftId:'d1',view:{...view,openQuestions:[]},usage:{inputTokens:1,outputTokens:1,costUsd:0}});
+ assert(!document.getElementById('useImproved') && el('improve').textContent === 'Improve prompt', 'new answers drop the old improved prompt and offer Improve again');
  input('<img src=x onerror=alert(1)>');
  assert(el('deepOut').classList.contains('stale') && !document.getElementById('improve') && !document.getElementById('useImproved'), 'stale deep review is dimmed and not actionable');
  message({type:'deepView',text:'Fix src/b.ts',draftId:'d1',view,usage:{inputTokens:1,outputTokens:1,costUsd:0}});

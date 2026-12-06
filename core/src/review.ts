@@ -162,11 +162,6 @@ export async function review(
   return parseReview(prompt, mode, res);
 }
 
-/** The separate rewrite is enabled only after a deep review with a question. */
-export function canImprove(review: DeepReview): boolean {
-  return review.questions.length > 0;
-}
-
 const IMPROVE_SYSTEM = `You rewrite a coding-agent prompt. You do not do the task.
 Keep the user's intent and wording where possible.
 Use every answer the user gave.
@@ -226,7 +221,6 @@ export async function improvePrompt(
   clock: { now(): number },
   signal?: AbortSignal,
 ): Promise<ImprovedPrompt | null> {
-  if (!canImprove(review)) return null;
   const started = clock.now();
   const res = await run(buildImprovedPromptRequest(prompt, review, qa, model), signal);
   const latency = clock.now() - started;

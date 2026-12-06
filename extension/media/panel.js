@@ -272,11 +272,11 @@
     html += issuesHtml(v.issues, current);
     const busy = rewrite?.text === ta.value && !rewrite.error;
     const error = current && rewrite?.text === ta.value && rewrite.error;
-    const improveButton = (/** @type {string} */ label) => `<button id="improve" class="secondary">${error ? "Retry rewrite" : label}</button>`;
+    const improveButton = `<button id="improve" class="secondary">${error ? "Retry" : "Improve prompt"}</button>`;
     if (v.openQuestions.length) {
       html += "<h4>Questions</h4>" + v.openQuestions.map((/** @type {any} */ q) => cardHtml(q, current)).join("");
       if (current && answerHint) html += `<p class="error-text" role="status">${esc(answerHint)}</p>`;
-      if (current && !busy) html += `<div class="answer-actions"><button id="submitAnswers"${submittingAnswers ? " disabled" : ""}>Submit answers</button>${improveButton("Rewrite without answers")}</div>`;
+      if (current && !busy) html += `<div class="answer-actions"><button id="submitAnswers"${submittingAnswers ? " disabled" : ""}>Submit answers</button></div>`;
     }
     if (v.qaHistory.length) {
       html += "<h4>Q&amp;A so far</h4><ul>" + v.qaHistory.map((/** @type {any} */ i) =>
@@ -295,7 +295,7 @@
           html += `<p class="error-text" role="status">${esc(error)}</p>`
             + (rewrite.action && rewrite.action !== "dismiss" ? `<button id="rewriteAction" class="secondary">${esc(rewrite.actionLabel || "")}</button>` : "");
         }
-        if (!v.openQuestions.length) html += improveButton("Suggest improved prompt");
+        html += improveButton;
       }
     }
     html += manifestHtml(v.manifest) + usageHtml(r.usage);
@@ -400,6 +400,8 @@
         if (m.text === ta.value && m.mode === "quick") quick = m;
         break;
       case "deepView":
+        // After a Submit the old improved prompt lacks the new answers (#89).
+        if (submittingAnswers) improved = null;
         deep = m;
         answerHint = null;
         submittingAnswers = false;
