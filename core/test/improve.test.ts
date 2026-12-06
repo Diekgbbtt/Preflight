@@ -1,5 +1,7 @@
+import { createHash } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
 import {
+  IMPROVE_EXAMPLES,
   IMPROVE_PROMPT_VERSION,
   IMPROVE_REPLY_SCHEMA,
   RUBRIC_TEXT,
@@ -119,5 +121,39 @@ describe("improvePrompt", () => {
     const run = vi.fn<ModelRunner>(async () => ({ text: "no json", inputTokens: 1, outputTokens: 1, costUsd: 0 }));
     const result = await improvePrompt("p", deep, [], run, "sonnet", { now: () => 0 });
     expect(result).toBeNull();
+  });
+});
+
+/** One entry per released rewrite prompt version: changing the text without a version bump fails here. */
+const IMPROVE_SYSTEM_HASHES: Record<string, string> = {
+  v2: "902c3722f295fce9",
+};
+
+describe("rewrite prompt examples (#88)", () => {
+  const system = buildImprovedPromptRequest("p", review([]), [], "sonnet").system;
+
+  it("matches the hash recorded for its version", () => {
+    expect(IMPROVE_SYSTEM_HASHES[IMPROVE_PROMPT_VERSION]).toBe(createHash("sha256").update(system).digest("hex").slice(0, 16));
+  });
+
+  it("carries two vague drafts with placeholders and two good drafts without", () => {
+    expect(IMPROVE_EXAMPLES).toHaveLength(4);
+    const placeholders = IMPROVE_EXAMPLES.map((e) => /\[[^\]]+\]/.test(e.improved));
+    expect(placeholders).toEqual([true, true, false, false]);
+  });
+
+  it("puts every example in the system prompt as a reply the parser accepts", () => {
+    for (const e of IMPROVE_EXAMPLES) {
+      const reply = JSON.stringify({ improvedPrompt: e.improved });
+      expect(system).toContain(`Draft: ${e.draft}`);
+      expect(system).toContain(`Reply: ${reply}`);
+      expect(parseImprovedPrompt(reply, usage, 1)?.text).toBe(e.improved);
+    }
+  });
+
+  it("shows an answer in the same form as the request and uses it in the reply", () => {
+    const answered = IMPROVE_EXAMPLES.find((e) => e.answers);
+    expect(system).toContain("Answers:\n- Which export? The CSV export on the reports page");
+    expect(answered?.improved).toContain("the CSV export on the reports page");
   });
 });
