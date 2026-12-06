@@ -25,6 +25,10 @@ try {
  assert(el('send').textContent === 'Take off', 'send button names the handoff');
  assert(el('deep').textContent === 'Deep review', 'model review button names the deep review');
  assert(el('questions').querySelector('h3').textContent === 'Suggestions', 'rule suggestions section is named Suggestions');
+ assert(el('prompt').placeholder.startsWith('Feedback will update as you type') && !el('prompt').placeholder.includes('Claude Code'), 'draft box describes the live feedback, not an agent');
+ assert(el('quick').querySelector('h3').textContent.startsWith('Quick review'), 'quick section uses the glossary term');
+ assert(el('deepOut').querySelector('h3').textContent === 'Deep review', 'deep output section is named Deep review');
+ assert(el('deep').title === 'Use the model to review this draft', 'deep button title promises only a review');
  input('Fix src/a.ts');
  const finding={category:'action',message:'Clarify the action',severity:'warning',range:{start:0,end:3}};
  message({type:'analysis',text:'Fix src/a.ts',analysis:{findings:[finding]},feedback:{findings:[finding],questions:['What should happen?'],issues:[]}});
