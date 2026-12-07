@@ -571,19 +571,47 @@ it("sends a skipped question to the rewrite as not answered", async () => {
   expect((await readFile(log, "utf8")).split("\n---\n")[1]).toContain("- Which target? The user chose not to answer this.");
   expect(messages.filter(m => m.type === "deepView").at(-1).view.qaHistory).toEqual([{ question: "Which target?", skipped: true }]);
 });
-it("rejects answers for another draft or a stale review and saves nothing", async () => {
+it("rejects answers for another draft or a new task, but saves them after a text edit (#99)", async () => {
   panel.setText("Improve the greeting");
   await receive({ type: "enhance" });
   const shown = messages.filter(m => m.type === "deepView").at(-1);
-  const answer = { id: shown.view.openQuestions[0].id, text: "src/a.ts" };
+  const [first, second] = [shown.view.openQuestions[0].id, "unknown"];
   const stored = async () => (await readFile(path.join(dir, "questions.jsonl"), "utf8")).trim().split("\n").length;
-  await receive({ type: "answers", draftId: "another-draft", answers: [answer] });
+  await receive({ type: "answers", draftId: "another-draft", answers: [{ id: first, text: "src/a.ts" }] });
   expect(messages.filter(m => m.type === "answersRejected").at(-1)).toMatchObject({ draftId: shown.draftId, reason: "wrong-draft" });
   panel.setText("Improve the greeting today");
-  await receive({ type: "answers", draftId: shown.draftId, answers: [answer] });
+  const rejected = messages.filter(m => m.type === "answersRejected").length;
+  await receive({ type: "answers", draftId: shown.draftId, answers: [{ id: first, text: "src/a.ts" }] });
+  expect(messages.filter(m => m.type === "answersRejected")).toHaveLength(rejected);
+  expect(await stored()).toBe(2);
+  const after = messages.filter(m => m.type === "deepView").at(-1);
+  expect(after.view).toMatchObject({ state: "stale", actionable: true, canImprove: true, qaHistory: [{ question: "Which target?", answer: "src/a.ts", skipped: false }] });
+  await receive({ type: "newTask" });
+  await receive({ type: "answers", draftId: shown.draftId, answers: [{ id: second, text: "x" }] });
   expect(messages.filter(m => m.type === "answersRejected").at(-1).reason).toBe("stale");
-  expect(await stored()).toBe(1);
+  expect(await stored()).toBe(2);
   expect(messages.some(m => m.type === "rewriting")).toBe(false);
+});
+it("Improve after an edit rewrites the current text, and the result stays through later edits (#99)", async () => {
+  const log = path.join(dir, "stdin.log");
+  await writeFile(platform.settings.claudePath as string, loggingCli(log));
+  panel.setText("Improve the greeting");
+  await receive({ type: "enhance" });
+  panel.setText("Improve the greeting in src/greet.ts");
+  await receive({ type: "improve" });
+  expect((await readFile(log, "utf8")).split("\n---\n")[1]).toContain("<prompt>\nImprove the greeting in src/greet.ts\n</prompt>");
+  expect(messages.find(m => m.type === "improved")).toMatchObject({ text: "Improve the greeting in src/greet.ts", improved: "Add greet to [target]" });
+  panel.setText("Improve the greeting in src/greet.ts today");
+  await receive({ type: "useImproved" });
+  expect(messages.filter(m => m.type === "setText").at(-1).text).toBe("Add greet to [target]");
+});
+it("an edit during a deep review neither cancels it nor hides its result (#99)", async () => {
+  panel.setText("Improve the greeting");
+  const review = receive({ type: "enhance" });
+  panel.setText("Improve the greeting today");
+  await review;
+  expect(messages.some(m => m.type === "reviewCancelled" && m.mode === "deep")).toBe(false);
+  expect(messages.filter(m => m.type === "deepView").at(-1)).toMatchObject({ text: "Improve the greeting", view: { state: "ready" } });
 });
 it("sends a saved answer to the next deep review without a rewrite (#89)", async () => {
   const log = path.join(dir, "stdin.log");
@@ -900,23 +928,26 @@ process.stdin.resume(); process.stdin.on("end", () => {
   expect(secret).toMatchObject({ options: ["config"] });
   expect(secret).not.toHaveProperty("optionsFrom");
 });
-it("refuses answers when the draft changes while the session loads, and stores a double Submit once", async () => {
+it("refuses answers when a new task starts while the session loads, and stores a double Submit once", async () => {
   panel.setText("Improve the greeting");
   await receive({ type: "enhance" });
   const shown = messages.filter(m => m.type === "deepView").at(-1);
   const message = { type: "answers", draftId: shown.draftId, answers: [{ id: shown.view.openQuestions[0].id, text: "src/a.ts" }] };
   const reviews = (panel as unknown as { store: { reviews: JsonlRepository<unknown> } }).store.reviews;
   const byDraft = reviews.byDraft.bind(reviews);
-  vi.spyOn(reviews, "byDraft").mockImplementationOnce(async (id: string) => { panel.setText("Improve the greeting today"); return byDraft(id); });
+  vi.spyOn(reviews, "byDraft").mockImplementationOnce(async (id: string) => { await receive({ type: "newTask" }); return byDraft(id); });
   await receive(message);
   expect(messages.filter(m => m.type === "answersRejected").at(-1).reason).toBe("stale");
   const lines = async () => (await readFile(path.join(dir, "questions.jsonl"), "utf8")).trim().split("\n").length;
   expect(await lines()).toBe(1);
 
   panel.setText("Improve the greeting");
-  await Promise.all([receive(message), receive(message)]);
+  await receive({ type: "enhance" });
+  const next = messages.filter(m => m.type === "deepView").at(-1);
+  const again = { type: "answers", draftId: next.draftId, answers: [{ id: next.view.openQuestions[0].id, text: "src/a.ts" }] };
+  await Promise.all([receive(again), receive(again)]);
   expect(messages.filter(m => m.type === "answersRejected").at(-1).reason).toBe("busy");
-  expect(await lines()).toBe(2);
+  expect(await lines()).toBe(3);
 });
 it("ignores a deep review request while a Submit saves, and always answers the webview after a Submit", async () => {
   panel.setText("Improve the greeting");

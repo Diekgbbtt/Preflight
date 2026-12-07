@@ -65,9 +65,10 @@ describe("deepReviewView states", () => {
     expect(v.openQuestions.map((q) => q.id)).toEqual(["q1"]);
   });
 
-  it("is stale and not actionable after the draft changed, but still shows the review", () => {
+  it("is stale but still actionable after the draft text changed (#99)", () => {
     const v = deepReviewView({ review: review("r1"), questions: [question("q1", "r1")], draft: "fix the admin login" });
-    expect(v).toMatchObject({ state: "stale", actionable: false, canImprove: false });
+    expect(v).toMatchObject({ state: "stale", actionable: true, canImprove: true });
+    expect(v.openQuestions.map((q) => q.id)).toEqual(["q1"]);
     expect(v.issues).toHaveLength(1);
     expect(v.assumptions).toEqual(["The bug is in the web app"]);
     expect(v).not.toHaveProperty("contextGaps");
