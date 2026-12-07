@@ -14,6 +14,9 @@ import type { ClearResult, Event, EventInput, IdGenerator, ListResult, Repositor
 /** The title takes at most this many characters of the opening draft. */
 export const TASK_TITLE_CHARS = 15;
 
+/** A manually renamed key is capped at this many characters. */
+export const TASK_TITLE_MAX_CHARS = 80;
+
 /** The draft snapshot debounce, shared with the retired draft service's cadence. */
 export const TASK_DRAFT_DEBOUNCE_MS = 300;
 
@@ -21,7 +24,8 @@ export const TASK_DRAFT_DEBOUNCE_MS = 300;
 export type TaskEventPayload =
   | { kind: "started"; title: string; folderUri: string; draftId: string }
   | { kind: "draft-updated"; draftId: string; text: string }
-  | { kind: "improved-prompt"; draftId: string; text: string };
+  | { kind: "improved-prompt"; draftId: string; text: string }
+  | { kind: "renamed"; title: string };
 
 /** The folded state of one task: what the panel resumes and works in. */
 export interface TaskState {
@@ -34,8 +38,11 @@ export interface TaskState {
   improved?: string;
   /** Timestamp of the task's latest event (epoch ms). */
   updatedAt: number;
-  /** Highest store sequence of the task's events; the newest-activity order. */
-  seq: number;
+  /**
+   * Highest store sequence of the task's non-rename events: the catalog's
+   * newest-activity order. A rename never reorders the catalog (#92).
+   */
+  orderSeq: number;
 }
 
 /** One catalog row. */
@@ -85,7 +92,8 @@ export function taskTitle(text: string): string {
 
 /**
  * Folds one task's events, in sequence order, into its state. Events without
- * a `started` event cannot form a task and are ignored.
+ * a `started` event cannot form a task and are ignored. A rename changes the
+ * key but never the ordering sequence.
  */
 export function foldTask(events: Array<Event<TaskEventPayload>>): TaskState | null {
   const start = events.find(e => e.kind === "started");
@@ -97,19 +105,36 @@ export function foldTask(events: Array<Event<TaskEventPayload>>): TaskState | nu
     draftId: start.draftId,
     text: "",
     updatedAt: Date.parse(start.ts),
-    seq: start.seq,
+    orderSeq: start.seq,
   };
   for (const e of events) {
-    if (e.seq > state.seq) state.seq = e.seq;
+    if (e.kind !== "renamed" && e.seq > state.orderSeq) state.orderSeq = e.seq;
     if (e.kind === "draft-updated") {
       state.text = e.text;
       state.updatedAt = Date.parse(e.ts);
     } else if (e.kind === "improved-prompt") {
       state.improved = e.text;
       state.updatedAt = Date.parse(e.ts);
+    } else if (e.kind === "renamed") {
+      state.title = e.title;
+      state.updatedAt = Date.parse(e.ts);
     }
   }
   return state;
+}
+
+/**
+ * Appends `#n` when the base title is taken among `titles`; n is the highest
+ * in use plus one. Used by initialization and by a manual rename alike.
+ */
+function dedupTitleAgainst(titles: string[], base: string): string {
+  if (!titles.includes(base)) return base;
+  let highest = 1;
+  for (const title of titles) {
+    const match = title.startsWith(`${base}#`) && title.slice(base.length + 1).match(/^\d+$/);
+    if (match) highest = Math.max(highest, Number(match[0]));
+  }
+  return `${base}#${highest + 1}`;
 }
 
 export class TaskService {
@@ -163,7 +188,8 @@ export class TaskService {
     return this.enqueue(async () => {
       const existing = (await this.foldAll()).find(t => t.draftId === draftId);
       if (existing) return existing;
-      const title = await this.dedupTitle(folderUri, taskTitle(text));
+      const folderTitles = (await this.foldAll()).filter(t => t.folderUri === folderUri).map(t => t.title);
+      const title = dedupTitleAgainst(folderTitles, taskTitle(text));
       const taskId = this.ids();
       const ts = new Date(this.now()).toISOString();
       const started: EventInput<TaskEventPayload> = { id: taskId, ts, kind: "started", title, folderUri, draftId };
@@ -171,28 +197,37 @@ export class TaskService {
       await this.store.append(started);
       const storedDraft = await this.store.append(draft);
       this.saved = { taskId, text };
-      return { taskId, title, folderUri, draftId, text, updatedAt: Date.parse(ts), seq: storedDraft.seq };
+      return { taskId, title, folderUri, draftId, text, updatedAt: Date.parse(ts), orderSeq: storedDraft.seq };
     });
   }
 
-  /** Appends `#n` when the base title is taken; n is the highest in use plus one. */
-  private async dedupTitle(folderUri: string, base: string): Promise<string> {
-    const titles = (await this.foldAll()).filter(t => t.folderUri === folderUri).map(t => t.title);
-    if (!titles.includes(base)) return base;
-    let highest = 1;
-    for (const title of titles) {
-      const match = title === base ? null : title.startsWith(`${base}#`) && title.slice(base.length + 1).match(/^\d+$/);
-      if (match) highest = Math.max(highest, Number(match[0]));
-    }
-    return `${base}#${highest + 1}`;
+  /**
+   * Renames a task in place: the displayed key changes, the task's identity
+   * never does. The new key is trimmed and capped at 80 characters; an empty
+   * or unchanged key keeps the current one; a taken key gains the next #n.
+   * A rename never reorders the catalog.
+   */
+  async rename(taskId: string, title: string): Promise<TaskState | null> {
+    return this.enqueue(async () => {
+      const all = await this.foldAll();
+      const state = all.find(t => t.taskId === taskId);
+      if (!state) return null;
+      const trimmed = title.trim().slice(0, TASK_TITLE_MAX_CHARS);
+      if (!trimmed || trimmed === state.title) return state;
+      const otherTitles = all.filter(t => t.folderUri === state.folderUri && t.taskId !== taskId).map(t => t.title);
+      const finalTitle = dedupTitleAgainst(otherTitles, trimmed);
+      const ts = new Date(this.now()).toISOString();
+      await this.store.append({ id: taskId, ts, kind: "renamed", title: finalTitle });
+      return { ...state, title: finalTitle, updatedAt: Date.parse(ts) };
+    });
   }
 
-  /** The workspace's tasks for the catalog, newest activity (store order) first. */
+  /** The workspace's tasks for the catalog, newest non-rename activity first. */
   async catalog(folderUri: string): Promise<TaskSummary[]> {
     return this.enqueue(async () =>
       (await this.foldAll())
         .filter(t => t.folderUri === folderUri)
-        .sort((a, b) => b.seq - a.seq || b.updatedAt - a.updatedAt)
+        .sort((a, b) => b.orderSeq - a.orderSeq)
         .map(({ taskId, title, draftId, updatedAt }) => ({ taskId, title, draftId, updatedAt })),
     );
   }

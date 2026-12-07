@@ -39,7 +39,9 @@ export type WebviewMessage =
   /** Resume a past task from the catalog (#92). */
   | { type: "openTask"; taskId: string }
   /** Delete one past task with everything it holds (#92). */
-  | { type: "deleteTask"; taskId: string };
+  | { type: "deleteTask"; taskId: string }
+  /** Rename a task's displayed key in place; the task id never changes (#92). */
+  | { type: "renameTask"; taskId: string; title: string };
 
 export type WebviewMessageType = WebviewMessage["type"];
 
@@ -81,6 +83,10 @@ export function parseWebviewMessage(value: unknown): ParseResult {
     case "deleteTask":
       if (typeof m.taskId !== "string") return { ok: false, reason: "deleteTask.taskId-not-string" };
       return { ok: true, message: { type: "deleteTask", taskId: m.taskId } };
+    case "renameTask":
+      if (typeof m.taskId !== "string") return { ok: false, reason: "renameTask.taskId-not-string" };
+      if (typeof m.title !== "string") return { ok: false, reason: "renameTask.title-not-string" };
+      return { ok: true, message: { type: "renameTask", taskId: m.taskId, title: m.title } };
     default:
       return { ok: false, reason: "unknown-type" };
   }

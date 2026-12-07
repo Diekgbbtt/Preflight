@@ -39,8 +39,12 @@ The ephemeral anonymous empty task the panel lands on after a reload or a fresh 
 _Avoid_: active task, current session
 
 **Task catalog**:
-The panel drop-down listing the workspace's tasks, newest first, titled after each opening draft.
+The panel drop-down listing the workspace's tasks, newest first, titled after each opening draft. Renaming a task in place never reorders the catalog.
 _Avoid_: history, session list
+
+**Task title**:
+The displayed key of a task: the catalog entry and the panel label. It starts as the first 15 characters of the opening draft and can be renamed in place; the task's persisted id never changes.
+_Avoid_: task key (ambiguous with the task id), task name
 
 **Opening draft**:
 The draft a task was opened with; its first 15 characters title the task.

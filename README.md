@@ -13,7 +13,7 @@ Vague prompts make agents guess, loop and spend tokens. Preflight checks the pro
 
 The linked guides describe the current prototype separately from the planned architecture in [issue #28](https://github.com/Diekgbbtt/Preflight/issues/28).
 
-Write the prompt in the **Prompt Preflight** panel (activity bar, or `Cmd/Ctrl+Alt+P`). Local rules run while you type; **Deep review** requests model feedback, and answering its questions gives an improved prompt. Every session lives in a task: the panel labels it with the first 15 characters of the opening draft, a send leaves the task as it is, and a reload starts on an empty placeholder task. The **Tasks** drop-down lists past tasks, newest first, and resumes the one you pick with its draft, Q&A, reviews and rewrite.
+Write the prompt in the **Prompt Preflight** panel (activity bar, or `Cmd/Ctrl+Alt+P`). Local rules run while you type; **Deep review** requests model feedback, and answering its questions gives an improved prompt. Every session lives in a task: the panel labels it with the first 15 characters of the opening draft, a send leaves the task as it is, and a reload starts on an empty placeholder task. The **Tasks** drop-down lists past tasks, newest first, and resumes the one you pick with its draft, Q&A, reviews and rewrite; the pen on a row renames its key in place.
 
 ## Cheap checks first
 

@@ -239,6 +239,9 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       case "deleteTask":
         await this.deleteTask(m.taskId);
         break;
+      case "renameTask":
+        await this.renameTask(m.taskId, m.title);
+        break;
     }
   }
 
@@ -358,6 +361,17 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     this.leaveRunningWork();
     this.post({ type: "taskSwitched" });
     this.resetToPlaceholder();
+    await this.postCatalog();
+  }
+
+  /** Renames a task's displayed key in place; the task id never changes (#92). */
+  private async renameTask(taskId: string, title: string): Promise<void> {
+    const state = await this.tasks.rename(taskId, title).catch(error => {
+      console.error("Preflight could not rename the task", error);
+      return null;
+    });
+    if (!state) return;
+    if (this.taskId === taskId) this.post({ type: "taskTitle", title: state.title });
     await this.postCatalog();
   }
 

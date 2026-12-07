@@ -817,6 +817,56 @@ test("E20: deleting a task removes it and everything it holds (#92)", async () =
   }
 });
 
+test("E21: renaming a task updates its catalog key in place, without reordering (#92)", async () => {
+  const config = vscode.workspace.getConfiguration("promptPreflight");
+  const before = { claudePath: config.get<string>("claudePath", "claude"), sendTo: config.get<string>("sendTo", "terminal"), gateSending: config.get<boolean>("gateSending", false) };
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "preflight-e2e-rename-"));
+  const cli = await createFakeCli();
+  try {
+    await config.update("sendTo", "clipboard", vscode.ConfigurationTarget.Global);
+    await config.update("gateSending", false, vscode.ConfigurationTarget.Global);
+    await config.update("claudePath", cli, vscode.ConfigurationTarget.Global);
+    await sleep(300);
+    const log = new StudyLog(vscode.Uri.file(dir));
+    const lines = async (file: string): Promise<Array<Record<string, unknown>>> =>
+      (await fs.readFile(path.join(dir, file), "utf8")).trim().split("\n").filter(Boolean).map(line => JSON.parse(line));
+    const { panel, posted, receive } = buildTaskPanel(dir, log);
+    // Two tasks: A (older) and B (newer). The rename must not reorder them.
+    panel.setText("Fix the login bug in src/auth.ts");
+    await sleep(250);
+    await receive({ type: "newTask" });
+    panel.setText("Add greet to src/greet.ts please");
+    await sleep(250);
+    const started = (await lines("tasks.jsonl")).filter(e => e.kind === "started");
+    assert.equal(started.length, 2);
+    const aId = started[0].id as string;
+    const aUuid = started[0].id;
+    posted.length = 0;
+    await receive({ type: "renameTask", taskId: aId, title: "Auth login redesign" });
+    // Terminal quantities, read back from the store.
+    const events = await lines("tasks.jsonl");
+    const renameEvents = events.filter(e => e.kind === "renamed");
+    assert.equal(renameEvents.length, 1);
+    assert.equal(renameEvents[0].id, aUuid, "the persisted task key is immutable");
+    assert.equal(renameEvents[0].title, "Auth login redesign");
+    assert.equal((events.find(e => e.kind === "started") as { title: string }).title, "Fix the login b", "the history keeps the generated key");
+    const catalog = posted.filter(m => m.type === "taskCatalog").at(-1) as { tasks: Array<{ taskId: string; title: string }>; current: string | null };
+    assert.deepEqual(catalog.tasks.map(t => t.title), ["Add greet to sr", "Auth login redesign"], "the renamed task keeps its place");
+    // Renaming the working task refreshes its label.
+    const workingId = started[1].id as string;
+    await receive({ type: "renameTask", taskId: workingId, title: "Greeting work" });
+    const label = posted.filter(m => m.type === "taskTitle").at(-1) as { title: string };
+    assert.equal(label.title, "Greeting work");
+  } finally {
+    await config.update("claudePath", before.claudePath, vscode.ConfigurationTarget.Global);
+    await config.update("sendTo", before.sendTo, vscode.ConfigurationTarget.Global);
+    await config.update("gateSending", before.gateSending, vscode.ConfigurationTarget.Global);
+    await sleep(200);
+    await fs.rm(dir, { recursive: true, force: true });
+    await fs.rm(path.dirname(cli), { recursive: true, force: true });
+  }
+});
+
 export async function run(): Promise<void> {
   const failures: Array<{ name: string; error: unknown }> = [];
   for (const item of tests) {

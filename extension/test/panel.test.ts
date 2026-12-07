@@ -829,6 +829,22 @@ it("resuming during a pending initialization keeps the resumed task", async () =
   expect((panel as unknown as { task?: { title?: string } }).task?.title).toBe("Add greet to sr");
 });
 
+it("renames a task from the catalog and updates the working task's label", async () => {
+  panel.setText("Improve the greeting");
+  await new Promise(resolve => setTimeout(resolve, 20));
+  const taskId = (await taskLines()).filter(e => e.kind === "started")[0].id;
+  messages = [];
+  await receive({ type: "renameTask", taskId, title: "Login redesign" });
+  expect(messages.filter(m => m.type === "taskCatalog").at(-1).tasks[0].title).toBe("Login redesign");
+  expect(messages.filter(m => m.type === "taskTitle").at(-1)).toMatchObject({ title: "Login redesign" });
+  // The uuid behind the key never changes.
+  expect((await taskLines()).filter(e => e.kind === "started")[0].id).toBe(taskId);
+  // Unknown id: nothing changes.
+  const before = messages.length;
+  await receive({ type: "renameTask", taskId: "no-such-task", title: "Whatever" });
+  expect(messages.length).toBe(before);
+});
+
 it("deletes one task with everything it holds, and the working task lands on a placeholder", async () => {
   panel.setText("Improve the greeting");
   await receive({ type: "enhance" });

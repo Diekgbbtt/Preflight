@@ -122,6 +122,42 @@ describe("task service", () => {
     expect(rows.map(r => r.draftId)).toEqual(["draft-2", "draft-1"]);
   });
 
+  it("renames a task in place and never reorders the catalog", async () => {
+    const store = new FakeTaskStore();
+    const service = new TaskService(store, { ids, now: () => 1_000 });
+    const older = await service.initialize(FOLDER, "draft-1", "Fix the login bug");
+    await service.initialize(FOLDER, "draft-2", "Add greet to src/greet");
+    const renamed = await service.rename(older.taskId, "Auth login work");
+    expect(renamed?.title).toBe("Auth login work");
+    expect(renamed?.taskId).toBe(older.taskId);
+    const { events } = await store.list();
+    const renameEvents = events.filter(e => e.kind === "renamed");
+    expect(renameEvents).toHaveLength(1);
+    expect(renameEvents[0]).toMatchObject({ id: older.taskId, title: "Auth login work" });
+    // The rename is newer activity, but the catalog order is untouched.
+    const rows = await service.catalog(FOLDER);
+    expect(rows.map(r => r.draftId)).toEqual(["draft-2", "draft-1"]);
+    expect(rows[1].title).toBe("Auth login work");
+  });
+
+  it("renaming onto a taken title gains the next #n, empty keeps, and the cap is 80", async () => {
+    const store = new FakeTaskStore();
+    const service = new TaskService(store, { ids, now: () => 1_000 });
+    const first = await service.initialize(FOLDER, "draft-1", "Fix the login bug");
+    const second = await service.initialize(FOLDER, "draft-2", "Add greet to src/greet");
+    const taken = await service.rename(second.taskId, "Fix the login b");
+    expect(taken?.title).toBe("Fix the login b#2");
+    expect((await service.rename(second.taskId, "   "))?.title).toBe(taken?.title);
+    const { events } = await store.list();
+    expect(events.filter(e => e.kind === "renamed")).toHaveLength(1);
+    const long = await service.rename(second.taskId, "x".repeat(100));
+    expect(long?.title).toBe("x".repeat(80));
+    // The task's own current title applies as typed.
+    const same = await service.rename(first.taskId, first.title);
+    expect(same?.title).toBe(first.title);
+    expect(await service.rename("unknown", "Whatever")).toBeNull();
+  });
+
   it("returns an empty catalog for an empty or foreign store", async () => {
     const store = new FakeTaskStore();
     const service = new TaskService(store, { ids, now: () => 1_000 });

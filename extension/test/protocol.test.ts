@@ -13,6 +13,7 @@ describe("parseWebviewMessage", () => {
     [{ type: "newTask" }],
     [{ type: "openTask", taskId: "t1" }],
     [{ type: "deleteTask", taskId: "t1" }],
+    [{ type: "renameTask", taskId: "t1", title: "Auth login work" }],
     [{ type: "feedbackAction", action: "set-cli-path" }],
     [{ type: "answers", draftId: "d1", answers: [{ id: "q1", skip: true }] }],
   ])("accepts %j", (m) => {
@@ -40,6 +41,8 @@ describe("parseWebviewMessage", () => {
     [{ type: "openTask", taskId: 7 }, "openTask.taskId-not-string"],
     [{ type: "deleteTask" }, "deleteTask.taskId-not-string"],
     [{ type: "deleteTask", taskId: 7 }, "deleteTask.taskId-not-string"],
+    [{ type: "renameTask", taskId: "t1" }, "renameTask.title-not-string"],
+    [{ type: "renameTask", title: "Auth" }, "renameTask.taskId-not-string"],
   ])("rejects %j as %s", (m, reason) => {
     expect(parseWebviewMessage(m)).toEqual({ ok: false, reason });
   });

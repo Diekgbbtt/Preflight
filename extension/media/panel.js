@@ -28,6 +28,8 @@
   /** @type {string | null} */ let taskTitle = null;
   /** The workspace's task catalog (#92); null until the host posts it. */
   /** @type {any} */ let catalog = null;
+  /** The task whose key is being renamed in place (#92), or null. */
+  /** @type {string | null} */ let renamingTask = null;
   /** Unsent answers by question id (#15); kept in the webview state across reloads. */
   /** @type {Record<string, { choice?: string, text?: string, skip?: boolean }>} */ let answers = {};
   /** @type {string | null} */ let answerHint = null;
@@ -355,10 +357,15 @@
     box.hidden = !catalog;
     if (!catalog) { list.innerHTML = ""; return; }
     const rows = [`<button class="task-row" id="newTask"><span>New task</span></button>`]
-      + catalog.tasks.map((/** @type {any} */ t) =>
-        `<div class="task-row${t.taskId === catalog.current ? " current" : ""}" data-id="${esc(t.taskId)}">`
-        + `<button class="task-open"><span class="name">${esc(t.title)}</span><span class="age">${esc(age(new Date(t.updatedAt).toISOString()))}</span></button>`
-        + `<button class="task-cross" title="Delete task" aria-label="Delete task">×</button></div>`).join("");
+      + catalog.tasks.map((/** @type {any} */ t) => {
+        if (renamingTask === t.taskId) {
+          return `<div class="task-row renaming" data-id="${esc(t.taskId)}"><input class="task-rename-input" type="text" maxlength="80" placeholder="${esc(t.title)}" aria-label="Task key"></div>`;
+        }
+        return `<div class="task-row${t.taskId === catalog.current ? " current" : ""}" data-id="${esc(t.taskId)}">`
+          + `<button class="task-open"><span class="name">${esc(t.title)}</span><span class="age">${esc(age(new Date(t.updatedAt).toISOString()))}</span></button>`
+          + `<button class="task-rename" title="Rename task" aria-label="Rename task">✎</button>`
+          + `<button class="task-cross" title="Delete task" aria-label="Delete task">×</button></div>`;
+      }).join("");
     list.innerHTML = rows;
     list.querySelectorAll(".task-row[data-id]").forEach((row) => {
       const id = /** @type {HTMLElement} */ (row).dataset.id;
@@ -371,7 +378,29 @@
       if (cross) cross.onclick = () => {
         vscode.postMessage({ type: "deleteTask", taskId: id });
       };
+      const pen = /** @type {HTMLElement} */ (row.querySelector(".task-rename"));
+      if (pen) pen.onclick = () => {
+        renamingTask = id;
+        render();
+      };
     });
+    const renameBox = /** @type {HTMLInputElement} */ (list.querySelector(".task-rename-input"));
+    if (renameBox) {
+      const commit = () => {
+        if (renamingTask === null) return;
+        const title = renameBox.value;
+        const id = renamingTask;
+        renamingTask = null;
+        if (title.trim()) vscode.postMessage({ type: "renameTask", taskId: /** @type {string} */ (id), title });
+        render();
+      };
+      renameBox.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter") { ev.preventDefault(); commit(); }
+        else if (ev.key === "Escape") { renamingTask = null; render(); }
+      });
+      renameBox.addEventListener("blur", commit);
+      renameBox.focus();
+    }
     const nt = $("newTask");
     if (nt) /** @type {HTMLElement} */ (nt).onclick = () => {
       box.open = false;
