@@ -43,7 +43,7 @@ The panel drop-down listing the workspace's tasks, newest first, titled after ea
 _Avoid_: history, session list
 
 **Task title**:
-The displayed key of a task: the catalog entry and the panel label. It starts as the first 15 characters of the opening draft and can be renamed in place; the task's persisted id never changes.
+The displayed key of a task: the catalog entry and the panel label. It starts as the first 15 characters of the opening draft and can be renamed in place from a box prefilled with the current key; the task's persisted id never changes.
 _Avoid_: task key (ambiguous with the task id), task name
 
 **Opening draft**:

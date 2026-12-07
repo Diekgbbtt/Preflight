@@ -359,7 +359,7 @@
     const rows = [`<button class="task-row" id="newTask"><span>New task</span></button>`]
       + catalog.tasks.map((/** @type {any} */ t) => {
         if (renamingTask === t.taskId) {
-          return `<div class="task-row renaming" data-id="${esc(t.taskId)}"><input class="task-rename-input" type="text" maxlength="80" placeholder="${esc(t.title)}" aria-label="Task key"></div>`;
+          return `<div class="task-row renaming" data-id="${esc(t.taskId)}"><input class="task-rename-input" type="text" maxlength="80" value="${esc(t.title)}" aria-label="Task key"></div>`;
         }
         return `<div class="task-row${t.taskId === catalog.current ? " current" : ""}" data-id="${esc(t.taskId)}">`
           + `<button class="task-open"><span class="name">${esc(t.title)}</span><span class="age">${esc(age(new Date(t.updatedAt).toISOString()))}</span></button>`

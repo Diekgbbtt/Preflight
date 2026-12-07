@@ -137,7 +137,7 @@ try {
  assert(!!pen && pen.getAttribute('title') === 'Rename task', 'every row carries a pen that names the rename');
  pen.click();
  const box = el('taskList').querySelector('.task-rename-input');
- assert(!!box && box.placeholder === 'Fix the login b' && box.value === '', 'the pen opens a box with the original key as its placeholder');
+ assert(!!box && box.value === 'Fix the login b' && box.placeholder === '', 'the pen opens a box prefilled with the current key');
  box.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
  assert(!el('taskList').querySelector('.task-rename-input'), 'Escape closes the box without a rename');
  el('taskList').querySelector('.task-row[data-id="t1"] .task-rename').click();
@@ -147,6 +147,7 @@ try {
  assert(window.sent.some(x => x.type === 'renameTask' && x.taskId === 't1' && x.title === 'Auth login work'), 'Enter commits the new key');
  el('taskList').querySelector('.task-row[data-id="t2"] .task-rename').click();
  const box3 = el('taskList').querySelector('.task-rename-input');
+ box3.value = '';
  box3.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
  assert(window.sent.filter(x => x.type === 'renameTask').length === 1, 'an empty box commits nothing');
  cross.click();
