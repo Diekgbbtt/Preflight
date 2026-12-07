@@ -11,6 +11,10 @@ afterEach(() => fs.rm(dir, { recursive: true, force: true }));
 
 const FOLDER = "file:///ws";
 
+/** Fixed, unique ids so titles are deterministic across tests. */
+let counterValue = 0;
+const counter = (): (() => string) => () => `t${++counterValue}`;
+
 describe("task service over the real JSONL store", () => {
   it("skips corrupt lines and a trailing partial, and raises the sequence past them", async () => {
     dir = await fs.mkdtemp(path.join(os.tmpdir(), "preflight-tasks-"));
@@ -79,5 +83,23 @@ describe("task service over the real JSONL store", () => {
     } finally {
       await fs.chmod(dir, 0o755);
     }
+  });
+
+  it("a deleted duplicate title frees its number only until the next init, which counts the highest in use", async () => {
+    dir = await fs.mkdtemp(path.join(os.tmpdir(), "preflight-tasks-"));
+    const at = (name: string) => path.join(dir, name);
+    const stores = {
+      questions: new JsonlRepository(at("questions.jsonl")),
+      reviews: new JsonlRepository(at("reviews.jsonl")),
+      sends: new JsonlRepository(at("sends.jsonl")),
+    };
+    const service = new TaskService(new JsonlRepository<TaskEventPayload>(at("tasks.jsonl")), { ids: counter(), deleteStores: stores });
+    const first = await service.initialize(FOLDER, "d1", "Fix the login bug");
+    const second = await service.initialize(FOLDER, "d2", "Fix the login bug");
+    const third = await service.initialize(FOLDER, "d3", "Fix the login bug");
+    expect([first.title, second.title, third.title]).toEqual(["Fix the login b", "Fix the login b#2", "Fix the login b#3"]);
+    await service.delete(second.taskId);
+    const fourth = await service.initialize(FOLDER, "d4", "Fix the login bug");
+    expect(fourth.title).toBe("Fix the login b#4");
   });
 });
