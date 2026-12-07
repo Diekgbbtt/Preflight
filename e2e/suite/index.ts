@@ -13,7 +13,7 @@ import { PromptPanel } from "../../extension/src/panel";
 import { PROTOCOL_VERSION } from "../../extension/src/protocol";
 import { StudyLog } from "../../extension/src/studyLog";
 import type { WorkspaceIndex } from "../../extension/src/workspace";
-import { checkHealth, createClaudeProvider, hashPrompt, mapError, TaskService } from "@prompt-preflight/core";
+import { checkHealth, createClaudeProvider, hashPrompt, mapError, TaskService, type DeepReviewRecord, type Question } from "@prompt-preflight/core";
 import {
   assembleContext,
   createFakeCli,
@@ -584,10 +584,12 @@ test("E16: a task survives a send, and a reload lands on a placeholder (#92)", a
 
 /** Builds a panel host over a task-shaped storage directory, like the panel tests do. */
 function buildTaskPanel(dir: string, log: StudyLog): { panel: PromptPanel; posted: Array<Record<string, unknown>>; receive: (message: unknown) => Promise<void> } {
-  const service = new TaskService(new JsonlRepository(path.join(dir, "tasks.jsonl")));
+  const questions = new JsonlRepository<Question>(path.join(dir, "questions.jsonl"));
+  const reviews = new JsonlRepository<DeepReviewRecord>(path.join(dir, "reviews.jsonl"));
+  const service = new TaskService(new JsonlRepository(path.join(dir, "tasks.jsonl")), { deleteStores: { questions, reviews, sends: new JsonlRepository(path.join(dir, "sends.jsonl")) } });
   const panel = new PromptPanel(vscode.Uri.file(dir), { root: workspaceRoot(), context: () => ({}), notes: () => "", paths: () => [] } as unknown as WorkspaceIndex,
     log, new JsonlRepository(path.join(dir, "sends.jsonl")), NOOP_DEBUG_TRACE, new AgentUsageRecovery({ storagePath: dir, log }),
-    { reviews: new JsonlRepository(path.join(dir, "reviews.jsonl")), questions: new JsonlRepository(path.join(dir, "questions.jsonl")), consent: () => null },
+    { reviews, questions, consent: () => null },
     service);
   const posted: Array<Record<string, unknown>> = [];
   let receive!: (message: unknown) => Promise<void>;
@@ -742,6 +744,69 @@ test("E19: after a reload the catalog restores the chosen task's draft and Q&A (
     const sends = (await fs.readFile(path.join(dir, "sends.jsonl"), "utf8")).trim().split("\n").map(line => JSON.parse(line));
     assert.equal(sends.length, 1);
     assert.equal(sends[0].draftId, deepA.draftId);
+  } finally {
+    await config.update("claudePath", before.claudePath, vscode.ConfigurationTarget.Global);
+    await config.update("sendTo", before.sendTo, vscode.ConfigurationTarget.Global);
+    await config.update("gateSending", before.gateSending, vscode.ConfigurationTarget.Global);
+    await sleep(200);
+    await fs.rm(dir, { recursive: true, force: true });
+    await fs.rm(path.dirname(cli), { recursive: true, force: true });
+  }
+});
+
+test("E20: deleting a task removes it and everything it holds (#92)", async () => {
+  const config = vscode.workspace.getConfiguration("promptPreflight");
+  const before = { claudePath: config.get<string>("claudePath", "claude"), sendTo: config.get<string>("sendTo", "terminal"), gateSending: config.get<boolean>("gateSending", false) };
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "preflight-e2e-delete-"));
+  const cli = await createFakeCli();
+  try {
+    await config.update("sendTo", "clipboard", vscode.ConfigurationTarget.Global);
+    await config.update("gateSending", false, vscode.ConfigurationTarget.Global);
+    await config.update("claudePath", cli, vscode.ConfigurationTarget.Global);
+    await sleep(300);
+    const log = new StudyLog(vscode.Uri.file(dir));
+    const lines = async (file: string): Promise<Array<Record<string, unknown>>> => {
+      try {
+        return (await fs.readFile(path.join(dir, file), "utf8")).trim().split("\n").filter(Boolean).map(line => JSON.parse(line));
+      } catch { return []; }
+    };
+    // Task A: a draft, a review, an answer and a send. Task B: only a draft.
+    const first = buildTaskPanel(dir, log);
+    first.panel.setText("Fix the login bug in src/auth.ts");
+    await sleep(250);
+    await first.receive({ type: "enhance" });
+    const deepA = first.posted.filter(m => m.type === "deepView").at(-1) as { draftId: string; view: { openQuestions: Array<{ id: string }> } };
+    await first.receive({ type: "answers", draftId: deepA.draftId, answers: [{ id: deepA.view.openQuestions[0].id, text: "Redirect", option: 0 }] });
+    await first.receive({ type: "send" });
+    await first.receive({ type: "newTask" });
+    first.panel.setText("Add greet to src/greet.ts please");
+    await sleep(250);
+    assert.equal((await lines("tasks.jsonl")).filter(e => e.kind === "started").length, 2);
+    assert.equal((await lines("questions.jsonl")).length, 2, "one question and one answer for task A");
+    assert.equal((await lines("sends.jsonl")).length, 1);
+    // Deleting the working task A: the cross on the catalog row.
+    const otherId = (await lines("tasks.jsonl")).filter(e => e.kind === "started")[0].id as string;
+    assert.notEqual(otherId, undefined);
+    first.posted.length = 0;
+    await first.receive({ type: "deleteTask", taskId: otherId });
+    assert.equal((await lines("tasks.jsonl")).filter(e => e.kind === "started").length, 1, "only task B remains");
+    assert.equal((await lines("questions.jsonl")).length, 0, "task A's question and answer are gone");
+    assert.equal((await lines("reviews.jsonl")).length, 0, "task A's review is gone");
+    assert.equal((await lines("sends.jsonl")).length, 0, "task A's send record is gone");
+    const switched = first.posted.some(m => m.type === "taskSwitched");
+    assert.equal(switched, false, "deleting task B leaves the working task alone");
+    // Deleting the working task lands on a placeholder.
+    const workingId = (await lines("tasks.jsonl")).filter(e => e.kind === "started")[0].id as string;
+    await first.receive({ type: "deleteTask", taskId: workingId });
+    assert.equal(first.posted.some(m => m.type === "taskSwitched"), true);
+    assert.equal((first.posted.filter(m => m.type === "taskCatalog").at(-1) as { tasks: unknown[] }).tasks.length, 0);
+    // A second click changes nothing.
+    first.posted.length = 0;
+    await first.receive({ type: "deleteTask", taskId: workingId });
+    assert.equal(first.posted.some(m => m.type === "taskSwitched"), false);
+    // The study log was never created and the stores hold nothing.
+    const storage = await fs.readdir(dir);
+    assert.ok(!storage.includes("study-events-v2.jsonl"), "the study log is untouched by a task delete");
   } finally {
     await config.update("claudePath", before.claudePath, vscode.ConfigurationTarget.Global);
     await config.update("sendTo", before.sendTo, vscode.ConfigurationTarget.Global);

@@ -37,7 +37,9 @@ export type WebviewMessage =
   /** Start a fresh placeholder task (#92). */
   | { type: "newTask" }
   /** Resume a past task from the catalog (#92). */
-  | { type: "openTask"; taskId: string };
+  | { type: "openTask"; taskId: string }
+  /** Delete one past task with everything it holds (#92). */
+  | { type: "deleteTask"; taskId: string };
 
 export type WebviewMessageType = WebviewMessage["type"];
 
@@ -76,6 +78,9 @@ export function parseWebviewMessage(value: unknown): ParseResult {
     case "openTask":
       if (typeof m.taskId !== "string") return { ok: false, reason: "openTask.taskId-not-string" };
       return { ok: true, message: { type: "openTask", taskId: m.taskId } };
+    case "deleteTask":
+      if (typeof m.taskId !== "string") return { ok: false, reason: "deleteTask.taskId-not-string" };
+      return { ok: true, message: { type: "deleteTask", taskId: m.taskId } };
     default:
       return { ok: false, reason: "unknown-type" };
   }

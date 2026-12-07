@@ -236,6 +236,9 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       case "openTask":
         await this.openTask(m.taskId);
         break;
+      case "deleteTask":
+        await this.deleteTask(m.taskId);
+        break;
     }
   }
 
@@ -303,6 +306,32 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     delete this.running.quick;
     delete this.running.deep;
     this.post({ type: "taskSwitched" });
+    this.resetToPlaceholder();
+    await this.postCatalog();
+  }
+
+  /** Deletes one task atomically; deleting the working task lands on a placeholder (#92). */
+  private async deleteTask(taskId: string): Promise<void> {
+    const wasCurrent = this.taskId === taskId;
+    try {
+      await this.tasks.flush().catch(() => {});
+      await this.tasks.delete(taskId);
+    } catch {
+      void vscode.window.showErrorMessage("Preflight could not delete the task. Try again.");
+      return;
+    }
+    if (wasCurrent) {
+      this.running.quick?.abort(); this.running.deep?.abort();
+      delete this.running.quick;
+      delete this.running.deep;
+      this.post({ type: "taskSwitched" });
+      this.resetToPlaceholder();
+    }
+    await this.postCatalog();
+  }
+
+  /** Drops every trace of the current task from the panel and lands empty. */
+  private resetToPlaceholder(): void {
     this.draft = newDraft();
     this.taskId = undefined;
     this.task = undefined;
@@ -311,7 +340,6 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     this.deep = undefined; this.deepView = undefined;
     this.post({ type: "taskTitle", title: null });
     this.setText("");
-    await this.postCatalog();
   }
 
   /** Resumes a past task: its draft, Q&A, reviews and rewrite return (#92). */

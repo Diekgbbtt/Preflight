@@ -127,10 +127,14 @@ try {
  assert(el('taskList').querySelectorAll('.task-row').length === 3, 'the catalog offers New task and one row per task');
  assert(el('taskList').textContent.includes('Fix the login b') && el('taskList').textContent.includes('Add greet to sr'), 'rows show the task titles');
  assert(el('taskList').querySelector('.task-row[data-id="t1"]').classList.contains('current'), 'the working task is marked');
- el('taskList').querySelector('.task-row[data-id="t2"]').click();
+ el('taskList').querySelector('.task-row[data-id="t2"] .task-open').click();
  assert(window.sent.some(x => x.type === 'openTask' && x.taskId === 't2'), 'a row resumes its task');
  el('newTask').click();
  assert(window.sent.some(x => x.type === 'newTask'), 'New task starts a placeholder');
+ const cross = el('taskList').querySelector('.task-row[data-id="t1"] .task-cross');
+ assert(!!cross && cross.getAttribute('title') === 'Delete task', 'every row carries a cross that names the delete');
+ cross.click();
+ assert(window.sent.some(x => x.type === 'deleteTask' && x.taskId === 't1'), 'the cross deletes exactly its task');
  message({type:'taskSwitched'});
  assert(el('deepOut').hidden && !el('submitAnswers'), 'a task switch drops the previous task view');
  message({type:'taskCatalog',tasks:[],current:null});

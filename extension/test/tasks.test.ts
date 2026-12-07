@@ -3,6 +3,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { TaskService } from "@prompt-preflight/core";
+import type { TaskEventPayload } from "@prompt-preflight/core";
 import { JsonlRepository } from "../src/repository";
 
 let dir: string;
@@ -29,5 +30,54 @@ describe("task service over the real JSONL store", () => {
     const appended = events.find(e => e.id === task.taskId);
     expect(appended?.seq).toBeGreaterThan(50);
     expect(catalog).toBeTruthy();
+  });
+
+  it("deletes one task and its draft's records from every store", async () => {
+    dir = await fs.mkdtemp(path.join(os.tmpdir(), "preflight-tasks-"));
+    const file = (name: string) => path.join(dir, name);
+    const tasks = new JsonlRepository<TaskEventPayload>(file("tasks.jsonl"));
+    const questions = new JsonlRepository<Record<string, unknown>>(file("questions.jsonl"));
+    const reviews = new JsonlRepository<Record<string, unknown>>(file("reviews.jsonl"));
+    const sends = new JsonlRepository<Record<string, unknown>>(file("sends.jsonl"));
+    const service = new TaskService(tasks, {
+      deleteStores: { questions, reviews, sends },
+      ids: () => "t1",
+      now: () => 1_000,
+    });
+    const task = await service.initialize(FOLDER, "d1", "Fix the login bug");
+    await questions.append({ id: "q1", ts: "2026-01-01T00:00:00.000Z", draftId: "d1" });
+    await questions.append({ id: "q2", ts: "2026-01-01T00:00:00.000Z", draftId: "d2" });
+    await reviews.append({ id: "r1", ts: "2026-01-01T00:00:00.000Z", draftId: "d1" });
+    await sends.append({ id: "s1", ts: "2026-01-01T00:00:00.000Z", draftId: "d1" });
+    await service.delete(task.taskId);
+    // The task and everything its draft id owns is gone.
+    expect(await service.catalog(FOLDER)).toEqual([]);
+    expect(await new JsonlRepository(file("questions.jsonl")).list().then(r => r.events.map(e => e.id))).toEqual(["q2"]);
+    expect((await new JsonlRepository(file("reviews.jsonl")).list()).events).toHaveLength(0);
+    expect((await new JsonlRepository(file("sends.jsonl")).list()).events).toHaveLength(0);
+    // Deleting again changes nothing (idempotent).
+    await service.delete(task.taskId);
+    expect(await new JsonlRepository(file("questions.jsonl")).list().then(r => r.events.map(e => e.id))).toEqual(["q2"]);
+  });
+
+  it("aborts the delete when a store rewrite fails", async () => {
+    dir = await fs.mkdtemp(path.join(os.tmpdir(), "preflight-tasks-"));
+    const file = (name: string) => path.join(dir, name);
+    const service = new TaskService(new JsonlRepository<TaskEventPayload>(file("tasks.jsonl")), {
+      deleteStores: {
+        questions: new JsonlRepository(file("questions.jsonl")),
+        reviews: new JsonlRepository(file("reviews.jsonl")),
+        sends: new JsonlRepository(file("sends.jsonl")),
+      },
+    });
+    const task = await service.initialize(FOLDER, "d1", "Fix the login bug");
+    await fs.chmod(dir, 0o555);
+    try {
+      await expect(service.delete(task.taskId)).rejects.toThrow();
+      // Nothing changed: the task stays visible and usable.
+      expect((await service.catalog(FOLDER)).map(t => t.taskId)).toEqual([task.taskId]);
+    } finally {
+      await fs.chmod(dir, 0o755);
+    }
   });
 });

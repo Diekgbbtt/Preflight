@@ -12,6 +12,7 @@ describe("parseWebviewMessage", () => {
     [{ type: "useImproved" }], [{ type: "send" }], [{ type: "copy" }],
     [{ type: "newTask" }],
     [{ type: "openTask", taskId: "t1" }],
+    [{ type: "deleteTask", taskId: "t1" }],
     [{ type: "feedbackAction", action: "set-cli-path" }],
     [{ type: "answers", draftId: "d1", answers: [{ id: "q1", skip: true }] }],
   ])("accepts %j", (m) => {
@@ -37,6 +38,8 @@ describe("parseWebviewMessage", () => {
     [{ type: "answers", draftId: "d1", answers: "all" }, "answers.answers-not-array"],
     [{ type: "openTask" }, "openTask.taskId-not-string"],
     [{ type: "openTask", taskId: 7 }, "openTask.taskId-not-string"],
+    [{ type: "deleteTask" }, "deleteTask.taskId-not-string"],
+    [{ type: "deleteTask", taskId: 7 }, "deleteTask.taskId-not-string"],
   ])("rejects %j as %s", (m, reason) => {
     expect(parseWebviewMessage(m)).toEqual({ ok: false, reason });
   });

@@ -3,7 +3,7 @@ import * as assert from "node:assert/strict";
 import { tmpdir } from "node:os";
 import * as path from "node:path";
 import { beforeEach, afterEach, expect, it, vi } from "vitest";
-import { ACTION_LABELS, hashManifest, hashPrompt, INSTRUCTIONS_NOT_SHARED_GAP, TaskService, type SendRecord } from "@prompt-preflight/core";
+import { ACTION_LABELS, hashManifest, hashPrompt, INSTRUCTIONS_NOT_SHARED_GAP, TaskService, type DeepReviewRecord, type Question, type SendRecord } from "@prompt-preflight/core";
 import { JsonlRepository } from "../src/repository";
 import { NOOP_DEBUG_TRACE, NOOP_REVIEW_TRACE } from "../src/debug/types";
 import { AgentUsageRecovery } from "../src/agentUsageRecovery";
@@ -55,9 +55,11 @@ let log: StudyLog;
 const view = () => ({ webview: { options: {}, cspSource: "", asWebviewUri: () => "", postMessage: (m: unknown) => messages.push(m), onDidReceiveMessage: (fn: typeof receive) => { receive = fn; } }, onDidChangeVisibility: () => {} } as unknown as vscode.WebviewView);
 /** A new host over the same storage, as after a window reload. */
 function reloadPanel(): PromptPanel {
+  const questions = new JsonlRepository<Question>(path.join(dir, "questions.jsonl"));
+  const reviews = new JsonlRepository<DeepReviewRecord>(path.join(dir, "reviews.jsonl"));
   const next = new PromptPanel(platform.Uri.file(dir) as vscode.Uri, { root: dir, context: () => ({}), notes: () => "", paths: () => paths } as unknown as WorkspaceIndex, log, sends, debug, usageRecovery,
-    { reviews: new JsonlRepository(path.join(dir, "reviews.jsonl")), questions: new JsonlRepository(path.join(dir, "questions.jsonl")), consent: () => consent },
-    new TaskService(tasks));
+    { reviews, questions, consent: () => consent },
+    new TaskService(tasks, { deleteStores: { questions, reviews, sends } }));
   next.resolveWebviewView(view());
   return next;
 }
@@ -760,8 +762,7 @@ it("the catalog lists the workspace's tasks newest first", async () => {
   expect(catalog.current).toBe(catalog.tasks[0].taskId);
 });
 
-it("resumes a task with its draft, Q&A and rewrite, and it accepts new work", async () => {
-  const log = path.join(dir, "stdin.log");
+it("resumes a task with its draft, Q&A and rewrite, and it accepts new work", async () => {  const log = path.join(dir, "stdin.log");
   await writeFile(platform.settings.claudePath as string, loggingCli(log));
   panel.setText("Improve the greeting");
   await receive({ type: "enhance" });
@@ -790,6 +791,43 @@ it("resumes a task with its draft, Q&A and rewrite, and it accepts new work", as
   const before = messages.length;
   await receive({ type: "openTask", taskId: "no-such-task" });
   expect(messages.length).toBe(before);
+});
+
+it("deletes one task with everything it holds, and the working task lands on a placeholder", async () => {
+  panel.setText("Improve the greeting");
+  await receive({ type: "enhance" });
+  const shown = messages.filter(m => m.type === "deepView").at(-1);
+  await receive({ type: "answers", draftId: shown.draftId, answers: [{ id: shown.view.openQuestions[0].id, text: "src/b.ts", option: 1 }] });
+  panel.setText("Add greet to src/greet.ts today");
+  await receive({ type: "newTask" });
+  panel.setText("Add greet to src/greet.ts again");
+  await new Promise(resolve => setTimeout(resolve, 20));
+  const events = await taskLines();
+  const startedEvents = events.filter(e => e.kind === "started");
+  assert.ok(startedEvents.length >= 2, "two tasks were initialized");
+  const workingId = startedEvents.at(-1)!.id;
+  const otherId = startedEvents[0].id;
+  const otherDraftId = startedEvents[0].draftId;
+  const counts = async (file: string) => (await readFile(path.join(dir, file), "utf8")).trim().split("\n").filter(Boolean).map(l => JSON.parse(l));
+  expect((await counts("questions.jsonl")).some(q => q.draftId === otherDraftId)).toBe(true);
+  messages = [];
+  await receive({ type: "deleteTask", taskId: otherId });
+  // The deleted task and its draft's records are gone from every store.
+  expect((await counts("tasks.jsonl")).every(e => e.id !== otherId)).toBe(true);
+  expect((await counts("questions.jsonl")).every(q => q.draftId !== otherDraftId)).toBe(true);
+  const catalog = messages.filter(m => m.type === "taskCatalog").at(-1);
+  expect(catalog.tasks.map((t: { taskId: string }) => t.taskId)).toEqual([workingId]);
+  expect(catalog.current).toBe(workingId);
+  // Deleting the working task lands on a placeholder.
+  await receive({ type: "deleteTask", taskId: workingId });
+  expect(messages.filter(m => m.type === "taskSwitched").length).toBeGreaterThanOrEqual(1);
+  expect(messages.filter(m => m.type === "taskTitle").at(-1)).toMatchObject({ title: null });
+  const finalCatalog = messages.filter(m => m.type === "taskCatalog").at(-1);
+  expect(finalCatalog.tasks).toEqual([]);
+  // A second click changes nothing.
+  messages = [];
+  await receive({ type: "deleteTask", taskId: workingId });
+  expect(messages.some(m => m.type === "taskSwitched")).toBe(false);
 });
 
 it("grounds the options of a lookup question in workspace file names, never secret files (#16)", async () => {  await writeFile(platform.settings.claudePath as string, `#!/usr/bin/env node

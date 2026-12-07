@@ -30,7 +30,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<{ debu
   const reviews = new JsonlRepository<DeepReviewRecord>(path.join(storage, "reviews.jsonl"));
   const sends = new JsonlRepository<SendRecord>(path.join(storage, "sends.jsonl"));
   const consent = () => parseConsent(context.globalState.get<unknown>(consentKey(CONSENT_VERSION)));
-  const taskService = new TaskService(tasks);
+  const taskService = new TaskService(tasks, {
+    deleteStores: { questions, reviews, sends },
+  });
   taskServiceRef = taskService;
   const panel = new PromptPanel(context.extensionUri, workspace, log, sends, debug, usageRecovery, { reviews, questions, consent }, taskService);
 

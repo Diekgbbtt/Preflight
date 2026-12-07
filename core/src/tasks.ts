@@ -9,7 +9,7 @@
  * one task lifecycle produces several events ordered by sequence.
  */
 import { randomUUID } from "node:crypto";
-import type { Event, EventInput, IdGenerator, ListResult, Repository } from "./repository";
+import type { ClearResult, Event, EventInput, IdGenerator, ListResult, Repository } from "./repository";
 
 /** The title takes at most this many characters of the opening draft. */
 export const TASK_TITLE_CHARS = 15;
@@ -49,10 +49,30 @@ export interface TaskSummary {
 /** The store port the service needs. The JSONL repository implements it. */
 export type TaskEventStore = Pick<Repository<TaskEventPayload>, "append" | "list">;
 
+/** The task store as a delete needs it: the JSONL repository implements this. */
+export interface RetainableTaskStore extends TaskEventStore {
+  retain(predicate: (event: Event<TaskEventPayload>) => boolean): Promise<ClearResult>;
+}
+
+/** One store a delete rewrites: the JSONL repository implements it for its payload. */
+export interface RewritableStore {
+  list(): Promise<ListResult<unknown>>;
+  retain(predicate: (event: Event<unknown>) => boolean): Promise<ClearResult>;
+}
+
+/** The child stores a delete rewrites: the JSONL repository implements each for its payload. */
+export interface TaskDeleteStores {
+  questions: RewritableStore;
+  reviews: RewritableStore;
+  sends: RewritableStore;
+}
+
 export interface TaskServiceOptions {
   debounceMs?: number;
   now?: () => number;
   ids?: IdGenerator;
+  /** Absent: deleting a task is unavailable. Present: a delete rewrites every store. */
+  deleteStores?: TaskDeleteStores;
 }
 
 /**
@@ -96,6 +116,9 @@ export class TaskService {
   private readonly debounceMs: number;
   private readonly now: () => number;
   private readonly ids: IdGenerator;
+  private readonly deleteStores?: TaskDeleteStores;
+  /** Present only when the store supports the retain rewrite; a delete needs it. */
+  private readonly retain?: RetainableTaskStore["retain"];
   private queue: Promise<unknown> = Promise.resolve();
   private timer?: ReturnType<typeof setTimeout>;
   private pending?: { taskId: string; draftId: string; text: string };
@@ -105,6 +128,9 @@ export class TaskService {
     this.debounceMs = options?.debounceMs ?? TASK_DRAFT_DEBOUNCE_MS;
     this.now = options?.now ?? Date.now;
     this.ids = options?.ids ?? randomUUID;
+    this.deleteStores = options?.deleteStores;
+    const candidate = (store as { retain?: RetainableTaskStore["retain"] }).retain;
+    if (typeof candidate === "function") this.retain = candidate.bind(store);
   }
 
   private enqueue<R>(fn: () => Promise<R>): Promise<R> {
@@ -202,6 +228,28 @@ export class TaskService {
   /** One task's folded state, or null when the id is unknown. */
   async load(taskId: string): Promise<TaskState | null> {
     return this.enqueue(async () => (await this.foldAll()).find(t => t.taskId === taskId) ?? null);
+  }
+
+  /**
+   * Deletes one task atomically: the task's events leave the task store and
+   * the records of its draft id leave the question, review and send stores.
+   * Each store is rewritten through a temporary file plus rename, children
+   * first, task store last; a failed rewrite aborts with that file unchanged,
+   * and a retry completes the delete. The study log is never touched.
+   */
+  async delete(taskId: string): Promise<void> {
+    const stores = this.deleteStores;
+    if (!stores || !this.retain) throw new Error("the task delete needs the rewrite stores");
+    const retainTask = this.retain;
+    await this.enqueue(async () => {
+      const state = (await this.foldAll()).find(t => t.taskId === taskId);
+      if (!state) return;
+      const drop = (event: Event<unknown>): boolean => (event as { draftId?: unknown }).draftId !== state.draftId;
+      for (const store of [stores.questions, stores.reviews, stores.sends]) {
+        await store.retain(drop);
+      }
+      await retainTask((event: Event<TaskEventPayload>) => event.id !== taskId);
+    });
   }
 }
 

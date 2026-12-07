@@ -79,7 +79,7 @@ Code inclusion stays off until the notice is accepted. The effective value is `o
 
 ### What stays on this machine
 
-Drafts now live inside tasks: tasks, Q&A, reviews, session slices inside review records, and send records are stored unencrypted under `context.globalStorageUri`. They never leave the machine except inside a model request. `promptPreflight.clearHistory` deletes them.
+Drafts now live inside tasks: tasks, Q&A, reviews, session slices inside review records, and send records are stored unencrypted under `context.globalStorageUri`. They never leave the machine except inside a model request. `promptPreflight.clearHistory` deletes them, and the cross on a task catalog row deletes that one task with everything it holds.
 
 The study log (`promptPreflight.studyLog.enabled`) is opt-in, written separately to `study-events-v2.jsonl`, and is not deleted by `clearHistory`. The optional debug trace is stored in its own directory and is removed by `promptPreflight.clearDebugLog`, not by `clearHistory`. Nothing else is collected: there is no telemetry by default.
 

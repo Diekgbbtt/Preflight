@@ -356,12 +356,20 @@
     if (!catalog) { list.innerHTML = ""; return; }
     const rows = [`<button class="task-row" id="newTask"><span>New task</span></button>`]
       + catalog.tasks.map((/** @type {any} */ t) =>
-        `<button class="task-row${t.taskId === catalog.current ? " current" : ""}" data-id="${esc(t.taskId)}"><span class="name">${esc(t.title)}</span><span class="age">${esc(age(new Date(t.updatedAt).toISOString()))}</span></button>`).join("");
+        `<div class="task-row${t.taskId === catalog.current ? " current" : ""}" data-id="${esc(t.taskId)}">`
+        + `<button class="task-open"><span class="name">${esc(t.title)}</span><span class="age">${esc(age(new Date(t.updatedAt).toISOString()))}</span></button>`
+        + `<button class="task-cross" title="Delete task" aria-label="Delete task">×</button></div>`).join("");
     list.innerHTML = rows;
     list.querySelectorAll(".task-row[data-id]").forEach((row) => {
-      /** @type {HTMLElement} */ (row).onclick = () => {
+      const id = /** @type {HTMLElement} */ (row).dataset.id;
+      const open = /** @type {HTMLElement} */ (row.querySelector(".task-open"));
+      if (open) open.onclick = () => {
         box.open = false;
-        vscode.postMessage({ type: "openTask", taskId: /** @type {HTMLElement} */ (row).dataset.id });
+        vscode.postMessage({ type: "openTask", taskId: id });
+      };
+      const cross = /** @type {HTMLElement} */ (row.querySelector(".task-cross"));
+      if (cross) cross.onclick = () => {
+        vscode.postMessage({ type: "deleteTask", taskId: id });
       };
     });
     const nt = $("newTask");
