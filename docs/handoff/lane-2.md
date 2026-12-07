@@ -23,7 +23,10 @@ Lane 2 tickets (#28): #46, #13, #48, #18, #15, #47, #16.
 | #89 Submit only saves, Improve rewrites | #96 | Merged 2026-12-06 (`318c129`) | – |
 | #88 few-shot examples for the rewrite | #105 | Merged 2026-12-07 (`38cb496`) | – |
 | #91 fold context gaps into assumptions | #109 (replaces the closed #107) | Open, base `main` | – |
-| #99 deep review stays usable while the draft is edited | PR for #99, stacked on #109 | Open | Retarget to `main` after #109 merges |
+| #99 deep review stays usable while the draft is edited | #110, stacked on #109 | Open | Retarget to `main` after #109 merges |
+| #106 hide the temp spawn folder from replies | #112, stacked on #110 | Open | Retarget after #110 merges |
+| #113 remove the legacy deep path | #114, stacked on #112 | Open | Retarget after #112 merges |
+| #86 stable typing (lane 3 ticket, done here) | PR for #86, stacked on #114 | Open | Retarget after #114 merges |
 
 The merged branches were deleted. `lane-2/48-instruction-files` and `lane-2/panel-questions` were recreated, because deleting them closed #62 and #80; both PRs were reopened with base `main`.
 
@@ -78,12 +81,12 @@ qaFrom(questions) → Array<{ question; answer }>
 - `OMIT_REASONS`;
 - `promptFileFacts(details)`.
 
-### C2 `buildDeepPrompt` (#13): `deep-v3`
+### C2 `buildDeepPrompt` (#13): `deep-v4`
 
 File: `core/src/deepPrompt.ts`. Pure.
 
 ```ts
-buildDeepPrompt({ bundle }: DeepFeedbackRequest, instructionText = "") → { system; user; promptVersion /* DEEP_PROMPT_VERSION = "deep-v3" */ }
+buildDeepPrompt({ bundle }: DeepFeedbackRequest, instructionText = "") → { system; user; promptVersion /* DEEP_PROMPT_VERSION = "deep-v4" */ }
 neutralizeMentions(text) / restoreMentions(text)
 ```
 
@@ -97,6 +100,7 @@ neutralizeMentions(text) / restoreMentions(text)
   7. Three examples.
 - **User order:** `<manifest>`, `<workspace>`, `<session>`, `<qa>`, `<draft>`. Empty sections are left out.
 - **#56 safeguard:** a zero-width space after every `@` in the instruction text (system prompt). The user message stays raw: the CLI adapter on main neutralizes stdin itself. `restoreMentions` removes one or more zero-width spaces after `@` in the reply.
+- **Spawn folder (#106):** since `deep-v4` one rule says never to mention the working directory or a path that is not in the material. The rule only lowers the rate; the guarantee is the adapter scrub (Change log, Lane 1 adapter).
 - **Version guard:** `core/test/deepPrompt.test.ts` stores a hash of the system text per version. Changing the text means bumping `DEEP_PROMPT_VERSION` and adding a hash.
 - **The model does not report manifest facts.** Missing, left-out and cut sources come from the code (C1) and show only in the session context. Since `deep-v3` (#91) the former gap kinds go elsewhere: a conflict between instruction files is one assumption naming both files and the one followed (none if the draft names no path); `[redacted]` is an assumption that the agent does not need the value; a placeholder such as `[TODO]` is a question; anything else the user can answer is a question, the rest an assumption.
 
@@ -210,6 +214,7 @@ Evaluation data is under `docs/measurements/code-access-2026-11-24*`, `grounded-
 |---|---|---|---|
 | #56 | 1 | The Claude CLI reads `@file` mentions in the prompt itself, outside the privacy policy (a `.env` file included). The working directory also reaches the model. Fixed on main (`0bbae69`): the adapter neutralizes stdin and runs the CLI in a temp directory. Closed 2026-11-30 | C2 neutralizes the instruction text in the system prompt, which the adapter does not touch |
 | #61 | 1 | The text-search fallback caps before the privacy filter and is not deterministic. Fixed by #68 | C6 passes no query, so it does not reach the fallback. T2 stays off |
+| #106 | 1 | The Claude CLI tells the model its working directory even with `--system-prompt`, so a reply could name the temp spawn folder. Side finding: the CLI also attaches the account email to each request; relevant for the study consent text | Both adapters replace the spawn folder in the reply with `[project folder]`; C2 `deep-v4` asks the model not to mention it |
 | #82 | 1 | With `claudePath: "claude"`, the CLI is not found when VS Code starts without the shell `PATH` (for example from the Dock); Enhance reports "Install CLI". Proposal: fall back to common install locations | Workaround: an absolute `claudePath` |
 
 ## Open
@@ -254,3 +259,6 @@ Evaluation data is under `docs/measurements/code-access-2026-11-24*`, `grounded-
 | 2026-12-07 | Lane 1 schema | – | – | `contextGaps` removed from `DeepReview`, `DEEP_REPLY_SCHEMA`, `DEEP_OUTPUT_SCHEMA`, `parseDeepReview`, the legacy deep text and the rewrite request (#91) |
 | 2026-12-07 | C4 questions | v1 | v1 | A text edit never rejects answers; `stale` now means no review or a replaced draft (#99) |
 | 2026-12-07 | C5 deep review view | v2 | v3 | `actionable` and `canImprove` are true in `stale` too; the webview no longer dims an edited review. The host lets a running deep review or rewrite finish on edits, Improve rewrites the current text, and the improved prompt stays through edits (#99) |
+| 2026-12-07 | C2 `buildDeepPrompt` | deep-v3 | deep-v4 | One rule: never mention the working directory or a path that is not in the material; hash `59dd3574d8f9fc06` (#106) |
+| 2026-12-07 | Lane 1 adapter | – | – | `createClaudeProvider` and `createCodexProvider` replace the spawn folder (as created, resolved and JSON-escaped) in the reply text with `[project folder]` (`hideSpawnDir`). The rewrite prompt stays v2: the same rule there brought placeholders back on complete drafts (#106) |
+| 2026-12-07 | Lane 1 review path | – | – | The legacy deep path is removed: `Review`, `review()`, `parseReview`, `LEGACY_DEEP_REPLY_SCHEMA`, `DEEP_SYSTEM`. `buildReviewRequest(prompt, model, ctx?)` builds only the quick request (#113) |

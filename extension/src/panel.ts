@@ -80,6 +80,8 @@ interface Draft {
   usedImproved: boolean;
 }
 
+/** Default pause before highlights and notes update (#86); promptPreflight.feedbackPauseMs overrides it. */
+export const FEEDBACK_PAUSE_MS = 800;
 const newDraft = (): Draft => ({ id: randomUUID(), sendId: randomUUID(), quickReviews: 0, deepReviews: 0, inputTokens: 0, outputTokens: 0, costUsd: 0, usedImproved: false });
 
 export class PromptPanel implements vscode.WebviewViewProvider {
@@ -138,7 +140,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     // The textarea exposes LF even when editor selections use CRLF.
     text = text.replace(/\r\n?/g, "\n");
     this.post({ type: "setText", text });
-    this.onInput(text);
+    this.onInput(text, true);
   }
 
   private post(msg: HostMessage): void {
@@ -189,7 +191,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       case "ready":
         this.postSendTarget();
         if (this.text) this.post({ type: "setText", text: this.text });
-        this.onInput(this.text);
+        this.onInput(this.text, true);
         if (this.task) this.post({ type: "taskTitle", title: this.task.title });
         if (this.deepView) this.post(this.deepView);
         await this.postCatalog();
@@ -246,7 +248,8 @@ export class PromptPanel implements vscode.WebviewViewProvider {
   }
 
   // Local rules run on every input. Models run only for an explicit enhancement.
-  private onInput(text: string): void {
+  /** settle: show the local notes now (new text from the host); typing waits for a pause (#86). */
+  private onInput(text: string, settle = false): void {
     const changed = this.text !== text;
     if (changed) this.revision++;
     this.text = text;
@@ -267,9 +270,6 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     }, "debug");
     this.dispatch({ type: "input", changed, fresh: isFreshScore(this.score, text), hasScore: !!this.score });
     this.postScore(text);
-    // Keep highlights instant; visible advice waits for a pause.
-    this.post({ type: "analysis", text, analysis: this.analysis, feedback: null });
-
     clearTimeout(this.pauseTimer);
     const abortedQuick = this.running.quick;
     if (abortedQuick && !abortedQuick.signal.aborted) {
@@ -277,8 +277,9 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       this.post({ type: "reviewCancelled", mode: "quick" });
     }
     if (abortedQuick && this.running.quick === abortedQuick) delete this.running.quick;
-    // Local notes settle after a short pause; typing never schedules inference.
-    this.pauseTimer = setTimeout(() => this.postFeedback(), Math.max(100, this.cfg().get<number>("feedbackPauseMs", 300)));
+    // Highlights and notes settle together after a pause, so typing does not flicker (#86); typing never schedules inference.
+    if (settle) this.postFeedback();
+    else this.pauseTimer = setTimeout(() => this.postFeedback(), Math.max(100, this.cfg().get<number>("feedbackPauseMs", FEEDBACK_PAUSE_MS)));
   }
 
   /** Persists the current draft into its task once the typing is quiet (#92). */
@@ -434,6 +435,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
   }
 
   private postFeedback(): void {
+    clearTimeout(this.pauseTimer);
     if (!this.analysis) return;
     const current = this.quickText === this.text ? this.quick : undefined;
     this.post({ type: "analysis", text: this.text, analysis: this.analysis, feedback: presentFeedback(this.analysis, current) });

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 // It reproduces the D1 schema/review import cycle: before extractJson moved into schema.ts
 // this file failed with "ReferenceError: Cannot access 'RUBRIC_TEXT' before initialization".
 import { DEEP_REPLY_SCHEMA, QUICK_REPLY_SCHEMA, RUBRIC_TEXT, hashPrompt, parseScore } from "../src/schema";
-import { LEGACY_DEEP_REPLY_SCHEMA, analyze, buildImprovedPromptRequest, buildReviewRequest, extractJson, parseCliOutput, parseDeepReview, parseQuickReview, review, type ModelRunner, type ModelUsage, type ScoreMeta } from "../src";
+import { analyze, buildImprovedPromptRequest, buildReviewRequest, extractJson, parseCliOutput, parseDeepReview, parseQuickReview, type ModelRunner, type ModelUsage, type ScoreMeta } from "../src";
 
 describe("schema module standalone import", () => {
   it("exposes the rubric, hash and parser without review.ts evaluating first", () => {
@@ -219,37 +219,7 @@ describe("parseDeepReview", () => {
   });
 });
 
-describe("review", () => {
-  it("parses fenced JSON and maps quotes to ranges", async () => {
-    const prompt = "Improve the app";
-    const run: ModelRunner = async () => ({
-      text: '```json\n{"verdict":"needs-work","issues":[{"quote":"the app","problem":"Too broad","suggestion":"Name a page"}],"questions":["Which page?"],"improvedPrompt":"Improve [which page?]"}\n```',
-      inputTokens: 100,
-      outputTokens: 20,
-      costUsd: 0.001,
-    });
-    const r = await review(prompt, "deep", run, "sonnet", { analysis: analyze(prompt) });
-    expect(r.verdict).toBe("needs-work");
-    expect(r.issues[0].range).toEqual({ start: 8, end: 15 });
-    expect(r.improvedPrompt).toContain("[which page?]");
-    expect(r.usage.costUsd).toBe(0.001);
-  });
-
-  it("adapts structured deep questions for the legacy panel and ignores malformed entries", async () => {
-    const run: ModelRunner = async () => ({
-      text: JSON.stringify({
-        questions: [
-          { question: "Which file?", why: "Find the target", options: ["a.ts"] },
-          null, {}, 42, { question: false }, { question: "   " },
-          "What should happen?",
-        ],
-      }),
-      inputTokens: 10, outputTokens: 5, costUsd: 0,
-    });
-    const result = await review("Fix login", "deep", run, "sonnet");
-    expect(result.questions).toEqual(["Which file?", "What should happen?"]);
-  });
-
+describe("extractJson", () => {
   it("throws on replies without JSON", () => {
     expect(() => extractJson("sorry, no")).toThrow();
   });
@@ -258,25 +228,21 @@ describe("review", () => {
 describe("buildReviewRequest", () => {
   const prompt = "Improve the app";
 
-  it("includes the shared rubric and the mode reply schema once in the system prompt", () => {
-    for (const mode of ["quick", "deep"] as const) {
-      const req = buildReviewRequest(prompt, mode, "sonnet");
-      expect(req.system.match(new RegExp(RUBRIC_TEXT.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g"))).toHaveLength(1);
-      const schema = mode === "quick" ? QUICK_REPLY_SCHEMA : DEEP_REPLY_SCHEMA;
-      expect(req.system.match(new RegExp(schema.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g"))).toHaveLength(1);
-      expect(req.system).toContain(schema);
-    }
+  it("includes the shared rubric and the quick reply schema once in the system prompt", () => {
+    const req = buildReviewRequest(prompt, "sonnet");
+    expect(req.system.match(new RegExp(RUBRIC_TEXT.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g"))).toHaveLength(1);
+    expect(req.system.match(new RegExp(QUICK_REPLY_SCHEMA.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g"))).toHaveLength(1);
   });
 
   it("keeps the rubric out of the user message", () => {
-    const req = buildReviewRequest(prompt, "quick", "sonnet");
+    const req = buildReviewRequest(prompt, "sonnet");
     expect(req.user).not.toContain(RUBRIC_TEXT);
     expect(req.user).toContain(`<prompt>\n${prompt}\n</prompt>`);
   });
 
   it("keeps the analysis notes and project notes in the user message", () => {
-    const req = buildReviewRequest(prompt, "deep", "sonnet", { analysis: analyze(prompt), projectNotes: "Files: a.ts" });
-    expect(req.user).toContain("Rule-based checks already found:");
+    const req = buildReviewRequest(prompt, "sonnet", { analysis: analyze(prompt), projectNotes: "Files: a.ts" });
+    expect(req.user).toContain("The user already sees these rule-based notes.");
     expect(req.user).toContain("Files: a.ts");
   });
 
@@ -293,8 +259,7 @@ describe("buildReviewRequest", () => {
       promptVersion: "v1",
     };
     const systems = [
-      buildReviewRequest(prompt, "quick", "sonnet").system,
-      buildReviewRequest(prompt, "deep", "sonnet").system,
+      buildReviewRequest(prompt, "sonnet").system,
       buildImprovedPromptRequest(prompt, emptyDeepReview, [], "sonnet").system,
     ];
     for (const system of systems) {

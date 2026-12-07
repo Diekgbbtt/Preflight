@@ -9,7 +9,7 @@ export class FeedbackService {
   constructor(private readonly clock: Clock) {}
   async quick(draft: string, run: ModelRunner, profile: Omit<ScoreMeta, "scoredAt">, context: ReviewContext = {}, signal?: AbortSignal): Promise<QuickResult> {
     const started = this.clock.now();
-    const response = await run(buildReviewRequest(draft, "quick", profile.model, context), signal);
+    const response = await run(buildReviewRequest(draft, profile.model, context), signal);
     if (signal?.aborted) throw Object.assign(new Error("cancelled"), { code: "cancelled" });
     return { ...parseQuickReview(response.text, draft, { ...profile, scoredAt: new Date(this.clock.now()).toISOString() }),
       latencyMs: Math.max(0, this.clock.now() - started), usage: { inputTokens: response.inputTokens, outputTokens: response.outputTokens, costUsd: response.costUsd } };

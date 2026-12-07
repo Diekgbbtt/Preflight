@@ -7,7 +7,7 @@ import { ACTION_LABELS, hashManifest, hashPrompt, TaskService, type DeepReviewRe
 import { JsonlRepository } from "../src/repository";
 import { NOOP_DEBUG_TRACE, NOOP_REVIEW_TRACE } from "../src/debug/types";
 import { AgentUsageRecovery } from "../src/agentUsageRecovery";
-import { PromptPanel } from "../src/panel";
+import { FEEDBACK_PAUSE_MS, PromptPanel } from "../src/panel";
 import { PROTOCOL_VERSION } from "../src/protocol";
 import type { TaskEventPayload } from "@prompt-preflight/core";
 import type { WorkspaceIndex } from "../src/workspace";
@@ -118,14 +118,21 @@ it("keeps explicit model observations linked to later sends", async () => {
   expect(events.map(e => e.event)).toEqual(["score", "review", "send"]);
   expect(messages.some(m => m.type === "score" && m.state === "scored")).toBe(true);
 });
-it("keeps typing advice quiet until a pause and ignores malformed bridge messages", async () => {
+it("keeps typing quiet until a pause, settles host text at once and ignores malformed bridge messages", async () => {
   vi.useFakeTimers();
   try {
     await receive(null); await receive({ type: "input", text: 3 }); await receive({ type: "unknown" });
-    panel.setText("Improve it");
-    expect(messages.filter(m => m.type === "analysis").at(-1).feedback).toBeNull();
-    await vi.advanceTimersByTimeAsync(10000);
+    // Typing posts nothing until the pause; highlights and notes then arrive together (#86).
+    await receive({ type: "input", text: "Improve it" });
+    await vi.advanceTimersByTimeAsync(FEEDBACK_PAUSE_MS - 1);
+    expect(messages.some(m => m.type === "analysis" && m.text === "Improve it")).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(messages.filter(m => m.type === "analysis").at(-1)).toMatchObject({ text: "Improve it" });
     expect(messages.filter(m => m.type === "analysis").at(-1).feedback.findings.length).toBeGreaterThan(0);
+    // Text from the host (a selection, a task, the improved prompt) settles at once.
+    panel.setText("Make it better");
+    expect(messages.filter(m => m.type === "analysis").at(-1)).toMatchObject({ text: "Make it better" });
+    await vi.advanceTimersByTimeAsync(10000);
     expect(events).toHaveLength(0);
     expect(Object.keys((panel as unknown as { running: object }).running)).toEqual([]);
   } finally { vi.useRealTimers(); }
