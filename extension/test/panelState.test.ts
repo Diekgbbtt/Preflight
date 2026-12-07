@@ -16,7 +16,7 @@ describe("score state", () => {
     ["input after a score is stale", [{ type: "reviewDone", mode: "quick", scored: true }, typed(false, true)], "stale"],
     ["input back to the scored text is scored", [{ type: "reviewDone", mode: "quick", scored: true }, typed(false, true), typed(true, true)], "scored"],
     ["input while scoring cancels it", [{ type: "reviewStarted", mode: "quick" }, typed()], "idle"],
-    ["send clears a score", [{ type: "reviewDone", mode: "quick", scored: true }, { type: "sent" }], "idle"],
+    ["send keeps the score it was sent with", [{ type: "reviewDone", mode: "quick", scored: true }, { type: "sent" }], "scored"],
     ["a deep review never touches the score", [{ type: "reviewStarted", mode: "deep" }, { type: "reviewDone", mode: "deep" }], "idle"],
   ])("%s", (_name, events, score) => {
     expect(run(events).score).toBe(score);
@@ -59,7 +59,8 @@ describe("review and rewrite states", () => {
     expect(transition(reviewed, { type: "reviewCancelled", mode: "deep" })).toBe(reviewed);
   });
 
-  it("send resets everything", () => {
-    expect(run([{ type: "rewriteStarted" }, { type: "sent" }], reviewed)).toEqual(INITIAL_STATE);
+  it("send leaves the review and rewrite states as they are (#92)", () => {
+    const running = run([{ type: "rewriteStarted" }, { type: "rewriteDone" }], reviewed);
+    expect(run([{ type: "sent" }], running)).toBe(running);
   });
 });

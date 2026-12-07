@@ -21,3 +21,4 @@ export * from "./deepFeedback";
 export * from "./questions";
 export * from "./deepView";
 export * from "./groundedOptions";
+export * from "./tasks";

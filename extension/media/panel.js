@@ -1,12 +1,12 @@
 // Webview script for the Prompt Preflight panel. Plain JS, no build step.
-// Message shapes: extension/src/protocol.ts. The host restores the draft (PromptService),
-// so this script keeps no copy of it in webview state.
+// Message shapes: extension/src/protocol.ts. The host owns the task store (#92),
+// so this script keeps no copy of the draft in webview state.
 // @ts-check
 /** @typedef {import("../src/protocol").HostMessage} HostMessage */
 /** @typedef {import("../src/protocol").WebviewMessage} WebviewMessage */
 (function () {
   // Must equal PROTOCOL_VERSION in extension/src/protocol.ts.
-  const PROTOCOL_VERSION = 1;
+  const PROTOCOL_VERSION = 2;
   // @ts-ignore provided by VS Code
   const vscode = acquireVsCodeApi();
   const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
@@ -24,6 +24,12 @@
   /** @type {any} */ let sendError = null; // { message, action, actionLabel }
   let sending = false;
   /** @type {{ text: string, error?: string } | null} */ let rewrite = null;
+  /** Current task title (#92); null or empty means the ephemeral placeholder. */
+  /** @type {string | null} */ let taskTitle = null;
+  /** The workspace's task catalog (#92); null until the host posts it. */
+  /** @type {any} */ let catalog = null;
+  /** The task whose key is being renamed in place (#92), or null. */
+  /** @type {string | null} */ let renamingTask = null;
   /** Unsent answers by question id (#15); kept in the webview state across reloads. */
   /** @type {Record<string, { choice?: string, text?: string, skip?: boolean }>} */ let answers = {};
   /** @type {string | null} */ let answerHint = null;
@@ -326,11 +332,80 @@
   function render() {
     autosize();
     renderSendError();
+    renderTaskTitle();
+    renderTasks();
     renderHighlights();
     renderAnalysis();
     renderQuick(quick);
     renderDeep(deep);
     saveState();
+  }
+
+  /** The current task label (#92); hidden for the ephemeral placeholder. */
+  function renderTaskTitle() {
+    const label = $("taskTitle");
+    if (!label) return;
+    label.hidden = !taskTitle;
+    label.textContent = taskTitle || "";
+  }
+
+  /** The task catalog drop-down (#92): New task plus one row per workspace task. */
+  function renderTasks() {
+    const box = /** @type {HTMLDetailsElement} */ ($("tasks"));
+    const list = $("taskList");
+    if (!box || !list) return;
+    box.hidden = !catalog;
+    if (!catalog) { list.innerHTML = ""; return; }
+    const rows = [`<button class="task-row" id="newTask"><span>New task</span></button>`]
+      + catalog.tasks.map((/** @type {any} */ t) => {
+        if (renamingTask === t.taskId) {
+          return `<div class="task-row renaming" data-id="${esc(t.taskId)}"><input class="task-rename-input" type="text" maxlength="80" value="${esc(t.title)}" aria-label="Task key"></div>`;
+        }
+        return `<div class="task-row${t.taskId === catalog.current ? " current" : ""}" data-id="${esc(t.taskId)}">`
+          + `<button class="task-open"><span class="name">${esc(t.title)}</span><span class="age">${esc(age(new Date(t.updatedAt).toISOString()))}</span></button>`
+          + `<button class="task-rename" title="Rename task" aria-label="Rename task">✎</button>`
+          + `<button class="task-cross" title="Delete task" aria-label="Delete task">×</button></div>`;
+      }).join("");
+    list.innerHTML = rows;
+    list.querySelectorAll(".task-row[data-id]").forEach((row) => {
+      const id = /** @type {HTMLElement} */ (row).dataset.id;
+      const open = /** @type {HTMLElement} */ (row.querySelector(".task-open"));
+      if (open) open.onclick = () => {
+        box.open = false;
+        vscode.postMessage({ type: "openTask", taskId: id });
+      };
+      const cross = /** @type {HTMLElement} */ (row.querySelector(".task-cross"));
+      if (cross) cross.onclick = () => {
+        vscode.postMessage({ type: "deleteTask", taskId: id });
+      };
+      const pen = /** @type {HTMLElement} */ (row.querySelector(".task-rename"));
+      if (pen) pen.onclick = () => {
+        renamingTask = id;
+        render();
+      };
+    });
+    const renameBox = /** @type {HTMLInputElement} */ (list.querySelector(".task-rename-input"));
+    if (renameBox) {
+      const commit = () => {
+        if (renamingTask === null) return;
+        const title = renameBox.value;
+        const id = renamingTask;
+        renamingTask = null;
+        if (title.trim()) vscode.postMessage({ type: "renameTask", taskId: /** @type {string} */ (id), title });
+        render();
+      };
+      renameBox.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter") { ev.preventDefault(); commit(); }
+        else if (ev.key === "Escape") { renamingTask = null; render(); }
+      });
+      renameBox.addEventListener("blur", commit);
+      renameBox.focus();
+    }
+    const nt = $("newTask");
+    if (nt) /** @type {HTMLElement} */ (nt).onclick = () => {
+      box.open = false;
+      vscode.postMessage({ type: "newTask" });
+    };
   }
 
   ta.addEventListener("input", () => {
@@ -443,14 +518,25 @@
       case "copied":
         announce("Prompt copied.");
         break;
+      case "taskTitle":
+        taskTitle = m.title;
+        break;
+      case "taskCatalog":
+        catalog = m;
+        break;
+      case "taskSwitched":
+        // The panel switched tasks: drop the previous task's views and state (#92).
+        quick = deep = feedback = improved = rewrite = null;
+        answers = {};
+        scoreState = { state: "idle", score: null, text: "" };
+        sendError = null;
+        break;
       case "sendFailed":
         sendError = m;
         break;
       case "sent":
-        quick = deep = feedback = improved = rewrite = null;
-        answers = {};
+        // The task, its draft and its Q&A stay after a handoff (#92).
         sendError = null;
-        scoreState = { state: "idle", score: null, text: "" };
         announce(m.target === "clipboard" ? "Prompt copied." : `Prompt opened in the ${m.agent || "Claude Code"} terminal.`);
         break;
     }
@@ -458,7 +544,7 @@
   });
 
   const saved = vscode.getState();
-  // Unsent answers only; the host restores the draft text (PromptService).
+  // Unsent answers only; the host owns the draft text in its task store (#92).
   if (saved && saved.answers) answers = saved.answers;
   vscode.postMessage(/** @type {WebviewMessage} */ ({ type: "ready", version: PROTOCOL_VERSION }));
   render();

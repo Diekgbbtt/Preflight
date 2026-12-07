@@ -29,7 +29,7 @@ export type PanelEvent =
   | { type: "rewriteStarted" }
   | { type: "rewriteDone" }
   | { type: "rewriteFailed" }
-  /** The draft was handed off; everything about it is cleared. */
+  /** The draft was handed off; the task stays as it is (#92). */
   | { type: "sent" };
 
 export const INITIAL_STATE: PanelState = Object.freeze({ score: "idle", quick: "idle", deep: "idle", rewrite: "idle" });
@@ -65,6 +65,6 @@ export function transition(s: PanelState, e: PanelEvent): PanelState {
     case "rewriteFailed":
       return { ...s, rewrite: "error" };
     case "sent":
-      return INITIAL_STATE;
+      return s;
   }
 }

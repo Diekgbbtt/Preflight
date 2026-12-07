@@ -133,6 +133,7 @@ The severity follows OpenTelemetry:
 | `review.parsed` | INFO | verdict, issue and question counts, improved prompt, usage |
 | `review.error` | ERROR | mapped code, action, retryable, message |
 | `storage.studyLog` | INFO | enabled, event |
+| `storage.tasks` | DEBUG | task event kind |
 | `storage.debug` | INFO | rotate or clear, file |
 
 ### Spawn cwd and the stdin payload
@@ -251,7 +252,7 @@ The channel follows the VS Code log level; set it to Debug to show process, stdi
 - The response log stores the raw model response.
 - The file is local, mode `0600`, and is never uploaded.
 - The first enable warning names the file location and the raw-payload behavior.
-- The trace is separate from the study log and from `reviews.jsonl`, `sends.jsonl`, `drafts.jsonl`, and `questions.jsonl`.
+- The trace is separate from the study log and from `tasks.jsonl`, `reviews.jsonl`, `sends.jsonl`, and `questions.jsonl`.
 - The trace is fail-soft. Logger, exporter and channel failures are dropped and never fail a review.
 - POSIX modes are `0700` for the directory and `0600` for files. Windows ACLs are host-controlled; `path.win32` path handling is unit-tested.
 

@@ -466,4 +466,51 @@ describe("migrate", () => {
     expect(again.events).toEqual(result.events);
     expect(again.skipped).toBe(0);
   });
+
+  it("retain drops only the events a predicate rejects and keeps the rest with their sequence", async () => {
+    const file = await tempFile();
+    const good = (seq: number, id: string) =>
+      JSON.stringify({ schemaVersion: 1, seq, id, ts: "2026-01-01T00:00:00.000Z", draftId: id });
+    await fs.writeFile(file, [good(1, "a"), good(2, "b"), good(3, "a"), good(4, "c")].join("\n") + "\n", "utf8");
+    const repo = new JsonlRepository<{ draftId: string }>(file);
+    const result = await repo.retain((event) => event.draftId !== "a");
+    expect(result).toEqual({ deleted: 2 });
+    const kept = (await new JsonlRepository<{ draftId: string }>(file).list()).events;
+    expect(kept.map((e) => [e.id, e.seq])).toEqual([["b", 2], ["c", 4]]);
+  });
+
+  it("retain preserves corrupt lines, blank lines and a trailing partial unchanged", async () => {
+    const file = await tempFile();
+    const good = (seq: number, id: string) =>
+      JSON.stringify({ schemaVersion: 1, seq, id, ts: "2026-01-01T00:00:00.000Z", draftId: id });
+    const partial = '{"schemaVersion":1,"seq":9,"id":"partial"';
+    await fs.writeFile(file, [good(1, "a"), "{not json", "", good(2, "b"), partial].join("\n"), "utf8");
+    const repo = new JsonlRepository<{ draftId: string }>(file);
+    const result = await repo.retain((event) => event.draftId !== "a");
+    expect(result).toEqual({ deleted: 1 });
+    const raw = await fs.readFile(file, "utf8");
+    expect(raw).toBe(["{not json", "", good(2, "b"), partial].join("\n"));
+  });
+
+  it("retain removes nothing when nothing matches and rewrites no file", async () => {
+    const file = await tempFile();
+    const good = JSON.stringify({ schemaVersion: 1, seq: 1, id: "a", ts: "2026-01-01T00:00:00.000Z", draftId: "a" });
+    await fs.writeFile(file, good + "\n", "utf8");
+    const repo = new JsonlRepository<{ draftId: string }>(file);
+    const result = await repo.retain(() => true);
+    expect(result).toEqual({ deleted: 0 });
+    expect(await fs.readFile(file, "utf8")).toBe(good + "\n");
+  });
+
+  it("retain appends after it with a fresh sequence for the kept store", async () => {
+    const file = await tempFile();
+    const good = (seq: number, id: string) =>
+      JSON.stringify({ schemaVersion: 1, seq, id, ts: "2026-01-01T00:00:00.000Z", draftId: id });
+    await fs.writeFile(file, [good(1, "a"), good(2, "b")].join("\n") + "\n", "utf8");
+    const repo = new JsonlRepository<{ draftId: string }>(file);
+    await repo.retain((event) => event.draftId !== "a");
+    await repo.append({ id: "c", ts: "2026-01-01T00:00:00.000Z", draftId: "c" });
+    const kept = (await new JsonlRepository<{ draftId: string }>(file).list()).events;
+    expect(kept.map((e) => [e.id, e.seq])).toEqual([["b", 2], ["c", 3]]);
+  });
 });
