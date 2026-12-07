@@ -49,7 +49,7 @@ try {
  assert(el('level').textContent.includes('Local checks'), 'error has no fabricated score');
  message({type:'review',mode:'quick',text:'Fix src/a.ts',review:{issues:[],questions:[],usage:{inputTokens:0,outputTokens:0,costUsd:0}}});
  assert(el('quick').hidden, 'late review ignored');
- const view = {state:'ready',madeAt:new Date().toISOString(),issues:[],openQuestions:[{id:'q1',question:'Which target?',why:'Locate the change',options:['src/a.ts','src/b.ts'],optionsFrom:'workspace'}],assumptions:['The bug is in a.ts'],contextGaps:['No error message given'],qaHistory:[],manifest:{rows:[{label:'your draft',tokens:4,status:'included',facts:[]},{label:'.env',tokens:0,status:'left out',reason:'privacy settings',facts:[]}],totalTokens:4,budget:8000},actionable:true,canImprove:true};
+ const view = {state:'ready',madeAt:new Date().toISOString(),issues:[],openQuestions:[{id:'q1',question:'Which target?',why:'Locate the change',options:['src/a.ts','src/b.ts'],optionsFrom:'workspace'}],assumptions:['The bug is in a.ts'],qaHistory:[],manifest:{rows:[{label:'your draft',tokens:4,status:'included',facts:[]},{label:'.env',tokens:0,status:'left out',reason:'privacy settings',facts:[]}],totalTokens:4,budget:8000},actionable:true,canImprove:true};
  message({type:'deepView',text:'Fix src/b.ts',draftId:'d1',view,usage:{inputTokens:1,outputTokens:1,costUsd:0}});
  assert(!!document.getElementById('improve'), 'deep questions enable separate rewrite');
  const card = () => el('deepOut').querySelector('.qcard');
@@ -76,7 +76,7 @@ try {
  message({type:'deepView',text:'Fix src/b.ts',draftId:'d1',view:{...view,openQuestions:[],qaHistory:[{question:'Which target?',answer:'src/b.ts',skipped:false},{question:'Which browser?',skipped:true}]},usage:{inputTokens:1,outputTokens:1,costUsd:0}});
  assert(!card() && el('deepOut').textContent.includes('Q&A so far') && el('deepOut').textContent.includes('Which target? → src/b.ts') && el('deepOut').textContent.includes('Which browser? → skipped'), 'answered questions move to the Q&A history, oldest first');
  assert(el('improve').textContent === 'Improve prompt', 'without open questions Improve stays offered');
- assert(el('deepOut').textContent.includes('The bug is in a.ts') && el('deepOut').textContent.includes('No error message given'), 'deep review shows assumptions and context gaps');
+ assert(el('deepOut').textContent.includes('The bug is in a.ts') && !el('deepOut').textContent.includes('Context gaps'), 'deep review shows assumptions and no context gaps section');
  const drawer = el('deepOut').querySelector('details.manifest');
  assert(drawer && !drawer.open && drawer.textContent.includes('4 of 8000 tokens') && drawer.textContent.includes('left out: privacy settings'), 'manifest drawer lists sources, sizes and omissions, closed by default');
  assert(drawer.textContent.includes('Session context'), 'context summary names the session context');

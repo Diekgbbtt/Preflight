@@ -152,12 +152,11 @@ const systemIndex = process.argv.indexOf("--system-prompt");
 const system = systemIndex >= 0 ? process.argv[systemIndex + 1] : "";
 const result = system.includes("improvedPrompt")
   ? JSON.stringify({ improvedPrompt: "Fix the login bug so that [expected result]" })
-  : system.includes("assumptions") && system.includes("contextGaps")
+  : system.includes('"assumptions"')
     ? JSON.stringify({
         issues: [{ quote: "login", problem: "No expected result", suggestion: "State it" }],
         questions: [{ question: "What should happen?", why: "Done needs a goal", options: ["Redirect", "Error"] }],
         assumptions: [],
-        contextGaps: [],
       })
     : JSON.stringify({
         dimensions: { target: 20, action: 25, scope: 20, done: 25 },

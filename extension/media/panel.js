@@ -282,7 +282,7 @@
       html += "<h4>Q&amp;A so far</h4><ul>" + v.qaHistory.map((/** @type {any} */ i) =>
         `<li>${md(i.question)} → ${i.skipped ? `<span class="muted">skipped</span>` : esc(i.answer || "")}</li>`).join("") + "</ul>";
     }
-    html += listHtml("Assumptions", v.assumptions) + listHtml("Context gaps", v.contextGaps);
+    html += listHtml("Assumptions", v.assumptions);
     if (current && improved?.text === ta.value) {
       html += `<h4>Improved prompt</h4><pre class="improved">${esc(improved.improved)}</pre>
         <p class="muted">Text in [brackets] is for you to fill in.</p>

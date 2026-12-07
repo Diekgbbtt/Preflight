@@ -22,6 +22,7 @@ Lane 2 tickets (#28): #46, #13, #48, #18, #15, #47, #16.
 | #16 evaluation and decision (reading B) | #63 | Open, base `lane-2/18-recheck` | Merge or keep on the branch, asked on #63 |
 | #89 Submit only saves, Improve rewrites | #96 | Open | – |
 | #88 few-shot examples for the rewrite | #105, stacked on #96 | Open | Retarget to `main` after #96 merges |
+| #91 fold context gaps into assumptions | PR for #91, stacked on #105 | Open | Retarget to `main` after #105 merges |
 
 The merged branches were deleted. `lane-2/48-instruction-files` and `lane-2/panel-questions` were recreated, because deleting them closed #62 and #80; both PRs were reopened with base `main`.
 
@@ -29,7 +30,7 @@ The merged branches were deleted. `lane-2/48-instruction-files` and `lane-2/pane
 
 ## Contracts
 
-### C1 `deepFeedback` (#46): v1
+### C1 `deepFeedback` (#46): v2
 
 File: `core/src/deepFeedback.ts`. No VS Code imports.
 
@@ -51,13 +52,13 @@ qaFrom(questions) → Array<{ question; answer }>
 
 1. An empty or whitespace-only draft makes no model call. It stores a review with one question (`EMPTY_DRAFT_QUESTION`).
 2. Load instructions only when `provider.capabilities.supportsInstructionFiles`, a loader is set, and `instructionConfig.shareCode` is true.
-   - Unsupported: the gap `NO_INSTRUCTION_CONTROL_GAP`.
-   - Not shared: the gap `INSTRUCTIONS_NOT_SHARED_GAP`.
+   - Unsupported: one manifest entry `instructions`, left out as `unsupported`, with `details.providerLoads` (C5 shows `PROVIDER_LOADS_FACT`).
+   - Not shared: one manifest entry `instructions`, left out as `excluded`.
 3. Run `assemble` with `{ draft, qa: qaFrom(questions) }` and the instruction files as `extraEntries`.
 4. Run `exceedsBudget` / `exceedsContext`. On failure, return `context-too-large` without a model call.
 5. Call `buildDeepPrompt`, then `provider.complete` once.
 6. Run `restoreMentions` on the reply. A reply without `issues` and `questions` arrays is `invalid-response`.
-7. Run `parseDeepReview`. Add code-generated `contextGaps` from `manifestGaps`.
+7. Run `parseDeepReview`. Since #91 there is no `contextGaps` list: access facts live only in the manifest, which C5 shows as the session context.
 8. Append to `reviews.jsonl` (envelope id = `reviewId`), and one event per question to `questions.jsonl`.
 
 **`DeepReviewRecord`** = `DeepReview` (lane 1 v2: no score, no `improvedPrompt`) plus:
@@ -70,33 +71,33 @@ qaFrom(questions) → Array<{ question; answer }>
 
 **A feedback session is one draft:** everything is keyed by `draftId`. `sessionId` keeps its #35 meaning (the agent session).
 
-**Shared plain wording**, used by `manifestGaps` and C5:
+**Shared plain wording**, used by C5:
 
 - `sourceName(id)`;
 - `OMIT_REASONS`;
 - `promptFileFacts(details)`.
 
-### C2 `buildDeepPrompt` (#13): `deep-v2`
+### C2 `buildDeepPrompt` (#13): `deep-v3`
 
 File: `core/src/deepPrompt.ts`. Pure.
 
 ```ts
-buildDeepPrompt({ bundle }: DeepFeedbackRequest, instructionText = "") → { system; user; promptVersion /* DEEP_PROMPT_VERSION = "deep-v2" */ }
+buildDeepPrompt({ bundle }: DeepFeedbackRequest, instructionText = "") → { system; user; promptVersion /* DEEP_PROMPT_VERSION = "deep-v3" */ }
 neutralizeMentions(text) / restoreMentions(text)
 ```
 
 - **System order:**
   1. Role;
-  2. Silent checks and limits (at most 3 issues, at most 3 questions with at most 3 options, at most 5 assumptions, at most 5 gaps; "never fill a limit");
+  2. Silent checks and limits (at most 3 issues, at most 3 questions with at most 3 options, at most 5 assumptions; "never fill a limit");
   3. `RUBRIC_TEXT`;
   4. Instruction block, only when non-empty;
-  5. `DEEP_REPLY_SCHEMA` (unchanged);
+  5. `DEEP_REPLY_SCHEMA` (no `contextGaps` since #91);
   6. Rules and edge cases;
   7. Three examples.
 - **User order:** `<manifest>`, `<workspace>`, `<session>`, `<qa>`, `<draft>`. Empty sections are left out.
 - **#56 safeguard:** a zero-width space after every `@` in the instruction text (system prompt). The user message stays raw: the CLI adapter on main neutralizes stdin itself. `restoreMentions` removes one or more zero-width spaces after `@` in the reply.
 - **Version guard:** `core/test/deepPrompt.test.ts` stores a hash of the system text per version. Changing the text means bumping `DEEP_PROMPT_VERSION` and adding a hash.
-- **The model does not report manifest facts.** Missing, left-out and cut sources come from the code (C1). The model reports conflicts between instruction files without naming a winner, and never reports that files agree.
+- **The model does not report manifest facts.** Missing, left-out and cut sources come from the code (C1) and show only in the session context. Since `deep-v3` (#91) the former gap kinds go elsewhere: a conflict between instruction files is one assumption naming both files and the one followed (none if the draft names no path); `[redacted]` is an assumption that the agent does not need the value; a placeholder such as `[TODO]` is a question; anything else the user can answer is a question, the rest an assumption.
 
 ### C3 Instruction and design files (#48): v1
 
@@ -130,7 +131,9 @@ Both take basenames only. Glob characters are rejected.
 - **Budget:** 2,000 tokens per file and 8,000 in total. Nearest instruction file first, then the other instruction files, then design files.
 - **Truncation:** at a line boundary, with `truncated="true"`.
 
-**Manifest ids:** `instructions:<displayPath>` and `docs:<displayPath>`. `@` imports inside `CLAUDE.md` are not followed.
+**Manifest ids:** `instructions:<displayPath>` and `docs:<displayPath>`; a single `instructions` entry when none were read (C1, #91). `@` imports inside `CLAUDE.md` are not followed.
+
+**Conflicts:** the block header tells the model to prefer the nearest file and name the conflict and the file followed in assumptions (#91; before: in `contextGaps`).
 
 ### C4 Questions and answers (#15): v1
 
@@ -158,17 +161,18 @@ AnswerInput = { id; text; option? } | { id; skip: true }
   - On success: one `answerEvent` per answer, then the `deepView` with the answers in the history. **No model call (#89):** the next deep review gets them through `qaFrom`, and an improved prompt from before them is dropped.
   - Deep review only reviews. Only the `improve` message ("Improve prompt") rewrites, always with `qaFrom` (every answer and skip of the draft so far).
 
-### C5 Deep review view (#47): v1
+### C5 Deep review view (#47): v2
 
 File: `core/src/deepView.ts`. Pure.
 
 ```ts
 deepReviewView({ review, questions, draft, running?, error? }) → DeepView
-DeepView = { state: "none" | "running" | "ready" | "stale" | "error"; madeAt?; issues; openQuestions; assumptions; contextGaps;
+DeepView = { state: "none" | "running" | "ready" | "stale" | "error"; madeAt?; issues; openQuestions; assumptions;
              qaHistory: QaItem[]; manifest: { rows: ManifestRow[]; totalTokens; budget } | null; actionable; canImprove; error? }
 manifestRows(manifest) → ManifestRow[] /* { label; tokens; status: "included" | "cut" | "left out"; reason?; facts } */
 ```
 
+- **No context gaps (#91):** a stored review that still carries `contextGaps` loads and renders; the view ignores the field. The `instructions` row shows `PROVIDER_LOADS_FACT` when `details.providerLoads` is set.
 - **State priority:** `running` > `error` > `none` > `stale` > `ready`. Stale means `promptHash ≠ hashPrompt(currentDraft)`, and a review without a hash counts as stale.
 - **Actions:** `actionable` only in `ready`. `canImprove` equals `actionable`: every current review, with or without questions (#89; lane 1's `canImprove(review)` was removed).
 - **Questions:** `openQuestions` covers the latest review only. `qaHistory` covers every answered or skipped question of the draft, oldest first. An item carries `optionsFrom: "workspace"` when its options are grounded (#73).
@@ -242,3 +246,8 @@ Evaluation data is under `docs/measurements/code-access-2026-11-24*`, `grounded-
 | 2026-12-05 | C4 questions | v1 | v1 | Submit only saves; only `improve` rewrites, with every answer; an improved prompt older than the answers is dropped (#89, #96) |
 | 2026-12-05 | C5 deep review view | v1 | v1 | `canImprove` no longer needs a question; lane 1's `canImprove(review)` and the no-question guard in `improvePrompt` are removed (#89, #96) |
 | 2026-12-06 | Lane 1 adapter | – | – | The rewrite prompt carries four few-shot pairs (`IMPROVE_EXAMPLES`); `IMPROVE_PROMPT_VERSION` v1 → v2, its text hash pinned in `core/test/improve.test.ts`; one rule line keeps complete drafts free of placeholders (#88, #105) |
+| 2026-12-07 | C1 `deepFeedback` | v1 | v2 | No `contextGaps`: `manifestGaps`, `NO_INSTRUCTION_CONTROL_GAP` and `INSTRUCTIONS_NOT_SHARED_GAP` removed; both instruction facts become an `instructions` manifest entry (#91) |
+| 2026-12-07 | C2 `buildDeepPrompt` | deep-v2 | deep-v3 | Reply has no `contextGaps`; conflicts and `[redacted]` become assumptions, placeholders become questions; hash pinned (#91) |
+| 2026-12-07 | C3 instruction files | v1 | v1 | The block header asks for conflicts in assumptions instead of `contextGaps` (#91) |
+| 2026-12-07 | C5 deep review view | v1 | v2 | `DeepView.contextGaps` removed; old records still render; `instructions` row can carry `PROVIDER_LOADS_FACT` (#91) |
+| 2026-12-07 | Lane 1 schema | – | – | `contextGaps` removed from `DeepReview`, `DEEP_REPLY_SCHEMA`, `DEEP_OUTPUT_SCHEMA`, `parseDeepReview`, the legacy deep text and the rewrite request (#91) |

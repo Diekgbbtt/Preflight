@@ -105,8 +105,8 @@ export interface DeepFeedbackInput {
 
 export type DeepFeedbackResult = { ok: true; reviewId: string; review: DeepReviewRecord } | { ok: false; error: FeedbackError };
 
-export const NO_INSTRUCTION_CONTROL_GAP = "provider cannot disable project-instruction auto-load";
-export const INSTRUCTIONS_NOT_SHARED_GAP = "Project instruction files were not checked: code sharing is off.";
+/** Session context fact for a provider that loads project instruction files on its own (#91). */
+export const PROVIDER_LOADS_FACT = "the model provider may load them on its own";
 
 const tooLarge = (): FeedbackError => mapError(new Error("context is too large"));
 
@@ -146,11 +146,12 @@ const SOURCE_NAMES: Record<string, string> = {
   "file-names": "the file list",
   "test-command": "the test command",
   qa: "earlier answers",
+  instructions: "the project instruction files",
 };
 /** Plain name of a manifest source id; unknown ids (e.g. "instructions:AGENTS.md") show their last part. */
 export const sourceName = (id: string) => SOURCE_NAMES[id] ?? id.split(":").at(-1)!;
 
-/** Plain reason for an omitted source; shared by the context gaps and the manifest view (#47). */
+/** Plain reason for an omitted source, shown in the session context view (#47). */
 export const OMIT_REASONS: Record<"budget" | "excluded" | "unsupported" | "error" | "empty", string> = {
   budget: "the context budget was full",
   excluded: "the privacy settings exclude code",
@@ -170,26 +171,13 @@ export function promptFileFacts(details: Record<string, string | number | boolea
 }
 
 /**
- * Gaps the code can state with certainty, in plain words for the user.
- * A source that is merely empty (no session, no diff) is not a gap.
+ * Manifest entries for the instruction files. When none were read, one "instructions" entry says why,
+ * so the session context view shows it (#91): code sharing off, or a provider that loads them itself.
  */
-export function manifestGaps(manifest: ContextManifest, supportsInstructionFiles: boolean): string[] {
-  const gaps: string[] = [];
-  if (!supportsInstructionFiles) gaps.push(NO_INSTRUCTION_CONTROL_GAP);
-  for (const s of manifest.sources) {
-    const d = s.details ?? {};
-    if (s.source === "prompt-files") gaps.push(...promptFileFacts(d));
-    if (s.included && s.truncated) gaps.push(`Cut to fit the context budget: ${sourceName(s.source)}`);
-    // The per-file counts above already explain an excluded prompt-files source.
-    const explained = s.source === "prompt-files" && s.omittedReason === "excluded";
-    if (!s.included && s.omittedReason && s.omittedReason !== "empty" && !explained) {
-      gaps.push(`Left out: ${sourceName(s.source)} (${OMIT_REASONS[s.omittedReason]})`);
-    }
-  }
-  return gaps;
-}
-
-function instructionEntries(files: InstructionFile[]): ContextSourceEntry[] {
+function instructionEntries(files: InstructionFile[], skipped: boolean, supported: boolean): ContextSourceEntry[] {
+  const none = { source: "instructions", chars: 0, tokens: 0, included: false, truncated: false, redactions: 0 };
+  if (!supported) return [{ ...none, omittedReason: "unsupported", details: { providerLoads: true } }];
+  if (skipped) return [{ ...none, omittedReason: "excluded" }];
   return files.map((f) => ({
     source: `${f.kind ?? "instructions"}:${f.displayPath}`,
     chars: f.included ? f.bytes : 0,
@@ -234,7 +222,6 @@ function emptyDraftReview(input: DeepFeedbackInput, budget: number): DeepReviewR
     issues: [],
     questions: [EMPTY_DRAFT_QUESTION],
     assumptions: [],
-    contextGaps: [],
     usage: { inputTokens: 0, outputTokens: 0, costUsd: 0 },
     latency: 0,
     promptVersion: DEEP_PROMPT_VERSION,
@@ -247,7 +234,7 @@ function emptyDraftReview(input: DeepFeedbackInput, budget: number): DeepReviewR
 
 /**
  * One deep round: load instructions, assemble the draft with every answered
- * question, check the budget, call the model once, parse, add code gaps, persist.
+ * question, check the budget, call the model once, parse, persist.
  */
 export async function deepFeedback(input: DeepFeedbackInput, deps: DeepFeedbackDeps, signal?: AbortSignal): Promise<DeepFeedbackResult> {
   const caps = deps.provider.capabilities;
@@ -267,7 +254,7 @@ export async function deepFeedback(input: DeepFeedbackInput, deps: DeepFeedbackD
       budget: caps.maxContextTokens,
       estimateTokens: estimate,
       redact: deps.redact,
-      extraEntries: instructionEntries(block.files),
+      extraEntries: instructionEntries(block.files, instructionsSkipped, caps.supportsInstructionFiles),
       signal,
     });
     const prompt = buildDeepPrompt({ bundle }, block.text);
@@ -291,13 +278,6 @@ export async function deepFeedback(input: DeepFeedbackInput, deps: DeepFeedbackD
     const review: DeepReviewRecord = {
       ...parsed,
       promptVersion: prompt.promptVersion,
-      contextGaps: [
-        ...new Set([
-          ...parsed.contextGaps,
-          ...manifestGaps(bundle.manifest, caps.supportsInstructionFiles),
-          ...(instructionsSkipped ? [INSTRUCTIONS_NOT_SHARED_GAP] : []),
-        ]),
-      ],
       draftId: input.draftId,
       promptHash: hashPrompt(input.draft),
       ...(input.sessionId ? { sessionId: input.sessionId } : {}),

@@ -26,7 +26,7 @@ done (how we know): 0 = no success criteria; 5 = only restates the problem; 10 =
 export const QUICK_REPLY_SCHEMA = `{"dimensions":{"target":0-25,"action":0-25,"scope":0-25,"done":0-25},"confidence":0-1,"issues":[{"quote":"exact words from the prompt or empty","problem":"max 15 words","suggestion":"max 20 words"}],"questions":["max 20 short questions to the user"]}`;
 
 /** Deep review reply shape. Deep review never scores and never writes the improved prompt. */
-export const DEEP_REPLY_SCHEMA = `{"issues":[{"quote":"exact words from the prompt or empty","problem":"what is missing and why it matters","suggestion":"how to fix it"}],"questions":[{"question":"...","why":"why the agent needs it","options":["max 3 choices"]}],"assumptions":["..."],"contextGaps":["..."]}`;
+export const DEEP_REPLY_SCHEMA = `{"issues":[{"quote":"exact words from the prompt or empty","problem":"what is missing and why it matters","suggestion":"how to fix it"}],"questions":[{"question":"...","why":"why the agent needs it","options":["max 3 choices"]}],"assumptions":["..."]}`;
 
 /** Improved-prompt reply shape. Unknown details stay as [placeholders]. */
 export const IMPROVE_REPLY_SCHEMA = `{"improvedPrompt":"..."}`;
@@ -50,7 +50,6 @@ export const DEEP_OUTPUT_SCHEMA = objectSchema({
   issues: arraySchema(issueSchema),
   questions: arraySchema(objectSchema({ question: stringSchema, why: stringSchema, options: arraySchema(stringSchema) })),
   assumptions: arraySchema(stringSchema),
-  contextGaps: arraySchema(stringSchema),
 });
 export const IMPROVE_OUTPUT_SCHEMA = objectSchema({ improvedPrompt: stringSchema });
 
@@ -106,7 +105,6 @@ export interface DeepReview {
   issues: ReviewIssue[];
   questions: DeepQuestion[];
   assumptions: string[];
-  contextGaps: string[];
   usage: ModelUsage;
   latency: number;
   promptVersion: string;
@@ -227,7 +225,7 @@ export function parseQuickReview(text: string, prompt: string, meta: ScoreMeta):
 export function parseDeepReview(text: string, prompt: string, meta: { usage: ModelUsage; latency: number }): DeepReview {
   const raw = asObject(text);
   if (!raw) {
-    return { issues: [], questions: [], assumptions: [], contextGaps: [], usage: meta.usage, latency: meta.latency, promptVersion: PROMPT_VERSION };
+    return { issues: [], questions: [], assumptions: [], usage: meta.usage, latency: meta.latency, promptVersion: PROMPT_VERSION };
   }
   const questions: DeepQuestion[] = [];
   for (const item of Array.isArray(raw.questions) ? raw.questions : []) {
@@ -244,7 +242,6 @@ export function parseDeepReview(text: string, prompt: string, meta: { usage: Mod
     issues: parseIssues(raw.issues, prompt),
     questions,
     assumptions: parseStringList(raw.assumptions, Infinity),
-    contextGaps: parseStringList(raw.contextGaps, Infinity),
     usage: meta.usage,
     latency: meta.latency,
     promptVersion: PROMPT_VERSION,

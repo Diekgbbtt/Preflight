@@ -19,7 +19,6 @@ const review = (questions: DeepReview["questions"]): DeepReview => ({
   issues: [{ quote: "login", problem: "No expected result", suggestion: "State what should happen" }],
   questions,
   assumptions: ["The bug is in the client"],
-  contextGaps: ["No error text"],
   usage,
   latency: 12,
   promptVersion: "v1",
@@ -66,7 +65,7 @@ describe("buildImprovedPromptRequest", () => {
     expect(req.user).toContain("No expected result");
     expect(req.user).toContain("What should happen?");
     expect(req.user).toContain("The bug is in the client");
-    expect(req.user).toContain("No error text");
+    expect(req.user).not.toContain("Context gaps");
     expect(req.user).toContain("No questions have been answered");
   });
 

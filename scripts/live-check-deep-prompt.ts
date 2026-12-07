@@ -73,9 +73,9 @@ type Expect = {
   questions?: number;
   maxIssues?: number;
   maxQuestions?: number;
-  gapsMatch?: string;
-  noGapsMatch?: string;
-  gapsMatchCount?: { pattern: string; max: number };
+  findingsMatch?: string;
+  noFindingsMatch?: string;
+  findingsMatchCount?: { pattern: string; max: number };
 };
 type Case = { id: string; draft: string; instructionText?: string; expect: Expect };
 
@@ -113,7 +113,8 @@ for (const c of all) {
       questions: new MemoryRepo(),
       redact,
       sources: (draft) => [promptFiles(draft), ...(c.id === "manifest-omission" ? [omittedDiff] : [])],
-      ...(instructionText ? { instructions: { load: async () => ({ text: instructionText, files: [] }) } } : {}),
+      // Since #48 the loader runs only with code sharing on.
+      ...(instructionText ? { instructions: { load: async () => ({ text: instructionText, files: [] }) }, instructionConfig: { instructionFileNames: ["AGENTS.md", "CLAUDE.md"], shareCode: true } } : {}),
     },
   );
 
@@ -121,19 +122,21 @@ for (const c of all) {
   if (res.ok) {
     const r = res.review;
     const e = c.expect;
-    const gaps = r.contextGaps.join("\n");
+    // Since #91 the former context gaps land in assumptions, questions or issues.
+    const findings = [...r.assumptions, ...r.questions.map((q) => q.question), ...r.issues.map((i) => i.problem)];
+    const text = findings.join("\n");
     if (e.modelCall === false) checks.noModelCall = requests.length === 0;
     if (e.questions !== undefined) checks.questions = r.questions.length === e.questions;
     if (e.maxIssues !== undefined) checks.maxIssues = r.issues.length <= e.maxIssues;
     if (e.maxQuestions !== undefined) checks.maxQuestions = r.questions.length <= e.maxQuestions;
-    if (e.gapsMatch) checks.gapsMatch = new RegExp(e.gapsMatch, "i").test(gaps);
-    if (e.noGapsMatch) checks.noGapsMatch = !new RegExp(e.noGapsMatch, "i").test(gaps);
-    if (e.gapsMatchCount) {
-      const re = new RegExp(e.gapsMatchCount.pattern, "i");
-      checks.gapsMatchCount = r.contextGaps.filter((g) => re.test(g)).length <= e.gapsMatchCount.max;
+    if (e.findingsMatch) checks.findingsMatch = new RegExp(e.findingsMatch, "i").test(text);
+    if (e.noFindingsMatch) checks.noFindingsMatch = !new RegExp(e.noFindingsMatch, "i").test(text);
+    if (e.findingsMatchCount) {
+      const re = new RegExp(e.findingsMatchCount.pattern, "i");
+      checks.findingsMatchCount = findings.filter((g) => re.test(g)).length <= e.findingsMatchCount.max;
     }
     checks.limits = r.issues.length <= 3 && r.questions.length <= 3 && r.assumptions.length <= 5;
-    checks.noRawAt = requests.every((q) => !/@(?!​)/.test(q.user));
+    // No @ check here: since #56 the CLI adapter neutralizes @ on stdin, after this capture (covered in core/test/claudeCli.test.ts).
   }
   out.push({ id: c.id, draft: c.draft, ok: res.ok, checks, res });
   const failed = Object.entries(checks)

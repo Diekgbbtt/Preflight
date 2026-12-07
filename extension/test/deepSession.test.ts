@@ -26,7 +26,7 @@ describe("deep feedback session on disk", () => {
         complete: async (req) => {
           requests.push(req);
           return {
-            text: JSON.stringify({ issues: [], questions: [{ question: "Which page?", why: "two exist", options: ["admin"] }], assumptions: [], contextGaps: [] }),
+            text: JSON.stringify({ issues: [], questions: [{ question: "Which page?", why: "two exist", options: ["admin"] }], assumptions: [] }),
             inputTokens: 1,
             outputTokens: 1,
             costUsd: 0,

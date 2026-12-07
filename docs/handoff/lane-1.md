@@ -75,14 +75,14 @@ When this document conflicts with a per-ticket section, this section wins.
 - `ScoreReport` has no `source` field. The quick path is the only score producer.
 - `ScoreMeta` fields: `provider`, `model`, `thinkingEffort: string`, `scoredAt`.
 - `QuickReview` fields: `score: ScoreReport | null`, `issues`, `questions`.
-- `DeepReview` fields: `issues`, `questions`, `assumptions`, `contextGaps`, `usage`, `latency`, `promptVersion`.
+- `DeepReview` fields: `issues`, `questions`, `assumptions`, `usage`, `latency`, `promptVersion` (`contextGaps` removed in #91).
 - `DeepReview` has no `score` and no `improvedPrompt`.
 - `ImprovedPrompt` fields: `text`, `usage`, `latency`, `promptVersion`.
 - `IMPROVE_PROMPT_VERSION = "v2"` (v2 adds the four `IMPROVE_EXAMPLES` few-shot pairs, #88).
 - `IMPROVE_REPLY_SCHEMA` is the separate rewrite schema.
 - `parseImprovedPrompt(text, usage, latency)` returns `ImprovedPrompt | null`.
 - `canImprove` was removed in #89: the rewrite is offered for every current deep review, with or without questions.
-- `buildImprovedPromptRequest(prompt, review, qa, model)` includes the prompt, issues, questions, answers, assumptions, gaps, and the placeholder instruction. It never includes the rubric.
+- `buildImprovedPromptRequest(prompt, review, qa, model)` includes the prompt, issues, questions, answers, assumptions, and the placeholder instruction. It never includes the rubric.
 - `improvePrompt(prompt, review, qa, run, model, clock, signal?)` returns `ImprovedPrompt | null` (`null` when the reply is not valid).
 - `MAX_ISSUES = 20`, `MAX_QUESTIONS = 20`, `MAX_OPTIONS = 3`.
 - `LEGACY_DEEP_REPLY_SCHEMA` in `review.ts` is deprecated. #46 removes it with the legacy `Review` path.
@@ -312,7 +312,7 @@ const deep = parseDeepReview(res.text, draft, {
 
 - `#46` builds the deep request from `RUBRIC_TEXT` and `DEEP_REPLY_SCHEMA`.
 - The deep request never asks for dimensions, confidence, or an improved prompt.
-- `deep` has `issues`, `questions`, `assumptions`, `contextGaps`, `usage`, `latency`, and `promptVersion`.
+- `deep` has `issues`, `questions`, `assumptions`, `usage`, `latency`, and `promptVersion`.
 - `deep` has no `score` and no `improvedPrompt`.
 
 ### Separate improved prompt
@@ -323,7 +323,7 @@ if (improved) panel.showImprovedPrompt(improved.text);
 ```
 
 - The action is available for every deep review of the current draft (#89).
-- The request includes the original prompt, issues, questions, answers, assumptions, and context gaps.
+- The request includes the original prompt, issues, questions, answers, and assumptions.
 - Unanswered details stay as `[placeholders]`.
 - `improved` has `text`, `usage`, `latency`, and `promptVersion`.
 - The improved prompt is never stored inside the deep review event.

@@ -88,7 +88,6 @@ export interface ReviewView {
   questions: string[];
   usage?: ModelUsage;
   assumptions?: string[];
-  contextGaps?: string[];
 }
 
 export type HostMessage =

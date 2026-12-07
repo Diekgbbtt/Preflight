@@ -2,7 +2,7 @@ import { mkdtemp, writeFile, chmod, rm, readFile, mkdir } from "node:fs/promises
 import { tmpdir } from "node:os";
 import * as path from "node:path";
 import { beforeEach, afterEach, expect, it, vi } from "vitest";
-import { ACTION_LABELS, hashManifest, hashPrompt, INSTRUCTIONS_NOT_SHARED_GAP, type SendRecord } from "@prompt-preflight/core";
+import { ACTION_LABELS, hashManifest, hashPrompt, type SendRecord } from "@prompt-preflight/core";
 import { JsonlRepository } from "../src/repository";
 import { NOOP_DEBUG_TRACE, NOOP_REVIEW_TRACE } from "../src/debug/types";
 import { AgentUsageRecovery } from "../src/agentUsageRecovery";
@@ -44,7 +44,7 @@ const loggingCli = (log: string) => `#!/usr/bin/env node
 let input = ""; process.stdin.on("data", d => input += d); process.stdin.on("end", () => {
   require("node:fs").appendFileSync(${JSON.stringify(log)}, input + "\\n---\\n");
   const result = process.argv.join(" ").includes("improvedPrompt") ? { improvedPrompt: "Add greet to [target]" }
-    : { issues: [], questions: [{ question: "Which target?", why: "Locate the change", options: ["src/a.ts", "src/b.ts"] }], assumptions: [], contextGaps: [] };
+    : { issues: [], questions: [{ question: "Which target?", why: "Locate the change", options: ["src/a.ts", "src/b.ts"] }], assumptions: [] };
   console.log(JSON.stringify({ result: JSON.stringify(result), usage: { input_tokens: 12, output_tokens: 7 }, total_cost_usd: 0.002 }));
 });
 `;
@@ -69,7 +69,7 @@ beforeEach(async () => {
   platform.env.clipboard.writeText.mockClear(); platform.window.showWarningMessage.mockClear();
   platform.window.createTerminal.mockClear(); platform.window.showErrorMessage.mockClear();
   const cli = path.join(dir, "fake-claude");
-  await writeFile(cli, '#!/usr/bin/env node\nprocess.stdin.resume();process.stdin.on("end",()=>console.log(JSON.stringify({result:JSON.stringify(process.argv.join(" ").includes("improvedPrompt")?{improvedPrompt:"Add greet to [target]"}:process.argv.join(" ").includes("contextGaps")?{issues:[],questions:[{question:"Which target?",why:"Locate the change",options:[]}],assumptions:[],contextGaps:[]}:{dimensions:{target:25,action:25,scope:25,done:25},issues:[],questions:[]}),usage:{input_tokens:12,output_tokens:7},total_cost_usd:0.002})));\n');
+  await writeFile(cli, '#!/usr/bin/env node\nprocess.stdin.resume();process.stdin.on("end",()=>console.log(JSON.stringify({result:JSON.stringify(process.argv.join(" ").includes("improvedPrompt")?{improvedPrompt:"Add greet to [target]"}:process.argv.join(" ").includes("assumptions")?{issues:[],questions:[{question:"Which target?",why:"Locate the change",options:[]}],assumptions:[]}:{dimensions:{target:25,action:25,scope:25,done:25},issues:[],questions:[]}),usage:{input_tokens:12,output_tokens:7},total_cost_usd:0.002})));\n');
   await chmod(cli, 0o755);
   platform.settings.claudePath = cli;
   events = []; messages = [];
@@ -389,7 +389,7 @@ const args = process.argv.slice(2);
 fs.readFileSync(0);
 const schema = JSON.parse(fs.readFileSync(args[args.indexOf("--output-schema") + 1], "utf8"));
 const response = "improvedPrompt" in schema.properties ? { improvedPrompt: "Add greet to [target]" }
-  : { issues: [], questions: [{ question: "Where?", why: "Locate the change", options: [] }], assumptions: [], contextGaps: [] };
+  : { issues: [], questions: [{ question: "Where?", why: "Locate the change", options: [] }], assumptions: [] };
 console.log(JSON.stringify({ type: "item.completed", item: { type: "agent_message", text: JSON.stringify(response) } }));
 console.log(JSON.stringify({ type: "turn.completed", usage: { input_tokens: 5, output_tokens: 3 } }));
 `, { mode: 0o755 });
@@ -487,11 +487,12 @@ it("shows the deep review as the C5 view and stores the review and its questions
 it("shares instruction files only after consent", async () => {
   panel.setText("Add greet to an appropriate module");
   await receive({ type: "deepReview" });
-  expect(messages.filter(m => m.type === "deepView").at(-1).view.contextGaps).toContain(INSTRUCTIONS_NOT_SHARED_GAP);
+  const instructionsRow = () => messages.filter(m => m.type === "deepView").at(-1).view.manifest.rows.find((r: { label: string }) => r.label === "the project instruction files");
+  expect(instructionsRow()).toMatchObject({ status: "left out", reason: "the privacy settings exclude code" });
   consent = { version: 1, decision: "accepted", decidedAt: "2026-11-28T00:00:00.000Z" };
   panel.setText("Add greet to another module");
   await receive({ type: "deepReview" });
-  expect(messages.filter(m => m.type === "deepView").at(-1).view.contextGaps).not.toContain(INSTRUCTIONS_NOT_SHARED_GAP);
+  expect(instructionsRow()).toBeUndefined();
 });
 it("keeps the deep error action in the panel and skips the notification for a missing CLI", async () => {
   platform.settings.claudePath = path.join(dir, "missing-claude");
@@ -604,7 +605,7 @@ it("drops an improved prompt made before new answers until Improve runs again (#
 it("offers Improve after a review without questions (#89)", async () => {
   await writeFile(platform.settings.claudePath as string, `#!/usr/bin/env node
 process.stdin.resume(); process.stdin.on("end", () => {
-  const result = process.argv.join(" ").includes("improvedPrompt") ? { improvedPrompt: "Add greet to src/a.ts" } : { issues: [], questions: [], assumptions: [], contextGaps: [] };
+  const result = process.argv.join(" ").includes("improvedPrompt") ? { improvedPrompt: "Add greet to src/a.ts" } : { issues: [], questions: [], assumptions: [] };
   console.log(JSON.stringify({ result: JSON.stringify(result), usage: { input_tokens: 12, output_tokens: 7 }, total_cost_usd: 0.002 }));
 });
 `);
@@ -695,7 +696,7 @@ process.stdin.resume(); process.stdin.on("end", () => {
   const result = { issues: [], questions: [
     { question: "Where is the greet function?", why: "Locate the change", options: ["src/a.ts"] },
     { question: "Where are the credentials stored?", why: "Locate the secret", options: ["config"] },
-  ], assumptions: [], contextGaps: [] };
+  ], assumptions: [] };
   console.log(JSON.stringify({ result: JSON.stringify(result), usage: { input_tokens: 12, output_tokens: 7 }, total_cost_usd: 0.002 }));
 });
 `);
