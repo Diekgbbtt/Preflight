@@ -30,7 +30,6 @@ const review = (id: string, over: Partial<DeepReviewRecord> = {}): Event<DeepRev
   issues: [{ quote: "fix the login", problem: "No page named", suggestion: "Name it" }],
   questions: [{ question: "Which login page?", why: "Several exist", options: ["admin"] }],
   assumptions: ["The bug is in the web app"],
-  contextGaps: ["No error message given"],
   usage: { inputTokens: 1, outputTokens: 1, costUsd: 0 },
   latency: 1,
   promptVersion: "deep-v2",
@@ -70,7 +69,15 @@ describe("deepReviewView states", () => {
     const v = deepReviewView({ review: review("r1"), questions: [question("q1", "r1")], draft: "fix the admin login" });
     expect(v).toMatchObject({ state: "stale", actionable: false, canImprove: false });
     expect(v.issues).toHaveLength(1);
-    expect(v.contextGaps).toEqual(["No error message given"]);
+    expect(v.assumptions).toEqual(["The bug is in the web app"]);
+    expect(v).not.toHaveProperty("contextGaps");
+  });
+
+  it("loads and renders a stored review from before #91 that still carries context gaps", () => {
+    const old = { ...review("r1"), contextGaps: ["No error message given"] } as Event<DeepReviewRecord>;
+    const v = deepReviewView({ review: old, questions: [question("q1", "r1")], draft: DRAFT });
+    expect(v).toMatchObject({ state: "ready", assumptions: ["The bug is in the web app"] });
+    expect(v).not.toHaveProperty("contextGaps");
   });
 
   it("treats a review without a prompt hash as stale", () => {

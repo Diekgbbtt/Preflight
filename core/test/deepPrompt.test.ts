@@ -122,7 +122,7 @@ describe("neutralizeMentions", () => {
 /** One entry per released prompt version: changing the text without a version bump fails here. */
 const SYSTEM_HASHES: Record<string, string> = {
   "deep-v2": "4bb139449fc35249",
-  "deep-v3": "f474d134db58aa45",
+  "deep-v3": "f488913c06d898e9",
 };
 
 const systemHash = () => createHash("sha256").update(buildDeepPrompt({ bundle: bundle() }).system).digest("hex").slice(0, 16);
@@ -149,7 +149,7 @@ describe("deep prompt text (#13)", () => {
     expect(examples).toHaveLength(3);
     for (const [, draft, replyText] of examples) {
       const raw = JSON.parse(replyText);
-      expect(Object.keys(raw).sort()).toEqual(["assumptions", "contextGaps", "issues", "questions"]);
+      expect(Object.keys(raw).sort()).toEqual(["assumptions", "issues", "questions"]);
       const parsed = parseDeepReview(replyText, draft, { usage: { inputTokens: 0, outputTokens: 0, costUsd: 0 }, latency: 0 });
       expect(parsed.issues).toHaveLength(raw.issues.length);
       for (const issue of parsed.issues) expect(issue.quote === undefined || draft.includes(issue.quote)).toBe(true);

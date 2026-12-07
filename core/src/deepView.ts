@@ -1,5 +1,5 @@
 // What the panel shows for a deep review (#47): one pure view model, so the webview only renders.
-import { OMIT_REASONS, promptFileFacts, sourceName, type DeepReviewRecord, type Question } from "./deepFeedback";
+import { OMIT_REASONS, PROVIDER_LOADS_FACT, promptFileFacts, sourceName, type DeepReviewRecord, type Question } from "./deepFeedback";
 import { ACTION_LABELS, providerErrorMessage, type FeedbackAction, type FeedbackError } from "./errors";
 import { openQuestions } from "./questions";
 import type { Event } from "./repository";
@@ -39,7 +39,6 @@ export interface DeepView {
   /** Open questions of the shown review only, so earlier rounds do not show up twice. */
   openQuestions: Array<{ id: string; question: string; why: string; options: string[]; optionsFrom?: "workspace" }>;
   assumptions: string[];
-  contextGaps: string[];
   /** Every answered or skipped question of the draft, oldest first. */
   qaHistory: QaItem[];
   /** "Session context"; null when there is no review. */
@@ -59,7 +58,7 @@ function rowLabel(id: string): string {
 
 export function manifestRows(manifest: DeepReviewRecord["contextManifest"]): ManifestRow[] {
   return manifest.sources.map((s) => {
-    const facts = s.source === "prompt-files" ? promptFileFacts(s.details ?? {}) : [];
+    const facts = s.source === "prompt-files" ? promptFileFacts(s.details ?? {}) : s.details?.providerLoads ? [PROVIDER_LOADS_FACT] : [];
     if (!s.included) return { label: rowLabel(s.source), tokens: 0, status: "left out", reason: OMIT_REASONS[s.omittedReason ?? "empty"], facts };
     return { label: rowLabel(s.source), tokens: s.tokens, status: s.truncated ? "cut" : "included", facts };
   });
@@ -102,7 +101,6 @@ export function deepReviewView(input: DeepViewInput): DeepView {
       ? openQuestions(input.questions.filter((q) => q.reviewId === review.id)).map((q) => ({ id: q.id, question: q.question, why: q.why, options: q.options, ...(q.optionsFrom ? { optionsFrom: q.optionsFrom } : {}) }))
       : [],
     assumptions: review?.assumptions ?? [],
-    contextGaps: review?.contextGaps ?? [],
     qaHistory,
     manifest: review ? { rows: manifestRows(review.contextManifest), totalTokens: review.contextManifest.totalTokens, budget: review.contextManifest.budget } : null,
     actionable,

@@ -168,7 +168,7 @@ describe("parseDeepReview", () => {
     expect(r.issues).toHaveLength(1);
     expect(r.questions).toEqual([{ question: "What should happen?", why: "Done needs a goal", options: ["Redirect", "Error message", ""] }]);
     expect(r.assumptions).toEqual(["The bug is in the client"]);
-    expect(r.contextGaps).toEqual(["No error text"]);
+    expect(r).not.toHaveProperty("contextGaps");
     expect(r.usage).toEqual(usage);
     expect(r.latency).toBe(42);
     expect(r.promptVersion).toBe("v1");
@@ -194,20 +194,20 @@ describe("parseDeepReview", () => {
     expect(r.questions[0].options).toEqual(["a", "b", "c"]);
   });
 
-  it("keeps only strings in assumptions and contextGaps", () => {
+  it("keeps only strings in assumptions and drops a context gaps list (#91)", () => {
     const text = JSON.stringify({
       assumptions: ["ok", 5],
       contextGaps: [null, "gap"],
     });
     const r = parseDeepReview(text, prompt, meta);
     expect(r.assumptions).toEqual(["ok"]);
-    expect(r.contextGaps).toEqual(["gap"]);
+    expect(r).not.toHaveProperty("contextGaps");
   });
 
   it("returns a safe empty review without throwing on malformed text", () => {
     for (const text of ["sorry, no", '{"dimensions":{"target":5.5}}', "[]", '{"questions":"no"}', '{"dimensions":{"target":25,"action":25,"scope":25,"done":25}} {"dimensions":{"target":5,"action":5,"scope":5,"done":5}}']) {
       const r = parseDeepReview(text, prompt, meta);
-      expect(r, text).toEqual({ issues: [], questions: [], assumptions: [], contextGaps: [], usage, latency: 42, promptVersion: "v1" });
+      expect(r, text).toEqual({ issues: [], questions: [], assumptions: [], usage, latency: 42, promptVersion: "v1" });
     }
   });
 
@@ -288,7 +288,6 @@ describe("buildReviewRequest", () => {
       issues: [],
       questions: [],
       assumptions: [],
-      contextGaps: [],
       usage: { inputTokens: 0, outputTokens: 0, costUsd: 0 },
       latency: 0,
       promptVersion: "v1",
@@ -324,7 +323,7 @@ describe("rubric and reply schemas", () => {
 
   it("pins the deep reply schema", () => {
     expect(DEEP_REPLY_SCHEMA).toMatchInlineSnapshot(
-      `"{"issues":[{"quote":"exact words from the prompt or empty","problem":"what is missing and why it matters","suggestion":"how to fix it"}],"questions":[{"question":"...","why":"why the agent needs it","options":["max 3 choices"]}],"assumptions":["..."],"contextGaps":["..."]}"`,
+      `"{"issues":[{"quote":"exact words from the prompt or empty","problem":"what is missing and why it matters","suggestion":"how to fix it"}],"questions":[{"question":"...","why":"why the agent needs it","options":["max 3 choices"]}],"assumptions":["..."]}"`,
     );
   });
 });

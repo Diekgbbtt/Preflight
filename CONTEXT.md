@@ -21,8 +21,8 @@ The one model call after a typing pause; the only producer of a model score.
 _Avoid_: fast review, tier 2 score
 
 **Deep review**:
-The on-request review that never scores and returns issues, questions, assumptions, and context gaps.
-_Avoid_: deep analysis
+The on-request review that never scores and returns issues, questions, and assumptions. What it could and could not see is the session context, not part of the review.
+_Avoid_: deep analysis, context gaps
 
 **Improved prompt**:
 The separate rewrite action that leaves unknown details as `[placeholders]`.

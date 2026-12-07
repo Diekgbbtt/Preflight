@@ -19,7 +19,7 @@ import {
  * `DEEP_REPLY_SCHEMA`, which has no score and no improved prompt. #46 removes
  * this legacy path when the panel consumes `DeepReview` and `ImprovedPrompt`.
  */
-export const LEGACY_DEEP_REPLY_SCHEMA = `{"dimensions":{"target":0-25,"action":0-25,"scope":0-25,"done":0-25},"confidence":0-1,"issues":[{"quote":"exact words from the prompt or empty","problem":"what is missing and why it matters","suggestion":"how to fix it"}],"questions":[{"question":"...","why":"why the agent needs it","options":["max 3 choices"]}],"improvedPrompt":"...","assumptions":["..."],"contextGaps":["..."]}`;
+export const LEGACY_DEEP_REPLY_SCHEMA = `{"dimensions":{"target":0-25,"action":0-25,"scope":0-25,"done":0-25},"confidence":0-1,"issues":[{"quote":"exact words from the prompt or empty","problem":"what is missing and why it matters","suggestion":"how to fix it"}],"questions":[{"question":"...","why":"why the agent needs it","options":["max 3 choices"]}],"improvedPrompt":"...","assumptions":["..."]}`;
 
 export type ReviewMode = "quick" | "deep";
 
@@ -84,7 +84,7 @@ const DEEP_SYSTEM = `You coach a student on how to write prompts for an AI codin
 ${RUBRIC_TEXT}
 
 Review the prompt. For each issue, explain briefly why it matters to the agent, so the user learns.
-Never score or rewrite the prompt. Name assumptions and context gaps; never invent facts.
+Never score or rewrite the prompt. Name assumptions; never invent facts.
 Reply with JSON only, no prose, in this shape:
 ${DEEP_REPLY_SCHEMA}
 At most 20 issues and 20 questions.`;
@@ -226,7 +226,6 @@ export function buildImprovedPromptRequest(
     );
   }
   if (review.assumptions.length > 0) parts.push(`Assumptions:\n${review.assumptions.map((item) => `- ${item}`).join("\n")}`);
-  if (review.contextGaps.length > 0) parts.push(`Context gaps:\n${review.contextGaps.map((item) => `- ${item}`).join("\n")}`);
   parts.push(
     qa.length > 0
       ? `Answers:\n${qa.map((item) => `- ${item.question} ${item.answer}`).join("\n")}`

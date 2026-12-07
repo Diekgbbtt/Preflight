@@ -9,9 +9,9 @@ import {
   openQuestions,
   parseAnswersMessage,
   SKIPPED_ANSWER,
-  INSTRUCTIONS_NOT_SHARED_GAP,
   loadDeepSession,
-  NO_INSTRUCTION_CONTROL_GAP,
+  manifestRows,
+  PROVIDER_LOADS_FACT,
   SCHEMA_VERSION,
   type ContextSource,
   type DeepFeedbackDeps,
@@ -52,7 +52,7 @@ const caps = (over: Partial<ModelCapabilities> = {}): ModelCapabilities => ({
   ...over,
 });
 
-const reply = (body: object) => JSON.stringify({ issues: [], questions: [], assumptions: [], contextGaps: [], ...body });
+const reply = (body: object) => JSON.stringify({ issues: [], questions: [], assumptions: [], ...body });
 
 const VAGUE = reply({
   issues: [{ quote: "fix the login", problem: "No target", suggestion: "Name the page" }],
@@ -61,6 +61,7 @@ const VAGUE = reply({
     { question: "What does broken mean?", why: "No symptom", options: [] },
   ],
   assumptions: ["The bug is in the web app"],
+  // An old deep-v2 style reply: the parser drops the field (#91).
   contextGaps: ["No error message given"],
 });
 
@@ -109,20 +110,20 @@ describe("deepFeedback", () => {
     expect(questions.events).toHaveLength(0);
   });
 
-  it("vague prompt: issues, assumptions and gaps kept, each question persisted", async () => {
+  it("vague prompt: issues and assumptions kept, each question persisted", async () => {
     const { deps, questions } = setup({ replies: [VAGUE] });
     const res = await deepFeedback(input, deps);
     if (!res.ok) throw new Error(res.error.code);
     expect(res.review.issues[0].quote).toBe("fix the login");
     expect(res.review.assumptions).toEqual(["The bug is in the web app"]);
-    expect(res.review.contextGaps).toContain("No error message given");
+    expect(res.review).not.toHaveProperty("contextGaps");
     expect(questions.events.map((q) => [q.question, q.reviewId, q.draftId])).toEqual([
       ["Which login page?", res.reviewId, "d1"],
       ["What does broken mean?", res.reviewId, "d1"],
     ]);
   });
 
-  it("missing context: a referenced file that does not exist becomes a context gap", async () => {
+  it("missing context: a referenced file that does not exist is a manifest fact, not a review field (#91)", async () => {
     const missing: ContextSource = {
       id: "prompt-files",
       priority: 80,
@@ -131,7 +132,7 @@ describe("deepFeedback", () => {
     const { deps, requests } = setup({ sources: [missing] });
     const res = await deepFeedback({ ...input, draft: "update @core/src/gate.ts" }, deps);
     if (!res.ok) throw new Error(res.error.code);
-    expect(res.review.contextGaps).toContain("1 referenced file was not found in the workspace");
+    expect(res.review.contextManifest.sources.find((s) => s.source === "prompt-files")?.details).toMatchObject({ missing: 1 });
     expect(requests[0].user).toContain("missing=1");
   });
 
@@ -184,13 +185,14 @@ describe("deepFeedback", () => {
     expect(deps.provider.complete).not.toHaveBeenCalled();
   });
 
-  it("skips the instruction loader and reports a gap when the provider cannot control auto-load", async () => {
+  it("skips the instruction loader and records in the manifest that the provider loads them itself", async () => {
     const load = vi.fn(async () => ({ text: "x", files: [] }));
     const { deps } = setup({ caps: { supportsInstructionFiles: false }, instructions: { load } });
     const res = await deepFeedback(input, deps);
     if (!res.ok) throw new Error(res.error.code);
     expect(load).not.toHaveBeenCalled();
-    expect(res.review.contextGaps).toContain(NO_INSTRUCTION_CONTROL_GAP);
+    expect(res.review.contextManifest.sources).toContainEqual(expect.objectContaining({ source: "instructions", included: false, omittedReason: "unsupported", details: { providerLoads: true } }));
+    expect(manifestRows(res.review.contextManifest).find((r) => r.label === "the project instruction files")?.facts).toEqual([PROVIDER_LOADS_FACT]);
   });
 
   it("puts loaded instructions in the system prompt and their files in the manifest", async () => {
@@ -250,14 +252,14 @@ describe("instruction files and consent (#48)", () => {
     const res = await deepFeedback(input, deps);
     if (!res.ok) throw new Error(res.error.code);
     expect(load).not.toHaveBeenCalled();
-    expect(res.review.contextGaps).toContain(INSTRUCTIONS_NOT_SHARED_GAP);
+    expect(manifestRows(res.review.contextManifest)).toContainEqual({ label: "the project instruction files", tokens: 0, status: "left out", reason: "the privacy settings exclude code", facts: [] });
   });
 
-  it("adds no consent gap when no loader is wired", async () => {
+  it("adds no instructions entry when no loader is wired", async () => {
     const { deps } = setup();
     const res = await deepFeedback(input, deps);
     if (!res.ok) throw new Error(res.error.code);
-    expect(res.review.contextGaps).not.toContain(INSTRUCTIONS_NOT_SHARED_GAP);
+    expect(res.review.contextManifest.sources.some((s) => s.source === "instructions")).toBe(false);
   });
 
   it("keeps design files apart from instruction files in the manifest", async () => {
@@ -301,31 +303,6 @@ describe("loadDeepSession", () => {
     expect(s.questions.map((q) => [q.question, q.answer?.text])).toEqual([
       ["Which login page?", "admin"],
       ["What does broken mean?", undefined],
-    ]);
-  });
-});
-
-describe("manifestGaps", () => {
-  const entry = (source: string, over: object) => ({ source, chars: 0, tokens: 0, included: false, truncated: false, redactions: 0, ...over });
-  it("names sources in plain words, skips empty ones and explains excluded files once", async () => {
-    const { manifestGaps } = await import("../src/index");
-    const gaps = manifestGaps(
-      {
-        sources: [
-          entry("session-slice", { omittedReason: "empty" }),
-          entry("git-diff", { omittedReason: "budget" }),
-          entry("symbols", { included: true, truncated: true, tokens: 5 }),
-          entry("prompt-files", { omittedReason: "excluded", details: { excluded: 2 } }),
-        ],
-        totalTokens: 5,
-        budget: 5,
-      },
-      true,
-    );
-    expect(gaps).toEqual([
-      "Left out: the uncommitted changes (the context budget was full)",
-      "Cut to fit the context budget: the code outline",
-      "2 referenced files were left out by the privacy settings",
     ]);
   });
 });

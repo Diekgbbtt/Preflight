@@ -28,7 +28,7 @@ fs.writeFileSync(${JSON.stringify(capture)}, JSON.stringify({ args, stdin, cwd: 
 }));
 console.log(JSON.stringify({ type:"item.completed", item:{ type:"agent_message", text:${JSON.stringify(
   mode === "invalid" ? "not JSON" : mode === "legacy" ? 'Response: ```json\n{"issues":[]}\n```'
-    : '{"issues":[],"questions":[],"assumptions":[],"contextGaps":[]}',
+    : '{"issues":[],"questions":[],"assumptions":[]}',
 )} } }));
 console.log(JSON.stringify({ type:"turn.completed", usage:{ input_tokens:100, cached_input_tokens:75, output_tokens:20,
   cost_usd:${mode === "billed" ? 0.014 : "undefined"} } }));
