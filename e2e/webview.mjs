@@ -25,6 +25,10 @@ try {
  assert(el('send').textContent === 'Take off', 'send button names the handoff');
  assert(el('deep').textContent === 'Deep review', 'model review button names the deep review');
  assert(el('questions').querySelector('h3').textContent === 'Suggestions', 'rule suggestions section is named Suggestions');
+ assert(el('prompt').placeholder.startsWith('Feedback will update as you type') && !el('prompt').placeholder.includes('Claude Code'), 'draft box describes the live feedback, not an agent');
+ assert(el('quick').querySelector('h3').textContent.startsWith('Quick review'), 'quick section uses the glossary term');
+ assert(el('deepOut').querySelector('h3').textContent === 'Deep review', 'deep output section is named Deep review');
+ assert(el('deep').title === 'Use the model to review this draft', 'deep button title promises only a review');
  input('Fix src/a.ts');
  const finding={category:'action',message:'Clarify the action',severity:'warning',range:{start:0,end:3}};
  message({type:'analysis',text:'Fix src/a.ts',analysis:{findings:[finding]},feedback:{findings:[finding],questions:['What should happen?'],issues:[]}});
@@ -39,6 +43,7 @@ try {
  assert(el('level').textContent.includes('Local checks') && el('fill').style.width === '0%', 'editing immediately invalidates score');
  message({type:'analysis',text:'Fix src/b.ts',analysis:rules,feedback:null});
  assert(el('dims').textContent.includes('Target') && el('fill').parentElement.hidden, 'typing shows a local checklist without a score bar');
+ assert(el('dims').textContent.includes('Success criteria') && !el('dims').textContent.includes('Done when'), 'checklist names the fourth dimension success criteria');
  assert(el('questions').classList.contains('stale'), 'previous coaching stays stable and dimmed');
  assert(!el('findings').querySelector('button'), 'stale advice cannot select text in the next draft');
  scored('Fix src/a.ts');

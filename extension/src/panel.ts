@@ -712,19 +712,19 @@ export class PromptPanel implements vscode.WebviewViewProvider {
   <div id="dims" class="dims"></div>
   <div class="editor">
     <div class="backdrop" id="backdrop"><div id="highlights"></div></div>
-    <textarea id="prompt" aria-label="Prompt" spellcheck="false" placeholder="Describe the task for Claude Code…&#10;&#10;Which files? What should change? How will you know it's done?"></textarea>
+    <textarea id="prompt" aria-label="Prompt" spellcheck="false" placeholder="Feedback will update as you type&#10;&#10;Which files? What should change? How will you know it's done?"></textarea>
   </div>
   <p id="actionStatus" class="action-status" role="status" hidden></p>
   <div class="actions">
     <button id="send" title="Cmd/Ctrl+Enter">Take off</button>
-    <button id="deep" class="secondary" title="Use the model to review and improve this draft">Deep review</button>
+    <button id="deep" class="secondary" title="Use the model to review this draft">Deep review</button>
     <button id="copy" class="secondary icon" title="Copy and keep the draft">Copy</button>
   </div>
   <div id="sendError" class="send-error" hidden></div>
   <section id="questions" hidden><h3>Suggestions</h3><ul></ul></section>
   <section id="findings" hidden><h3>Notes</h3><ul></ul></section>
-  <section id="quick" hidden><h3>Quick check <span class="tag">small model</span></h3><div class="body"></div></section>
-  <section id="deepOut" hidden><h3>Enhancement</h3><div class="body"></div></section>
+  <section id="quick" hidden><h3>Quick review <span class="tag">small model</span></h3><div class="body"></div></section>
+  <section id="deepOut" hidden><h3>Deep review</h3><div class="body"></div></section>
   <script nonce="${nonce}" src="${media("panel.js")}"></script>
 </body>
 </html>`;

@@ -176,7 +176,7 @@ export function analyze(prompt: string, ctx: WorkspaceContext = {}, legacyModes 
     });
   }
 
-  // --- done: how will we know it worked?
+  // --- done: success criteria - how will we know it worked?
   let done: number;
   if (doneStrong || changeTo) done = 25;
   else if (isQuestion) done = 20;
@@ -270,7 +270,7 @@ export function analyze(prompt: string, ctx: WorkspaceContext = {}, legacyModes 
       (score < 65 ||
         hasUnfilled ||
         (risks.length > 0 && score < 80) ||
-        // neither where nor when-done: the agent has to guess both
+        // neither target nor success criteria: the agent has to guess both
         (target < 25 && done === 5)));
 
   const questions = level === "clear" && !shouldClarify

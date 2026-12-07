@@ -54,7 +54,7 @@
           "description": "Provider-native thinking effort passed to the inference request. Claude Code accepts low, medium, high, xhigh, or max."
         },
         "promptPreflight.quickModel": { "type": "string", "default": "", "description": "Model for explicit quick-scoring experiments; typing never calls it. Empty falls back to promptPreflight.model, then the provider default." },
-        "promptPreflight.deepModel": { "type": "string", "default": "", "description": "Model for detailed feedback. Empty falls back to promptPreflight.model, then the provider default." },
+        "promptPreflight.deepModel": { "type": "string", "default": "", "description": "Model for deep feedback. Empty falls back to promptPreflight.model, then the provider default." },
         "promptPreflight.quickReviewOnPause": { "type": "boolean", "default": false, "deprecationMessage": "Automatic model reviews have been removed. Use Deep review to request model assistance.", "description": "Legacy setting; ignored. Typing uses local rules only." },
         "promptPreflight.feedbackPauseMs": { "type": "number", "default": 300, "minimum": 100, "description": "Milliseconds without typing before local notes and questions update. No model call." },
         "promptPreflight.gateSending": { "type": "boolean", "default": false, "description": "Ask for confirmation when local checks find warnings. Sending never calls a model." },
@@ -71,13 +71,13 @@
           "type": "array",
           "items": { "type": "string" },
           "default": ["AGENTS.md", "CLAUDE.md"],
-          "description": "File names of agent instruction files that detailed feedback checks your draft against. Names only, no paths. Sent only when code sharing is on."
+          "description": "File names of agent instruction files that deep feedback checks your draft against. Names only, no paths. Sent only when code sharing is on."
         },
         "promptPreflight.context.designFileNames": {
           "type": "array",
           "items": { "type": "string" },
           "default": [],
-          "description": "File names of design or specification documents, for example ARCHITECTURE.md, that detailed feedback may use to ask better questions. Names only, no paths. Sent only when code sharing is on."
+          "description": "File names of design or specification documents, for example ARCHITECTURE.md, that deep feedback may use to ask better questions. Names only, no paths. Sent only when code sharing is on."
         },
         "promptPreflight.context.includeCode": {
           "type": "string",
