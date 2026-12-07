@@ -24,6 +24,8 @@
   /** @type {any} */ let sendError = null; // { message, action, actionLabel }
   let sending = false;
   /** @type {{ text: string, error?: string } | null} */ let rewrite = null;
+  /** Current task title (#92); null or empty means the ephemeral placeholder. */
+  /** @type {string | null} */ let taskTitle = null;
   /** Unsent answers by question id (#15); kept in the webview state across reloads. */
   /** @type {Record<string, { choice?: string, text?: string, skip?: boolean }>} */ let answers = {};
   /** @type {string | null} */ let answerHint = null;
@@ -326,11 +328,20 @@
   function render() {
     autosize();
     renderSendError();
+    renderTaskTitle();
     renderHighlights();
     renderAnalysis();
     renderQuick(quick);
     renderDeep(deep);
     saveState();
+  }
+
+  /** The current task label (#92); hidden for the ephemeral placeholder. */
+  function renderTaskTitle() {
+    const label = $("taskTitle");
+    if (!label) return;
+    label.hidden = !taskTitle;
+    label.textContent = taskTitle || "";
   }
 
   ta.addEventListener("input", () => {
@@ -443,14 +454,15 @@
       case "copied":
         announce("Prompt copied.");
         break;
+      case "taskTitle":
+        taskTitle = m.title;
+        break;
       case "sendFailed":
         sendError = m;
         break;
       case "sent":
-        quick = deep = feedback = improved = rewrite = null;
-        answers = {};
+        // The task, its draft and its Q&A stay after a handoff (#92).
         sendError = null;
-        scoreState = { state: "idle", score: null, text: "" };
         announce(m.target === "clipboard" ? "Prompt copied." : `Prompt opened in the ${m.agent || "Claude Code"} terminal.`);
         break;
     }

@@ -27,6 +27,9 @@ code { font-family: var(--vscode-editor-font-family); background: var(--vscode-t
 .dim.mid { color: var(--vscode-editorWarning-foreground, #cca700); }
 .dim.bad { color: var(--vscode-editorError-foreground, #f14c4c); }
 
+/* current task label (#92); a muted line above the draft box */
+.task-title { font-size: 11px; color: var(--vscode-descriptionForeground, #7f7f7f); margin: 4px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 /* editor: transparent textarea over a highlight layer with identical text metrics */
 .editor {
   position: relative;

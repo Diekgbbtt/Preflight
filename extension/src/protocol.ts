@@ -110,6 +110,7 @@ export type HostMessage =
   | { type: "improved"; text: string; improved: string }
   | { type: "sending"; busy: boolean }
   | { type: "copied" }
+  | { type: "taskTitle"; title: string | null }
   | { type: "sent"; target: SendTarget; agent?: string }
   /** #82: the terminal send failed closed before spawning; the panel renders the message and action. */
   | { type: "sendFailed"; message: string; action: FeedbackAction; actionLabel: string };

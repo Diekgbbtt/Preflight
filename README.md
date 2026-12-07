@@ -13,7 +13,7 @@ Vague prompts make agents guess, loop and spend tokens. Preflight checks the pro
 
 The linked guides describe the current prototype separately from the planned architecture in [issue #28](https://github.com/Diekgbbtt/Preflight/issues/28).
 
-Write the prompt in the **Prompt Preflight** panel (activity bar, or `Cmd/Ctrl+Alt+P`). Local rules run while you type; **Deep review** requests model feedback, and answering its questions gives an improved prompt.
+Write the prompt in the **Prompt Preflight** panel (activity bar, or `Cmd/Ctrl+Alt+P`). Local rules run while you type; **Deep review** requests model feedback, and answering its questions gives an improved prompt. Every session lives in a task: the panel labels it with the first 15 characters of the opening draft, a send leaves the task as it is, and a reload starts on an empty placeholder task you can leave empty or fill with new work.
 
 ## Cheap checks first
 
@@ -79,7 +79,7 @@ Code inclusion stays off until the notice is accepted. The effective value is `o
 
 ### What stays on this machine
 
-Drafts, Q&A, reviews, session slices inside review records, and send records are stored unencrypted under `context.globalStorageUri`. They never leave the machine except inside a model request. `promptPreflight.clearHistory` deletes them.
+Drafts now live inside tasks: tasks, Q&A, reviews, session slices inside review records, and send records are stored unencrypted under `context.globalStorageUri`. They never leave the machine except inside a model request. `promptPreflight.clearHistory` deletes them.
 
 The study log (`promptPreflight.studyLog.enabled`) is opt-in, written separately to `study-events-v2.jsonl`, and is not deleted by `clearHistory`. The optional debug trace is stored in its own directory and is removed by `promptPreflight.clearDebugLog`, not by `clearHistory`. Nothing else is collected: there is no telemetry by default.
 
@@ -100,7 +100,7 @@ For VS Code stable on macOS, that resolves to:
 The same directory holds:
 
 - `sends.jsonl` - exact sent text and prompt hashes
-- `drafts.jsonl` - draft snapshots per workspace folder, for restore after a reload
+- `tasks.jsonl` - one event stream per task: its opening draft title, draft snapshots and recorded rewrites (the standalone `drafts.jsonl` is retired)
 - `questions.jsonl`
 
 Quick and deep review records share `reviews.jsonl`.
@@ -108,9 +108,9 @@ The derived `SessionSlice` is stored inside the review record. There is no `slic
 
 The repository creates each file on its first append, including the global storage directory.
 
-The current panel writes exact sent prompts to `sends.jsonl` and draft snapshots to `drafts.jsonl` (300 ms after typing stops), both shared with Clear History. It does not append question or review records yet.
+The current panel writes exact sent prompts to `sends.jsonl`, and task events to `tasks.jsonl`: a task starts when the draft reaches 15 characters, on a send, or on a deep review, and then holds the draft (300 ms after typing stops) and each produced rewrite. Task events are shared with Clear History.
 It writes the opt-in study log (`study-events-v2.jsonl`) on send, and the optional debug trace when `promptPreflight.debug` is on.
-The four JSONL interfaces above are the control-plane contract for the panel integration in #43, #46, and #47. Panel and webview messages are defined in `extension/src/protocol.ts`; the host validates every inbound message and ignores invalid ones.
+The JSONL interfaces above are the control-plane contract. Panel and webview messages are defined in `extension/src/protocol.ts`; the host validates every inbound message and ignores invalid ones.
 Without the Claude CLI, Deep review reports `provider-missing`. Reviews invoke the CLI directly without a per-review health probe.
 
 ### Debug trace

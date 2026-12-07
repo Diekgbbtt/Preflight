@@ -133,6 +133,7 @@ The severity follows OpenTelemetry:
 | `review.parsed` | INFO | verdict, issue and question counts, improved prompt, usage |
 | `review.error` | ERROR | mapped code, action, retryable, message |
 | `storage.studyLog` | INFO | enabled, event |
+| `storage.tasks` | DEBUG | task event kind |
 | `storage.debug` | INFO | rotate or clear, file |
 
 ### Spawn cwd and the stdin payload

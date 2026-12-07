@@ -55,7 +55,7 @@ import type { StudyLog } from "./studyLog";
 import type { WorkspaceIndex } from "./workspace";
 import { parseWebviewMessage, type HostMessage } from "./protocol";
 import { INITIAL_STATE, transition, type PanelEvent, type PanelState } from "./panelState";
-import type { PromptService } from "./promptService";
+import { TASK_TITLE_CHARS, type TaskState, TaskService } from "@prompt-preflight/core";
 
 type DeepViewMessage = Extract<HostMessage, { type: "deepView" }>;
 
@@ -105,7 +105,10 @@ export class PromptPanel implements vscode.WebviewViewProvider {
   private pauseTimer?: NodeJS.Timeout;
   private running: Partial<Record<ReviewMode, AbortController>> = {};
   private state: PanelState = INITIAL_STATE;
-  private restoreAttempted = false;
+  /** The task the panel works in; undefined for the ephemeral placeholder (#92). */
+  private taskId?: string;
+  private task?: TaskState;
+  private ensuring?: Promise<TaskState>;
 
   constructor(
     private readonly extensionUri: vscode.Uri,
@@ -115,7 +118,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     private readonly debug: DebugTrace,
     private readonly usageRecovery: AgentUsageRecovery,
     private readonly store: DeepStore,
-    private readonly prompts: PromptService,
+    private readonly tasks: TaskService,
   ) {}
 
   resolveWebviewView(view: vscode.WebviewView): void {
@@ -160,32 +163,6 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     this.post({ type: "score", text, state: this.state.score, score: this.state.score === "scored" ? this.score : null });
   }
 
-  /** After a reload the host starts empty; bring back the last draft for this folder. */
-  private async restoreDraft(): Promise<void> {
-    if (this.restoreAttempted) return;
-    this.restoreAttempted = true;
-    const revision = this.revision;
-    const restored = await this.prompts.load();
-    // Typing or an editor selection during the read wins over the stored draft.
-    if (!restored || this.revision !== revision || this.text) return;
-    const draft = this.draft;
-    draft.id = restored.draftId;
-    this.setText(restored.text);
-    await this.restoreDeepReview(restored.text, draft);
-  }
-
-  /** After a VS Code restart: the stored deep review and its Q&A for the restored draft (#15). */
-  private async restoreDeepReview(text: string, draft: Draft): Promise<void> {
-    try {
-      const session = await loadDeepSession(draft.id, this.store);
-      if (!session.latest || draft !== this.draft || text !== this.text || this.running.deep || this.deepView) return;
-      // A review of an older text is still shown, dimmed as stale; only a current one can be answered or rewritten.
-      if (session.latest.promptHash === hashPrompt(text)) this.deep = { text, review: session.latest };
-      this.showDeepView({ type: "deepView", text, draftId: draft.id,
-        view: deepReviewView({ review: session.latest, questions: session.questions, draft: text }) });
-    } catch { console.error("Preflight could not restore the stored deep review"); }
-  }
-
   private cfg() {
     return vscode.workspace.getConfiguration("promptPreflight");
   }
@@ -213,8 +190,8 @@ export class PromptPanel implements vscode.WebviewViewProvider {
         this.postSendTarget();
         if (this.text) this.post({ type: "setText", text: this.text });
         this.onInput(this.text);
+        if (this.task) this.post({ type: "taskTitle", title: this.task.title });
         if (this.deepView) this.post(this.deepView);
-        await this.restoreDraft();
         break;
       case "feedbackAction":
         runFeedbackAction(m.action, () => void this.enhance(), readModelConfig().provider);
@@ -260,13 +237,17 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     const changed = this.text !== text;
     if (changed) this.revision++;
     this.text = text;
-    this.prompts.change(this.draft.id, text);
+    this.saveDraftSoon();
     this.improved = undefined;
     if (this.running.deep && !this.running.deep.signal.aborted) {
       this.running.deep.abort();
       this.post({ type: "reviewCancelled", mode: "deep" });
     }
     if (text.trim() && this.draft.startedAt === undefined) this.draft.startedAt = Date.now();
+    // Reaching 15 characters initializes the ephemeral placeholder (#92).
+    if (!this.task && text.length >= TASK_TITLE_CHARS && text.trim()) {
+      void this.ensureTask(text).catch(() => console.error("Preflight could not store the task"));
+    }
     this.analysis = analyzeRules(text, this.workspace.context());
     this.debug.event("ui.input", {
       "prompt_preflight.prompt_chars": text.length,
@@ -289,6 +270,36 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     if (abortedQuick && this.running.quick === abortedQuick) delete this.running.quick;
     // Local notes settle after a short pause; typing never schedules inference.
     this.pauseTimer = setTimeout(() => this.postFeedback(), Math.max(100, this.cfg().get<number>("feedbackPauseMs", 300)));
+  }
+
+  /** Persists the current draft into its task once the typing is quiet (#92). */
+  private saveDraftSoon(): void {
+    if (!this.taskId || !this.task) return;
+    this.tasks.saveDraft(this.taskId, this.draft.id, this.text);
+  }
+
+  /** The workspace folder the panel works in, as the task store keys it. */
+  private folderUri(): string {
+    return this.workspace.root ? vscode.Uri.file(this.workspace.root).toString() : "";
+  }
+
+  /**
+   * The task the panel works in. Initialization triggers (typing past 15
+   * characters, a send, a deep review) call this; it is idempotent per draft.
+   */
+  private ensureTask(text: string): Promise<TaskState> {
+    if (this.task) return Promise.resolve(this.task);
+    this.ensuring ??= this.tasks.initialize(this.folderUri(), this.draft.id, text).then(task => {
+      this.taskId = task.taskId;
+      this.task = task;
+      this.debug.event("storage.tasks", { "prompt_preflight.task_event": "started" }, "debug");
+      this.post({ type: "taskTitle", title: task.title });
+      return task;
+    }).catch(error => {
+      this.ensuring = undefined;
+      throw error;
+    });
+    return this.ensuring;
   }
 
   private postFeedback(): void {
@@ -344,8 +355,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
   }
 
   /** Posts the C5 view again from the stored review and questions, e.g. after answers were saved. */
-  private async refreshDeepView(text: string, draft: Draft): Promise<void> {
-    const session = await loadDeepSession(draft.id, this.store);
+  private async refreshDeepView(text: string, draft: Draft): Promise<void> {    const session = await loadDeepSession(draft.id, this.store);
     this.showDeepView({ type: "deepView", text, draftId: draft.id, usage: this.deepView?.usage,
       view: deepReviewView({ review: session.latest, questions: session.questions, draft: text }) });
   }
@@ -462,6 +472,9 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     let trace: ReviewTrace | undefined;
     let providerId: ProviderId | undefined;
     try {
+      // A deep review is also an initialization trigger (#92): the review of a
+      // shorter draft joins a task here, before the review is stored.
+      await this.ensureTask(text).catch(() => console.error("Preflight could not store the task"));
       const config = readModelConfig();
       const profile = resolveProfile(config, "deep");
       providerId = profile.provider;
@@ -560,6 +573,13 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       this.dispatch({ type: "rewriteDone" });
       draft.inputTokens += improved.usage.inputTokens; draft.outputTokens += improved.usage.outputTokens; draft.costUsd += improved.usage.costUsd;
       this.post({ type: "improved", text: deep.text, improved: improved.text });
+      // The task holds its produced rewrites (#92).
+      if (this.task && this.task.draftId === draft.id) {
+        await this.tasks.recordImprovedPrompt(this.task.taskId, draft.id, improved.text)
+          .catch(() => console.error("Preflight could not store the improved prompt"));
+        this.task.improved = improved.text;
+        this.debug.event("storage.tasks", { "prompt_preflight.task_event": "improved-prompt" }, "debug");
+      }
       await this.record("review", { ...this.links(draft), reviewId: randomUUID() }, { ...profile, mode: "improve", latencyMs: improved.latency, tokens: improved.usage, cost: improved.usage.costUsd, promptVersion: improved.promptVersion, promptHash: hashPrompt(deep.text) });
     } catch (e) {
       const error = mapError(e);
@@ -609,6 +629,8 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     const revision = this.revision;
     const rules = analyzeRules(text, this.workspace.context());
     try {
+      // A send is also an initialization trigger (#92): short drafts join a task here.
+      await this.ensureTask(text).catch(() => console.error("Preflight could not store the task"));
       const score = isFreshScore(this.score, text) ? this.score : null;
       const decision = GatePolicy.decide(rules, score, {
         gateSending: this.cfg().get<boolean>("gateSending", false),
@@ -653,14 +675,10 @@ export class PromptPanel implements vscode.WebviewViewProvider {
         "prompt_preflight.sent_anyway": decision.action === "confirm",
         "ui.send.text": text,
       }, "info");
-      this.running.quick?.abort(); this.running.deep?.abort();
-      this.draft = newDraft();
-      this.score = null; this.quick = undefined; this.quickText = ""; this.improved = undefined; this.deep = undefined; this.deepView = undefined;
+      // The send leaves the task, the draft, the Q&A, the review and the rewrite
+      // intact (#92). Only the per-send study counters and the send id reset, in
+      // place, so a running review still recognises its draft.
       this.dispatch({ type: "sent" });
-      if (this.revision === revision) this.setText("");
-      else if (this.text.trim()) this.draft.startedAt = Date.now();
-      // The sent draft must not come back after a reload; text typed meanwhile is the next draft.
-      void this.prompts.saveNow(this.draft.id, this.text);
       this.post({ type: "sent", target, agent: provider === "codex" ? "Codex" : "Claude Code" });
       if (this.text.trim()) this.postFeedback();
       try { await this.sends.append({ id: draft.sendId, ts: new Date(sentAt).toISOString(), draftId: draft.id,
@@ -677,6 +695,21 @@ export class PromptPanel implements vscode.WebviewViewProvider {
         preflightInputTokens: draft.inputTokens, preflightOutputTokens: draft.outputTokens, preflightCostUsd: draft.costUsd,
         agentInputTokens: null, agentOutputTokens: null, agentCacheReadTokens: null, agentCacheCreationTokens: null, agentCostUsd: null,
       });
+      // The send leaves the task, the draft, the Q&A, the review and the rewrite
+      // intact (#92). Only the per-send study counters and the send id reset, in
+      // place, so a running review still recognises its draft.
+      draft.sendId = randomUUID();
+      draft.startedAt = undefined;
+      draft.firstScore = undefined;
+      draft.quickReviews = 0;
+      draft.deepReviews = 0;
+      draft.inputTokens = 0;
+      draft.outputTokens = 0;
+      draft.costUsd = 0;
+      draft.usedImproved = false;
+      // The task keeps holding the draft as it is now.
+      this.saveDraftSoon();
+      await this.tasks.flush();
     } catch { void vscode.window.showErrorMessage("Could not send the prompt. Try again."); }
     finally {
       this.sending = false;
@@ -710,6 +743,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     <span id="level" class="level">Local checks · Start typing</span>
   </div>
   <div id="dims" class="dims"></div>
+  <p id="taskTitle" class="task-title" hidden></p>
   <div class="editor">
     <div class="backdrop" id="backdrop"><div id="highlights"></div></div>
     <textarea id="prompt" aria-label="Prompt" spellcheck="false" placeholder="Feedback will update as you type&#10;&#10;Which files? What should change? How will you know it's done?"></textarea>

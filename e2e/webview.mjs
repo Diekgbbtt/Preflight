@@ -21,6 +21,7 @@ const rules = {findings:[],questions:[]};
 const scored = text => message({type:'score',text,state:'scored',score:{score:90,level:'clear',dimensions:{target:25,action:25,scope:20,done:20}}});
 try {
  assert(el('level').textContent.includes('Local checks'), 'initially unscored');
+ assert(el('taskTitle').hidden, 'the placeholder shows no task label');
  assert(el('send').disabled, 'empty send disabled');
  assert(el('send').textContent === 'Take off', 'send button names the handoff');
  assert(el('deep').textContent === 'Deep review', 'model review button names the deep review');
@@ -117,10 +118,14 @@ try {
  message({type:'sending',busy:false});
  el('copy').click();
  assert(window.sent.some(x => x.type === 'copy'), 'copy action reaches host bridge');
- message({type:'setText',text:''});
+ message({type:'taskTitle',title:'Fix the login b'});
+ assert(!el('taskTitle').hidden && el('taskTitle').textContent === 'Fix the login b', 'task label shows the current task');
+ message({type:'taskTitle',title:null});
+ assert(el('taskTitle').hidden, 'the placeholder shows no task label');
+ message({type:'deepView',text:el('prompt').value,draftId:'d1',view,usage:{inputTokens:1,outputTokens:1,costUsd:0}});
  message({type:'sent',target:'clipboard'});
- assert(el('level').textContent.includes('Local checks') && el('questions').hidden, 'send clears model and advice');
- assert(el('copy').disabled && el('actionStatus').textContent === 'Prompt copied.', 'successful handoff is announced and empty copy disabled');
+ assert(!el('deepOut').hidden && el('deepOut').textContent.includes('Which target?'), 'send keeps the task, draft and Q&A visible');
+ assert(el('actionStatus').textContent === 'Prompt copied.', 'successful handoff is announced');
 } catch(e) { results.push({ name: e.message, passed:false }); }
 document.getElementById('result').textContent = JSON.stringify(results);
 `;
