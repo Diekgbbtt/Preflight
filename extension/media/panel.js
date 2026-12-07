@@ -134,7 +134,8 @@
     send.disabled = empty || sending;
     send.textContent = sending ? (clipboardTarget ? "Copying…" : "Sending…") : clipboardTarget ? "Copy for coding agent" : "Take off";
     send.title = clipboardTarget ? "Copy and clear the draft (Cmd/Ctrl+Enter)" : "Send and clear the draft (Cmd/Ctrl+Enter)";
-    /** @type {HTMLButtonElement} */ ($("deep")).disabled = empty || sending || !!(deep?.loading && deep.text === ta.value) || !!(rewrite?.text === ta.value && !rewrite.error);
+    // A running deep review or rewrite belongs to the draft, not its text (#99).
+    /** @type {HTMLButtonElement} */ ($("deep")).disabled = empty || sending || !!deep?.loading || !!(rewrite && !rewrite.error);
     /** @type {HTMLButtonElement} */ ($("copy")).disabled = empty || sending;
   }
 
@@ -144,12 +145,12 @@
   }
 
   /** Opens a review section; returns its body, or null when the section is hidden or still loading. */
-  function openSection(/** @type {string} */ id, /** @type {any} */ r) {
+  function openSection(/** @type {string} */ id, /** @type {any} */ r, dimWhenEdited = true) {
     const sec = $(id);
     const body = /** @type {HTMLElement} */ (sec.querySelector(".body"));
     sec.hidden = !r;
     if (!r) return null;
-    sec.classList.toggle("stale", r.text !== ta.value);
+    sec.classList.toggle("stale", dimWhenEdited && r.text !== ta.value);
     if (!r.loading) return body;
     body.innerHTML = `<p class="muted" role="status">Reviewing draft…</p>`;
     return null;
@@ -260,9 +261,9 @@
     });
   }
 
-  /** The deep review from its C5 view (#47). A stale review stays visible, dimmed and without actions. */
+  /** The deep review from its C5 view (#47). After edits it stays usable, with a note (#99). */
   function renderDeep(/** @type {any} */ r) {
-    const body = openSection("deepOut", r);
+    const body = openSection("deepOut", r, false);
     if (!body) return;
     const v = r.view;
     if (v.error) {
@@ -272,29 +273,32 @@
       if (action) /** @type {HTMLElement} */ (action).onclick = () => vscode.postMessage({ type: "feedbackAction", action: v.error.action });
       return;
     }
-    const current = r.text === ta.value;
-    let html = v.madeAt ? `<p class="muted">Reviewed ${age(v.madeAt)}${current ? "" : " · out of date: the draft has changed"}</p>` : "";
+    // Issue links select quoted text, so they need the reviewed text; everything else stays usable (#99).
+    const current = r.text === ta.value && v.state !== "stale";
+    let html = v.madeAt ? `<p class="muted">Reviewed ${age(v.madeAt)}${current ? "" : " · the draft changed since"}</p>` : "";
     if (!v.issues.length && !v.openQuestions.length) html += `<p class="muted">No further issues found.</p>`;
     html += issuesHtml(v.issues, current);
-    const busy = rewrite?.text === ta.value && !rewrite.error;
-    const error = current && rewrite?.text === ta.value && rewrite.error;
+    const busy = !!rewrite && !rewrite.error;
+    const error = rewrite?.error;
     const improveButton = `<button id="improve" class="secondary">${error ? "Retry" : "Improve prompt"}</button>`;
     if (v.openQuestions.length) {
-      html += "<h4>Questions</h4>" + v.openQuestions.map((/** @type {any} */ q) => cardHtml(q, current)).join("");
-      if (current && answerHint) html += `<p class="error-text" role="status">${esc(answerHint)}</p>`;
-      if (current && !busy) html += `<div class="answer-actions"><button id="submitAnswers"${submittingAnswers ? " disabled" : ""}>Submit answers</button></div>`;
+      html += "<h4>Questions</h4>" + v.openQuestions.map((/** @type {any} */ q) => cardHtml(q, v.actionable)).join("");
+      if (v.actionable && answerHint) html += `<p class="error-text" role="status">${esc(answerHint)}</p>`;
+      if (v.actionable && !busy) html += `<div class="answer-actions"><button id="submitAnswers"${submittingAnswers ? " disabled" : ""}>Submit answers</button></div>`;
     }
     if (v.qaHistory.length) {
       html += "<h4>Q&amp;A so far</h4><ul>" + v.qaHistory.map((/** @type {any} */ i) =>
         `<li>${md(i.question)} → ${i.skipped ? `<span class="muted">skipped</span>` : esc(i.answer || "")}</li>`).join("") + "</ul>";
     }
     html += listHtml("Assumptions", v.assumptions);
-    if (current && improved?.text === ta.value) {
+    if (improved && !busy) {
       html += `<h4>Improved prompt</h4><pre class="improved">${esc(improved.improved)}</pre>
-        <p class="muted">Text in [brackets] is for you to fill in.</p>
+        <p class="muted">Text in [brackets] is for you to fill in.${improved.text === ta.value ? "" : " Written before your latest edits."}</p>
         <button id="useImproved" class="secondary">Use this prompt</button>`;
+      // After edits, Improve can rewrite the new text (#99).
+      if (improved.text !== ta.value && v.canImprove) html += improveButton;
     }
-    else if (current && v.canImprove) {
+    else if (v.canImprove) {
       if (busy) html += `<p class="muted" role="status">Writing suggested prompt…</p>`;
       else {
         if (error) {
@@ -409,8 +413,7 @@
   }
 
   ta.addEventListener("input", () => {
-    improved = null;
-    rewrite = null;
+    // The improved prompt and a running rewrite belong to the draft, not its text (#99).
     sendError = null;
     $("actionStatus").hidden = true;
     vscode.postMessage({ type: "input", text: ta.value });
@@ -463,8 +466,9 @@
         if (m.text === ta.value) scoreState = m;
         break;
       case "reviewing":
-        if (m.text !== ta.value) break;
-        if (m.mode === "quick") quick = { text: m.text, loading: true };
+        if (m.mode === "quick") {
+          if (m.text === ta.value) quick = { text: m.text, loading: true };
+        }
         else {
           deep = { text: m.text, loading: true };
           improved = null;
@@ -496,17 +500,16 @@
           rewrite = null;
         }
         break;
+      // The rewrite belongs to the draft, not its text: edits since the click do not hide it (#99).
       case "rewriting":
-        if (m.text === ta.value) rewrite = { text: m.text };
+        rewrite = { text: m.text };
         break;
       case "rewriteError":
-        if (m.text === ta.value) rewrite = m;
+        rewrite = m;
         break;
       case "improved":
-        if (m.text === ta.value) {
-          improved = m;
-          rewrite = null;
-        }
+        improved = m;
+        rewrite = null;
         break;
       case "sendTarget":
         clipboardTarget = m.target === "clipboard";

@@ -98,10 +98,15 @@ try {
  assert(window.sent.at(-1).type === 'answers', 'submit sends only the answers, no rewrite request');
  message({type:'deepView',text:'Fix src/b.ts',draftId:'d1',view:{...view,openQuestions:[]},usage:{inputTokens:1,outputTokens:1,costUsd:0}});
  assert(!document.getElementById('useImproved') && el('improve').textContent === 'Improve prompt', 'new answers drop the old improved prompt and offer Improve again');
+ message({type:'improved',text:'Fix src/b.ts',improved:'Fix [target]'});
  input('<img src=x onerror=alert(1)>');
- assert(el('deepOut').classList.contains('stale') && !document.getElementById('improve') && !document.getElementById('useImproved'), 'stale deep review is dimmed and not actionable');
- message({type:'deepView',text:'Fix src/b.ts',draftId:'d1',view,usage:{inputTokens:1,outputTokens:1,costUsd:0}});
- assert(card() && [...card().querySelectorAll('input')].every(i => i.disabled) && !el('submitAnswers'), 'stale question cards are disabled and cannot be submitted');
+ assert(!el('deepOut').classList.contains('stale') && el('deepOut').textContent.includes('the draft changed since'), 'an edit keeps the deep review undimmed, with a note');
+ assert(!!document.getElementById('useImproved') && el('deepOut').textContent.includes('Written before your latest edits') && el('improve').textContent === 'Improve prompt', 'an edit keeps the improved prompt, notes it, and offers Improve for the new text');
+ message({type:'deepView',text:'Fix src/b.ts',draftId:'d1',view:{...view,state:'stale'},usage:{inputTokens:1,outputTokens:1,costUsd:0}});
+ assert(card() && [...card().querySelectorAll('input')].every(i => !i.disabled) && !!el('submitAnswers'), 'after an edit question cards stay answerable and Submit stays (#99)');
+ message({type:'rewriting',text:'Fix src/b.ts'});
+ assert(el('deep').disabled && el('deepOut').textContent.includes('Writing suggested prompt'), 'a rewrite of an earlier text still shows progress');
+ message({type:'improved',text:'Fix src/b.ts',improved:'Fix [target]'});
  message({type:'deepView',text:el('prompt').value,view:{...view,state:'error',manifest:null,actionable:false,canImprove:false,error:{message:'The Claude Code CLI was not found. Set promptPreflight.claudePath in settings to the full path of the claude executable.',action:'set-cli-path',actionLabel:'Set CLI path'}}});
  assert(el('deepOut').querySelectorAll('button').length === 1, 'deep review error shows exactly one action');
  el('deepAction').click();

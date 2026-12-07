@@ -38,16 +38,17 @@ describe("review and rewrite states", () => {
     expect(run([{ type: "reviewStarted", mode: "deep" }], ready)).toMatchObject({ deep: "running", rewrite: "idle" });
   });
 
-  it("a changed draft resets finished results", () => {
+  it("a changed draft keeps the deep review and the rewrite, running or finished (#99)", () => {
     const ready = run([{ type: "rewriteStarted" }, { type: "rewriteDone" }], reviewed);
-    expect(run([typed()], ready)).toEqual(INITIAL_STATE);
+    expect(run([typed()], ready)).toMatchObject({ deep: "done", rewrite: "ready" });
+    expect(run([{ type: "reviewStarted", mode: "deep" }, typed()])).toMatchObject({ deep: "running" });
+    expect(run([{ type: "rewriteStarted" }, typed()], reviewed)).toMatchObject({ rewrite: "writing" });
   });
 
-  it("unchanged input keeps finished results but cancels running work and the rewrite", () => {
+  it("input still cancels a running quick review and resets its result when the text changed", () => {
     const same: PanelEvent = { type: "input", changed: false, fresh: false, hasScore: false };
-    const ready = run([{ type: "rewriteStarted" }, { type: "rewriteDone" }], reviewed);
-    expect(run([same], ready)).toMatchObject({ deep: "done", rewrite: "idle" });
     expect(run([{ type: "reviewStarted", mode: "quick" }, same], reviewed)).toMatchObject({ quick: "idle", score: "idle", deep: "done" });
+    expect(run([{ type: "reviewStarted", mode: "quick" }, { type: "reviewDone", mode: "quick", scored: true }, typed()])).toMatchObject({ quick: "idle" });
   });
 
   it("cancelling a rewrite keeps the deep result", () => {

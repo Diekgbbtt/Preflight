@@ -92,4 +92,4 @@ Codex reviews run in an isolated temporary directory with project instruction lo
 | Terminal command fails | Check the path setting points to the full path of a CLI executable; use clipboard mode for other integrations |
 | No study log | Enable logging, then Send; opening the panel or using Copy creates no event |
 
-Stale model output is dimmed. Late responses from a previous draft are ignored.
+Stale quick feedback is dimmed. A deep review, its questions and the improved prompt stay usable while you edit; a note says the draft changed since. Starting a new task leaves them behind.
