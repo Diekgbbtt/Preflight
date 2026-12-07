@@ -22,7 +22,7 @@ Lane 2 tickets (#28): #46, #13, #48, #18, #15, #47, #16.
 | #16 evaluation and decision (reading B) | #63 | Open, base `lane-2/18-recheck` | Merge or keep on the branch, asked on #63 |
 | #89 Submit only saves, Improve rewrites | #96 | Open | – |
 | #88 few-shot examples for the rewrite | #105, stacked on #96 | Open | Retarget to `main` after #96 merges |
-| #91 fold context gaps into assumptions | PR for #91, stacked on #105 | Open | Retarget to `main` after #105 merges |
+| #91 fold context gaps into assumptions | #107, stacked on #105 | Open | Retarget to `main` after #105 merges |
 
 The merged branches were deleted. `lane-2/48-instruction-files` and `lane-2/panel-questions` were recreated, because deleting them closed #62 and #80; both PRs were reopened with base `main`.
 
