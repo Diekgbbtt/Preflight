@@ -13,7 +13,7 @@ let dir: string;
 beforeEach(async () => { dir = await mkdtemp(path.join(tmpdir(), "preflight-codex-test-")); });
 afterEach(async () => { await rm(dir, { recursive: true, force: true }); });
 
-async function stub(mode: "valid" | "invalid" | "billed" | "legacy") {
+async function stub(mode: "valid" | "invalid" | "billed" | "legacy" | "cwd") {
   const cli = path.join(dir, "fake codex");
   const capture = path.join(dir, "capture.json");
   const script = `#!/usr/bin/env node
@@ -26,7 +26,9 @@ fs.writeFileSync(${JSON.stringify(capture)}, JSON.stringify({ args, stdin, cwd: 
   system: fs.readFileSync(instructions, "utf8"),
   schema: schemaPath && JSON.parse(fs.readFileSync(schemaPath, "utf8"))
 }));
-console.log(JSON.stringify({ type:"item.completed", item:{ type:"agent_message", text:${JSON.stringify(
+console.log(JSON.stringify({ type:"item.completed", item:{ type:"agent_message", text:${mode === "cwd"
+  ? 'JSON.stringify({ issues: [], questions: [], assumptions: ["You work in " + process.cwd() + "/src."] })'
+  : JSON.stringify(
   mode === "invalid" ? "not JSON" : mode === "legacy" ? 'Response: ```json\n{"issues":[]}\n```'
     : '{"issues":[],"questions":[],"assumptions":[]}',
 )} } }));
@@ -54,6 +56,13 @@ it.skipIf(process.platform === "win32")("sends the prompt on stdin and disables 
   expect(processData.system).toBe(request.system);
   expect(processData.schema).toEqual(request.responseSchema);
   await expect(readFile(path.join(processData.cwd, "instructions.txt"))).rejects.toMatchObject({ code: "ENOENT" });
+});
+
+it.skipIf(process.platform === "win32")("hides the spawn folder in the reply text (#106)", async () => {
+  const { provider } = await stub("cwd");
+  const result = await provider.complete(request);
+  expect(result.text).not.toContain("prompt-preflight-codex-");
+  expect(JSON.parse(result.text).assumptions).toEqual(["You work in [project folder]/src."]);
 });
 
 it.skipIf(process.platform === "win32")("rejects invalid structured output with a FeedbackError", async () => {

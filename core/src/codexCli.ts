@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import * as path from "node:path";
-import { neutralizeMentions } from "./claudeCli";
+import { hideSpawnDir, neutralizeMentions, spawnDirSpellings } from "./claudeCli";
 import { mapError } from "./errors";
 import type { ModelProfile, ModelProvider, ProfileValidation } from "./model";
 import type { LlmTrace } from "./observability";
@@ -107,6 +107,7 @@ async function completeCodex(profile: ModelProfile, options: CodexOptions, reque
     const validation = validateCodexProfile(profile);
     if (!validation.ok || request.model !== profile.model) throw new Error("Unknown model provider configuration");
     dir = mkdtempSync(path.join(tmpdir(), "prompt-preflight-codex-"));
+    const spellings = spawnDirSpellings(dir);
     const systemFile = path.join(dir, "instructions.txt");
     writeFileSync(systemFile, request.system, { mode: 0o600 });
     const schemaFile = request.responseSchema ? path.join(dir, "response-schema.json") : undefined;
@@ -132,7 +133,7 @@ async function completeCodex(profile: ModelProfile, options: CodexOptions, reque
             });
             throw failure;
           }
-          resolve(parseResponse(readEvents(stdout), !!schemaFile));
+          resolve(hideSpawnDir(parseResponse(readEvents(stdout), !!schemaFile), spellings));
         } catch (failure) { reject(failure); }
       });
       trace?.process(args, dir!, child.pid);

@@ -3,7 +3,7 @@ import type { ContextBundle, ContextManifest } from "./context";
 import { DEEP_REPLY_SCHEMA, RUBRIC_TEXT } from "./schema";
 
 /** Bump whenever the system or user text below changes. Recorded in DeepReview.promptVersion. */
-export const DEEP_PROMPT_VERSION = "deep-v3";
+export const DEEP_PROMPT_VERSION = "deep-v4";
 
 export interface DeepFeedbackRequest {
   bundle: ContextBundle;
@@ -49,6 +49,7 @@ const RULES = `Rules:
 - Name a file, function, type, test or other code construct only if that exact name appears in <draft>, <workspace> or <session>. Otherwise ask about intent and expected behaviour.
 - Do not ask where a construct lives when its name already appears in the material.
 - Never invent file paths, function names, test names or library names.
+- Never mention your working directory, and never name a path that is not in the material.
 - Do not ask again about anything <qa> already answers; build on the answer.
 - Preflight itself reports referenced files that are missing and sources that were left out or cut. Do not repeat these, and never report an empty or absent section as missing.
 - When the manifest shows a referenced file as missing, do not assume what it contains.
