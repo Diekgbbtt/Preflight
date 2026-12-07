@@ -25,7 +25,8 @@ Lane 2 tickets (#28): #46, #13, #48, #18, #15, #47, #16.
 | #91 fold context gaps into assumptions | #109 (replaces the closed #107) | Open, base `main` | – |
 | #99 deep review stays usable while the draft is edited | #110, stacked on #109 | Open | Retarget to `main` after #109 merges |
 | #106 hide the temp spawn folder from replies | #112, stacked on #110 | Open | Retarget after #110 merges |
-| #113 remove the legacy deep path | PR for #113, stacked on #112 | Open | Retarget after #112 merges |
+| #113 remove the legacy deep path | #114, stacked on #112 | Open | Retarget after #112 merges |
+| #86 stable typing (lane 3 ticket, done here) | PR for #86, stacked on #114 | Open | Retarget after #114 merges |
 
 The merged branches were deleted. `lane-2/48-instruction-files` and `lane-2/panel-questions` were recreated, because deleting them closed #62 and #80; both PRs were reopened with base `main`.
 

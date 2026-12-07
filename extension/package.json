@@ -56,7 +56,7 @@
         "promptPreflight.quickModel": { "type": "string", "default": "", "description": "Model for explicit quick-scoring experiments; typing never calls it. Empty falls back to promptPreflight.model, then the provider default." },
         "promptPreflight.deepModel": { "type": "string", "default": "", "description": "Model for deep feedback. Empty falls back to promptPreflight.model, then the provider default." },
         "promptPreflight.quickReviewOnPause": { "type": "boolean", "default": false, "deprecationMessage": "Automatic model reviews have been removed. Use Deep review to request model assistance.", "description": "Legacy setting; ignored. Typing uses local rules only." },
-        "promptPreflight.feedbackPauseMs": { "type": "number", "default": 300, "minimum": 100, "description": "Milliseconds without typing before local notes and questions update. No model call." },
+        "promptPreflight.feedbackPauseMs": { "type": "number", "default": 800, "minimum": 100, "description": "Milliseconds without typing before highlights, notes and questions update. No model call." },
         "promptPreflight.gateSending": { "type": "boolean", "default": false, "description": "Ask for confirmation when local checks find warnings. Sending never calls a model." },
         "promptPreflight.scoreThreshold": { "type": "number", "default": 65, "minimum": 0, "maximum": 100, "description": "Confirm below this specification score when gateSending is enabled." },
         "promptPreflight.sendTo": {
