@@ -21,6 +21,7 @@ Lane 2 tickets (#28): #46, #13, #48, #18, #15, #47, #16.
 | #18 re-run with `deep-v2` | #62 | Closed without merging (2026-12-05), like #57; artifacts stay on `lane-2/18-recheck` | – |
 | #16 evaluation and decision (reading B) | #63 | Open, base `lane-2/18-recheck` | Merge or keep on the branch, asked on #63 |
 | #89 Submit only saves, Improve rewrites | #96 | Open | – |
+| #88 few-shot examples for the rewrite | #105, stacked on #96 | Open | Retarget to `main` after #96 merges |
 
 The merged branches were deleted. `lane-2/48-instruction-files` and `lane-2/panel-questions` were recreated, because deleting them closed #62 and #80; both PRs were reopened with base `main`.
 
@@ -240,3 +241,4 @@ Evaluation data is under `docs/measurements/code-access-2026-11-24*`, `grounded-
 | 2026-12-03 | Lane 1 adapter | – | – | `createClaudeProvider` takes `cwd` for a relative `claudePath`; `improvePrompt` restores `@` mentions (#73, pre-merge review) |
 | 2026-12-05 | C4 questions | v1 | v1 | Submit only saves; only `improve` rewrites, with every answer; an improved prompt older than the answers is dropped (#89, #96) |
 | 2026-12-05 | C5 deep review view | v1 | v1 | `canImprove` no longer needs a question; lane 1's `canImprove(review)` and the no-question guard in `improvePrompt` are removed (#89, #96) |
+| 2026-12-06 | Lane 1 adapter | – | – | The rewrite prompt carries four few-shot pairs (`IMPROVE_EXAMPLES`); `IMPROVE_PROMPT_VERSION` v1 → v2, its text hash pinned in `core/test/improve.test.ts`; one rule line keeps complete drafts free of placeholders (#88, #105) |

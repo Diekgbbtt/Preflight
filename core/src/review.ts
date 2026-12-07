@@ -162,12 +162,40 @@ export async function review(
   return parseReview(prompt, mode, res);
 }
 
+/**
+ * Few-shot pairs for the rewrite (#88): two vague drafts keep [placeholders], two good drafts come back complete.
+ * Generic on purpose: no facts about any real project.
+ */
+export const IMPROVE_EXAMPLES: ReadonlyArray<{ draft: string; answers?: string[]; improved: string }> = [
+  {
+    draft: "add pagination to the list",
+    improved: "Add pagination to [which list? file or component], showing [how many items?] items per page. Keep the current sorting and filters.\nDone when: [how to check, e.g. a test or the second page loading].",
+  },
+  {
+    draft: "the export is broken, fix it",
+    answers: ["Which export? The CSV export on the reports page"],
+    improved: "Fix the CSV export on the reports page: [what goes wrong, e.g. an error or wrong columns]. It should [expected result].\nDone when: [how to check, e.g. a test that exports a sample report].",
+  },
+  {
+    draft: "Rename greet to welcome in src/greet.ts and its callers; npm test must still pass.",
+    improved: "Rename greet to welcome in src/greet.ts and its callers; npm test must still pass.",
+  },
+  {
+    draft: "in src/api/users.ts getUser should return null not throw when the id is unknown, fix the callers in src/routes and add a test for it, npm test must pass",
+    improved: "In src/api/users.ts, make getUser return null instead of throwing when the id is unknown.\nUpdate its callers in src/routes.\nAdd a test for an unknown id.\nDone when: npm test passes.",
+  },
+];
+
 const IMPROVE_SYSTEM = `You rewrite a coding-agent prompt. You do not do the task.
 Keep the user's intent and wording where possible.
 Use every answer the user gave.
 For every detail the user has not given, write a [placeholder] such as [which page?] or [expected result].
+If the draft already names what to change, where, and when it is done, keep it and add no placeholders.
 Reply with JSON only, no prose, in this shape:
-${IMPROVE_REPLY_SCHEMA}`;
+${IMPROVE_REPLY_SCHEMA}
+
+Examples (draft, then the exact reply):
+${IMPROVE_EXAMPLES.map((e) => [`Draft: ${e.draft}`, ...(e.answers ? [`Answers:\n${e.answers.map((a) => `- ${a}`).join("\n")}`] : []), `Reply: ${JSON.stringify({ improvedPrompt: e.improved })}`].join("\n")).join("\n\n")}`;
 
 /**
  * Builds the separate improved-prompt request. It is never part of the deep

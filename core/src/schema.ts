@@ -12,7 +12,7 @@ export const PROMPT_VERSION = "v1";
 export const QUICK_PROMPT_VERSION = "v2";
 
 /** Version of the separate improved-prompt prose. Bump when that prose changes. */
-export const IMPROVE_PROMPT_VERSION = "v1";
+export const IMPROVE_PROMPT_VERSION = "v2";
 
 /** Shared scoring rubric with anchors for quick and deep review. The only copy of the rubric. */
 export const RUBRIC_TEXT = `Score the prompt on four dimensions, 0-25 each, in steps of 5.
