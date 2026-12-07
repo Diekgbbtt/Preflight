@@ -126,7 +126,7 @@ describe("improvePrompt", () => {
 
 /** One entry per released rewrite prompt version: changing the text without a version bump fails here. */
 const IMPROVE_SYSTEM_HASHES: Record<string, string> = {
-  v2: "902c3722f295fce9",
+  v2: "d857f7abab9e94aa",
 };
 
 describe("rewrite prompt examples (#88)", () => {

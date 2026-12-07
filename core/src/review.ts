@@ -190,6 +190,7 @@ const IMPROVE_SYSTEM = `You rewrite a coding-agent prompt. You do not do the tas
 Keep the user's intent and wording where possible.
 Use every answer the user gave.
 For every detail the user has not given, write a [placeholder] such as [which page?] or [expected result].
+If the draft already names what to change, where, and when it is done, keep it and add no placeholders.
 Reply with JSON only, no prose, in this shape:
 ${IMPROVE_REPLY_SCHEMA}
 

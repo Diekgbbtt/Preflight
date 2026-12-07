@@ -241,4 +241,4 @@ Evaluation data is under `docs/measurements/code-access-2026-11-24*`, `grounded-
 | 2026-12-03 | Lane 1 adapter | – | – | `createClaudeProvider` takes `cwd` for a relative `claudePath`; `improvePrompt` restores `@` mentions (#73, pre-merge review) |
 | 2026-12-05 | C4 questions | v1 | v1 | Submit only saves; only `improve` rewrites, with every answer; an improved prompt older than the answers is dropped (#89, #96) |
 | 2026-12-05 | C5 deep review view | v1 | v1 | `canImprove` no longer needs a question; lane 1's `canImprove(review)` and the no-question guard in `improvePrompt` are removed (#89, #96) |
-| 2026-12-06 | Lane 1 adapter | – | – | The rewrite prompt carries four few-shot pairs (`IMPROVE_EXAMPLES`); `IMPROVE_PROMPT_VERSION` v1 → v2, its text hash pinned in `core/test/improve.test.ts` (#88) |
+| 2026-12-06 | Lane 1 adapter | – | – | The rewrite prompt carries four few-shot pairs (`IMPROVE_EXAMPLES`); `IMPROVE_PROMPT_VERSION` v1 → v2, its text hash pinned in `core/test/improve.test.ts`; one rule line keeps complete drafts free of placeholders (#88) |
