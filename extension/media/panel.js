@@ -1,6 +1,6 @@
 // Webview script for the Prompt Preflight panel. Plain JS, no build step.
-// Message shapes: extension/src/protocol.ts. The host restores the draft (PromptService),
-// so this script keeps no copy of it in webview state.
+// Message shapes: extension/src/protocol.ts. The host owns the task store (#92),
+// so this script keeps no copy of the draft in webview state.
 // @ts-check
 /** @typedef {import("../src/protocol").HostMessage} HostMessage */
 /** @typedef {import("../src/protocol").WebviewMessage} WebviewMessage */
@@ -515,7 +515,7 @@
   });
 
   const saved = vscode.getState();
-  // Unsent answers only; the host restores the draft text (PromptService).
+  // Unsent answers only; the host owns the draft text in its task store (#92).
   if (saved && saved.answers) answers = saved.answers;
   vscode.postMessage(/** @type {WebviewMessage} */ ({ type: "ready", version: PROTOCOL_VERSION }));
   render();

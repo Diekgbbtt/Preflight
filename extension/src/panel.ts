@@ -295,35 +295,41 @@ export class PromptPanel implements vscode.WebviewViewProvider {
 
   /** Posts the workspace's task catalog; the panel's drop-down renders it (#92). */
   private async postCatalog(): Promise<void> {
-    const tasks = await this.tasks.catalog(this.folderUri()).catch(() => []);
+    const tasks = await this.tasks.catalog(this.folderUri()).catch(error => {
+      console.error("Preflight could not read the task catalog", error);
+      return [];
+    });
     this.post({ type: "taskCatalog", tasks, current: this.taskId ?? null });
   }
 
   /** Leaves the current work behind and lands on a fresh placeholder (#92). */
   private async newTask(): Promise<void> {
-    await this.tasks.flush().catch(() => {});
-    this.running.quick?.abort(); this.running.deep?.abort();
-    delete this.running.quick;
-    delete this.running.deep;
+    await this.tasks.flush().catch(error => console.error("Preflight could not store the last task draft", error));
+    this.leaveRunningWork();
     this.post({ type: "taskSwitched" });
     this.resetToPlaceholder();
     await this.postCatalog();
   }
 
+  /** Cancels the running reviews of the work the panel is leaving. */
+  private leaveRunningWork(): void {
+    this.running.quick?.abort(); this.running.deep?.abort();
+    delete this.running.quick;
+    delete this.running.deep;
+  }
+
   /** Deletes one task atomically; deleting the working task lands on a placeholder (#92). */
   private async deleteTask(taskId: string): Promise<void> {
     const wasCurrent = this.taskId === taskId;
+    if (wasCurrent) this.leaveRunningWork();
     try {
-      await this.tasks.flush().catch(() => {});
+      await this.tasks.flush().catch(error => console.error("Preflight could not store the last task draft", error));
       await this.tasks.delete(taskId);
     } catch {
       void vscode.window.showErrorMessage("Preflight could not delete the task. Try again.");
       return;
     }
     if (wasCurrent) {
-      this.running.quick?.abort(); this.running.deep?.abort();
-      delete this.running.quick;
-      delete this.running.deep;
       this.post({ type: "taskSwitched" });
       this.resetToPlaceholder();
     }
@@ -336,10 +342,23 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     this.taskId = undefined;
     this.task = undefined;
     this.ensuring = undefined;
-    this.score = null; this.quick = undefined; this.quickText = ""; this.improved = undefined;
-    this.deep = undefined; this.deepView = undefined;
+    this.dropTaskViews();
     this.post({ type: "taskTitle", title: null });
     this.setText("");
+  }
+
+  /** Clears every view and value the previous task's work produced. */
+  private dropTaskViews(): void {
+    this.score = null; this.quick = undefined; this.quickText = ""; this.improved = undefined;
+    this.deep = undefined; this.deepView = undefined;
+  }
+
+  /** After the stored tasks were cleared, the panel starts over instead of writing into dead tasks (#92). */
+  async forgetStoredTasks(): Promise<void> {
+    this.leaveRunningWork();
+    this.post({ type: "taskSwitched" });
+    this.resetToPlaceholder();
+    await this.postCatalog();
   }
 
   /** Resumes a past task: its draft, Q&A, reviews and rewrite return (#92). */
@@ -357,8 +376,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     this.taskId = state.taskId;
     this.task = state;
     this.ensuring = undefined;
-    this.score = null; this.quick = undefined; this.quickText = ""; this.improved = undefined;
-    this.deep = undefined; this.deepView = undefined;
+    this.dropTaskViews();
     this.post({ type: "taskTitle", title: state.title });
     this.setText(state.text);
     await this.restoreDeepView(state.text);
@@ -384,10 +402,13 @@ export class PromptPanel implements vscode.WebviewViewProvider {
   /**
    * The task the panel works in. Initialization triggers (typing past 15
    * characters, a send, a deep review) call this; it is idempotent per draft.
+   * A task switch while the initialization is in flight supersedes it: the
+   * late result is not adopted (#92).
    */
   private ensureTask(text: string): Promise<TaskState> {
     if (this.task) return Promise.resolve(this.task);
     this.ensuring ??= this.tasks.initialize(this.folderUri(), this.draft.id, text).then(task => {
+      if (this.ensuring !== pending) return task;
       this.taskId = task.taskId;
       this.task = task;
       this.debug.event("storage.tasks", { "prompt_preflight.task_event": "started" }, "debug");
@@ -395,9 +416,10 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       void this.postCatalog();
       return task;
     }).catch(error => {
-      this.ensuring = undefined;
+      if (this.ensuring === pending) this.ensuring = undefined;
       throw error;
     });
+    const pending = this.ensuring;
     return this.ensuring;
   }
 
@@ -454,7 +476,8 @@ export class PromptPanel implements vscode.WebviewViewProvider {
   }
 
   /** Posts the C5 view again from the stored review and questions, e.g. after answers were saved. */
-  private async refreshDeepView(text: string, draft: Draft): Promise<void> {    const session = await loadDeepSession(draft.id, this.store);
+  private async refreshDeepView(text: string, draft: Draft): Promise<void> {
+    const session = await loadDeepSession(draft.id, this.store);
     this.showDeepView({ type: "deepView", text, draftId: draft.id, usage: this.deepView?.usage,
       view: deepReviewView({ review: session.latest, questions: session.questions, draft: text }) });
   }
@@ -774,9 +797,6 @@ export class PromptPanel implements vscode.WebviewViewProvider {
         "prompt_preflight.sent_anyway": decision.action === "confirm",
         "ui.send.text": text,
       }, "info");
-      // The send leaves the task, the draft, the Q&A, the review and the rewrite
-      // intact (#92). Only the per-send study counters and the send id reset, in
-      // place, so a running review still recognises its draft.
       this.dispatch({ type: "sent" });
       this.post({ type: "sent", target, agent: provider === "codex" ? "Codex" : "Claude Code" });
       if (this.text.trim()) this.postFeedback();

@@ -762,7 +762,8 @@ it("the catalog lists the workspace's tasks newest first", async () => {
   expect(catalog.current).toBe(catalog.tasks[0].taskId);
 });
 
-it("resumes a task with its draft, Q&A and rewrite, and it accepts new work", async () => {  const log = path.join(dir, "stdin.log");
+it("resumes a task with its draft, Q&A and rewrite, and it accepts new work", async () => {
+  const log = path.join(dir, "stdin.log");
   await writeFile(platform.settings.claudePath as string, loggingCli(log));
   panel.setText("Improve the greeting");
   await receive({ type: "enhance" });
@@ -791,6 +792,41 @@ it("resumes a task with its draft, Q&A and rewrite, and it accepts new work", as
   const before = messages.length;
   await receive({ type: "openTask", taskId: "no-such-task" });
   expect(messages.length).toBe(before);
+});
+
+it("resets to a placeholder when the stored tasks are cleared, instead of appending to a dead task", async () => {
+  panel.setText("Improve the greeting");
+  await new Promise(resolve => setTimeout(resolve, 20));
+  await tasks.clear();
+  messages = [];
+  await (panel as unknown as { forgetStoredTasks(): Promise<void> }).forgetStoredTasks();
+  panel.setText("Add greet to src/greet.ts today");
+  await new Promise(resolve => setTimeout(resolve, 20));
+  // The panel re-initializes a task instead of writing into the cleared one.
+  const started = (await taskLines()).filter(e => e.kind === "started");
+  expect(started).toHaveLength(1);
+  expect(started[0].title).toBe("Add greet to sr");
+  expect(messages.some(m => m.type === "taskTitle" && m.title === "Add greet to sr")).toBe(true);
+});
+
+it("resuming during a pending initialization keeps the resumed task", async () => {
+  panel.setText("Add greet to src/greet.ts today");
+  await new Promise(resolve => setTimeout(resolve, 20));
+  const firstTaskId = (await taskLines()).filter(e => e.kind === "started")[0].id;
+  await receive({ type: "newTask" });
+  // Slow the next initialization so it resolves after the resume.
+  const service = (panel as unknown as { tasks: TaskService }).tasks;
+  const initialize = service.initialize.bind(service);
+  vi.spyOn(service, "initialize").mockImplementationOnce((async (...args: unknown[]) => {
+    await new Promise(resolve => setTimeout(resolve, 50));
+    return initialize(...args as [string, string, string]);
+  }));
+  panel.setText("Fix the login bug");
+  await receive({ type: "openTask", taskId: firstTaskId });
+  await new Promise(resolve => setTimeout(resolve, 100));
+  // The resumed task wins; the late initialization must not adopt itself.
+  expect((panel as unknown as { taskId?: string }).taskId).toBe(firstTaskId);
+  expect((panel as unknown as { task?: { title?: string } }).task?.title).toBe("Add greet to sr");
 });
 
 it("deletes one task with everything it holds, and the working task lands on a placeholder", async () => {

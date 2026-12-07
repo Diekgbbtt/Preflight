@@ -83,6 +83,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<{ debu
       try {
         const results = await Promise.all([tasks.clear(), questions.clear(), reviews.clear(), sends.clear()]);
         const deleted = results.reduce((sum, r) => sum + r.deleted, 0);
+        // The panel must not keep writing into the cleared tasks (#92).
+        await panel.forgetStoredTasks();
         void vscode.window.showInformationMessage(`Deleted ${deleted} stored event${deleted === 1 ? "" : "s"}.`);
       } catch {
         void vscode.window.showErrorMessage("Prompt Preflight could not clear the stored history.");
