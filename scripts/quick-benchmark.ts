@@ -21,7 +21,7 @@ for (let round = 0; round < 3; round++) {
         const health = await checkHealth(createProvider(profile, config), profile, config.claudePath);
         if (!health.ok) throw new Error(health.error.code);
       }
-      const request = buildReviewRequest(prompt, "quick", profile.model, { analysis: analyzeRules(prompt) });
+      const request = buildReviewRequest(prompt, profile.model, { analysis: analyzeRules(prompt) });
       if (variant === "before") request.system = baseline;
       const response = await claudeCliRunner(config.claudePath, process.cwd(), profile.thinkingEffort)(request, ctrl.signal);
       const quick = parseQuickReview(response.text, prompt, { ...profile, scoredAt: new Date().toISOString() });

@@ -7,7 +7,7 @@ import type { ModelProfile } from "../src/model";
 import { buildReviewRequest } from "../src/review";
 
 const profile: ModelProfile = { provider: "codex", model: "test-model", thinkingEffort: "high" };
-const request = buildReviewRequest("Add a case in @test.py \n'quoted'", "deep", profile.model);
+const request = buildReviewRequest("Add a case in @test.py \n'quoted'", profile.model);
 let dir: string;
 
 beforeEach(async () => { dir = await mkdtemp(path.join(tmpdir(), "preflight-codex-test-")); });

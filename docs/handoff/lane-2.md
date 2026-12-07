@@ -24,7 +24,8 @@ Lane 2 tickets (#28): #46, #13, #48, #18, #15, #47, #16.
 | #88 few-shot examples for the rewrite | #105 | Merged 2026-12-07 (`38cb496`) | – |
 | #91 fold context gaps into assumptions | #109 (replaces the closed #107) | Open, base `main` | – |
 | #99 deep review stays usable while the draft is edited | #110, stacked on #109 | Open | Retarget to `main` after #109 merges |
-| #106 hide the temp spawn folder from replies | PR for #106, stacked on #110 | Open | Retarget after #110 merges |
+| #106 hide the temp spawn folder from replies | #112, stacked on #110 | Open | Retarget after #110 merges |
+| #113 remove the legacy deep path | PR for #113, stacked on #112 | Open | Retarget after #112 merges |
 
 The merged branches were deleted. `lane-2/48-instruction-files` and `lane-2/panel-questions` were recreated, because deleting them closed #62 and #80; both PRs were reopened with base `main`.
 
@@ -259,3 +260,4 @@ Evaluation data is under `docs/measurements/code-access-2026-11-24*`, `grounded-
 | 2026-12-07 | C5 deep review view | v2 | v3 | `actionable` and `canImprove` are true in `stale` too; the webview no longer dims an edited review. The host lets a running deep review or rewrite finish on edits, Improve rewrites the current text, and the improved prompt stays through edits (#99) |
 | 2026-12-07 | C2 `buildDeepPrompt` | deep-v3 | deep-v4 | One rule: never mention the working directory or a path that is not in the material; hash `59dd3574d8f9fc06` (#106) |
 | 2026-12-07 | Lane 1 adapter | – | – | `createClaudeProvider` and `createCodexProvider` replace the spawn folder (as created, resolved and JSON-escaped) in the reply text with `[project folder]` (`hideSpawnDir`). The rewrite prompt stays v2: the same rule there brought placeholders back on complete drafts (#106) |
+| 2026-12-07 | Lane 1 review path | – | – | The legacy deep path is removed: `Review`, `review()`, `parseReview`, `LEGACY_DEEP_REPLY_SCHEMA`, `DEEP_SYSTEM`. `buildReviewRequest(prompt, model, ctx?)` builds only the quick request (#113) |
