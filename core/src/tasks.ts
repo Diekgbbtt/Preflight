@@ -34,6 +34,8 @@ export interface TaskState {
   improved?: string;
   /** Timestamp of the task's latest event (epoch ms). */
   updatedAt: number;
+  /** Highest store sequence of the task's events; the newest-activity order. */
+  seq: number;
 }
 
 /** One catalog row. */
@@ -75,8 +77,10 @@ export function foldTask(events: Array<Event<TaskEventPayload>>): TaskState | nu
     draftId: start.draftId,
     text: "",
     updatedAt: Date.parse(start.ts),
+    seq: start.seq,
   };
   for (const e of events) {
+    if (e.seq > state.seq) state.seq = e.seq;
     if (e.kind === "draft-updated") {
       state.text = e.text;
       state.updatedAt = Date.parse(e.ts);
@@ -139,9 +143,9 @@ export class TaskService {
       const started: EventInput<TaskEventPayload> = { id: taskId, ts, kind: "started", title, folderUri, draftId };
       const draft: EventInput<TaskEventPayload> = { id: taskId, ts, kind: "draft-updated", draftId, text };
       await this.store.append(started);
-      await this.store.append(draft);
+      const storedDraft = await this.store.append(draft);
       this.saved = { taskId, text };
-      return { taskId, title, folderUri, draftId, text, updatedAt: Date.parse(ts) };
+      return { taskId, title, folderUri, draftId, text, updatedAt: Date.parse(ts), seq: storedDraft.seq };
     });
   }
 
@@ -157,12 +161,12 @@ export class TaskService {
     return `${base}#${highest + 1}`;
   }
 
-  /** The workspace's tasks for the catalog, newest activity first. */
+  /** The workspace's tasks for the catalog, newest activity (store order) first. */
   async catalog(folderUri: string): Promise<TaskSummary[]> {
     return this.enqueue(async () =>
       (await this.foldAll())
         .filter(t => t.folderUri === folderUri)
-        .sort((a, b) => b.updatedAt - a.updatedAt)
+        .sort((a, b) => b.seq - a.seq || b.updatedAt - a.updatedAt)
         .map(({ taskId, title, draftId, updatedAt }) => ({ taskId, title, draftId, updatedAt })),
     );
   }
@@ -193,6 +197,11 @@ export class TaskService {
     await this.enqueue(async () => {
       await this.store.append({ id: taskId, ts: new Date(this.now()).toISOString(), kind: "improved-prompt", draftId, text });
     });
+  }
+
+  /** One task's folded state, or null when the id is unknown. */
+  async load(taskId: string): Promise<TaskState | null> {
+    return this.enqueue(async () => (await this.foldAll()).find(t => t.taskId === taskId) ?? null);
   }
 }
 

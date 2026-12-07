@@ -112,6 +112,16 @@ describe("task service", () => {
     expect(other.title).toBe("Fix the login b");
   });
 
+  it("orders tied timestamps by store order, newest write first", async () => {
+    const store = new FakeTaskStore();
+    const service = new TaskService(store, { ids, now: () => 1_000 });
+    await service.initialize(FOLDER, "draft-1", "Fix the login bug");
+    await service.initialize(FOLDER, "draft-2", "Add greet to src/greet");
+    // Both tasks share the same timestamp; the later-written task is newer.
+    const rows = await service.catalog(FOLDER);
+    expect(rows.map(r => r.draftId)).toEqual(["draft-2", "draft-1"]);
+  });
+
   it("returns an empty catalog for an empty or foreign store", async () => {
     const store = new FakeTaskStore();
     const service = new TaskService(store, { ids, now: () => 1_000 });
@@ -128,5 +138,15 @@ describe("task service", () => {
     expect(second.taskId).toBe(first.taskId);
     const { events } = await store.list();
     expect(events.filter(e => e.kind === "started")).toHaveLength(1);
+  });
+
+  it("loads one task's folded state by id", async () => {
+    const store = new FakeTaskStore();
+    const service = new TaskService(store, { ids, now: () => 1_000 });
+    const task = await service.initialize(FOLDER, "draft-1", "Fix the login bug");
+    await service.recordImprovedPrompt(task.taskId, "draft-1", "Fix the login bug so that [page]");
+    const loaded = await service.load(task.taskId);
+    expect(loaded).toMatchObject({ taskId: task.taskId, title: "Fix the login b", text: "Fix the login bug", improved: "Fix the login bug so that [page]" });
+    expect(await service.load("unknown")).toBeNull();
   });
 });

@@ -1,4 +1,5 @@
 import { mkdtemp, writeFile, chmod, rm, readFile, mkdir } from "node:fs/promises";
+import * as assert from "node:assert/strict";
 import { tmpdir } from "node:os";
 import * as path from "node:path";
 import { beforeEach, afterEach, expect, it, vi } from "vitest";
@@ -723,6 +724,72 @@ it("shows the task title once the task exists and nothing for the placeholder", 
   await receive({ type: "ready", version: PROTOCOL_VERSION });
   expect(messages.some(m => m.type === "taskTitle")).toBe(false);
   void fresh;
+});
+
+it("a new task starts a placeholder with nothing inherited", async () => {
+  panel.setText("Improve the greeting");
+  await receive({ type: "enhance" });
+  const shown = messages.filter(m => m.type === "deepView").at(-1);
+  await receive({ type: "answers", draftId: shown.draftId, answers: [{ id: shown.view.openQuestions[0].id, text: "src/b.ts", option: 1 }] });
+  await receive({ type: "newTask" });
+  expect(messages.some(m => m.type === "taskSwitched")).toBe(true);
+  expect(messages.filter(m => m.type === "setText").at(-1).text).toBe("");
+  expect(messages.filter(m => m.type === "taskTitle").at(-1)).toMatchObject({ title: null });
+  // The old task's review view is gone, also for a webview that reloads now.
+  messages = [];
+  await receive({ type: "ready", version: PROTOCOL_VERSION });
+  expect(messages.some(m => m.type === "deepView")).toBe(false);
+  // Typing after the switch initializes a second task with a fresh draft id.
+  panel.setText("Add greet to src/greet.ts today");
+  await new Promise(resolve => setTimeout(resolve, 20));
+  const started = (await taskLines()).filter(e => e.kind === "started");
+  expect(started).toHaveLength(2);
+  expect(started[1].draftId).not.toBe(started[0].draftId);
+  expect(started[1].title).toBe("Add greet to sr");
+});
+
+it("the catalog lists the workspace's tasks newest first", async () => {
+  panel.setText("Improve the greeting");
+  await new Promise(resolve => setTimeout(resolve, 20));
+  await receive({ type: "newTask" });
+  panel.setText("Add greet to src/greet.ts today");
+  await new Promise(resolve => setTimeout(resolve, 20));
+  const catalog = messages.filter(m => m.type === "taskCatalog").at(-1);
+  expect(catalog.tasks.map((t: { title: string }) => t.title)).toEqual(["Add greet to sr", "Improve the gre"]);
+  expect(catalog.tasks[0].draftId).not.toBe(catalog.tasks[1].draftId);
+  expect(catalog.current).toBe(catalog.tasks[0].taskId);
+});
+
+it("resumes a task with its draft, Q&A and rewrite, and it accepts new work", async () => {
+  const log = path.join(dir, "stdin.log");
+  await writeFile(platform.settings.claudePath as string, loggingCli(log));
+  panel.setText("Improve the greeting");
+  await receive({ type: "enhance" });
+  const shown = messages.filter(m => m.type === "deepView").at(-1);
+  await receive({ type: "answers", draftId: shown.draftId, answers: [{ id: shown.view.openQuestions[0].id, text: "src/b.ts", option: 1 }] });
+  await receive({ type: "improve" });
+  await receive({ type: "newTask" });
+  panel.setText("Add greet to src/greet.ts today");
+  await new Promise(resolve => setTimeout(resolve, 20));
+  const firstTask = (await taskLines()).find(e => e.kind === "started" && e.title === "Improve the gre");
+  assert.ok(firstTask, "task A was initialized");
+  const firstTaskId = firstTask.id;
+  messages = [];
+  await receive({ type: "openTask", taskId: firstTaskId });
+  expect(messages.filter(m => m.type === "taskSwitched").at(-1)).toBeTruthy();
+  expect(messages.filter(m => m.type === "setText").at(-1).text).toBe("Improve the greeting");
+  const view = messages.filter(m => m.type === "deepView").at(-1);
+  expect(view.view.state).toBe("ready");
+  expect(view.view.qaHistory).toEqual([{ question: "Which target?", answer: "src/b.ts", skipped: false }]);
+  expect(messages.find(m => m.type === "improved").improved).toBe("Add greet to [target]");
+  expect(messages.filter(m => m.type === "taskCatalog").at(-1).current).toBe(firstTaskId);
+  // The resumed task accepts new work again.
+  await receive({ type: "improve" });
+  expect(messages.filter(m => m.type === "improved")).toHaveLength(2);
+  // An unknown task id changes nothing.
+  const before = messages.length;
+  await receive({ type: "openTask", taskId: "no-such-task" });
+  expect(messages.length).toBe(before);
 });
 
 it("grounds the options of a lookup question in workspace file names, never secret files (#16)", async () => {  await writeFile(platform.settings.claudePath as string, `#!/usr/bin/env node

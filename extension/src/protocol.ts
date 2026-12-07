@@ -11,7 +11,7 @@
  */
 import { ACTION_LABELS, type DeepView, type FeedbackAction, type FeedbackErrorCode, type ModelUsage, type ReviewIssue, type RuleReport, type ScoreReport } from "@prompt-preflight/core";
 
-export const PROTOCOL_VERSION = 1;
+export const PROTOCOL_VERSION = 2;
 
 export type ReviewMode = "quick" | "deep";
 export type SendTarget = "terminal" | "clipboard";
@@ -33,12 +33,16 @@ export type WebviewMessage =
   /** The panel's error button: runs the error's one action. */
   | { type: "feedbackAction"; action: FeedbackAction }
   /** Answers to deep-review questions (#15). Entries are checked by `parseAnswersMessage` against the open questions. */
-  | { type: "answers"; draftId: string; answers: unknown[] };
+  | { type: "answers"; draftId: string; answers: unknown[] }
+  /** Start a fresh placeholder task (#92). */
+  | { type: "newTask" }
+  /** Resume a past task from the catalog (#92). */
+  | { type: "openTask"; taskId: string };
 
 export type WebviewMessageType = WebviewMessage["type"];
 
 /** Messages that carry nothing but their type. */
-const BARE: ReadonlySet<string> = new Set<WebviewMessageType>(["enhance", "deepReview", "improve", "useImproved", "send", "copy"]);
+const BARE: ReadonlySet<string> = new Set<WebviewMessageType>(["enhance", "deepReview", "improve", "useImproved", "send", "copy", "newTask"]);
 
 /** Longest draft the host accepts. Far above any real prompt; stops a runaway message. */
 export const MAX_INPUT_CHARS = 200_000;
@@ -69,6 +73,9 @@ export function parseWebviewMessage(value: unknown): ParseResult {
       if (typeof m.draftId !== "string") return { ok: false, reason: "answers.draftId-not-string" };
       if (!Array.isArray(m.answers)) return { ok: false, reason: "answers.answers-not-array" };
       return { ok: true, message: { type: "answers", draftId: m.draftId, answers: m.answers } };
+    case "openTask":
+      if (typeof m.taskId !== "string") return { ok: false, reason: "openTask.taskId-not-string" };
+      return { ok: true, message: { type: "openTask", taskId: m.taskId } };
     default:
       return { ok: false, reason: "unknown-type" };
   }
@@ -113,7 +120,11 @@ export type HostMessage =
   | { type: "taskTitle"; title: string | null }
   | { type: "sent"; target: SendTarget; agent?: string }
   /** #82: the terminal send failed closed before spawning; the panel renders the message and action. */
-  | { type: "sendFailed"; message: string; action: FeedbackAction; actionLabel: string };
+  | { type: "sendFailed"; message: string; action: FeedbackAction; actionLabel: string }
+  /** The workspace's tasks, newest first; `current` is the working task or null for the placeholder (#92). */
+  | { type: "taskCatalog"; tasks: Array<{ taskId: string; title: string; updatedAt: number }>; current: string | null }
+  /** The panel switched tasks: drop the previous task's review, Q&A and rewrite views (#92). */
+  | { type: "taskSwitched" };
 
 export type HostMessageType = HostMessage["type"];
 

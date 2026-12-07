@@ -6,7 +6,7 @@
 /** @typedef {import("../src/protocol").WebviewMessage} WebviewMessage */
 (function () {
   // Must equal PROTOCOL_VERSION in extension/src/protocol.ts.
-  const PROTOCOL_VERSION = 1;
+  const PROTOCOL_VERSION = 2;
   // @ts-ignore provided by VS Code
   const vscode = acquireVsCodeApi();
   const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
@@ -26,6 +26,8 @@
   /** @type {{ text: string, error?: string } | null} */ let rewrite = null;
   /** Current task title (#92); null or empty means the ephemeral placeholder. */
   /** @type {string | null} */ let taskTitle = null;
+  /** The workspace's task catalog (#92); null until the host posts it. */
+  /** @type {any} */ let catalog = null;
   /** Unsent answers by question id (#15); kept in the webview state across reloads. */
   /** @type {Record<string, { choice?: string, text?: string, skip?: boolean }>} */ let answers = {};
   /** @type {string | null} */ let answerHint = null;
@@ -329,6 +331,7 @@
     autosize();
     renderSendError();
     renderTaskTitle();
+    renderTasks();
     renderHighlights();
     renderAnalysis();
     renderQuick(quick);
@@ -342,6 +345,30 @@
     if (!label) return;
     label.hidden = !taskTitle;
     label.textContent = taskTitle || "";
+  }
+
+  /** The task catalog drop-down (#92): New task plus one row per workspace task. */
+  function renderTasks() {
+    const box = /** @type {HTMLDetailsElement} */ ($("tasks"));
+    const list = $("taskList");
+    if (!box || !list) return;
+    box.hidden = !catalog;
+    if (!catalog) { list.innerHTML = ""; return; }
+    const rows = [`<button class="task-row" id="newTask"><span>New task</span></button>`]
+      + catalog.tasks.map((/** @type {any} */ t) =>
+        `<button class="task-row${t.taskId === catalog.current ? " current" : ""}" data-id="${esc(t.taskId)}"><span class="name">${esc(t.title)}</span><span class="age">${esc(age(new Date(t.updatedAt).toISOString()))}</span></button>`).join("");
+    list.innerHTML = rows;
+    list.querySelectorAll(".task-row[data-id]").forEach((row) => {
+      /** @type {HTMLElement} */ (row).onclick = () => {
+        box.open = false;
+        vscode.postMessage({ type: "openTask", taskId: /** @type {HTMLElement} */ (row).dataset.id });
+      };
+    });
+    const nt = $("newTask");
+    if (nt) /** @type {HTMLElement} */ (nt).onclick = () => {
+      box.open = false;
+      vscode.postMessage({ type: "newTask" });
+    };
   }
 
   ta.addEventListener("input", () => {
@@ -456,6 +483,16 @@
         break;
       case "taskTitle":
         taskTitle = m.title;
+        break;
+      case "taskCatalog":
+        catalog = m;
+        break;
+      case "taskSwitched":
+        // The panel switched tasks: drop the previous task's views and state (#92).
+        quick = deep = feedback = improved = rewrite = null;
+        answers = {};
+        scoreState = { state: "idle", score: null, text: "" };
+        sendError = null;
         break;
       case "sendFailed":
         sendError = m;

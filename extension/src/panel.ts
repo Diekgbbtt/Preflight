@@ -192,6 +192,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
         this.onInput(this.text);
         if (this.task) this.post({ type: "taskTitle", title: this.task.title });
         if (this.deepView) this.post(this.deepView);
+        await this.postCatalog();
         break;
       case "feedbackAction":
         runFeedbackAction(m.action, () => void this.enhance(), readModelConfig().provider);
@@ -228,6 +229,12 @@ export class PromptPanel implements vscode.WebviewViewProvider {
         break;
       case "send":
         await this.send();
+        break;
+      case "newTask":
+        await this.newTask();
+        break;
+      case "openTask":
+        await this.openTask(m.taskId);
         break;
     }
   }
@@ -283,6 +290,69 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     return this.workspace.root ? vscode.Uri.file(this.workspace.root).toString() : "";
   }
 
+  /** Posts the workspace's task catalog; the panel's drop-down renders it (#92). */
+  private async postCatalog(): Promise<void> {
+    const tasks = await this.tasks.catalog(this.folderUri()).catch(() => []);
+    this.post({ type: "taskCatalog", tasks, current: this.taskId ?? null });
+  }
+
+  /** Leaves the current work behind and lands on a fresh placeholder (#92). */
+  private async newTask(): Promise<void> {
+    await this.tasks.flush().catch(() => {});
+    this.running.quick?.abort(); this.running.deep?.abort();
+    delete this.running.quick;
+    delete this.running.deep;
+    this.post({ type: "taskSwitched" });
+    this.draft = newDraft();
+    this.taskId = undefined;
+    this.task = undefined;
+    this.ensuring = undefined;
+    this.score = null; this.quick = undefined; this.quickText = ""; this.improved = undefined;
+    this.deep = undefined; this.deepView = undefined;
+    this.post({ type: "taskTitle", title: null });
+    this.setText("");
+    await this.postCatalog();
+  }
+
+  /** Resumes a past task: its draft, Q&A, reviews and rewrite return (#92). */
+  private async openTask(taskId: string): Promise<void> {
+    const state = await this.tasks.load(taskId).catch(() => null);
+    if (!state) return;
+    if (this.taskId === taskId) return this.postCatalog();
+    await this.tasks.flush().catch(() => {});
+    this.running.quick?.abort(); this.running.deep?.abort();
+    delete this.running.quick;
+    delete this.running.deep;
+    this.post({ type: "taskSwitched" });
+    this.draft = newDraft();
+    this.draft.id = state.draftId;
+    this.taskId = state.taskId;
+    this.task = state;
+    this.ensuring = undefined;
+    this.score = null; this.quick = undefined; this.quickText = ""; this.improved = undefined;
+    this.deep = undefined; this.deepView = undefined;
+    this.post({ type: "taskTitle", title: state.title });
+    this.setText(state.text);
+    await this.restoreDeepView(state.text);
+    if (state.improved) {
+      this.improved = state.improved;
+      this.post({ type: "improved", text: state.text, improved: state.improved });
+    }
+    await this.postCatalog();
+  }
+
+  /** After a resume: the stored deep review and its Q&A for the adopted draft (#92). */
+  private async restoreDeepView(text: string): Promise<void> {
+    try {
+      const session = await loadDeepSession(this.draft.id, this.store);
+      if (!session.latest || text !== this.text || this.deepView) return;
+      // A review of an older text is still shown, dimmed as stale; only a current one can be answered or rewritten.
+      if (session.latest.promptHash === hashPrompt(text)) this.deep = { text, review: session.latest };
+      this.showDeepView({ type: "deepView", text, draftId: this.draft.id,
+        view: deepReviewView({ review: session.latest, questions: session.questions, draft: text }) });
+    } catch { console.error("Preflight could not restore the stored deep review"); }
+  }
+
   /**
    * The task the panel works in. Initialization triggers (typing past 15
    * characters, a send, a deep review) call this; it is idempotent per draft.
@@ -294,6 +364,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       this.task = task;
       this.debug.event("storage.tasks", { "prompt_preflight.task_event": "started" }, "debug");
       this.post({ type: "taskTitle", title: task.title });
+      void this.postCatalog();
       return task;
     }).catch(error => {
       this.ensuring = undefined;
@@ -744,6 +815,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
   </div>
   <div id="dims" class="dims"></div>
   <p id="taskTitle" class="task-title" hidden></p>
+  <details id="tasks" class="tasks" hidden><summary>Tasks</summary><div id="taskList" class="task-list"></div></details>
   <div class="editor">
     <div class="backdrop" id="backdrop"><div id="highlights"></div></div>
     <textarea id="prompt" aria-label="Prompt" spellcheck="false" placeholder="Feedback will update as you type&#10;&#10;Which files? What should change? How will you know it's done?"></textarea>

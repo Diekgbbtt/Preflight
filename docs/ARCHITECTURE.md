@@ -24,7 +24,7 @@ The webview posts input to `PromptPanel`. The host calls `analyze` with workspac
 
 The workspace index scans filenames, lowercases them and supports suffix matching. It is not a code-content or symbol index. Git status and the last five commits supply up to eight recent names. The first workspace folder supplies the terminal/review working directory, while VS Code file search can span workspace folders. These approximations can produce ambiguous path results.
 
-Quick requests are cancelled on edits; deep requests are cancelled when another deep request starts, but not on an edit. The webview compares returned draft text with current text to dim stale results. The host stores the latest improved prompt without a draft revision guard. Each enhancement session lives in a task (#92): the task store holds the draft snapshots, the opening-draft title and the recorded rewrites; a send leaves the task intact and a reload lands on an ephemeral placeholder task.
+Quick requests are cancelled on edits; deep requests are cancelled when another deep request starts, but not on an edit. The webview compares returned draft text with current text to dim stale results. The host stores the latest improved prompt without a draft revision guard. Each enhancement session lives in a task (#92): the task store holds the draft snapshots, the opening-draft title and the recorded rewrites; a send leaves the task intact, a reload lands on an ephemeral placeholder task, and the panel's Tasks drop-down resumes a past task with its draft, Q&A, reviews and rewrite.
 
 ## Send and hook
 
