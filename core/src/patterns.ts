@@ -5,11 +5,14 @@ const FILE_EXT =
   "ts|tsx|js|jsx|mjs|cjs|py|ipynb|java|kt|go|rs|rb|php|cs|c|h|cpp|hpp|swift|scala|sql|sh|bash|zsh|ps1|" +
   "html|css|scss|less|vue|svelte|json|ya?ml|toml|ini|env|md|mdx|txt|csv|xml|gradle|tf|lock";
 
-/** src/auth/jwt.ts, ./index.js, user.test.ts, package.json */
+/** src/auth/jwt.ts, ./index.js, user.test.ts, package.json, .github/workflows/ci.yml */
 export const FILE_REF = new RegExp(
-  String.raw`(?<![\w/.@-])((?:\.{1,2}/)?(?:[\w@-]+/)*[\w.-]*[\w-]\.(?:${FILE_EXT}))(?![\w])`,
+  String.raw`(?<![\w/.@-])((?:\.{1,2}/)?(?:\.?[\w@-]+/)*[\w.-]*[\w-]\.(?:${FILE_EXT}))(?![\w])`,
   "gi",
 );
+
+/** A name that ends in one of the file extensions above. */
+export const FILE_EXTENSION = new RegExp(String.raw`\.(?:${FILE_EXT})$`, "i");
 
 /** Framework names that look like files ("Node.js") but are not. */
 export const NOT_FILES = new Set([
@@ -19,9 +22,9 @@ export const NOT_FILES = new Set([
 
 const KNOWN_DIRS = "src|lib|app|apps|test|tests|spec|packages|components|pages|api|server|client|public|scripts|docs|config|core|utils";
 
-/** /api/users, src/auth/, ./scripts/build, components/Header */
+/** /api/users, src/auth/, ./scripts/build, components/Header, .github/workflows */
 export const DIR_REF = new RegExp(
-  String.raw`(?<![\w/.-])((?:\.{1,2}/|/)[\w@.-]+(?:/[\w@.-]+)*/?|(?:${KNOWN_DIRS})/[\w@.-]*(?:/[\w@.-]+)*/?|[\w@-]+/[\w@.-]+/[\w@./-]*)`,
+  String.raw`(?<![\w/.-])((?:\.{1,2}/|/)[\w@.-]+(?:/[\w@.-]+)*/?|\.[\w-]+/(?:[\w@.-]+(?:/[\w@.-]+)*/?)?|(?:${KNOWN_DIRS})/[\w@.-]*(?:/[\w@.-]+)*/?|[\w@-]+/[\w@.-]+/[\w@./-]*)`,
   "g",
 );
 
@@ -66,9 +69,9 @@ export const BROAD =
 export const BOUNDED =
   /\b(?:only|just|single|don'?t|do not|without|keep|leave|except|limit(?:ed)? to|nothing else|no other)\b/i;
 
-/** Expected behaviour or a check that shows the task is done. */
+/** Success criteria: expected behaviour, an end state, or a check that proves the task is done. */
 export const DONE_STRONG =
-  /\b(?:so that|should|must|expect(?:ed|s)?|done when|acceptance|ensure|make sure|verify|until|pass(?:es|ing)?|instead of|rather than|returns?|outputs?|results? in|criteria|assert|e\.g\.|for example|(?:add|write) (?:a |an |some )?(?:unit |integration |e2e )?tests?|tests? (?:for|that|cover))\b|->|→|=>/i;
+  /\b(?:so that|should|must|expect(?:ed|s)?|acceptance|ensure|make sure|verify|verifies|verified (?:that|by|the|it)|guarantee(?:s|d)?|until|pass(?:es|ing)?|instead of|rather than|returns?|outputs?|results? in|criteri(?:a|on)|success (?:criteria|looks like|means)|definition of done|exit criteria|end (?:state|result|condition)|final (?:state|result)|check that|you'?ll see|you will see|assert|e\.g\.|for example|(?:add|write) (?:a |an |some )?(?:unit |integration |e2e )?tests?|tests? (?:for|that|cover))\b|->|→|=>/i;
 
 /** Describes what is wrong now, but not what should happen. */
 export const DONE_PARTIAL =

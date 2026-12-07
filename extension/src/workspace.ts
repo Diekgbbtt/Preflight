@@ -2,6 +2,7 @@ import * as vscode from "vscode";
 import type { WorkspaceContext } from "@prompt-preflight/core";
 import { EXCLUDE_GLOB } from "./privacy";
 import { git } from "./exec";
+import { indexedPathExists } from "./indexedPaths";
 
 /** Knows the project's files and recent git changes, so checks can be project-aware. */
 export class WorkspaceIndex implements vscode.Disposable {
@@ -43,22 +44,7 @@ export class WorkspaceIndex implements vscode.Disposable {
 
   context(): WorkspaceContext {
     if (!this.root || this.files.length === 0) return { recentFiles: this.recent };
-    return { fileExists: (ref) => this.exists(ref), recentFiles: this.recent };
-  }
-
-  exists(ref: string): boolean {
-    let r = ref.toLowerCase().replace(/^\.\//, "");
-    // "/api/users" is more likely a URL route than a file.
-    if (r.startsWith("/") && !/\.\w+$/.test(r)) return true;
-    r = r.replace(/^\/+/, "").replace(/^(\.\.\/)+/, "");
-    const isDir = r.endsWith("/") || !/\.\w+$/.test(r);
-    r = r.replace(/\/$/, "");
-    return this.files.some(
-      (f) =>
-        f === r ||
-        f.endsWith("/" + r) ||
-        (isDir && (f.startsWith(r + "/") || f.includes("/" + r + "/"))),
-    );
+    return { fileExists: (ref, kind) => indexedPathExists(this.files, ref, kind), recentFiles: this.recent };
   }
 
   /** Workspace-relative file paths in their original case, e.g. for grounded options (#16). */

@@ -12,6 +12,10 @@ The vocabulary below is used verbatim in code, tests, docs, and tickets.
 The free, instant tier 1 score that `analyze()` computes from the four dimensions.
 _Avoid_: pre-score, rule score
 
+**Success criteria**:
+The fourth rule dimension (internal key `done`): the draft states the expected behaviour, an end state, or a check that proves the task is done. The checklist labels it "Success criteria".
+_Avoid_: done when, done condition, end conditions
+
 **Quick review**:
 The one model call after a typing pause; the only producer of a model score.
 _Avoid_: fast review, tier 2 score
@@ -25,6 +29,26 @@ The separate rewrite action that leaves unknown details as `[placeholders]`.
 _Avoid_: rewrite, fixed prompt
 
 ### Context and privacy
+
+**Task**:
+One enhancement session a user controls: the draft, its Q&A history, its deep reviews, and its improved prompts. The task is a first-class unit of work with its own id; the draft and its deep-feedback session are child constructs inside it.
+_Avoid_: session (already the agent session), chat, project
+
+**Placeholder task**:
+The ephemeral anonymous empty task the panel lands on after a reload or a fresh open. Typing initializes it; resuming another task discards it, including text typed into it below the initialization threshold.
+_Avoid_: active task, current session
+
+**Task catalog**:
+The panel drop-down listing the workspace's tasks, newest first, titled after each opening draft. Renaming a task in place never reorders the catalog.
+_Avoid_: history, session list
+
+**Task title**:
+The displayed key of a task: the catalog entry and the panel label. It starts as the first 15 characters of the opening draft and can be renamed in place from a box prefilled with the current key; the task's persisted id never changes.
+_Avoid_: task key (ambiguous with the task id), task name
+
+**Opening draft**:
+The draft a task was opened with; its first 15 characters title the task.
+_Avoid_: initial prompt
 
 **Include policy**:
 The `IncludePolicy` record that decides which code may enter a model call: the effective `includeCode` value plus the explicitly referenced prompt files.

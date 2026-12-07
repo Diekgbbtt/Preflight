@@ -4,6 +4,7 @@
  */
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
+import { randomUUID } from "node:crypto";
 import {
   SCHEMA_VERSION,
   isValidEvent,
@@ -69,18 +70,67 @@ export class JsonlRepository<T> implements Repository<T> {
         } catch (error) {
           if (!isNotFoundError(error)) throw error;
         }
-        this.events = [];
-        this.skipped = 0;
-        this.maxSeq = 0;
-        this.byDraftIndex.clear();
-        this.bySessionIndex.clear();
-        this.partial = null;
-        this.loadPromise = null;
+        this.reset();
         return { deleted };
       } finally {
         this.clearing = false;
       }
     });
+  }
+
+  /**
+   * Removes the events a predicate rejects by rewriting the file atomically:
+   * a temporary file next to the target, then one rename. Corrupt lines,
+   * blank lines and a trailing partial write survive the rewrite verbatim.
+   * Nothing is rewritten when nothing matches.
+   */
+  async retain(predicate: (event: Event<T>) => boolean): Promise<ClearResult> {
+    this.clearing = true;
+    return this.enqueue(async () => {
+      try {
+        await this.load();
+        let content: string;
+        try {
+          content = await fs.readFile(this.filePath, "utf8");
+        } catch (error) {
+          if (isNotFoundError(error)) return { deleted: 0 };
+          throw error;
+        }
+        const hasTrailingNewline = content.endsWith("\n");
+        const segments = (hasTrailingNewline ? content.slice(0, -1) : content).split("\n");
+        const kept: string[] = [];
+        let deleted = 0;
+        for (let i = 0; i < segments.length; i++) {
+          const raw = segments[i];
+          const isPartialTail = !hasTrailingNewline && i === segments.length - 1;
+          const event = isPartialTail ? null : classifyLine<T>(raw);
+          if (event && !predicate(event)) {
+            deleted++;
+            continue;
+          }
+          kept.push(raw);
+        }
+        if (deleted === 0) return { deleted: 0 };
+        const keptContent = kept.join("\n") + (hasTrailingNewline ? "\n" : "");
+        const temp = `${this.filePath}.${randomUUID()}.tmp`;
+        await fs.writeFile(temp, keptContent, "utf8");
+        await fs.rename(temp, this.filePath);
+        this.reset();
+        return { deleted };
+      } finally {
+        this.clearing = false;
+      }
+    });
+  }
+
+  private reset(): void {
+    this.events = [];
+    this.skipped = 0;
+    this.maxSeq = 0;
+    this.byDraftIndex.clear();
+    this.bySessionIndex.clear();
+    this.partial = null;
+    this.loadPromise = null;
   }
 
   private enqueue<R>(fn: () => Promise<R>): Promise<R> {
@@ -240,4 +290,18 @@ export class JsonlRepository<T> implements Repository<T> {
 
 function isNotFoundError(error: unknown): boolean {
   return typeof error === "object" && error !== null && (error as NodeJS.ErrnoException).code === "ENOENT";
+}
+
+/** A complete line that parses as a current-or-older event, or null when the line is corrupt, blank, invalid, or a future version. */
+function classifyLine<T>(line: string): Event<T> | null {
+  if (line.trim() === "") return null;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(line);
+  } catch {
+    return null;
+  }
+  if (!isValidEvent(parsed)) return null;
+  if (parsed.schemaVersion > SCHEMA_VERSION) return null;
+  return parsed as Event<T>;
 }

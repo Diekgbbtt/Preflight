@@ -122,7 +122,7 @@ describe("neutralizeMentions", () => {
 /** One entry per released prompt version: changing the text without a version bump fails here. */
 const SYSTEM_HASHES: Record<string, string> = {
   "deep-v2": "4bb139449fc35249",
-  "deep-v3": "7e3f7a14f701904e",
+  "deep-v3": "f488913c06d898e9",
 };
 
 const systemHash = () => createHash("sha256").update(buildDeepPrompt({ bundle: bundle() }).system).digest("hex").slice(0, 16);

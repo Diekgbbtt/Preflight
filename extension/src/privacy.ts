@@ -98,10 +98,15 @@ const EXCLUDED_DIR_SEGMENTS = new Set([
 ]);
 const EXCLUDED_BASENAMES = new Set(["credentials.json", "id_rsa", "id_ed25519"]);
 
+/** True when a segment of the workspace-relative path is a dependency, git or build folder, the folders EXCLUDE_GLOB skips. */
+export function inExcludedFolder(path: string): boolean {
+  return path.split("/").some((s) => EXCLUDED_DIR_SEGMENTS.has(s.toLowerCase()));
+}
+
 /** True when the workspace-relative path names an excluded secret-bearing file or directory. */
 export function isExcludedPath(path: string): boolean {
+  if (inExcludedFolder(path)) return true;
   const segments = path.split("/");
-  if (segments.some((s) => EXCLUDED_DIR_SEGMENTS.has(s.toLowerCase()))) return true;
   const base = segments[segments.length - 1].toLowerCase();
   return (
     EXCLUDED_BASENAMES.has(base) ||

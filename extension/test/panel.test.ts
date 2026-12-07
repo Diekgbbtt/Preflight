@@ -1,14 +1,15 @@
 import { mkdtemp, writeFile, chmod, rm, readFile, mkdir } from "node:fs/promises";
+import * as assert from "node:assert/strict";
 import { tmpdir } from "node:os";
 import * as path from "node:path";
 import { beforeEach, afterEach, expect, it, vi } from "vitest";
-import { ACTION_LABELS, hashManifest, hashPrompt, type SendRecord } from "@prompt-preflight/core";
+import { ACTION_LABELS, hashManifest, hashPrompt, TaskService, type DeepReviewRecord, type Question, type SendRecord } from "@prompt-preflight/core";
 import { JsonlRepository } from "../src/repository";
 import { NOOP_DEBUG_TRACE, NOOP_REVIEW_TRACE } from "../src/debug/types";
 import { AgentUsageRecovery } from "../src/agentUsageRecovery";
 import { PromptPanel } from "../src/panel";
-import { PromptService } from "../src/promptService";
 import { PROTOCOL_VERSION } from "../src/protocol";
+import type { TaskEventPayload } from "@prompt-preflight/core";
 import type { WorkspaceIndex } from "../src/workspace";
 import { StudyLog } from "../src/studyLog";
 import type * as vscode from "vscode";
@@ -48,15 +49,17 @@ let input = ""; process.stdin.on("data", d => input += d); process.stdin.on("end
   console.log(JSON.stringify({ result: JSON.stringify(result), usage: { input_tokens: 12, output_tokens: 7 }, total_cost_usd: 0.002 }));
 });
 `;
-let drafts: JsonlRepository<{ text: string; folderUri: string }>;
+let tasks: JsonlRepository<TaskEventPayload>;
 let usageRecovery: AgentUsageRecovery;
 let log: StudyLog;
 const view = () => ({ webview: { options: {}, cspSource: "", asWebviewUri: () => "", postMessage: (m: unknown) => messages.push(m), onDidReceiveMessage: (fn: typeof receive) => { receive = fn; } }, onDidChangeVisibility: () => {} } as unknown as vscode.WebviewView);
 /** A new host over the same storage, as after a window reload. */
 function reloadPanel(): PromptPanel {
+  const questions = new JsonlRepository<Question>(path.join(dir, "questions.jsonl"));
+  const reviews = new JsonlRepository<DeepReviewRecord>(path.join(dir, "reviews.jsonl"));
   const next = new PromptPanel(platform.Uri.file(dir) as vscode.Uri, { root: dir, context: () => ({}), notes: () => "", paths: () => paths } as unknown as WorkspaceIndex, log, sends, debug, usageRecovery,
-    { reviews: new JsonlRepository(path.join(dir, "reviews.jsonl")), questions: new JsonlRepository(path.join(dir, "questions.jsonl")), consent: () => consent },
-    new PromptService(drafts, { folderUri: `file://${dir}`, debounceMs: 300 }));
+    { reviews, questions, consent: () => consent },
+    new TaskService(tasks, { deleteStores: { questions, reviews, sends } }));
   next.resolveWebviewView(view());
   return next;
 }
@@ -83,13 +86,13 @@ beforeEach(async () => {
     traces.push(trace);
     return trace;
   }) };
-  drafts = new JsonlRepository(path.join(dir, "drafts.jsonl"));
+  tasks = new JsonlRepository(path.join(dir, "tasks.jsonl"));
   usageRecovery = new AgentUsageRecovery({ storagePath: dir, log, homeDir: path.join(dir, "home") });
   panel = reloadPanel();
 });
 afterEach(async () => {
   panel.setText("");
-  await (panel as unknown as { prompts: PromptService }).prompts.dispose();
+  await (panel as unknown as { tasks: TaskService }).tasks.flush();
   await rm(dir, { recursive: true, force: true });
 });
 it("sends exactly the typed draft without a default modal or rule score", async () => {
@@ -135,13 +138,17 @@ it("discards a completed review after the draft changes", async () => {
   expect(events).toHaveLength(0);
   expect(messages.some(m => m.type === "score" && m.state === "scored")).toBe(false);
 });
-it("Send does not wait for a running model review", async () => {
+it("Send does not wait for a running model review and leaves it running", async () => {
   platform.settings.gateSending = true;
   panel.setText("Add greet to src/a.ts and test the result");
   const pending = (panel as unknown as TestPanel).runReview("quick");
-  await receive({ type: "send" }); await pending;
-  expect(events.filter(e => e.event === "score")).toHaveLength(0);
+  await receive({ type: "send" });
+  // The handoff does not wait for the review.
   expect(events.filter(e => e.event === "send")).toHaveLength(1);
+  await pending;
+  // The running review keeps going and lands in the next send window (#92).
+  expect(events.filter(e => e.event === "score")).toHaveLength(1);
+  expect(events.filter(e => e.event === "review")).toHaveLength(1);
 });
 it("keeps the Claude terminal send with its session id", async () => {
   platform.settings.sendTo = "terminal";
@@ -541,7 +548,7 @@ it.each(["claude", "codex"] as const)("opens the %s CLI path setting from the pa
     delete platform.settings.provider;
   }
 });
-it("posts the deep view again when the webview reloads, until the draft is sent", async () => {
+it("posts the deep view again when the webview reloads, also after a send (#92)", async () => {
   panel.setText("Add greet to an appropriate module");
   await receive({ type: "deepReview" });
   messages = [];
@@ -550,7 +557,7 @@ it("posts the deep view again when the webview reloads, until the draft is sent"
   await receive({ type: "send" });
   messages = [];
   await receive({ type: "ready", version: PROTOCOL_VERSION });
-  expect(messages.some(m => m.type === "deepView")).toBe(false);
+  expect(messages.filter(m => m.type === "deepView")).toHaveLength(1);
 });
 
 it("sends a skipped question to the rewrite as not answered", async () => {
@@ -632,66 +639,251 @@ it("logs and ignores invalid messages, including a stale protocol version", asyn
   expect(debug.event).toHaveBeenCalledWith("ui.invalid_message", { "prompt_preflight.reason": "version-mismatch" }, "warn");
   expect(debug.event).toHaveBeenCalledWith("ui.invalid_message", { "prompt_preflight.reason": "input.text-not-string" }, "warn");
 });
-it("marks the score stale on input and clears it on send", async () => {
+it("marks the score stale on input and keeps it across a send", async () => {
   panel.setText("Add a test in src/login.ts that expects a 200 status");
   await (panel as unknown as TestPanel).runReview("quick");
   expect(messages.filter(m => m.type === "score").at(-1)).toMatchObject({ state: "scored", score: { score: 100 } });
   panel.setText("Add a test in src/login.ts that expects a 404 status");
   expect(messages.filter(m => m.type === "score").at(-1)).toMatchObject({ state: "stale", score: null });
   await receive({ type: "send" });
-  expect(messages.filter(m => m.type === "score").at(-1)).toMatchObject({ text: "", state: "idle", score: null });
-  expect((panel as unknown as { state: object }).state).toEqual({ score: "idle", quick: "idle", deep: "idle", rewrite: "idle" });
+  // The send leaves the task as it is (#92): the same score state stays.
+  expect(messages.filter(m => m.type === "score").at(-1)).toMatchObject({ state: "stale", score: null });
+  expect((panel as unknown as { state: object }).state).toEqual({ score: "stale", quick: "idle", deep: "idle", rewrite: "idle" });
 });
-it("restores the draft after a reload through PromptService, and not after it was sent", async () => {
-  vi.useFakeTimers();
+const taskLines = async (): Promise<Array<Record<string, unknown>>> => {
   try {
-    panel.setText("Rename greet to welcome in src/greet.ts");
-    await vi.advanceTimersByTimeAsync(300);
-    const draftId = (panel as unknown as { draft: { id: string } }).draft.id;
-    messages = [];
-    const reloaded = reloadPanel();
-    await receive({ type: "ready", version: PROTOCOL_VERSION });
-    expect(messages.filter(m => m.type === "setText").at(-1).text).toBe("Rename greet to welcome in src/greet.ts");
-    expect((reloaded as unknown as { draft: { id: string } }).draft.id).toBe(draftId);
-    await receive({ type: "send" });
-    await vi.advanceTimersByTimeAsync(300);
-    messages = [];
-    reloadPanel();
-    await receive({ type: "ready", version: PROTOCOL_VERSION });
-    expect(messages.some(m => m.type === "setText")).toBe(false);
-  } finally { vi.useRealTimers(); }
+    return (await readFile(path.join(dir, "tasks.jsonl"), "utf8")).trim().split("\n").filter(Boolean).map(line => JSON.parse(line));
+  } catch { return []; }
+};
+
+it("initializes a task when the draft reaches 15 characters and lands on a placeholder after a reload", async () => {
+  panel.setText("Fix the login bug");
+  await new Promise(resolve => setTimeout(resolve, 20));
+  let events = await taskLines();
+  expect(events.map(e => e.kind)).toEqual(["started", "draft-updated"]);
+  expect(events[0]).toMatchObject({ title: "Fix the login b", folderUri: `file://${dir}`, draftId: expect.any(String) });
+  panel.setText("Fix the login bug in src/auth");
+  await new Promise(resolve => setTimeout(resolve, 320));
+  events = await taskLines();
+  expect(events.filter(e => e.kind === "draft-updated")).toHaveLength(2);
+  // A reload lands on an ephemeral placeholder: nothing restores by itself.
+  messages = [];
+  reloadPanel();
+  await receive({ type: "ready", version: PROTOCOL_VERSION });
+  expect(messages.some(m => m.type === "setText")).toBe(false);
+  expect(messages.some(m => m.type === "deepView")).toBe(false);
 });
-it("does not overwrite text typed while the stored draft is loading", async () => {
-  vi.useFakeTimers();
-  try {
-    panel.setText("Stored draft");
-    await vi.advanceTimersByTimeAsync(300);
-    const reloaded = reloadPanel();
-    const ready = receive({ type: "ready", version: PROTOCOL_VERSION });
-    reloaded.setText("Typed during load");
-    await ready;
-    expect(messages.filter(m => m.type === "setText").at(-1).text).toBe("Typed during load");
-  } finally { vi.useRealTimers(); }
+
+it("initializes a task on a deep review of a shorter draft", async () => {
+  panel.setText("Fix login");
+  await receive({ type: "deepReview" });
+  const events = await taskLines();
+  expect(events.map(e => e.kind)).toEqual(["started", "draft-updated"]);
+  expect(events[0]).toMatchObject({ title: "Fix login" });
+  // The review of that draft belongs to the task's draft.
+  const review = JSON.parse((await readFile(path.join(dir, "reviews.jsonl"), "utf8")).trim());
+  expect(review.draftId).toBe(events[0].draftId);
 });
-it("restores the deep review and its Q&A with the draft after a restart, and Submit still works", async () => {
+
+it("initializes a task on a send of a shorter draft", async () => {
+  panel.setText("Fix login");
+  await receive({ type: "send" });
+  const events = await taskLines();
+  expect(events.map(e => e.kind)).toEqual(["started", "draft-updated"]);
+  const sent = JSON.parse((await readFile(path.join(dir, "sends.jsonl"), "utf8")).trim());
+  expect(sent.draftId).toBe(events[0].draftId);
+});
+
+it("keeps the task, draft and Q&A intact across sends, with per-send counters (#92)", async () => {
   const log = path.join(dir, "stdin.log");
   await writeFile(platform.settings.claudePath as string, loggingCli(log));
   panel.setText("Improve the greeting");
   await receive({ type: "enhance" });
-  await (panel as unknown as { prompts: PromptService }).prompts.flush();
-  messages = [];
-  reloadPanel();
-  await receive({ type: "ready", version: PROTOCOL_VERSION });
   const shown = messages.filter(m => m.type === "deepView").at(-1);
-  expect(shown).toMatchObject({ text: "Improve the greeting", view: { state: "ready" } });
-  await receive({ type: "answers", draftId: shown.draftId, answers: [{ id: shown.view.openQuestions[0].id, text: "src/a.ts" }] });
-  expect(messages.filter(m => m.type === "deepView").at(-1).view.qaHistory).toHaveLength(1);
+  await receive({ type: "answers", draftId: shown.draftId, answers: [{ id: shown.view.openQuestions[0].id, text: "src/b.ts", option: 1 }] });
+  await receive({ type: "send" });
+  // The send posts no clearing setText: the draft stays as it is.
+  expect(messages.filter(m => m.type === "setText").at(-1).text).toBe("Improve the greeting");
+  // The rewrite still works on the same review and Q&A.
   await receive({ type: "improve" });
   expect(messages.find(m => m.type === "improved").improved).toBe("Add greet to [target]");
+  await receive({ type: "send" });
+  const sendEvents = events.filter(e => e.event === "send");
+  expect(sendEvents).toHaveLength(2);
+  expect(sendEvents[1].draftId).toBe(sendEvents[0].draftId);
+  expect(sendEvents[0].sendId).not.toBe(sendEvents[1].sendId);
+  expect(sendEvents[0]).toMatchObject({ quickReviews: 0, deepReviews: 1, preflightInputTokens: 12, preflightOutputTokens: 7, firstScore: null, finalScore: null });
+  expect(sendEvents[1]).toMatchObject({ quickReviews: 0, deepReviews: 0, preflightInputTokens: 12, preflightOutputTokens: 7, firstScore: null });
+  const stored = (await readFile(path.join(dir, "sends.jsonl"), "utf8")).trim().split("\n").map(line => JSON.parse(line));
+  expect(stored.map(s => s.draftId)).toEqual([sendEvents[0].draftId, sendEvents[1].draftId]);
 });
 
-it("grounds the options of a lookup question in workspace file names, never secret files (#16)", async () => {
-  await writeFile(platform.settings.claudePath as string, `#!/usr/bin/env node
+it("shows the task title once the task exists and nothing for the placeholder", async () => {
+  panel.setText("Fix the login bug");
+  await new Promise(resolve => setTimeout(resolve, 20));
+  expect(messages.filter(m => m.type === "taskTitle").at(-1)).toMatchObject({ title: "Fix the login b" });
+  const fresh = reloadPanel();
+  messages = [];
+  await receive({ type: "ready", version: PROTOCOL_VERSION });
+  expect(messages.some(m => m.type === "taskTitle")).toBe(false);
+  void fresh;
+});
+
+it("a new task starts a placeholder with nothing inherited", async () => {
+  panel.setText("Improve the greeting");
+  await receive({ type: "enhance" });
+  const shown = messages.filter(m => m.type === "deepView").at(-1);
+  await receive({ type: "answers", draftId: shown.draftId, answers: [{ id: shown.view.openQuestions[0].id, text: "src/b.ts", option: 1 }] });
+  await receive({ type: "newTask" });
+  expect(messages.some(m => m.type === "taskSwitched")).toBe(true);
+  expect(messages.filter(m => m.type === "setText").at(-1).text).toBe("");
+  expect(messages.filter(m => m.type === "taskTitle").at(-1)).toMatchObject({ title: null });
+  // The old task's review view is gone, also for a webview that reloads now.
+  messages = [];
+  await receive({ type: "ready", version: PROTOCOL_VERSION });
+  expect(messages.some(m => m.type === "deepView")).toBe(false);
+  // Typing after the switch initializes a second task with a fresh draft id.
+  panel.setText("Add greet to src/greet.ts today");
+  await new Promise(resolve => setTimeout(resolve, 20));
+  const started = (await taskLines()).filter(e => e.kind === "started");
+  expect(started).toHaveLength(2);
+  expect(started[1].draftId).not.toBe(started[0].draftId);
+  expect(started[1].title).toBe("Add greet to sr");
+});
+
+it("the catalog lists the workspace's tasks newest first", async () => {
+  panel.setText("Improve the greeting");
+  await new Promise(resolve => setTimeout(resolve, 20));
+  await receive({ type: "newTask" });
+  panel.setText("Add greet to src/greet.ts today");
+  await new Promise(resolve => setTimeout(resolve, 20));
+  const catalog = messages.filter(m => m.type === "taskCatalog").at(-1);
+  expect(catalog.tasks.map((t: { title: string }) => t.title)).toEqual(["Add greet to sr", "Improve the gre"]);
+  expect(catalog.tasks[0].draftId).not.toBe(catalog.tasks[1].draftId);
+  expect(catalog.current).toBe(catalog.tasks[0].taskId);
+});
+
+it("resumes a task with its draft, Q&A and rewrite, and it accepts new work", async () => {
+  const log = path.join(dir, "stdin.log");
+  await writeFile(platform.settings.claudePath as string, loggingCli(log));
+  panel.setText("Improve the greeting");
+  await receive({ type: "enhance" });
+  const shown = messages.filter(m => m.type === "deepView").at(-1);
+  await receive({ type: "answers", draftId: shown.draftId, answers: [{ id: shown.view.openQuestions[0].id, text: "src/b.ts", option: 1 }] });
+  await receive({ type: "improve" });
+  await receive({ type: "newTask" });
+  panel.setText("Add greet to src/greet.ts today");
+  await new Promise(resolve => setTimeout(resolve, 20));
+  const firstTask = (await taskLines()).find(e => e.kind === "started" && e.title === "Improve the gre");
+  assert.ok(firstTask, "task A was initialized");
+  const firstTaskId = firstTask.id;
+  messages = [];
+  await receive({ type: "openTask", taskId: firstTaskId });
+  expect(messages.filter(m => m.type === "taskSwitched").at(-1)).toBeTruthy();
+  expect(messages.filter(m => m.type === "setText").at(-1).text).toBe("Improve the greeting");
+  const view = messages.filter(m => m.type === "deepView").at(-1);
+  expect(view.view.state).toBe("ready");
+  expect(view.view.qaHistory).toEqual([{ question: "Which target?", answer: "src/b.ts", skipped: false }]);
+  expect(messages.find(m => m.type === "improved").improved).toBe("Add greet to [target]");
+  expect(messages.filter(m => m.type === "taskCatalog").at(-1).current).toBe(firstTaskId);
+  // The resumed task accepts new work again.
+  await receive({ type: "improve" });
+  expect(messages.filter(m => m.type === "improved")).toHaveLength(2);
+  // An unknown task id changes nothing.
+  const before = messages.length;
+  await receive({ type: "openTask", taskId: "no-such-task" });
+  expect(messages.length).toBe(before);
+});
+
+it("resets to a placeholder when the stored tasks are cleared, instead of appending to a dead task", async () => {
+  panel.setText("Improve the greeting");
+  await new Promise(resolve => setTimeout(resolve, 20));
+  await tasks.clear();
+  messages = [];
+  await (panel as unknown as { forgetStoredTasks(): Promise<void> }).forgetStoredTasks();
+  panel.setText("Add greet to src/greet.ts today");
+  await new Promise(resolve => setTimeout(resolve, 20));
+  // The panel re-initializes a task instead of writing into the cleared one.
+  const started = (await taskLines()).filter(e => e.kind === "started");
+  expect(started).toHaveLength(1);
+  expect(started[0].title).toBe("Add greet to sr");
+  expect(messages.some(m => m.type === "taskTitle" && m.title === "Add greet to sr")).toBe(true);
+});
+
+it("resuming during a pending initialization keeps the resumed task", async () => {
+  panel.setText("Add greet to src/greet.ts today");
+  await new Promise(resolve => setTimeout(resolve, 20));
+  const firstTaskId = (await taskLines()).filter(e => e.kind === "started")[0].id;
+  await receive({ type: "newTask" });
+  // Slow the next initialization so it resolves after the resume.
+  const service = (panel as unknown as { tasks: TaskService }).tasks;
+  const initialize = service.initialize.bind(service);
+  vi.spyOn(service, "initialize").mockImplementationOnce((async (...args: unknown[]) => {
+    await new Promise(resolve => setTimeout(resolve, 50));
+    return initialize(...args as [string, string, string]);
+  }));
+  panel.setText("Fix the login bug");
+  await receive({ type: "openTask", taskId: firstTaskId });
+  await new Promise(resolve => setTimeout(resolve, 100));
+  // The resumed task wins; the late initialization must not adopt itself.
+  expect((panel as unknown as { taskId?: string }).taskId).toBe(firstTaskId);
+  expect((panel as unknown as { task?: { title?: string } }).task?.title).toBe("Add greet to sr");
+});
+
+it("renames a task from the catalog and updates the working task's label", async () => {
+  panel.setText("Improve the greeting");
+  await new Promise(resolve => setTimeout(resolve, 20));
+  const taskId = (await taskLines()).filter(e => e.kind === "started")[0].id;
+  messages = [];
+  await receive({ type: "renameTask", taskId, title: "Login redesign" });
+  expect(messages.filter(m => m.type === "taskCatalog").at(-1).tasks[0].title).toBe("Login redesign");
+  expect(messages.filter(m => m.type === "taskTitle").at(-1)).toMatchObject({ title: "Login redesign" });
+  // The uuid behind the key never changes.
+  expect((await taskLines()).filter(e => e.kind === "started")[0].id).toBe(taskId);
+  // Unknown id: nothing changes.
+  const before = messages.length;
+  await receive({ type: "renameTask", taskId: "no-such-task", title: "Whatever" });
+  expect(messages.length).toBe(before);
+});
+
+it("deletes one task with everything it holds, and the working task lands on a placeholder", async () => {
+  panel.setText("Improve the greeting");
+  await receive({ type: "enhance" });
+  const shown = messages.filter(m => m.type === "deepView").at(-1);
+  await receive({ type: "answers", draftId: shown.draftId, answers: [{ id: shown.view.openQuestions[0].id, text: "src/b.ts", option: 1 }] });
+  panel.setText("Add greet to src/greet.ts today");
+  await receive({ type: "newTask" });
+  panel.setText("Add greet to src/greet.ts again");
+  await new Promise(resolve => setTimeout(resolve, 20));
+  const events = await taskLines();
+  const startedEvents = events.filter(e => e.kind === "started");
+  assert.ok(startedEvents.length >= 2, "two tasks were initialized");
+  const workingId = startedEvents.at(-1)!.id;
+  const otherId = startedEvents[0].id;
+  const otherDraftId = startedEvents[0].draftId;
+  const counts = async (file: string) => (await readFile(path.join(dir, file), "utf8")).trim().split("\n").filter(Boolean).map(l => JSON.parse(l));
+  expect((await counts("questions.jsonl")).some(q => q.draftId === otherDraftId)).toBe(true);
+  messages = [];
+  await receive({ type: "deleteTask", taskId: otherId });
+  // The deleted task and its draft's records are gone from every store.
+  expect((await counts("tasks.jsonl")).every(e => e.id !== otherId)).toBe(true);
+  expect((await counts("questions.jsonl")).every(q => q.draftId !== otherDraftId)).toBe(true);
+  const catalog = messages.filter(m => m.type === "taskCatalog").at(-1);
+  expect(catalog.tasks.map((t: { taskId: string }) => t.taskId)).toEqual([workingId]);
+  expect(catalog.current).toBe(workingId);
+  // Deleting the working task lands on a placeholder.
+  await receive({ type: "deleteTask", taskId: workingId });
+  expect(messages.filter(m => m.type === "taskSwitched").length).toBeGreaterThanOrEqual(1);
+  expect(messages.filter(m => m.type === "taskTitle").at(-1)).toMatchObject({ title: null });
+  const finalCatalog = messages.filter(m => m.type === "taskCatalog").at(-1);
+  expect(finalCatalog.tasks).toEqual([]);
+  // A second click changes nothing.
+  messages = [];
+  await receive({ type: "deleteTask", taskId: workingId });
+  expect(messages.some(m => m.type === "taskSwitched")).toBe(false);
+});
+
+it("grounds the options of a lookup question in workspace file names, never secret files (#16)", async () => {  await writeFile(platform.settings.claudePath as string, `#!/usr/bin/env node
 process.stdin.resume(); process.stdin.on("end", () => {
   const result = { issues: [], questions: [
     { question: "Where is the greet function?", why: "Locate the change", options: ["src/a.ts"] },

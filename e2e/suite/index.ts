@@ -10,10 +10,10 @@ import { DebugController } from "../../extension/src/debug/controller";
 import { NOOP_DEBUG_TRACE } from "../../extension/src/debug/types";
 import { JsonlRepository } from "../../extension/src/repository";
 import { PromptPanel } from "../../extension/src/panel";
-import { PromptService } from "../../extension/src/promptService";
+import { PROTOCOL_VERSION } from "../../extension/src/protocol";
 import { StudyLog } from "../../extension/src/studyLog";
 import type { WorkspaceIndex } from "../../extension/src/workspace";
-import { checkHealth, createClaudeProvider, hashPrompt, mapError } from "@prompt-preflight/core";
+import { checkHealth, createClaudeProvider, hashPrompt, mapError, TaskService, type DeepReviewRecord, type Question } from "@prompt-preflight/core";
 import {
   assembleContext,
   createFakeCli,
@@ -286,7 +286,7 @@ fs.writeFileSync(path.join(${JSON.stringify(transcriptDir)}, sessionId + '.jsonl
     const storage = vscode.Uri.file(dir);
     const log = new StudyLog(storage);
     const panel = new PromptPanel(storage, { root: cwd, context: () => ({}), notes: () => "", paths: () => [] } as unknown as WorkspaceIndex, log, new JsonlRepository(path.join(dir, "sends.jsonl")), NOOP_DEBUG_TRACE, new AgentUsageRecovery({ storagePath: dir, log, homeDir: home }), { reviews: new JsonlRepository(path.join(dir, "reviews.jsonl")), questions: new JsonlRepository(path.join(dir, "questions.jsonl")), consent: () => null },
-      new PromptService(new JsonlRepository(path.join(dir, "drafts.jsonl")), { folderUri: vscode.Uri.file(cwd).toString() }));
+      new TaskService(new JsonlRepository(path.join(dir, "tasks.jsonl"))));
     panel.resolveWebviewView({ webview: { options: {}, cspSource: "", asWebviewUri: () => "", postMessage: () => Promise.resolve(true), onDidReceiveMessage: (fn: typeof receive) => { receive = fn; } }, onDidChangeVisibility: () => {} } as unknown as vscode.WebviewView);
     const text = "Explain greet in src/greet.ts in one sentence";
     panel.setText(text);
@@ -381,7 +381,7 @@ test("E14: debug tracing writes OTel spans and full LLM packets for a real panel
       const log = new StudyLog(storage);
       const panel = new PromptPanel(storage, { root: workspaceRoot(), context: () => ({}), notes: () => "", paths: () => [] } as unknown as WorkspaceIndex,
         log, new JsonlRepository(path.join(dir, "sends.jsonl")), debug, new AgentUsageRecovery({ storagePath: dir, log }), { reviews: new JsonlRepository(path.join(dir, "reviews.jsonl")), questions: new JsonlRepository(path.join(dir, "questions.jsonl")), consent: () => null },
-        new PromptService(new JsonlRepository(path.join(dir, "drafts.jsonl")), { folderUri: "" }));
+        new TaskService(new JsonlRepository(path.join(dir, "tasks.jsonl"))));
       let receive!: (message: unknown) => Promise<void>;
       panel.resolveWebviewView({ webview: { options: {}, cspSource: "", asWebviewUri: () => "", postMessage: () => Promise.resolve(true), onDidReceiveMessage: (fn: typeof receive) => { receive = fn; } }, onDidChangeVisibility: () => {} } as unknown as vscode.WebviewView);
       panel.setText("Explain greet in src/greet.ts in one sentence");
@@ -435,6 +435,432 @@ test("E14: debug tracing writes OTel spans and full LLM packets for a real panel
     await config.update("provider", before.provider, vscode.ConfigurationTarget.Global);
     await config.update("thinkingEffort", before.thinkingEffort, vscode.ConfigurationTarget.Global);
     await config.update("quickReviewOnPause", before.quickReviewOnPause, vscode.ConfigurationTarget.Global);
+    await sleep(200);
+    await fs.rm(dir, { recursive: true, force: true });
+    await fs.rm(path.dirname(cli), { recursive: true, force: true });
+  }
+});
+
+test("E15: a missing CLI fails closed in the panel and the terminal send", async () => {
+  const config = vscode.workspace.getConfiguration("promptPreflight");
+  const before = {
+    claudePath: config.get<string>("claudePath", "claude"),
+    codexPath: config.get<string>("codexPath", "codex"),
+    provider: config.get<string>("provider", "claude"),
+    sendTo: config.get<string>("sendTo", "terminal"),
+    gateSending: config.get<boolean>("gateSending", false),
+  };
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "preflight-e2e-panel-"));
+  const storage = vscode.Uri.file(dir);
+  const log = new StudyLog(storage);
+  const preflightTerminals = () => vscode.window.terminals.filter((terminal) => terminal.name.endsWith("(Preflight)"));
+  try {
+    await config.update("sendTo", "terminal", vscode.ConfigurationTarget.Global);
+    await config.update("gateSending", false, vscode.ConfigurationTarget.Global);
+    await config.update("claudePath", path.join(dir, "missing-claude"), vscode.ConfigurationTarget.Global);
+    await config.update("codexPath", path.join(dir, "missing-codex"), vscode.ConfigurationTarget.Global);
+    await sleep(300);
+    const panel = new PromptPanel(storage, { root: workspaceRoot(), context: () => ({}), notes: () => "", paths: () => [] } as unknown as WorkspaceIndex,
+      log, new JsonlRepository(path.join(dir, "sends.jsonl")), NOOP_DEBUG_TRACE, new AgentUsageRecovery({ storagePath: dir, log }),
+      { reviews: new JsonlRepository(path.join(dir, "reviews.jsonl")), questions: new JsonlRepository(path.join(dir, "questions.jsonl")), consent: () => null },
+      new TaskService(new JsonlRepository(path.join(dir, "tasks.jsonl"))));
+    const posted: Array<Record<string, unknown>> = [];
+    let receive!: (message: unknown) => Promise<void>;
+    panel.resolveWebviewView({ webview: { options: {}, cspSource: "", asWebviewUri: () => "", postMessage: (m: unknown) => { posted.push(m as Record<string, unknown>); return Promise.resolve(true); }, onDidReceiveMessage: (fn: typeof receive) => { receive = fn; } }, onDidChangeVisibility: () => {} } as unknown as vscode.WebviewView);
+
+    panel.setText("Fix the login bug");
+    await receive({ type: "enhance" });
+    const deepView = posted.filter((m) => m.type === "deepView").at(-1);
+    const error = (deepView?.view as { error?: { message?: string; action?: string; actionLabel?: string } })?.error;
+    assert.equal(error?.action, "set-cli-path");
+    assert.equal(error?.actionLabel, "Set CLI path");
+    assert.equal(error?.message, "The Claude Code CLI was not found. Set promptPreflight.claudePath in settings to the full path of the claude executable.");
+
+    const terminalsBefore = preflightTerminals().length;
+    await receive({ type: "send" });
+    const failed = posted.filter((m) => m.type === "sendFailed").at(-1);
+    assert.equal(failed?.message, "The Claude Code CLI was not found. Set promptPreflight.claudePath in settings to the full path of the claude executable.");
+    assert.equal(failed?.action, "set-cli-path");
+    assert.equal(preflightTerminals().length, terminalsBefore, "no terminal may spawn for a missing CLI");
+
+    await config.update("provider", "codex", vscode.ConfigurationTarget.Global);
+    await receive({ type: "send" });
+    const codexFailed = posted.filter((m) => m.type === "sendFailed").at(-1);
+    assert.equal(codexFailed?.message, "The Codex CLI was not found. Set promptPreflight.codexPath in settings to the full path of the codex executable.");
+    assert.equal(preflightTerminals().length, terminalsBefore, "no terminal may spawn for a missing Codex CLI");
+
+    const cli = await createFakeCli();
+    await config.update("provider", "claude", vscode.ConfigurationTarget.Global);
+    await config.update("claudePath", cli, vscode.ConfigurationTarget.Global);
+    await receive({ type: "send" });
+    assert.equal(preflightTerminals().length, terminalsBefore + 1, "a present CLI spawns the terminal");
+    preflightTerminals().at(-1)?.dispose();
+  } finally {
+    await config.update("claudePath", before.claudePath, vscode.ConfigurationTarget.Global);
+    await config.update("codexPath", before.codexPath, vscode.ConfigurationTarget.Global);
+    await config.update("provider", before.provider, vscode.ConfigurationTarget.Global);
+    await config.update("sendTo", before.sendTo, vscode.ConfigurationTarget.Global);
+    await config.update("gateSending", before.gateSending, vscode.ConfigurationTarget.Global);
+    await sleep(200);
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("E16: a task survives a send, and a reload lands on a placeholder (#92)", async () => {
+  const config = vscode.workspace.getConfiguration("promptPreflight");
+  const before = {
+    claudePath: config.get<string>("claudePath", "claude"),
+    sendTo: config.get<string>("sendTo", "terminal"),
+    gateSending: config.get<boolean>("gateSending", false),
+  };
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "preflight-e2e-task-"));
+  const storage = vscode.Uri.file(dir);
+  const log = new StudyLog(storage);
+  const cli = await createFakeCli();
+  try {
+    await config.update("sendTo", "clipboard", vscode.ConfigurationTarget.Global);
+    await config.update("gateSending", false, vscode.ConfigurationTarget.Global);
+    await config.update("claudePath", cli, vscode.ConfigurationTarget.Global);
+    await sleep(300);
+    const build = () => {
+      const service = new TaskService(new JsonlRepository(path.join(dir, "tasks.jsonl")));
+      const panel = new PromptPanel(storage, { root: workspaceRoot(), context: () => ({}), notes: () => "", paths: () => [] } as unknown as WorkspaceIndex,
+        log, new JsonlRepository(path.join(dir, "sends.jsonl")), NOOP_DEBUG_TRACE, new AgentUsageRecovery({ storagePath: dir, log }),
+        { reviews: new JsonlRepository(path.join(dir, "reviews.jsonl")), questions: new JsonlRepository(path.join(dir, "questions.jsonl")), consent: () => null },
+        service);
+      const posted: Array<Record<string, unknown>> = [];
+      let receive!: (message: unknown) => Promise<void>;
+      panel.resolveWebviewView({ webview: { options: {}, cspSource: "", asWebviewUri: () => "", postMessage: (m: unknown) => { posted.push(m as Record<string, unknown>); return Promise.resolve(true); }, onDidReceiveMessage: (fn: typeof receive) => { receive = fn; } }, onDidChangeVisibility: () => {} } as unknown as vscode.WebviewView);
+      return { receive, posted, panel };
+    };
+    const draft = "Fix the login bug in src/auth.ts";
+    const lines = async (file: string): Promise<Array<Record<string, unknown>>> => {
+      try {
+        return (await fs.readFile(path.join(dir, file), "utf8")).trim().split("\n").filter(Boolean).map(line => JSON.parse(line));
+      } catch { return []; }
+    };
+
+    const { receive, posted, panel } = build();
+    // The placeholder initializes the task when the draft reaches 15 characters.
+    panel.setText(draft);
+    await sleep(200);
+    const taskEvents = await lines("tasks.jsonl");
+    assert.equal(taskEvents.filter((e: Record<string, unknown>) => e.kind === "started").length, 1);
+    assert.equal(taskEvents[0].title, "Fix the login b");
+    const taskDraftId = taskEvents[0].draftId;
+    // A deep review through the fake CLI, then one recorded answer, then a send.
+    await receive({ type: "enhance" });
+    const deep = posted.filter(m => m.type === "deepView").at(-1) as { draftId: string; view: { openQuestions: Array<{ id: string }> } };
+    assert.ok(deep?.view?.openQuestions?.length === 1, "the fake CLI asks one question");
+    await receive({ type: "answers", draftId: deep.draftId, answers: [{ id: deep.view.openQuestions[0].id, text: "Redirect", option: 0 }] });
+    await receive({ type: "send" });
+    // Terminal quantities, read back from the stores (spec: one task, one answer, one send).
+    const questionEvents = await lines("questions.jsonl");
+    assert.equal(questionEvents.length, 2, "one question event and one answer event");
+    assert.equal(questionEvents[0].draftId, taskDraftId);
+    assert.equal(questionEvents[1].draftId, taskDraftId);
+    const sendEvents = await lines("sends.jsonl");
+    assert.equal(sendEvents.length, 1);
+    assert.equal(sendEvents[0].text, draft);
+    assert.equal(sendEvents[0].draftId, taskDraftId);
+    const foldedTask = await lines("tasks.jsonl");
+    assert.ok(foldedTask.some(e => e.kind === "draft-updated" && e.text === draft), "the task holds the exact sent draft");
+    // A reload lands on a placeholder: no draft, no review, no title.
+    posted.length = 0;
+    const second = build();
+    await second.receive({ type: "ready", version: PROTOCOL_VERSION });
+    assert.equal(second.posted.some(m => m.type === "setText"), false);
+    assert.equal(second.posted.some(m => m.type === "deepView"), false);
+    assert.equal(second.posted.some(m => m.type === "taskTitle"), false);
+  } finally {
+    await config.update("claudePath", before.claudePath, vscode.ConfigurationTarget.Global);
+    await config.update("sendTo", before.sendTo, vscode.ConfigurationTarget.Global);
+    await config.update("gateSending", before.gateSending, vscode.ConfigurationTarget.Global);
+    await sleep(200);
+    await fs.rm(dir, { recursive: true, force: true });
+    await fs.rm(path.dirname(cli), { recursive: true, force: true });
+  }
+});
+
+/** Builds a panel host over a task-shaped storage directory, like the panel tests do. */
+function buildTaskPanel(dir: string, log: StudyLog): { panel: PromptPanel; posted: Array<Record<string, unknown>>; receive: (message: unknown) => Promise<void> } {
+  const questions = new JsonlRepository<Question>(path.join(dir, "questions.jsonl"));
+  const reviews = new JsonlRepository<DeepReviewRecord>(path.join(dir, "reviews.jsonl"));
+  const service = new TaskService(new JsonlRepository(path.join(dir, "tasks.jsonl")), { deleteStores: { questions, reviews, sends: new JsonlRepository(path.join(dir, "sends.jsonl")) } });
+  const panel = new PromptPanel(vscode.Uri.file(dir), { root: workspaceRoot(), context: () => ({}), notes: () => "", paths: () => [] } as unknown as WorkspaceIndex,
+    log, new JsonlRepository(path.join(dir, "sends.jsonl")), NOOP_DEBUG_TRACE, new AgentUsageRecovery({ storagePath: dir, log }),
+    { reviews, questions, consent: () => null },
+    service);
+  const posted: Array<Record<string, unknown>> = [];
+  let receive!: (message: unknown) => Promise<void>;
+  panel.resolveWebviewView({ webview: { options: {}, cspSource: "", asWebviewUri: () => "", postMessage: (m: unknown) => { posted.push(m as Record<string, unknown>); return Promise.resolve(true); }, onDidReceiveMessage: (fn: typeof receive) => { receive = fn; } }, onDidChangeVisibility: () => {} } as unknown as vscode.WebviewView);
+  return { panel, posted, receive };
+}
+
+test("E17: the catalog lists tasks newest first and resume restores the chosen one (#92)", async () => {
+  const config = vscode.workspace.getConfiguration("promptPreflight");
+  const before = { claudePath: config.get<string>("claudePath", "claude"), sendTo: config.get<string>("sendTo", "terminal"), gateSending: config.get<boolean>("gateSending", false) };
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "preflight-e2e-catalog-"));
+  const cli = await createFakeCli();
+  try {
+    await config.update("sendTo", "clipboard", vscode.ConfigurationTarget.Global);
+    await config.update("gateSending", false, vscode.ConfigurationTarget.Global);
+    await config.update("claudePath", cli, vscode.ConfigurationTarget.Global);
+    await sleep(300);
+    const log = new StudyLog(vscode.Uri.file(dir));
+    const { panel, posted, receive } = buildTaskPanel(dir, log);
+    panel.setText("Fix the login bug in src/auth.ts");
+    await sleep(250);
+    await receive({ type: "enhance" });
+    const deepA = posted.filter(m => m.type === "deepView").at(-1) as { draftId: string; view: { openQuestions: Array<{ id: string }> } };
+    assert.ok(deepA?.view?.openQuestions?.length === 1);
+    await receive({ type: "answers", draftId: deepA.draftId, answers: [{ id: deepA.view.openQuestions[0].id, text: "Redirect", option: 0 }] });
+    await receive({ type: "improve" });
+    assert.ok(posted.some(m => m.type === "improved"), "the rewrite was produced and recorded");
+    // Leave A behind: a new task with its own draft.
+    await receive({ type: "newTask" });
+    panel.setText("Add greet to src/greet.ts please");
+    await sleep(250);
+    const catalog = posted.filter(m => m.type === "taskCatalog").at(-1) as { tasks: Array<{ taskId: string; title: string; updatedAt: number }>; current: string | null };
+    assert.equal(catalog.tasks.length, 2);
+    assert.equal(catalog.tasks[0].title, "Add greet to sr");
+    // Resume A: its draft, review, Q&A and rewrite return, and it becomes the working task.
+    posted.length = 0;
+    await receive({ type: "openTask", taskId: catalog.tasks[1].taskId });
+    const setText = posted.filter(m => m.type === "setText").at(-1) as { text: string };
+    assert.equal(setText.text, "Fix the login bug in src/auth.ts");
+    const view = posted.filter(m => m.type === "deepView").at(-1) as { view: { state: string; qaHistory: Array<{ question: string; answer: string; skipped: boolean }> } };
+    assert.equal(view.view.state, "ready");
+    assert.deepEqual(view.view.qaHistory, [{ question: "What should happen?", answer: "Redirect", skipped: false }]);
+    const improved = posted.find(m => m.type === "improved") as { improved: string };
+    assert.equal(improved.improved, "Fix the login bug so that [expected result]");
+    assert.equal((posted.filter(m => m.type === "taskCatalog").at(-1) as { current: string | null }).current, catalog.tasks[1].taskId);
+  } finally {
+    await config.update("claudePath", before.claudePath, vscode.ConfigurationTarget.Global);
+    await config.update("sendTo", before.sendTo, vscode.ConfigurationTarget.Global);
+    await config.update("gateSending", before.gateSending, vscode.ConfigurationTarget.Global);
+    await sleep(200);
+    await fs.rm(dir, { recursive: true, force: true });
+    await fs.rm(path.dirname(cli), { recursive: true, force: true });
+  }
+});
+
+test("E18: a new task inherits no answers (#92)", async () => {
+  const config = vscode.workspace.getConfiguration("promptPreflight");
+  const before = { claudePath: config.get<string>("claudePath", "claude"), sendTo: config.get<string>("sendTo", "terminal"), gateSending: config.get<boolean>("gateSending", false) };
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "preflight-e2e-inherit-"));
+  const stdinLog = path.join(dir, "stdin.log");
+  const cli = path.join(dir, "fake-claude");
+  await fs.writeFile(cli, `#!/usr/bin/env node
+let input = ""; process.stdin.on("data", d => input += d); process.stdin.on("end", () => {
+  require("node:fs").appendFileSync(${JSON.stringify(stdinLog)}, input + "\\n---\\n");
+  const result = process.argv.join(" ").includes("improvedPrompt") ? { improvedPrompt: "Add greet to [target]" }
+    : { issues: [], questions: [{ question: "What should happen?", why: "Done needs a goal", options: ["Redirect", "Error"] }], assumptions: [], contextGaps: [] };
+  console.log(JSON.stringify({ result: JSON.stringify(result), usage: { input_tokens: 12, output_tokens: 7 }, total_cost_usd: 0.002 }));
+});
+`);
+  await fs.chmod(cli, 0o755);
+  try {
+    await config.update("sendTo", "clipboard", vscode.ConfigurationTarget.Global);
+    await config.update("gateSending", false, vscode.ConfigurationTarget.Global);
+    await config.update("claudePath", cli, vscode.ConfigurationTarget.Global);
+    await sleep(300);
+    const log = new StudyLog(vscode.Uri.file(dir));
+    const { panel, posted, receive } = buildTaskPanel(dir, log);
+    panel.setText("Fix the login bug in src/auth.ts");
+    await sleep(250);
+    await receive({ type: "enhance" });
+    const deepA = posted.filter(m => m.type === "deepView").at(-1) as { draftId: string; view: { openQuestions: Array<{ id: string }> } };
+    assert.ok(deepA?.view?.openQuestions?.length === 1);
+    await receive({ type: "answers", draftId: deepA.draftId, answers: [{ id: deepA.view.openQuestions[0].id, text: "Redirect home" }] });
+    // The next review of task A consumes the answer.
+    await receive({ type: "deepReview" });
+    // New task: the placeholder, then task B with a fresh draft id.
+    await receive({ type: "newTask" });
+    panel.setText("Add greet to src/greet.ts please");
+    await sleep(250);
+    await receive({ type: "enhance" });
+    const requests = (await fs.readFile(stdinLog, "utf8")).split("\n---\n").filter(Boolean);
+    assert.equal(requests.length, 3, "two deep requests for task A and one for task B");
+    assert.ok(!requests[0].includes("<qa>"), "task A's first request has no Q&A yet");
+    assert.ok(requests[1].includes("Redirect home"), "task A's second request consumes its answer");
+    assert.ok(!requests[2].includes("Redirect home"), "task B's request carries no answer from task A");
+    assert.ok(!requests[2].includes("<qa>"), "task B's request has no Q&A section");
+    // Task B's questions are its own.
+    const questions = (await fs.readFile(path.join(dir, "questions.jsonl"), "utf8")).trim().split("\n").map(line => JSON.parse(line));
+    const drafts = new Set(questions.map(q => q.draftId as string));
+    assert.equal(drafts.size, 2, "one draft id per task");
+  } finally {
+    await config.update("claudePath", before.claudePath, vscode.ConfigurationTarget.Global);
+    await config.update("sendTo", before.sendTo, vscode.ConfigurationTarget.Global);
+    await config.update("gateSending", before.gateSending, vscode.ConfigurationTarget.Global);
+    await sleep(200);
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("E19: after a reload the catalog restores the chosen task's draft and Q&A (#92)", async () => {
+  const config = vscode.workspace.getConfiguration("promptPreflight");
+  const before = { claudePath: config.get<string>("claudePath", "claude"), sendTo: config.get<string>("sendTo", "terminal"), gateSending: config.get<boolean>("gateSending", false) };
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "preflight-e2e-restore-"));
+  const cli = await createFakeCli();
+  try {
+    await config.update("sendTo", "clipboard", vscode.ConfigurationTarget.Global);
+    await config.update("gateSending", false, vscode.ConfigurationTarget.Global);
+    await config.update("claudePath", cli, vscode.ConfigurationTarget.Global);
+    await sleep(300);
+    const log = new StudyLog(vscode.Uri.file(dir));
+    const draft = "Fix the login bug in src/auth.ts";
+    const first = buildTaskPanel(dir, log);
+    first.panel.setText(draft);
+    await sleep(100);
+    await first.receive({ type: "enhance" });
+    const deepA = first.posted.filter(m => m.type === "deepView").at(-1) as { draftId: string; view: { openQuestions: Array<{ id: string }> } };
+    assert.ok(deepA?.view?.openQuestions?.length === 1);
+    await first.receive({ type: "answers", draftId: deepA.draftId, answers: [{ id: deepA.view.openQuestions[0].id, text: "Redirect", option: 0 }] });
+    await first.receive({ type: "improve" });
+    await first.panel.setText(draft); // settle the debounced draft save
+    await sleep(400);
+    // A reload lands on a placeholder; the catalog lists the task.
+    const second = buildTaskPanel(dir, log);
+    await second.receive({ type: "ready", version: PROTOCOL_VERSION });
+    assert.equal(second.posted.some(m => m.type === "setText"), false, "no draft auto-restores");
+    assert.equal(second.posted.some(m => m.type === "deepView"), false, "no review auto-restores");
+    const catalog = second.posted.filter(m => m.type === "taskCatalog").at(-1) as { tasks: Array<{ taskId: string; title: string }>; current: string | null };
+    assert.equal(catalog.tasks.length, 1);
+    assert.equal(catalog.tasks[0].title, "Fix the login b");
+    assert.equal(catalog.current, null);
+    // Resuming brings the draft, Q&A and rewrite back and the send attributes to the same draft.
+    second.posted.length = 0;
+    await second.receive({ type: "openTask", taskId: catalog.tasks[0].taskId });
+    const setText = second.posted.filter(m => m.type === "setText").at(-1) as { text: string };
+    assert.equal(setText.text, draft);
+    const view = second.posted.filter(m => m.type === "deepView").at(-1) as { view: { state: string; qaHistory: Array<{ question: string; answer: string; skipped: boolean }> } };
+    assert.equal(view.view.state, "ready");
+    assert.deepEqual(view.view.qaHistory, [{ question: "What should happen?", answer: "Redirect", skipped: false }]);
+    const improved = second.posted.find(m => m.type === "improved") as { improved: string };
+    assert.equal(improved.improved, "Fix the login bug so that [expected result]");
+    await second.receive({ type: "send" });
+    const sends = (await fs.readFile(path.join(dir, "sends.jsonl"), "utf8")).trim().split("\n").map(line => JSON.parse(line));
+    assert.equal(sends.length, 1);
+    assert.equal(sends[0].draftId, deepA.draftId);
+  } finally {
+    await config.update("claudePath", before.claudePath, vscode.ConfigurationTarget.Global);
+    await config.update("sendTo", before.sendTo, vscode.ConfigurationTarget.Global);
+    await config.update("gateSending", before.gateSending, vscode.ConfigurationTarget.Global);
+    await sleep(200);
+    await fs.rm(dir, { recursive: true, force: true });
+    await fs.rm(path.dirname(cli), { recursive: true, force: true });
+  }
+});
+
+test("E20: deleting a task removes it and everything it holds (#92)", async () => {
+  const config = vscode.workspace.getConfiguration("promptPreflight");
+  const before = { claudePath: config.get<string>("claudePath", "claude"), sendTo: config.get<string>("sendTo", "terminal"), gateSending: config.get<boolean>("gateSending", false) };
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "preflight-e2e-delete-"));
+  const cli = await createFakeCli();
+  try {
+    await config.update("sendTo", "clipboard", vscode.ConfigurationTarget.Global);
+    await config.update("gateSending", false, vscode.ConfigurationTarget.Global);
+    await config.update("claudePath", cli, vscode.ConfigurationTarget.Global);
+    await sleep(300);
+    const log = new StudyLog(vscode.Uri.file(dir));
+    const lines = async (file: string): Promise<Array<Record<string, unknown>>> => {
+      try {
+        return (await fs.readFile(path.join(dir, file), "utf8")).trim().split("\n").filter(Boolean).map(line => JSON.parse(line));
+      } catch { return []; }
+    };
+    // Task A: a draft, a review, an answer and a send. Task B: only a draft.
+    const first = buildTaskPanel(dir, log);
+    first.panel.setText("Fix the login bug in src/auth.ts");
+    await sleep(250);
+    await first.receive({ type: "enhance" });
+    const deepA = first.posted.filter(m => m.type === "deepView").at(-1) as { draftId: string; view: { openQuestions: Array<{ id: string }> } };
+    await first.receive({ type: "answers", draftId: deepA.draftId, answers: [{ id: deepA.view.openQuestions[0].id, text: "Redirect", option: 0 }] });
+    await first.receive({ type: "send" });
+    await first.receive({ type: "newTask" });
+    first.panel.setText("Add greet to src/greet.ts please");
+    await sleep(250);
+    assert.equal((await lines("tasks.jsonl")).filter(e => e.kind === "started").length, 2);
+    assert.equal((await lines("questions.jsonl")).length, 2, "one question and one answer for task A");
+    assert.equal((await lines("sends.jsonl")).length, 1);
+    // Deleting the working task A: the cross on the catalog row.
+    const otherId = (await lines("tasks.jsonl")).filter(e => e.kind === "started")[0].id as string;
+    assert.notEqual(otherId, undefined);
+    first.posted.length = 0;
+    await first.receive({ type: "deleteTask", taskId: otherId });
+    assert.equal((await lines("tasks.jsonl")).filter(e => e.kind === "started").length, 1, "only task B remains");
+    assert.equal((await lines("questions.jsonl")).length, 0, "task A's question and answer are gone");
+    assert.equal((await lines("reviews.jsonl")).length, 0, "task A's review is gone");
+    assert.equal((await lines("sends.jsonl")).length, 0, "task A's send record is gone");
+    const switched = first.posted.some(m => m.type === "taskSwitched");
+    assert.equal(switched, false, "deleting task B leaves the working task alone");
+    // Deleting the working task lands on a placeholder.
+    const workingId = (await lines("tasks.jsonl")).filter(e => e.kind === "started")[0].id as string;
+    await first.receive({ type: "deleteTask", taskId: workingId });
+    assert.equal(first.posted.some(m => m.type === "taskSwitched"), true);
+    assert.equal((first.posted.filter(m => m.type === "taskCatalog").at(-1) as { tasks: unknown[] }).tasks.length, 0);
+    // A second click changes nothing.
+    first.posted.length = 0;
+    await first.receive({ type: "deleteTask", taskId: workingId });
+    assert.equal(first.posted.some(m => m.type === "taskSwitched"), false);
+    // The study log was never created and the stores hold nothing.
+    const storage = await fs.readdir(dir);
+    assert.ok(!storage.includes("study-events-v2.jsonl"), "the study log is untouched by a task delete");
+  } finally {
+    await config.update("claudePath", before.claudePath, vscode.ConfigurationTarget.Global);
+    await config.update("sendTo", before.sendTo, vscode.ConfigurationTarget.Global);
+    await config.update("gateSending", before.gateSending, vscode.ConfigurationTarget.Global);
+    await sleep(200);
+    await fs.rm(dir, { recursive: true, force: true });
+    await fs.rm(path.dirname(cli), { recursive: true, force: true });
+  }
+});
+
+test("E21: renaming a task updates its catalog key in place, without reordering (#92)", async () => {
+  const config = vscode.workspace.getConfiguration("promptPreflight");
+  const before = { claudePath: config.get<string>("claudePath", "claude"), sendTo: config.get<string>("sendTo", "terminal"), gateSending: config.get<boolean>("gateSending", false) };
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "preflight-e2e-rename-"));
+  const cli = await createFakeCli();
+  try {
+    await config.update("sendTo", "clipboard", vscode.ConfigurationTarget.Global);
+    await config.update("gateSending", false, vscode.ConfigurationTarget.Global);
+    await config.update("claudePath", cli, vscode.ConfigurationTarget.Global);
+    await sleep(300);
+    const log = new StudyLog(vscode.Uri.file(dir));
+    const lines = async (file: string): Promise<Array<Record<string, unknown>>> =>
+      (await fs.readFile(path.join(dir, file), "utf8")).trim().split("\n").filter(Boolean).map(line => JSON.parse(line));
+    const { panel, posted, receive } = buildTaskPanel(dir, log);
+    // Two tasks: A (older) and B (newer). The rename must not reorder them.
+    panel.setText("Fix the login bug in src/auth.ts");
+    await sleep(250);
+    await receive({ type: "newTask" });
+    panel.setText("Add greet to src/greet.ts please");
+    await sleep(250);
+    const started = (await lines("tasks.jsonl")).filter(e => e.kind === "started");
+    assert.equal(started.length, 2);
+    const aId = started[0].id as string;
+    const aUuid = started[0].id;
+    posted.length = 0;
+    await receive({ type: "renameTask", taskId: aId, title: "Auth login redesign" });
+    // Terminal quantities, read back from the store.
+    const events = await lines("tasks.jsonl");
+    const renameEvents = events.filter(e => e.kind === "renamed");
+    assert.equal(renameEvents.length, 1);
+    assert.equal(renameEvents[0].id, aUuid, "the persisted task key is immutable");
+    assert.equal(renameEvents[0].title, "Auth login redesign");
+    assert.equal((events.find(e => e.kind === "started") as { title: string }).title, "Fix the login b", "the history keeps the generated key");
+    const catalog = posted.filter(m => m.type === "taskCatalog").at(-1) as { tasks: Array<{ taskId: string; title: string }>; current: string | null };
+    assert.deepEqual(catalog.tasks.map(t => t.title), ["Add greet to sr", "Auth login redesign"], "the renamed task keeps its place");
+    // Renaming the working task refreshes its label.
+    const workingId = started[1].id as string;
+    await receive({ type: "renameTask", taskId: workingId, title: "Greeting work" });
+    const label = posted.filter(m => m.type === "taskTitle").at(-1) as { title: string };
+    assert.equal(label.title, "Greeting work");
+  } finally {
+    await config.update("claudePath", before.claudePath, vscode.ConfigurationTarget.Global);
+    await config.update("sendTo", before.sendTo, vscode.ConfigurationTarget.Global);
+    await config.update("gateSending", before.gateSending, vscode.ConfigurationTarget.Global);
     await sleep(200);
     await fs.rm(dir, { recursive: true, force: true });
     await fs.rm(path.dirname(cli), { recursive: true, force: true });

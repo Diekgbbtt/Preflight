@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { findPromptFileRefs } from "../src/promptFiles";
+import { findPromptFileMentions, findPromptFileRefs } from "../src/promptFiles";
+
+describe("findPromptFileMentions", () => {
+  it("keeps every mention in prompt order, repeats included", () => {
+    expect(findPromptFileMentions("@src/app.ts then @src/app.ts again")).toEqual([
+      { text: "src/app.ts", start: 1, end: 11 },
+      { text: "src/app.ts", start: 18, end: 28 },
+    ]);
+  });
+});
 
 describe("findPromptFileRefs", () => {
   it("finds @ file references in the prompt order", () => {
