@@ -660,7 +660,7 @@ it("initializes a task when the draft reaches 15 characters and lands on a place
   await new Promise(resolve => setTimeout(resolve, 20));
   let events = await taskLines();
   expect(events.map(e => e.kind)).toEqual(["started", "draft-updated"]);
-  expect(events[0]).toMatchObject({ title: "Fix the login b", folderUri: `file://${dir}`, draftId: expect.any(String) });
+  expect(events[0]).toMatchObject({ title: "Fix the login…", folderUri: `file://${dir}`, draftId: expect.any(String) });
   panel.setText("Fix the login bug in src/auth");
   await new Promise(resolve => setTimeout(resolve, 320));
   events = await taskLines();
@@ -720,7 +720,7 @@ it("keeps the task, draft and Q&A intact across sends, with per-send counters (#
 it("shows the task title once the task exists and nothing for the placeholder", async () => {
   panel.setText("Fix the login bug");
   await new Promise(resolve => setTimeout(resolve, 20));
-  expect(messages.filter(m => m.type === "taskTitle").at(-1)).toMatchObject({ title: "Fix the login b" });
+  expect(messages.filter(m => m.type === "taskTitle").at(-1)).toMatchObject({ title: "Fix the login…" });
   const fresh = reloadPanel();
   messages = [];
   await receive({ type: "ready", version: PROTOCOL_VERSION });
@@ -747,7 +747,7 @@ it("a new task starts a placeholder with nothing inherited", async () => {
   const started = (await taskLines()).filter(e => e.kind === "started");
   expect(started).toHaveLength(2);
   expect(started[1].draftId).not.toBe(started[0].draftId);
-  expect(started[1].title).toBe("Add greet to sr");
+  expect(started[1].title).toBe("Add greet to…");
 });
 
 it("the catalog lists the workspace's tasks newest first", async () => {
@@ -757,7 +757,7 @@ it("the catalog lists the workspace's tasks newest first", async () => {
   panel.setText("Add greet to src/greet.ts today");
   await new Promise(resolve => setTimeout(resolve, 20));
   const catalog = messages.filter(m => m.type === "taskCatalog").at(-1);
-  expect(catalog.tasks.map((t: { title: string }) => t.title)).toEqual(["Add greet to sr", "Improve the gre"]);
+  expect(catalog.tasks.map((t: { title: string }) => t.title)).toEqual(["Add greet to…", "Improve the…"]);
   expect(catalog.tasks[0].draftId).not.toBe(catalog.tasks[1].draftId);
   expect(catalog.current).toBe(catalog.tasks[0].taskId);
 });
@@ -773,7 +773,7 @@ it("resumes a task with its draft, Q&A and rewrite, and it accepts new work", as
   await receive({ type: "newTask" });
   panel.setText("Add greet to src/greet.ts today");
   await new Promise(resolve => setTimeout(resolve, 20));
-  const firstTask = (await taskLines()).find(e => e.kind === "started" && e.title === "Improve the gre");
+  const firstTask = (await taskLines()).find(e => e.kind === "started" && e.title === "Improve the…");
   assert.ok(firstTask, "task A was initialized");
   const firstTaskId = firstTask.id;
   messages = [];
@@ -805,8 +805,8 @@ it("resets to a placeholder when the stored tasks are cleared, instead of append
   // The panel re-initializes a task instead of writing into the cleared one.
   const started = (await taskLines()).filter(e => e.kind === "started");
   expect(started).toHaveLength(1);
-  expect(started[0].title).toBe("Add greet to sr");
-  expect(messages.some(m => m.type === "taskTitle" && m.title === "Add greet to sr")).toBe(true);
+  expect(started[0].title).toBe("Add greet to…");
+  expect(messages.some(m => m.type === "taskTitle" && m.title === "Add greet to…")).toBe(true);
 });
 
 it("resuming during a pending initialization keeps the resumed task", async () => {
@@ -826,7 +826,7 @@ it("resuming during a pending initialization keeps the resumed task", async () =
   await new Promise(resolve => setTimeout(resolve, 100));
   // The resumed task wins; the late initialization must not adopt itself.
   expect((panel as unknown as { taskId?: string }).taskId).toBe(firstTaskId);
-  expect((panel as unknown as { task?: { title?: string } }).task?.title).toBe("Add greet to sr");
+  expect((panel as unknown as { task?: { title?: string } }).task?.title).toBe("Add greet to…");
 });
 
 it("renames a task from the catalog and updates the working task's label", async () => {

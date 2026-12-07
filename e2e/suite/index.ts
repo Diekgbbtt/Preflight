@@ -546,7 +546,7 @@ test("E16: a task survives a send, and a reload lands on a placeholder (#92)", a
     await sleep(200);
     const taskEvents = await lines("tasks.jsonl");
     assert.equal(taskEvents.filter((e: Record<string, unknown>) => e.kind === "started").length, 1);
-    assert.equal(taskEvents[0].title, "Fix the login b");
+    assert.equal(taskEvents[0].title, "Fix the login…");
     const taskDraftId = taskEvents[0].draftId;
     // A deep review through the fake CLI, then one recorded answer, then a send.
     await receive({ type: "enhance" });
@@ -623,7 +623,7 @@ test("E17: the catalog lists tasks newest first and resume restores the chosen o
     await sleep(250);
     const catalog = posted.filter(m => m.type === "taskCatalog").at(-1) as { tasks: Array<{ taskId: string; title: string; updatedAt: number }>; current: string | null };
     assert.equal(catalog.tasks.length, 2);
-    assert.equal(catalog.tasks[0].title, "Add greet to sr");
+    assert.equal(catalog.tasks[0].title, "Add greet to…");
     // Resume A: its draft, review, Q&A and rewrite return, and it becomes the working task.
     posted.length = 0;
     await receive({ type: "openTask", taskId: catalog.tasks[1].taskId });
@@ -728,7 +728,7 @@ test("E19: after a reload the catalog restores the chosen task's draft and Q&A (
     assert.equal(second.posted.some(m => m.type === "deepView"), false, "no review auto-restores");
     const catalog = second.posted.filter(m => m.type === "taskCatalog").at(-1) as { tasks: Array<{ taskId: string; title: string }>; current: string | null };
     assert.equal(catalog.tasks.length, 1);
-    assert.equal(catalog.tasks[0].title, "Fix the login b");
+    assert.equal(catalog.tasks[0].title, "Fix the login…");
     assert.equal(catalog.current, null);
     // Resuming brings the draft, Q&A and rewrite back and the send attributes to the same draft.
     second.posted.length = 0;
@@ -849,9 +849,9 @@ test("E21: renaming a task updates its catalog key in place, without reordering 
     assert.equal(renameEvents.length, 1);
     assert.equal(renameEvents[0].id, aUuid, "the persisted task key is immutable");
     assert.equal(renameEvents[0].title, "Auth login redesign");
-    assert.equal((events.find(e => e.kind === "started") as { title: string }).title, "Fix the login b", "the history keeps the generated key");
+    assert.equal((events.find(e => e.kind === "started") as { title: string }).title, "Fix the login…", "the history keeps the generated key");
     const catalog = posted.filter(m => m.type === "taskCatalog").at(-1) as { tasks: Array<{ taskId: string; title: string }>; current: string | null };
-    assert.deepEqual(catalog.tasks.map(t => t.title), ["Add greet to sr", "Auth login redesign"], "the renamed task keeps its place");
+    assert.deepEqual(catalog.tasks.map(t => t.title), ["Add greet to…", "Auth login redesign"], "the renamed task keeps its place");
     // Renaming the working task refreshes its label.
     const workingId = started[1].id as string;
     await receive({ type: "renameTask", taskId: workingId, title: "Greeting work" });

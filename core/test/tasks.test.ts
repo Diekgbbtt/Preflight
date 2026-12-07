@@ -34,10 +34,10 @@ describe("task service", () => {
     const store = new FakeTaskStore();
     const service = new TaskService(store, { ids, now: () => 1_000 });
     const task = await service.initialize(FOLDER, "draft-1", "Fix the login b");
-    expect(task).toMatchObject({ taskId: "task-1", title: "Fix the login b", draftId: "draft-1", folderUri: FOLDER, text: "Fix the login b" });
+    expect(task).toMatchObject({ taskId: "task-1", title: "Fix the login…", draftId: "draft-1", folderUri: FOLDER, text: "Fix the login b" });
     const { events } = await store.list();
     expect(events.map(e => [e.id, e.kind])).toEqual([["task-1", "started"], ["task-1", "draft-updated"]]);
-    expect(events[0]).toMatchObject({ title: "Fix the login b", folderUri: FOLDER, draftId: "draft-1", ts: new Date(1_000).toISOString() });
+    expect(events[0]).toMatchObject({ title: "Fix the login…", folderUri: FOLDER, draftId: "draft-1", ts: new Date(1_000).toISOString() });
     expect(events[1]).toMatchObject({ draftId: "draft-1", text: "Fix the login b" });
   });
 
@@ -50,7 +50,7 @@ describe("task service", () => {
     // Later activity on the older task, recorded by the same store.
     await store.append({ id: "task-1", ts: new Date(2_000).toISOString(), kind: "improved-prompt", draftId: "draft-1", text: "Improve it" });
     const rows = await service.catalog(FOLDER);
-    expect(rows.map(r => [r.taskId, r.title])).toEqual([["task-1", "Fix the login b"], ["task-2", "Add greet to sr"]]);
+    expect(rows.map(r => [r.taskId, r.title])).toEqual([["task-1", "Fix the login…"], ["task-2", "Add greet to…"]]);
     expect(rows[0].updatedAt).toBe(2_000);
     expect(rows[1].updatedAt).toBe(1_000);
   });
@@ -97,7 +97,10 @@ describe("task service", () => {
   it("collapses control characters and trims the title", () => {
     expect(taskTitle("\nFix\tthe\nlogin ")).toBe("Fix the login");
     expect(taskTitle("Fix the login bug here now ok").length).toBeLessThanOrEqual(15);
-    expect(taskTitle("Fix the login bug here now ok")).toBe("Fix the login b");
+    expect(taskTitle("Fix the login bug here now ok")).toBe("Fix the login…");
+    expect(taskTitle("Make the greeting nicer")).toBe("Make the…");
+    expect(taskTitle("Supercalifragilistic")).toBe("Supercalifragi…");
+    expect(taskTitle("Fix the login")).toBe("Fix the login");
   });
 
   it("deduplicates titles monotonically per workspace", async () => {
@@ -106,10 +109,10 @@ describe("task service", () => {
     const first = await service.initialize(FOLDER, "draft-1", "Fix the login bug");
     const second = await service.initialize(FOLDER, "draft-2", "Fix the login bug");
     const third = await service.initialize(FOLDER, "draft-3", "Fix the login bug");
-    expect([first.title, second.title, third.title]).toEqual(["Fix the login b", "Fix the login b#2", "Fix the login b#3"]);
+    expect([first.title, second.title, third.title]).toEqual(["Fix the login…", "Fix the login…#2", "Fix the login…#3"]);
     // Another workspace counts separately.
     const other = await service.initialize("file:///other", "draft-4", "Fix the login bug");
-    expect(other.title).toBe("Fix the login b");
+    expect(other.title).toBe("Fix the login…");
   });
 
   it("orders tied timestamps by store order, newest write first", async () => {
@@ -145,8 +148,8 @@ describe("task service", () => {
     const service = new TaskService(store, { ids, now: () => 1_000 });
     const first = await service.initialize(FOLDER, "draft-1", "Fix the login bug");
     const second = await service.initialize(FOLDER, "draft-2", "Add greet to src/greet");
-    const taken = await service.rename(second.taskId, "Fix the login b");
-    expect(taken?.title).toBe("Fix the login b#2");
+    const taken = await service.rename(second.taskId, "Fix the login…");
+    expect(taken?.title).toBe("Fix the login…#2");
     expect((await service.rename(second.taskId, "   "))?.title).toBe(taken?.title);
     const { events } = await store.list();
     expect(events.filter(e => e.kind === "renamed")).toHaveLength(1);
@@ -182,7 +185,7 @@ describe("task service", () => {
     const task = await service.initialize(FOLDER, "draft-1", "Fix the login bug");
     await service.recordImprovedPrompt(task.taskId, "draft-1", "Fix the login bug so that [page]");
     const loaded = await service.load(task.taskId);
-    expect(loaded).toMatchObject({ taskId: task.taskId, title: "Fix the login b", text: "Fix the login bug", improved: "Fix the login bug so that [page]" });
+    expect(loaded).toMatchObject({ taskId: task.taskId, title: "Fix the login…", text: "Fix the login bug", improved: "Fix the login bug so that [page]" });
     expect(await service.load("unknown")).toBeNull();
   });
 });

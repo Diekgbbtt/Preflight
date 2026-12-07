@@ -84,10 +84,16 @@ export interface TaskServiceOptions {
 
 /**
  * The opening draft's title: the first characters of the draft, with
- * newlines and tabs collapsed to single spaces, then trimmed.
+ * newlines and tabs collapsed to single spaces, then trimmed. A draft that
+ * reaches the limit is cut after its last whole word and ends with "…", so the
+ * title never stops mid-word; it stays within TASK_TITLE_CHARS.
  */
 export function taskTitle(text: string): string {
-  return text.replace(/[\t\n\r]+/g, " ").slice(0, TASK_TITLE_CHARS).trim();
+  const flat = text.replace(/[\t\n\r]+/g, " ").trim();
+  if (flat.length < TASK_TITLE_CHARS) return flat;
+  const head = flat.slice(0, TASK_TITLE_CHARS - 1);
+  const space = head.lastIndexOf(" ");
+  return `${(space > 0 ? head.slice(0, space) : head).trimEnd()}…`;
 }
 
 /**

@@ -97,9 +97,9 @@ describe("task service over the real JSONL store", () => {
     const first = await service.initialize(FOLDER, "d1", "Fix the login bug");
     const second = await service.initialize(FOLDER, "d2", "Fix the login bug");
     const third = await service.initialize(FOLDER, "d3", "Fix the login bug");
-    expect([first.title, second.title, third.title]).toEqual(["Fix the login b", "Fix the login b#2", "Fix the login b#3"]);
+    expect([first.title, second.title, third.title]).toEqual(["Fix the login…", "Fix the login…#2", "Fix the login…#3"]);
     await service.delete(second.taskId);
     const fourth = await service.initialize(FOLDER, "d4", "Fix the login bug");
-    expect(fourth.title).toBe("Fix the login b#4");
+    expect(fourth.title).toBe("Fix the login…#4");
   });
 });
