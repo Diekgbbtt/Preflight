@@ -33,7 +33,7 @@ The messages the editor reports for the referenced files: errors, warnings, info
 _Avoid_: editor problems (the old name), problems
 
 **Git working directory**:
-The uncommitted changes git reports for the workspace folder (`git diff HEAD`); one deep review source.
+The changes git reports for the workspace folder (`git diff HEAD`); one deep review source.
 _Avoid_: uncommitted changes (the old name), diff
 
 **Improved prompt**:

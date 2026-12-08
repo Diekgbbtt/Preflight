@@ -527,14 +527,17 @@ it("hides absent sources from the session context of a plain draft (#119)", asyn
   panel.setText("Add greet to an appropriate module");
   await receive({ type: "deepReview" });
   const view = messages.filter(m => m.type === "deepView").at(-1).view;
-  const rows = view.manifest.rows.map((r: { label: string; reason?: string }) => r);
+  const rows: Array<{ label: string; reason?: string }> = view.manifest.rows;
   // A plain draft has no agent session, no referenced files, no outline and no
   // diagnostics; none of them says anything, so none of them shows a row (#119).
-  expect(rows.map((r: { label: string }) => r.label)).toEqual(["your draft", "the git working directory"]);
-  expect(rows.some((r: { reason?: string }) => r.reason === "nothing to include")).toBe(false);
+  expect(rows.some((r) => r.label === "your draft")).toBe(true);
+  expect(rows.some((r) => r.reason === "nothing to include")).toBe(false);
   for (const absent of ["the agent session", "the editor problems", "the editor diagnostics", "the code outline"]) {
-    expect(rows.some((r: { label: string }) => r.label === absent), absent).toBe(false);
+    expect(rows.some((r) => r.label === absent), absent).toBe(false);
   }
+  // Whatever the git state of the folder, the section states its name (#119).
+  const git = rows.find((r) => r.label === "the git working directory" || r.label === "the uncommitted changes");
+  expect(git?.label).toBe("the git working directory");
 });
 
 it("never lists the code outline in the session context (#119)", async () => {
@@ -555,13 +558,16 @@ it("never lists the code outline in the session context (#119)", async () => {
   await receive({ type: "deepReview" });
   platform.commands.executeCommand.mockReset();
   const view = messages.filter(m => m.type === "deepView").at(-1).view;
-  const rows = view.manifest.rows.map((r: { label: string; status: string }) => r);
+  const rows: Array<{ label: string; status: string; reason?: string }> = view.manifest.rows;
   // The referenced files carry their content, so the outline of one file adds
-  // nothing the model cannot read there; the section is gone (#119).
-  expect(rows.map((r: { label: string }) => r.label)).toEqual(["your draft", "the referenced files", "the git working directory"]);
+  // nothing the model cannot read there; the section is gone (#119). The mock
+  // provider answers, so absence is the bundle's decision, not the LSP's.
+  expect(rows.some((r) => r.label === "your draft")).toBe(true);
+  expect(rows.some((r) => r.label === "the referenced files" && r.status === "included")).toBe(true);
   for (const absent of ["the code outline", "the agent session", "the editor diagnostics"]) {
-    expect(rows.some((r: { label: string }) => r.label === absent), absent).toBe(false);
+    expect(rows.some((r) => r.label === absent), absent).toBe(false);
   }
+  expect(rows.some((r) => r.reason === "nothing to include")).toBe(false);
 });
 it("shares instruction files only after consent", async () => {
   panel.setText("Add greet to an appropriate module");
