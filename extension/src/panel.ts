@@ -50,7 +50,7 @@ import type { AgentUsageRecovery } from "./agentUsageRecovery";
 import type { DebugTrace, ReviewTrace } from "./debug/types";
 import type { StudyLinks } from "./studyEvents";
 import { readModelConfig } from "./modelSettings";
-import { sendPrompt } from "./send";
+import { prepareClaudeSession, sendPrompt } from "./send";
 import type { StudyLog } from "./studyLog";
 import type { WorkspaceIndex } from "./workspace";
 import { parseWebviewMessage, type HostMessage } from "./protocol";
@@ -786,7 +786,8 @@ export class PromptPanel implements vscode.WebviewViewProvider {
         const choice = await vscode.window.showWarningMessage(decision.reasons.join(" ") + " Send anyway?", { modal: true }, "Send anyway");
         if (choice !== "Send anyway" || this.revision !== revision) return;
       }
-      const sessionId = target === "terminal" && provider === "claude" ? randomUUID() : null;
+      const session = target === "terminal" && provider === "claude" ? prepareClaudeSession(this.workspace.root, draft.id, this.log.participant) : undefined;
+      const sessionId = session?.sessionId ?? null;
       const links = { ...this.links(draft), sessionId };
       const sentAt = Date.now();
       const cwd = this.workspace.root;
@@ -800,7 +801,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
         return;
       }
       await sendPrompt(text, cwd, target, provider, sessionId ?? undefined,
-          tracking ? () => { void this.captureAgentUsage(links, cwd); } : undefined).catch(async error => {
+          tracking ? () => { void this.captureAgentUsage(links, cwd); } : undefined, session).catch(async error => {
         if (tracking) await this.usageRecovery.cancel(links.sendId).catch(() => {});
         throw error;
       });
@@ -820,7 +821,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
         promptHash: hashPrompt(text), sessionId: sessionId ?? undefined, target }); }
       catch { void vscode.window.showWarningMessage("Prompt sent, but its local send record could not be saved."); }
       await this.record("send", links, {
-        target, promptHash: hashPrompt(text), promptChars: text.length, draftMs: draft.startedAt ? sentAt - draft.startedAt : 0,
+        target, agentUsageScope: sessionId ? "session" : null, promptHash: hashPrompt(text), promptChars: text.length, draftMs: draft.startedAt ? sentAt - draft.startedAt : 0,
         firstScore: draft.firstScore ?? null, finalScore: score?.score ?? null,
         scoreAvailable: !!score, score: score?.score ?? null, scoreSource: score ? "quick" : null,
         scoreProvider: score?.provider ?? null, scoreModel: score?.model ?? null, scoreThinkingEffort: score?.thinkingEffort ?? null,

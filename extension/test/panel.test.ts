@@ -24,7 +24,12 @@ const platform = vi.hoisted(() => {
     window: {
       showWarningMessage: vi.fn<() => Promise<string | undefined>>(async () => "Send anyway"),
       showErrorMessage: vi.fn(), showInformationMessage: vi.fn(),
-      createTerminal: vi.fn(() => ({ show: vi.fn() })),
+      terminals: [] as any[],
+      createTerminal: vi.fn((options: unknown) => {
+        const terminal = { creationOptions: options, show: vi.fn(), sendText: vi.fn() };
+        platform.window.terminals.push(terminal);
+        return terminal;
+      }),
       onDidCloseTerminal: vi.fn(() => ({ dispose: vi.fn() })),
     },
   };
@@ -70,6 +75,7 @@ beforeEach(async () => {
   platform.settings.sendTo = "clipboard";
   platform.settings.quickReviewOnPause = true; // Even a legacy opt-in must not start inference.
   platform.env.clipboard.writeText.mockClear(); platform.window.showWarningMessage.mockClear();
+  platform.window.terminals.length = 0;
   platform.window.createTerminal.mockClear(); platform.window.showErrorMessage.mockClear();
   const cli = path.join(dir, "fake-claude");
   await writeFile(cli, '#!/usr/bin/env node\nprocess.stdin.resume();process.stdin.on("end",()=>console.log(JSON.stringify({result:JSON.stringify(process.argv.join(" ").includes("improvedPrompt")?{improvedPrompt:"Add greet to [target]"}:process.argv.join(" ").includes("assumptions")?{issues:[],questions:[{question:"Which target?",why:"Locate the change",options:[]}],assumptions:[]}:{dimensions:{target:25,action:25,scope:25,done:25},issues:[],questions:[]}),usage:{input_tokens:12,output_tokens:7},total_cost_usd:0.002})));\n');
@@ -165,7 +171,7 @@ it("keeps the Claude terminal send with its session id", async () => {
     name: "Claude Code (Preflight)",
     shellPath: platform.settings.claudePath,
     shellArgs: ["--session-id", expect.any(String), "--", "Add greet to an appropriate module"],
-    env: { PREFLIGHT_AGENT_SESSION_ID: expect.any(String) },
+    env: expect.objectContaining({ PREFLIGHT_AGENT_SESSION_ID: expect.any(String) }),
   }));
   expect(messages.filter(m => m.type === "sent").at(-1)).toMatchObject({ target: "terminal", agent: "Claude Code" });
 });
@@ -978,4 +984,24 @@ it("ignores a deep review request while a Submit saves, and always answers the w
   vi.spyOn(store.questions, "append").mockRejectedValueOnce(new Error("disk full"));
   await receive(answer(next.view.openQuestions[0].id));
   expect(messages.filter(m => m.type === "answersRejected").at(-1).reason).toBe("error");
+});
+
+it("sends follow-ups to one task session, and New Task creates a separate Claude conversation", async () => {
+  platform.settings.sendTo = "terminal";
+  panel.setText("First task prompt");
+  await receive({ type: "send" });
+  panel.setText("Now add a test\nKeep the same context");
+  await receive({ type: "send" });
+  const recorded = (await sends.list()).events;
+  expect(recorded).toHaveLength(2);
+  expect(recorded[1].sessionId).toBe(recorded[0].sessionId);
+  expect(recorded[1].id).not.toBe(recorded[0].id);
+  expect(platform.window.createTerminal).toHaveBeenCalledOnce();
+  expect(platform.window.terminals[0].sendText).toHaveBeenCalledWith("\x1b[200~Now add a test\nKeep the same context\x1b[201~", true);
+  expect(events.filter(e => e.event === "send").every(e => e.agentUsageScope === "session")).toBe(true);
+  await receive({ type: "newTask" });
+  panel.setText("Another experiment task");
+  await receive({ type: "send" });
+  expect(platform.window.createTerminal).toHaveBeenCalledTimes(2);
+  expect((await sends.list()).events[2].sessionId).not.toBe(recorded[0].sessionId);
 });
