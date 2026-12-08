@@ -54,10 +54,16 @@ export class AgentUsageRecovery {
     return this.enqueue(async () => {
       if (!this.options.log.enabled || !links.sessionId) return false;
       this.transcriptPath(folderUri, links.sessionId); // Validate metadata before persisting it.
-      const current = (await this.latest()).get(links.sendId);
+      const jobs = await this.latest();
+      const current = jobs.get(links.sendId);
       if (current && (current.state !== "cancelled" || current.sessionId === links.sessionId)) {
         return current.state !== "cancelled" && current.sessionId === links.sessionId;
       }
+      // One accounting owner per session. Follow-up sends link to that session,
+      // but must not each receive another copy of its cumulative token totals.
+      const owner = [...jobs.values()].find(job => job.sessionId === links.sessionId &&
+        job.folderUri === canonicalFolderUri(folderUri) && job.state !== "cancelled");
+      if (owner) return true;
       await this.save({ ...links, sessionId: links.sessionId, folderUri: canonicalFolderUri(folderUri), participant: this.options.log.participant, state: "pending" });
       return true;
     });
@@ -121,7 +127,7 @@ export class AgentUsageRecovery {
     const eventId = `agent-usage:${job.sendId}:${fingerprint}`;
     const written = await this.options.log.writeOnce("agent-usage", {
       draftId: job.draftId, sendId: job.sendId, sessionId: job.sessionId,
-    }, { ...data, recovered, observation: "cumulative-snapshot" }, eventId, job.participant);
+    }, { ...data, recovered, observation: "cumulative-snapshot", usageScope: "session" }, eventId, job.participant);
     if (written && data.complete === true) {
       await this.save({ ...job, state: "complete" });
       this.observedFiles.delete(job.sendId);
@@ -162,7 +168,11 @@ export class AgentUsageRecovery {
       const observation = logged.get(send.id);
       if (!observation || !send.sessionId || send.sessionId !== observation.sessionId || send.target !== "terminal" || jobs.has(send.id) || completed.has(send.id)) continue;
       try { this.transcriptPath(send.folderUri, send.sessionId); } catch { continue; }
-      await this.save({ draftId: send.draftId, sendId: send.id, sessionId: send.sessionId, folderUri: canonicalFolderUri(send.folderUri), participant: observation.participant, state: "pending" });
+      const folderUri = canonicalFolderUri(send.folderUri);
+      if ([...jobs.values()].some(job => job.sessionId === send.sessionId && job.folderUri === folderUri && job.state !== "cancelled")) continue;
+      const job: UsageJob = { draftId: send.draftId, sendId: send.id, sessionId: send.sessionId, folderUri, participant: observation.participant, state: "pending" };
+      await this.save(job);
+      jobs.set(send.id, job);
     }
     this.legacyImported = true;
   }

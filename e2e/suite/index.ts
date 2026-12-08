@@ -9,6 +9,7 @@ import { AgentUsageRecovery, terminalSessionId } from "../../extension/src/agent
 import { DebugController } from "../../extension/src/debug/controller";
 import { NOOP_DEBUG_TRACE } from "../../extension/src/debug/types";
 import { JsonlRepository } from "../../extension/src/repository";
+import { prepareClaudeSession, sendPrompt } from "../../extension/src/send";
 import { PromptPanel } from "../../extension/src/panel";
 import { PROTOCOL_VERSION } from "../../extension/src/protocol";
 import { StudyLog } from "../../extension/src/studyLog";
@@ -864,6 +865,65 @@ test("E21: renaming a task updates its catalog key in place, without reordering 
     await sleep(200);
     await fs.rm(dir, { recursive: true, force: true });
     await fs.rm(path.dirname(cli), { recursive: true, force: true });
+  }
+});
+
+test("Claude follow-up uses the same real VS Code terminal process and session", async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "preflight-e2e-reuse-"));
+  const config = vscode.workspace.getConfiguration("promptPreflight");
+  const old = config.inspect("claudePath")?.globalValue;
+  const capture = path.join(dir, "conversation.json");
+  const cli = path.join(dir, "conversation-cli");
+  const initialTerminals = new Set(vscode.window.terminals);
+  try {
+    await fs.writeFile(cli, `#!/usr/bin/env node
+const fs = require("node:fs");
+const args = process.argv.slice(2);
+const state = { pid: process.pid, sessionId: args[args.indexOf("--session-id") + 1], prompts: [args.at(-1)] };
+const save = () => fs.writeFileSync(${JSON.stringify(capture)}, JSON.stringify(state));
+let input = "";
+if (process.stdin.isTTY) process.stdin.setRawMode(true);
+process.stdin.on("data", chunk => {
+  input += chunk.toString();
+  const start = input.indexOf("\\x1b[200~");
+  const end = input.indexOf("\\x1b[201~");
+  if (start >= 0 && end > start) {
+    // VS Code converts LF to CR on terminal input; bracketed paste treats it as a newline.
+    state.prompts.push(input.slice(start + 6, end).replace(/\\r/g, "\\n"));
+    input = input.slice(end + 6); save();
+  }
+});
+process.stdin.resume(); save();
+`, { mode: 0o755 });
+    await config.update("claudePath", cli, vscode.ConfigurationTarget.Global);
+    const read = async () => { try { return JSON.parse(await fs.readFile(capture, "utf8")); } catch { return null; } };
+    const waitFor = async (predicate: (row: any) => boolean) => {
+      for (let i = 0; i < 100; i++) { const row = await read(); if (row && predicate(row)) return row; await sleep(100); }
+      throw new Error("Terminal did not receive the expected conversation turn");
+    };
+    const first = prepareClaudeSession(dir, "real-terminal-task");
+    await sendPrompt("Remember the first task", dir, "terminal", "claude", first.sessionId, undefined, first);
+    const started = await waitFor(row => row.prompts.length === 1);
+    const followup = prepareClaudeSession(dir, "real-terminal-task");
+    assert.equal(followup.sessionId, first.sessionId);
+    const text = "Keep the same context\nDon't execute $(commands)";
+    await sendPrompt(text, dir, "terminal", "claude", followup.sessionId, undefined, followup);
+    const continued = await waitFor(row => row.prompts.length === 2);
+    assert.equal(continued.pid, started.pid);
+    assert.deepEqual(continued.prompts, ["Remember the first task", text]);
+    assert.equal(vscode.window.terminals.filter(t => !initialTerminals.has(t)).length, 1);
+    assert.notEqual(prepareClaudeSession(dir, "another-task").sessionId, first.sessionId);
+    const terminal = followup.terminal!;
+    const closed = new Promise<void>(resolve => {
+      const listener = vscode.window.onDidCloseTerminal(t => { if (t === terminal) { listener.dispose(); resolve(); } });
+    });
+    terminal.dispose(); await closed;
+    const next = prepareClaudeSession(dir, "real-terminal-task");
+    assert.notEqual(next.sessionId, first.sessionId);
+  } finally {
+    for (const terminal of vscode.window.terminals) if (!initialTerminals.has(terminal)) terminal.dispose();
+    await config.update("claudePath", old, vscode.ConfigurationTarget.Global);
+    await fs.rm(dir, { recursive: true, force: true });
   }
 });
 

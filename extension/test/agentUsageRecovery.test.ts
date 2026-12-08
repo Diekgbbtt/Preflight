@@ -185,3 +185,38 @@ it("retries an older completed observation that never contained usable counters"
   await usage(); await service().recover();
   expect((await events()).at(-1)).toMatchObject({ recovered: true, usageAvailable: true, agentOutputTokens: 7, complete: false });
 });
+
+it("accounts shared-session totals once across follow-up sends, cancellation and restart", async () => {
+  const recovery = service();
+  const followup = { ...links, sendId: "send-2" };
+  await recovery.track(links, folder);
+  await usage(7);
+  await recovery.recover();
+  await recovery.track(followup, folder);
+  // Cancelling a failed follow-up must not cancel the accounting owner.
+  await recovery.cancel(followup.sendId);
+  await usage(11);
+  await service().closeSession(links.sessionId);
+  const observations = await events();
+  expect(new Set(observations.map(e => e.sendId))).toEqual(new Set([links.sendId]));
+  expect(observations.at(-1)).toMatchObject({ usageScope: "session", agentOutputTokens: 11, complete: true });
+  await service().recover();
+  expect(await events()).toHaveLength(observations.length);
+});
+
+it("imports legacy follow-up sends as one pending session instead of duplicating totals", async () => {
+  const sends = new JsonlRepository<SendRecord>(path.join(dir, "sends.jsonl"));
+  const usageLog = log();
+  const recorder = new StudyRecorder(new JsonlRepository<StudyData>(path.join(dir, "study-events-v2.jsonl")), clock, () => `send-event-${++ids}`);
+  for (const id of ["send-1", "send-2"]) {
+    await sends.append({ id, ts: new Date().toISOString(), draftId: links.draftId, folderUri: folder, text: "fixture", promptHash: "hash", sessionId: links.sessionId, target: "terminal" });
+    await recorder.write("send", { ...links, sendId: id }, { target: "terminal" }, participant);
+  }
+  await usage();
+  const recovery = service(usageLog);
+  await recovery.recover();
+  await recovery.closeSession(links.sessionId);
+  const observations = (await events()).filter(e => e.event === "agent-usage");
+  expect(new Set(observations.map(e => e.sendId)).size).toBe(1);
+  expect(observations.at(-1)).toMatchObject({ agentOutputTokens: 7, usageScope: "session", complete: true });
+});

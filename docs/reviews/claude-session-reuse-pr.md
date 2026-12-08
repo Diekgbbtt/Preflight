@@ -1,0 +1,5 @@
+Send currently launches a fresh Claude process and session for every prompt. Reuse the live Preflight terminal for follow-ups within the same task, workspace, CLI and participant. New Task or terminal exit starts a fresh conversation; clipboard and Codex handoff remain unchanged.
+
+Preserve the shared session ID in send records and launch metadata. Submit multiline follow-ups as bracketed paste. Reject a closed/changed terminal during handoff. Count cumulative agent usage once per session instead of duplicating its total for each send; keep per-send Preflight usage and exact drafts. Recovery/import and experiment instructions follow the session-level accounting contract.
+
+Verification: typecheck; 939 unit tests; builds; 72 browser checks; 22 real VS Code scenarios, including same-PID/session multiline follow-up delivery; VSIX packaging. A live Claude Code 2.1.339 / Haiku continuity test also recalled a word from the initial turn after a multiline follow-up. Windows remains unmeasured. See docs/handoff/claude-session-reuse.md for accounting and rollout details.
