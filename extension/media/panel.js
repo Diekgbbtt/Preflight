@@ -34,6 +34,10 @@
   /** @type {Record<string, { choice?: string, text?: string, skip?: boolean }>} */ let answers = {};
   /** @type {string | null} */ let answerHint = null;
   let submittingAnswers = false;
+  /** The history entry whose amend card is open, its lazy-loaded options, and its last error (#98). */
+  /** @type {string | null} */ let editingAnswer = null;
+  /** @type {any} */ let amendCard = null;
+  /** @type {string | null} */ let amendHint = null;
   const DIMS = [["target", "Target"], ["action", "Action"], ["scope", "Scope"], ["done", "Success criteria"]];
   const RANK = { error: 0, warning: 1, info: 2, ai: 3 };
   /** Local notes and highlights wait until the draft has this many words (#86). */
@@ -266,6 +270,22 @@
     vscode.setState({ answers });
   }
 
+  /** The reopen of one recorded answer (#98): the options with the old choice prefilled and an own Submit. */
+  function amendCardHtml() {
+    const a = amendCard;
+    const opt = (/** @type {string} */ value, /** @type {string} */ label, /** @type {boolean} */ checked) =>
+      `<label class="opt"><input type="radio" name="amend" value="${value}"${checked ? " checked" : ""}> ${label}</label>`;
+    const ownChecked = !!a.answer && a.answer.option === undefined;
+    return `<div class="qcard amend" data-id="${esc(a.questionId)}"><p>${md(a.question)}${a.why ? `<br><span class="muted">${esc(a.why)}</span>` : ""}`
+      + (a.optionsFrom === "workspace" ? `<br><span class="muted">Options found in your workspace</span>` : "") + "</p>"
+      + a.options.map((/** @type {string} */ o, /** @type {number} */ n) => opt(String(n), md(o), !!a.answer && a.answer.option === n)).join("")
+      + opt("own", "Own answer:", ownChecked)
+      + `<input type="text" class="own" maxlength="2000" aria-label="Own answer" value="${ownChecked ? esc(a.answer.text) : ""}">`
+      + `<label class="opt"><input type="checkbox" class="skip"> Skip</label></div>`
+      + `<div class="answer-actions"><button id="submitAmend">Submit</button></div>`
+      + (amendHint ? `<p class="error-text" role="status">${esc(amendHint)}</p>` : "");
+  }
+
   /** The answers message for C4: skip, own text, or the chosen option; untouched questions stay open. */
   function collectAnswers(/** @type {any[]} */ questions) {
     /** @type {any[]} */ const list = [];
@@ -281,7 +301,7 @@
 
   /** Answers live outside the HTML, so typing an answer never forces a rebuild (#86); fresh cards get them here. */
   function bindCards(/** @type {HTMLElement} */ body, /** @type {boolean} */ fresh) {
-    body.querySelectorAll(".qcard").forEach((card) => {
+    body.querySelectorAll(".qcard:not(.amend)").forEach((card) => {
       const id = /** @type {string} */ (/** @type {HTMLElement} */ (card).dataset.id);
       if (fresh) {
         const a = answers[id] || {};
@@ -301,6 +321,52 @@
       const skip = /** @type {HTMLInputElement} */ (card.querySelector(".skip"));
       skip.onchange = () => update({ skip: skip.checked });
     });
+  }
+
+  /** The hover controls of the history rows (#98) and the inline amend card with its Submit. */
+  function bindQaHistory(/** @type {HTMLElement} */ body, /** @type {any} */ r) {
+    body.querySelectorAll(".qa-item").forEach((li) => {
+      const item = /** @type {HTMLElement} */ (li);
+      if (item.classList.contains("editing")) return;
+      const id = item.dataset.id;
+      const pen = item.querySelector(".qa-amend");
+      if (pen) /** @type {HTMLElement} */ (pen).onclick = () => vscode.postMessage({ type: "amendOptions", draftId: r.draftId, questionId: id });
+      const cross = item.querySelector(".qa-cross");
+      if (cross) /** @type {HTMLElement} */ (cross).onclick = () => vscode.postMessage({ type: "deleteAnswer", draftId: r.draftId, questionId: id });
+    });
+    const amend = body.querySelector(".qcard.amend");
+    if (!amend || !amendCard) return;
+    const card = /** @type {HTMLElement} */ (amend);
+    card.querySelectorAll('input[type="radio"]').forEach((input) => {
+      /** @type {HTMLInputElement} */ (input).onchange = () => {
+        if (/** @type {HTMLInputElement} */ (input).value !== "own") {
+          /** @type {HTMLInputElement} */ (card.querySelector(".own")).value = "";
+        }
+      };
+    });
+    const own = /** @type {HTMLInputElement} */ (card.querySelector(".own"));
+    own.oninput = () => {
+      /** @type {HTMLInputElement} */ (card.querySelector('input[value="own"]')).checked = true;
+    };
+    const submit = body.querySelector("#submitAmend");
+    if (submit) /** @type {HTMLElement} */ (submit).onclick = () => {
+      const choice = card.querySelector('input[type="radio"]:checked');
+      const skip = /** @type {HTMLInputElement} */ (card.querySelector(".skip")).checked;
+      let entry = null;
+      if (skip) entry = { skip: true };
+      else if (choice && choice.value === "own" && own.value.trim()) entry = { text: own.value.trim() };
+      else if (choice && choice.value !== "own") entry = { text: amendCard.options[Number(choice.value)], option: Number(choice.value) };
+      if (!entry) {
+        amendHint = "Answer or skip at least one option.";
+        render();
+        return;
+      }
+      // Optimistic close: the host confirms through the refreshed history, and a rejection reopens the card.
+      editingAnswer = null;
+      amendHint = null;
+      vscode.postMessage({ type: "amendAnswer", draftId: r.draftId, questionId: card.dataset.id, ...entry });
+      render();
+    };
   }
 
   /** The deep review from its C5 view (#47). After edits it stays usable, with a note (#99). */
@@ -329,8 +395,16 @@
       if (v.actionable && !busy) html += `<div class="answer-actions"><button id="submitAnswers"${submittingAnswers ? " disabled" : ""}>Submit answers</button></div>`;
     }
     if (v.qaHistory.length) {
-      html += "<h4>Q&amp;A so far</h4><ul>" + v.qaHistory.map((/** @type {any} */ i) =>
-        `<li>${md(i.question)} → ${i.skipped ? `<span class="muted">skipped</span>` : esc(i.answer || "")}</li>`).join("") + "</ul>";
+      html += "<h4>Q&amp;A so far</h4><ul>" + v.qaHistory.map((/** @type {any} */ i) => {
+        // The amend card of the edited entry reopens the recorded question inline (#98).
+        if (i.id === editingAnswer && amendCard) return `<li class="qa-item editing">${amendCardHtml()}</li>`;
+        const controls = v.actionable
+          ? `<span class="qa-actions"><button class="qa-amend" title="Amend answer" aria-label="Amend answer">✎</button>`
+            + `<button class="qa-cross" title="Delete answer" aria-label="Delete answer">×</button></span>`
+          : "";
+        return `<li class="qa-item" data-id="${esc(i.id)}">${md(i.question)} → ${i.skipped ? `<span class="muted">skipped</span>` : esc(i.answer || "")}${controls}</li>`;
+      }).join("") + "</ul>";
+      if (amendHint && !(editingAnswer && amendCard)) html += `<p class="error-text" role="status">${esc(amendHint)}</p>`;
     }
     html += listHtml("Assumptions", v.assumptions);
     if (improved && !busy) {
@@ -354,6 +428,7 @@
     const fresh = setHtml(body, html);
     bindIssues(body, v.issues);
     bindCards(body, fresh);
+    bindQaHistory(body, r);
     const submit = body.querySelector("#submitAnswers");
     if (submit) /** @type {HTMLElement} */ (submit).onclick = () => {
       const list = collectAnswers(v.openQuestions);
@@ -526,8 +601,24 @@
         deep = m;
         answerHint = null;
         submittingAnswers = false;
+        // The history rebuilds from the host state, so an open amend card closes (#98).
+        editingAnswer = null;
+        amendCard = null;
+        amendHint = null;
         // Answers for questions that are no longer open (saved, or from an older review) are dropped.
         answers = Object.fromEntries(Object.entries(answers).filter(([id]) => m.view.openQuestions.some((/** @type {any} */ q) => q.id === id)));
+        break;
+      case "amendCard":
+        // The lazy-loaded options of one recorded question (#98); the card opens in its history row.
+        amendCard = m;
+        editingAnswer = m.questionId;
+        amendHint = null;
+        break;
+      case "amendRejected":
+        if (deep && m.draftId === deep.draftId) {
+          editingAnswer = m.questionId;
+          amendHint = m.reason === "busy" ? "Still working on the last request. Try again in a moment." : "Your answer could not be saved. Run Deep review again.";
+        }
         break;
       case "answersRejected":
         if (deep && m.draftId === deep.draftId) {
@@ -573,6 +664,9 @@
         // The panel switched tasks: drop the previous task's views and state (#92).
         quick = deep = feedback = improved = rewrite = analysis = null;
         answers = {};
+        editingAnswer = null;
+        amendCard = null;
+        amendHint = null;
         scoreState = { state: "idle", score: null, text: "" };
         sendError = null;
         break;

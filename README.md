@@ -32,6 +32,8 @@ Live feedback comes from local rules. The panel shows a local status and Target/
 
 **Deep review** explicitly requests a model review. Its questions appear as cards with options, an own answer and Skip. **Submit answers** only saves them; the next deep review sees them. **Improve prompt** writes an improved prompt with every answer so far and placeholders for the rest. Answering itself calls no model. The draft changes only when **Use this prompt** is clicked. The quick-scoring API remains available for experiments, but the panel does not schedule it automatically.
 
+A recorded answer is not final. The **Q&A so far** history shows an amend pen and a delete cross on each entry when you hover it. The pen reopens that question with the old answer prefilled and its own Submit; saving records the amended answer, and the model sees it with a note that it replaces the earlier one. The cross removes the decision, so the question is open again and the next review may re-ask it. Amend and delete call no model.
+
 Send is advisory by default. Enable `promptPreflight.gateSending` to confirm when local warnings remain; Send never calls a model. See [the current behavior](docs/USAGE.md#write-review-and-send).
 
 

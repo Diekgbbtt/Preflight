@@ -5,7 +5,7 @@ import { exceedsBudget, exceedsContext, mapError, type FeedbackError } from "./e
 import type { ModelProvider } from "./model";
 import type { Clock, Event, IdGenerator, Repository } from "./repository";
 import { DEEP_OUTPUT_SCHEMA, extractJson, hashPrompt, parseDeepReview, type DeepReview } from "./schema";
-import { SKIPPED_ANSWER } from "./questions";
+import { SKIPPED_ANSWER, withAmendmentNote } from "./questions";
 import { groundOptions, type GroundingSource } from "./groundedOptions";
 
 /** One project instruction file, as #48's loader reports it. */
@@ -75,6 +75,10 @@ export interface Question {
   answer?: { text: string; option?: number; answeredAt: string };
   /** Set by a later event with the same id when the user skips the question (#15). */
   skippedAt?: string;
+  /** Set by a later event with the same id when the user amended the recorded answer (#98). */
+  amendedAt?: string;
+  /** Set by a later event with the same id when the user deleted the recorded answer; the question is open again (#98). */
+  deletedAt?: string;
 }
 
 export interface DeepFeedbackDeps {
@@ -126,10 +130,16 @@ export async function loadDeepSession(
   return { latest: reviews.at(-1) ?? null, questions: latestQuestions(questions) };
 }
 
-/** Answered and skipped questions as Q&A for the assembler, oldest first. Untouched ones are not sent. */
+/** Answered and skipped questions as Q&A for the assembler, oldest first. Untouched and deleted ones are not sent (#98). */
 export function qaFrom(questions: Array<Event<Question>>): Array<{ question: string; answer: string }> {
   return questions.flatMap((q) =>
-    q.answer?.text.trim() ? [{ question: q.question, answer: q.answer.text }] : q.skippedAt ? [{ question: q.question, answer: SKIPPED_ANSWER }] : [],
+    q.deletedAt
+      ? []
+      : q.answer?.text.trim()
+        ? [{ question: q.question, answer: withAmendmentNote(q.answer.text, !!q.amendedAt) }]
+        : q.skippedAt
+          ? [{ question: q.question, answer: withAmendmentNote(SKIPPED_ANSWER, !!q.amendedAt) }]
+          : [],
   );
 }
 

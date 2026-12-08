@@ -114,8 +114,21 @@ describe("questions and Q&A history", () => {
     const v = deepReviewView({ review: review("r1"), questions: qs, draft: DRAFT });
     expect(v.openQuestions.map((q) => q.id)).toEqual(["new-open", "new-answered"]);
     expect(v.qaHistory).toEqual([
-      { question: "question old-answered", answer: "the admin login", skipped: false },
-      { question: "question old-skipped", skipped: true },
+      { id: "old-answered", question: "question old-answered", answer: "the admin login", skipped: false },
+      { id: "old-skipped", question: "question old-skipped", skipped: true },
+    ]);
+  });
+
+  it("carries each history item's question id and leaves a deleted answer out (#98)", () => {
+    const qs = [
+      question("q1", "r1", { answer: { text: "the admin login", answeredAt: "t" } }),
+      question("q2", "r1", { skippedAt: "t" }),
+      question("q3", "r1", { deletedAt: "t" }),
+    ];
+    const v = deepReviewView({ review: review("r1"), questions: qs, draft: DRAFT });
+    expect(v.qaHistory).toEqual([
+      { id: "q1", question: "question q1", answer: "the admin login", skipped: false },
+      { id: "q2", question: "question q2", skipped: true },
     ]);
   });
 });

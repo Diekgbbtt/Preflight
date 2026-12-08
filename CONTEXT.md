@@ -89,6 +89,28 @@ _Avoid_: masking, sanitization
 The manual live check (`npm run live:privacy`) that sends probe drafts to the real Claude CLI and expects `NONE`, guarding the privacy boundary against a CLI parser change.
 _Avoid_: smoke test, e2e test (the e2e tier never calls the real CLI)
 
+### Recorded answers
+
+**Recorded answer**:
+A question's newest answer or skip: a later event with the same id in questions.jsonl. It feeds the Q&A context of the next deep review or rewrite.
+_Avoid_: chosen answer, saved answer
+
+**Q&A history**:
+The panel's "Q&A so far" list: every recorded answer of the task's draft, oldest first, with an amend pen and a delete cross on hover.
+_Avoid_: session qa, answer list
+
+**Amend**:
+The user action that replaces a recorded answer with a new one. The history entry reopens the question with the old answer prefilled and its own Submit; the newest choice is the only authoritative one, and the model sees it with the amendment note. Nothing runs automatically after it.
+_Avoid_: edit answer, overwrite
+
+**Delete answer**:
+The user action that removes a recorded answer. The question becomes open again and leaves the Q&A context, so the next review may re-ask it. Nothing runs automatically after it.
+_Avoid_: unanswer, clear answer
+
+**Amendment note**:
+The fixed sentence appended to an amended answer in the Q&A context. It names the amendment of the earlier choice and the authority of the newest one.
+_Avoid_: correction note, verbatim
+
 ### Code tools
 
 **Code tools**:

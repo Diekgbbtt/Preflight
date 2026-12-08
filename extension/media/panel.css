@@ -144,3 +144,10 @@ button.warn { outline: 1px solid var(--vscode-editorWarning-foreground, #cca700)
 .qcard .opt { display: block; margin: 2px 0; }
 .qcard .own { width: 100%; box-sizing: border-box; margin: 2px 0 4px; color: var(--vscode-input-foreground); background: var(--vscode-input-background); border: 1px solid var(--vscode-input-border, transparent); }
 .answer-actions { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+
+/* #98: the amend and delete controls of a history row overlay it on hover, and stay reachable by keyboard focus. */
+.qa-item { position: relative; }
+.qa-item .qa-actions { position: absolute; right: 0; top: 0; display: none; background: var(--vscode-sideBar-background, inherit); }
+.qa-item:hover .qa-actions, .qa-item:focus-within .qa-actions { display: inline-flex; }
+.qa-actions button { background: transparent; border: none; color: var(--vscode-descriptionForeground, #7f7f7f); font: inherit; padding: 0 4px; border-radius: 4px; cursor: pointer; }
+.qa-actions button:hover { background: var(--vscode-list-hoverBackground, rgba(128,128,128,0.15)); }
