@@ -14,7 +14,7 @@ import {
 } from "@prompt-preflight/core";
 import { createGitDiffSource, createPromptFilesSource } from "./contextSources";
 import { createCodeTools } from "./codeTools";
-import { createDiagnosticsSource, createSymbolsSource } from "./languageContext";
+import { createDiagnosticsSource } from "./languageContext";
 import { resolvePromptFileRefs } from "./promptFiles";
 import { isExcludedPath, normalizePolicyPath, redact, type IncludeCode, type IncludePolicy } from "./privacy";
 import { createSessionSliceSource } from "./sessionSlice";
@@ -94,8 +94,10 @@ export async function deepSources(draft: string, deps: DeepContextDeps): Promise
   const folderUri = folder.uri.toString();
   sources.push(
     createGitDiffSource({ folder, policy }),
-    // shortcut: symbols for the first referenced file only (one "symbols" source per bundle).
-    createSymbolsSource({ tools, policy, folderUri, activePath: promptFiles[0] }),
+    // #119: the code outline (symbols) left the deep review bundle. The model has
+    // no code read capability of its own (ADR 0001, 0002, --tools "" / --sandbox
+    // read-only), the referenced files' content already covers the outline, and
+    // the outline was the first fragment cut under budget pressure.
     createDiagnosticsSource({ tools, policy, folderUri, openDocuments: resolved.map((f) => ({ uri: vscode.Uri.file(f.fsPath).toString(), path: f.path })) }),
     createSessionSliceSource({
       folderUri,

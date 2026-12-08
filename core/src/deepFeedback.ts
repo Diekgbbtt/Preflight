@@ -149,9 +149,10 @@ const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 const SOURCE_NAMES: Record<string, string> = {
   draft: "your draft",
   "prompt-files": "the referenced files",
-  "git-diff": "the uncommitted changes",
+  "git-diff": "the git working directory",
+  // Kept for reviews stored before #119: their manifests can still carry a symbols entry.
   symbols: "the code outline",
-  diagnostics: "the editor problems",
+  diagnostics: "the editor diagnostics",
   "session-slice": "the agent session",
   "file-names": "the file list",
   "test-command": "the test command",

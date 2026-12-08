@@ -59,11 +59,22 @@ function rowLabel(id: string): string {
 }
 
 export function manifestRows(manifest: DeepReviewRecord["contextManifest"]): ManifestRow[] {
-  return manifest.sources.map((s) => {
+  const rows: ManifestRow[] = [];
+  for (const s of manifest.sources) {
     const facts = s.source === "prompt-files" ? promptFileFacts(s.details ?? {}) : s.details?.providerLoads ? [PROVIDER_LOADS_FACT] : [];
-    if (!s.included) return { label: rowLabel(s.source), tokens: 0, status: "left out", reason: OMIT_REASONS[s.omittedReason ?? "empty"], facts };
-    return { label: rowLabel(s.source), tokens: s.tokens, status: s.truncated ? "cut" : "included", facts };
-  });
+    // #119: a row is shown only when it carries material, a stated omission, or facts.
+    // An empty row says "left out" about nothing, so it hides. An omission reason
+    // other than "empty" states something and stays.
+    if (!s.included) {
+      const reason = s.omittedReason ?? "empty";
+      if (reason === "empty" && facts.length === 0) continue;
+      rows.push({ label: rowLabel(s.source), tokens: 0, status: "left out", reason: OMIT_REASONS[reason], facts });
+      continue;
+    }
+    if (s.tokens === 0 && facts.length === 0) continue;
+    rows.push({ label: rowLabel(s.source), tokens: s.tokens, status: s.truncated ? "cut" : "included", facts });
+  }
+  return rows;
 }
 
 export interface DeepViewInput {

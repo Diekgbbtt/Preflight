@@ -179,6 +179,7 @@ manifestRows(manifest) → ManifestRow[] /* { label; tokens; status: "included" 
 ```
 
 - **No context gaps (#91):** a stored review that still carries `contextGaps` loads and renders; the view ignores the field. The `instructions` row shows `PROVIDER_LOADS_FACT` when `details.providerLoads` is set.
+- **Hidden rows (#119):** a row is shown only when it carries material, a stated omission (`budget`, `excluded`, `unsupported`, `error`), or facts. An empty row (`nothing to include`) with no facts is not listed; ADR 0004.
 - **State priority:** `running` > `error` > `none` > `stale` > `ready`. Stale means `promptHash ≠ hashPrompt(currentDraft)`, and a review without a hash counts as stale. Since #99 stale is only information ("the draft changed since"): the webview no longer dims the review.
 - **Actions:** `actionable` in `ready` and `stale` (#99): a review belongs to the draft id, not its text. `canImprove` equals `actionable`: every current review, with or without questions (#89; lane 1's `canImprove(review)` was removed).
 - **Questions:** `openQuestions` covers the latest review only. `qaHistory` covers every answered or skipped question of the draft, oldest first. An item carries `optionsFrom: "workspace"` when its options are grounded (#73).
@@ -194,7 +195,7 @@ File: `extension/src/deepContext.ts`. Not wired into the panel yet.
 deepSources(draft, { folders, includeCode /* consented */, notes, sends, sendId?, clock, capabilities, rgPath? }) → ContextSource[]
 ```
 
-- **Sources:** T0 and T1 from the #18 decision: file-name notes, `@` files, git diff, symbols, diagnostics, session slice. No workspace search (T2) and no model tools.
+- **Sources:** T0 and T1 from the #18 decision: file-name notes, `@` files, git diff, diagnostics, session slice. No workspace search (T2) and no model tools. Since #119 (ADR 0004) the symbols source is not part of the bundle: the reviewer has no code read capability of its own and the referenced files' content already covers the outline.
 - **Order:** `@` references are resolved first, so one list feeds every policy.
 - **Shortcuts, marked in the code:**
   - git diff, code tools and the session slice use the first workspace folder;
@@ -263,3 +264,6 @@ Evaluation data is under `docs/measurements/code-access-2026-11-24*`, `grounded-
 | 2026-12-07 | C2 `buildDeepPrompt` | deep-v3 | deep-v4 | One rule: never mention the working directory or a path that is not in the material; hash `59dd3574d8f9fc06` (#106) |
 | 2026-12-07 | Lane 1 adapter | – | – | `createClaudeProvider` and `createCodexProvider` replace the spawn folder (as created, resolved and JSON-escaped) in the reply text with `[project folder]` (`hideSpawnDir`). The rewrite prompt stays v2: the same rule there brought placeholders back on complete drafts (#106) |
 | 2026-12-07 | Lane 1 review path | – | – | The legacy deep path is removed: `Review`, `review()`, `parseReview`, `LEGACY_DEEP_REPLY_SCHEMA`, `DEEP_SYSTEM`. `buildReviewRequest(prompt, model, ctx?)` builds only the quick request (#113) |
+| 2026-12-08 | C5 deep review view | v3 | v3 | `manifestRows` hides a row that carries nothing and says nothing: not included with the `empty` reason, or included with zero tokens, and no facts; stated omissions and fact rows stay (#119, ADR 0004) |
+| 2026-12-08 | C1 `deepFeedback` | v2 | v2 | Display renames in `SOURCE_NAMES`: `git-diff` is "the git working directory", `diagnostics` is "the editor diagnostics"; the `symbols` entry stays for reviews stored before #119 (#119, ADR 0004) |
+| 2026-12-08 | C6 deep review context | v1 | v1 | The symbols source leaves the deep review bundle; the reviewer has no code read capability of its own and the referenced files' content covers the outline (#119, ADR 0004) |

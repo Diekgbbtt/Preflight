@@ -16,9 +16,21 @@ import type * as vscode from "vscode";
 
 const platform = vi.hoisted(() => {
   const settings: Record<string, unknown> = {};
-  const uri = (fsPath: string) => ({ fsPath, toString: () => `file://${fsPath}` });
-  return { settings, Uri: { file: uri, joinPath: (base: { fsPath: string }, ...parts: string[]) => uri([base.fsPath, ...parts].join("/")), parse: uri },
-    workspace: { getConfiguration: () => ({ get: (key: string, fallback: unknown) => settings[key] ?? fallback }) },
+  const uri = (fsPath: string) => ({ fsPath, scheme: "file", toString: () => `file://${fsPath}` });
+  const workspaceFolders = [] as Array<{ uri: { fsPath: string; toString: () => string } }>;
+  return { settings, Uri: { file: uri, joinPath: (base: { fsPath: string }, ...parts: string[]) => uri([base.fsPath, ...parts].join("/")), parse: (value: string) => ({ fsPath: decodeURIComponent(value.replace(/^file:\/\//, "")), scheme: value.startsWith("file:") ? "file" : "", toString: () => value }) },
+    RelativePattern: vi.fn((base: unknown, pattern: string) => ({ base, pattern })),
+    Position: vi.fn((line: number, character: number) => ({ line, character })),
+    SymbolKind: { 12: "Function", Function: 12 },
+    languages: { getDiagnostics: vi.fn(() => []) },
+    workspace: {
+      getConfiguration: () => ({ get: (key: string, fallback: unknown) => settings[key] ?? fallback }),
+      workspaceFolders,
+      asRelativePath: (target: { fsPath: string }) => target.fsPath.replace(`${workspaceFolders[0]?.uri.fsPath}/`, ""),
+      openTextDocument: vi.fn(),
+      findFiles: vi.fn(async () => []),
+      fs: { stat: async (target: { fsPath: string }) => { await (await import("node:fs/promises")).stat(target.fsPath); return {}; } },
+    },
     env: { clipboard: { writeText: vi.fn(async () => {}) }, openExternal: vi.fn() },
     commands: { executeCommand: vi.fn() },
     window: {
@@ -74,6 +86,10 @@ beforeEach(async () => {
   platform.settings.gateSending = false;
   platform.settings.sendTo = "clipboard";
   platform.settings.quickReviewOnPause = true; // Even a legacy opt-in must not start inference.
+  platform.workspace.workspaceFolders.length = 0;
+  platform.languages.getDiagnostics.mockClear();
+  platform.languages.getDiagnostics.mockImplementation(() => []);
+  platform.workspace.openTextDocument.mockReset();
   platform.env.clipboard.writeText.mockClear(); platform.window.showWarningMessage.mockClear();
   platform.window.terminals.length = 0;
   platform.window.createTerminal.mockClear(); platform.window.showErrorMessage.mockClear();
@@ -503,6 +519,49 @@ it("shows the deep review as the C5 view and stores the review and its questions
   const questions = await lines("questions.jsonl");
   expect(questions.map(q => [q.question, q.reviewId, q.draftId])).toEqual([["Which target?", review.id, review.draftId]]);
   expect(events.find(e => e.event === "review" && e.mode === "deep").contextManifestHash).toBe(hashManifest(review.contextManifest));
+});
+
+it("hides absent sources from the session context of a plain draft (#119)", async () => {
+  platform.workspace.workspaceFolders.push({ uri: { fsPath: dir, toString: () => `file://${dir}` } });
+  consent = { version: 1, decision: "accepted", decidedAt: "2026-12-01T00:00:00.000Z" };
+  panel.setText("Add greet to an appropriate module");
+  await receive({ type: "deepReview" });
+  const view = messages.filter(m => m.type === "deepView").at(-1).view;
+  const rows = view.manifest.rows.map((r: { label: string; reason?: string }) => r);
+  // A plain draft has no agent session, no referenced files, no outline and no
+  // diagnostics; none of them says anything, so none of them shows a row (#119).
+  expect(rows.map((r: { label: string }) => r.label)).toEqual(["your draft", "the git working directory"]);
+  expect(rows.some((r: { reason?: string }) => r.reason === "nothing to include")).toBe(false);
+  for (const absent of ["the agent session", "the editor problems", "the editor diagnostics", "the code outline"]) {
+    expect(rows.some((r: { label: string }) => r.label === absent), absent).toBe(false);
+  }
+});
+
+it("never lists the code outline in the session context (#119)", async () => {
+  const src = path.join(dir, "src");
+  await mkdir(src, { recursive: true });
+  await writeFile(path.join(src, "greet.ts"), "export function greet() { return 1; }\n");
+  platform.workspace.workspaceFolders.push({ uri: { fsPath: dir, toString: () => `file://${dir}` } });
+  consent = { version: 1, decision: "accepted", decidedAt: "2026-12-01T00:00:00.000Z" };
+  platform.workspace.openTextDocument.mockImplementation(async (target: { fsPath: string }) => {
+    const text = await readFile(target.fsPath, "utf8");
+    return { getText: () => text };
+  });
+  platform.commands.executeCommand.mockImplementation(async (command: string) =>
+    command === "vscode.executeDocumentSymbolProvider"
+      ? [{ name: "greet", kind: 12, range: { start: { line: 0, character: 0 }, end: { line: 0, character: 28 } } }]
+      : undefined);
+  panel.setText("Improve greet in @src/greet.ts please");
+  await receive({ type: "deepReview" });
+  platform.commands.executeCommand.mockReset();
+  const view = messages.filter(m => m.type === "deepView").at(-1).view;
+  const rows = view.manifest.rows.map((r: { label: string; status: string }) => r);
+  // The referenced files carry their content, so the outline of one file adds
+  // nothing the model cannot read there; the section is gone (#119).
+  expect(rows.map((r: { label: string }) => r.label)).toEqual(["your draft", "the referenced files", "the git working directory"]);
+  for (const absent of ["the code outline", "the agent session", "the editor diagnostics"]) {
+    expect(rows.some((r: { label: string }) => r.label === absent), absent).toBe(false);
+  }
 });
 it("shares instruction files only after consent", async () => {
   panel.setText("Add greet to an appropriate module");

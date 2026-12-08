@@ -24,6 +24,18 @@ _Avoid_: fast review, tier 2 score
 The on-request review that never scores and returns issues, questions, and assumptions. What it could and could not see is the session context, not part of the review.
 _Avoid_: deep analysis, context gaps
 
+**Session context**:
+The deep review's view of what the model could and could not see: one row per context source that was used, cut, or left out for a stated reason. A source with nothing to show and nothing to say is not listed (ADR 0004).
+_Avoid_: breakdown, manifest view
+
+**Editor diagnostics**:
+The messages the editor reports for the referenced files: errors, warnings, infos and hints, collected at review time. It is never asked when the draft references no file.
+_Avoid_: editor problems (the old name), problems
+
+**Git working directory**:
+The uncommitted changes git reports for the workspace folder (`git diff HEAD`); one deep review source.
+_Avoid_: uncommitted changes (the old name), diff
+
 **Improved prompt**:
 The separate rewrite action that leaves unknown details as `[placeholders]`.
 _Avoid_: rewrite, fixed prompt

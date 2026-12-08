@@ -134,25 +134,57 @@ describe("questions and Q&A history", () => {
 });
 
 describe("manifestRows", () => {
-  it("names every source in plain words with its size and status", () => {
+  it("hides a source that has nothing to show and nothing to say (#119)", () => {
     const rows = manifestRows({
       sources: [
         entry("draft", { tokens: 4 }),
         entry("qa", { included: false, omittedReason: "empty", tokens: 0 }),
-        entry("prompt-files", { included: false, omittedReason: "empty", tokens: 0, details: { files: 0, missing: 1 } }),
-        entry("git-diff", { included: false, omittedReason: "budget", tokens: 0 }),
+        entry("session-slice", { included: false, omittedReason: "empty", tokens: 0, details: { resolved: "none" } }),
+      ],
+      totalTokens: 4,
+      budget: 400,
+    });
+    expect(rows).toEqual([{ label: "your draft", tokens: 4, status: "included", facts: [] }]);
+  });
+
+  it("keeps an empty source that carries facts (#119)", () => {
+    const rows = manifestRows({
+      sources: [entry("prompt-files", { included: false, omittedReason: "empty", tokens: 0, details: { files: 0, missing: 1 } })],
+      totalTokens: 0,
+      budget: 400,
+    });
+    expect(rows).toEqual([{ label: "the referenced files", tokens: 0, status: "left out", reason: "nothing to include", facts: ["1 referenced file was not found in the workspace"] }]);
+  });
+
+  it("hides an included source that carries nothing (#119)", () => {
+    // The assembler marks the qa entry included even with zero answers, and the
+    // deep prompt omits the empty <qa> section, so nothing was shown to the model.
+    const rows = manifestRows({
+      sources: [entry("draft", { tokens: 4 }), entry("qa", { tokens: 0, chars: 0 })],
+      totalTokens: 4,
+      budget: 400,
+    });
+    expect(rows).toEqual([{ label: "your draft", tokens: 4, status: "included", facts: [] }]);
+  });
+
+  it("names every shown source in plain words with its size and status", () => {
+    const rows = manifestRows({
+      sources: [
+        entry("draft", { tokens: 4 }),
+        entry("git-diff", { tokens: 30 }),
+        entry("diagnostics", { tokens: 12 }),
         entry("symbols", { truncated: true, tokens: 120 }),
         entry("instructions:AGENTS.md", { tokens: 256 }),
         entry("docs:docs/ARCHITECTURE.md", { included: false, omittedReason: "budget", tokens: 0 }),
       ],
-      totalTokens: 380,
+      totalTokens: 422,
       budget: 400,
     });
     expect(rows).toEqual([
       { label: "your draft", tokens: 4, status: "included", facts: [] },
-      { label: "earlier answers", tokens: 0, status: "left out", reason: "nothing to include", facts: [] },
-      { label: "the referenced files", tokens: 0, status: "left out", reason: "nothing to include", facts: ["1 referenced file was not found in the workspace"] },
-      { label: "the uncommitted changes", tokens: 0, status: "left out", reason: "the context budget was full", facts: [] },
+      { label: "the git working directory", tokens: 30, status: "included", facts: [] },
+      { label: "the editor diagnostics", tokens: 12, status: "included", facts: [] },
+      // Stored reviews made before #119 can still carry a symbols entry.
       { label: "the code outline", tokens: 120, status: "cut", facts: [] },
       { label: "AGENTS.md (project instructions)", tokens: 256, status: "included", facts: [] },
       { label: "docs/ARCHITECTURE.md (project description)", tokens: 0, status: "left out", reason: "the context budget was full", facts: [] },
