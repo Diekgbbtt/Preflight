@@ -85,7 +85,7 @@ When this document conflicts with a per-ticket section, this section wins.
 - `buildImprovedPromptRequest(prompt, review, qa, model)` includes the prompt, issues, questions, answers, assumptions, and the placeholder instruction. It never includes the rubric.
 - `improvePrompt(prompt, review, qa, run, model, clock, signal?)` returns `ImprovedPrompt | null` (`null` when the reply is not valid).
 - `MAX_ISSUES = 20`, `MAX_QUESTIONS = 20`, `MAX_OPTIONS = 3`.
-- `LEGACY_DEEP_REPLY_SCHEMA` in `review.ts` is deprecated. #46 removes it with the legacy `Review` path.
+- `LEGACY_DEEP_REPLY_SCHEMA` and the legacy `Review` path were removed in #113 (see Legacy path).
 
 ### #39 Model provider profiles - v1.2
 
@@ -285,7 +285,7 @@ const bundle = await assemble({ draft, qa }, sources, {
 ### Quick review
 
 ```ts
-const request = buildReviewRequest(draft, "quick", profile.model, { analysis, projectNotes });
+const request = buildReviewRequest(draft, profile.model, { analysis, projectNotes });
 const res = await run(request, signal);
 const quick = parseQuickReview(res.text, draft, {
   provider: profile.provider,
@@ -391,9 +391,8 @@ const matches = await tools.searchText({ query: "greet", maxResults: 50 });
 
 ### Legacy path
 
-- `Review`, `review()`, `parseReview`, and `LEGACY_DEEP_REPLY_SCHEMA` are the prototype path.
-- They stay green until #46 replaces the panel.
-- New consumers must not import them.
+- Removed in #113: `Review`, `review()`, `parseReview`, `LEGACY_DEEP_REPLY_SCHEMA`, `DEEP_SYSTEM` and the `mode` parameter of `buildReviewRequest`, which now builds only the quick request: `buildReviewRequest(prompt, model, ctx?)`.
+- Deep reviews go through `deepFeedback` and `buildDeepPrompt` (lane 2 ledger, C1 and C2).
 - #46 removes them when the panel uses `QuickReview`, `DeepReview`, and `ImprovedPrompt`.
 
 <a id="contract-40"></a>

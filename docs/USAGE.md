@@ -20,7 +20,7 @@ Rule checks work without Claude Code. Model reviews require an installed Claude 
 ## Write, review and send
 
 1. Name the target, concrete action, scope and expected result. For example: “In core/src/review.ts, add a test for malformed JSON. The test should assert that parsing throws; leave valid-response behavior unchanged.”
-2. Local rules highlight missing targets, vague actions, broad scope, unclear references, missing success criteria, placeholders, risks and possible secrets. Notes and questions settle after a short pause (300 ms by default); no model is called.
+2. Local rules highlight missing targets, vague actions, broad scope, unclear references, missing success criteria, placeholders, risks and possible secrets. They start once the draft has four words. Highlights, notes and questions update after a short pause (800 ms by default); while you type, the last ones stay. No model is called.
 3. The top status and Target/Action/Scope/Done checklist summarize these local checks. There is no automatic numeric model score.
 4. **Deep review** explicitly requests a model review and then a separate improved prompt when the review identifies questions. Unknown details remain `[placeholders]`. **Use this prompt** applies the suggestion; the draft otherwise stays unchanged.
 5. **Take off** or Cmd/Ctrl+Enter starts Claude for the task on its first send and sends follow-ups to the same live terminal and conversation. New Task creates a separate conversation. Closing/exiting the terminal starts fresh on the next send. Reopening a saved task reuses its terminal when it is still running, including after a VS Code reload when launch metadata is restored. Codex terminal sends still start a new session. With the clipboard destination, the same action is labeled **Copy for coding agent**. Both leave the task, its draft and its Q&A in place; start a new task from the catalog for new work. **Copy** keeps the draft in the editor and skips the study event.
@@ -46,7 +46,7 @@ All settings below have the `promptPreflight.` prefix.
 | `quickModel` | empty | Quick-review model override. Defaults to Claude Haiku or GPT-5.4 for Codex if no global model is set. |
 | `deepModel` | empty | Detailed-review model override. Defaults to Claude Sonnet or GPT-5.4 for Codex if no global model is set. |
 | `quickReviewOnPause` | `false` | Deprecated and ignored; existing opt-ins cannot trigger model calls |
-| `feedbackPauseMs` | `300` | Pause before local advice updates; minimum 100 ms |
+| `feedbackPauseMs` | `800` | Pause before highlights and local advice update; minimum 100 ms |
 | `gateSending` | `false` | Confirm when local warnings remain; never runs a model |
 | `scoreThreshold` | `65` | Compatibility threshold for an explicitly supplied model score; ordinary local checks have no numeric score |
 | `sendTo` | `terminal` | `terminal` or `clipboard` |
@@ -92,7 +92,7 @@ Codex reviews run in an isolated temporary directory with project instruction lo
 | Terminal command fails | Check the path setting points to the full path of a CLI executable; use clipboard mode for other integrations |
 | No study log | Enable logging, then Send; opening the panel or using Copy creates no event |
 
-Stale model output is dimmed. Late responses from a previous draft are ignored.
+Stale quick feedback is dimmed. A deep review, its questions and the improved prompt stay usable while you edit; a note says the draft changed since. Starting a new task leaves them behind.
 
 ## Continuing Claude conversations for the experiment
 

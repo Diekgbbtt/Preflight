@@ -19,7 +19,7 @@ Write the prompt in the **Prompt Preflight** panel (activity bar, or `Cmd/Ctrl+A
 
 | Tier | When | What | Cost |
 |---|---|---|---|
-| 1. Local rules | every input; notes settle after 300 ms | Target, action, scope, completion, clarity, risk and privacy checks | free |
+| 1. Local rules | from four words on; highlights and notes settle after an 800 ms pause | Target, action, scope, completion, clarity, risk and privacy checks | free |
 | 2. Deep review | explicit button click | Model review with questions; **Submit answers** only saves them, and **Improve prompt** writes an improved prompt with every answer so far, with unknown details left as placeholders | CLI-reported usage, one call per review and one per rewrite |
 | 3. Send | button / Cmd+Enter | Starts Claude Code or copies the prompt; never starts a model review | agent tokens after handoff |
 

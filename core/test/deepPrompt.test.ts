@@ -123,6 +123,7 @@ describe("neutralizeMentions", () => {
 const SYSTEM_HASHES: Record<string, string> = {
   "deep-v2": "4bb139449fc35249",
   "deep-v3": "f488913c06d898e9",
+  "deep-v4": "59dd3574d8f9fc06",
 };
 
 const systemHash = () => createHash("sha256").update(buildDeepPrompt({ bundle: bundle() }).system).digest("hex").slice(0, 16);

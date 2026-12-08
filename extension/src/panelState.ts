@@ -3,8 +3,8 @@
  * The host owns one `PanelState`, feeds it `PanelEvent`s and derives the
  * `score` message from it, so the score state has a single source.
  *
- * Every phase describes the current draft text. Any input cancels running
- * work and the rewrite; a changed draft also resets finished results.
+ * Input cancels a running quick review and resets its finished result when the text changed.
+ * Deep review and rewrite belong to the draft, not its text: input leaves them as they are (#99).
  */
 import type { ReviewMode, ScoreState } from "./protocol";
 
@@ -37,9 +37,8 @@ export const INITIAL_STATE: PanelState = Object.freeze({ score: "idle", quick: "
 export function transition(s: PanelState, e: PanelEvent): PanelState {
   switch (e.type) {
     case "input": {
-      // Any input cancels running work and drops the rewrite, as the host does.
-      const keep = (p: ReviewPhase): ReviewPhase => (e.changed || p === "running" ? "idle" : p);
-      return { score: e.fresh ? "scored" : e.hasScore ? "stale" : "idle", quick: keep(s.quick), deep: keep(s.deep), rewrite: "idle" };
+      const quick: ReviewPhase = e.changed || s.quick === "running" ? "idle" : s.quick;
+      return { ...s, score: e.fresh ? "scored" : e.hasScore ? "stale" : "idle", quick };
     }
     case "reviewStarted":
       return e.mode === "quick"

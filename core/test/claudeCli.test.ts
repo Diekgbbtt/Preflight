@@ -2,7 +2,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
-import { buildClaudeArgs, claudeCliRunner, createClaudeProvider, neutralizeMentions, parseCliOutput } from "../src/claudeCli";
+import { buildClaudeArgs, claudeCliRunner, createClaudeProvider, hideSpawnDir, neutralizeMentions, parseCliOutput, spawnDirSpellings } from "../src/claudeCli";
 import type { ModelProfile } from "../src/model";
 import type { LlmTrace } from "../src/observability";
 
@@ -214,6 +214,22 @@ process.stdout.write(${JSON.stringify(OK_JSON)});`);
     }
   });
 
+  it("hides the spawn folder in the reply text (#106)", async () => {
+    // The real CLI tells the model its working folder; this fake repeats it in every spelling.
+    const cliPath = makeCli(`const fs = require("fs");
+fs.readFileSync(0, "utf8");
+const cwd = process.cwd();
+const text = JSON.stringify({ assumptions: ["You work in " + cwd + "/src.", "Also " + cwd.replace(/^\\/private/, "") + "."] });
+process.stdout.write(JSON.stringify({ result: text, usage: {}, total_cost_usd: 0 }));`);
+    try {
+      const res = await createClaudeProvider(profile, { claudePath: cliPath }).complete(request);
+      expect(res.text).not.toContain("prompt-preflight-claude-");
+      expect(JSON.parse(res.text)).toEqual({ assumptions: ["You work in [project folder]/src.", "Also [project folder]."] });
+    } finally {
+      removeCli(cliPath);
+    }
+  });
+
   it("rejects with the stderr text and the exit code on a nonzero exit", async () => {
     const cliPath = makeCli(`process.stderr.write("boom\\n");
 process.exit(1);`);
@@ -315,6 +331,33 @@ setTimeout(() => {
       controller.abort();
       removeCli(cliPath);
       fs.rmSync(marker, { force: true });
+    }
+  });
+});
+
+describe("hideSpawnDir", () => {
+  const response = { text: "", inputTokens: 1, outputTokens: 2, costUsd: 0 };
+
+  it("replaces the resolved, the given and the JSON-escaped spelling, longest first", () => {
+    const spellings = ["C:\\\\Temp\\\\pp-1", "/private/var/pp-1", "C:\\Temp\\pp-1", "/var/pp-1"];
+    const text = JSON.stringify({ a: "C:\\Temp\\pp-1\\x" }) + " /private/var/pp-1 /var/pp-1/y";
+    expect(hideSpawnDir({ ...response, text }, spellings).text).toBe('{"a":"[project folder]\\\\x"} [project folder] [project folder]/y');
+  });
+
+  it("returns the same response when the folder is not named", () => {
+    const clean = { ...response, text: "no path here" };
+    expect(hideSpawnDir(clean, ["/var/pp-1"])).toBe(clean);
+  });
+
+  it("lists the resolved folder before its shorter alias", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pp-spell-"));
+    try {
+      const spellings = spawnDirSpellings(dir);
+      expect(spellings).toContain(dir);
+      expect(spellings).toContain(fs.realpathSync(dir));
+      expect(spellings.map((x) => x.length)).toEqual([...spellings.map((x) => x.length)].sort((a, b) => b - a));
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
     }
   });
 });

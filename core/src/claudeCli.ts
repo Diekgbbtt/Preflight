@@ -87,6 +87,29 @@ export function createClaudeProvider(profile: ModelProfile, config: { claudePath
  * workspace root. Relative @ mentions resolve to nothing and the model never
  * learns the workspace path (issue #56, ADR 0002).
  */
+/** What the user sees in place of the scratch folder the CLI runs in (#106). */
+export const SPAWN_DIR_LABEL = "[project folder]";
+
+/**
+ * Every spelling of a spawn folder a reply can contain: as created, resolved
+ * (macOS adds /private) and JSON-escaped (Windows backslashes). Call it while
+ * the folder exists. Longest first, because /var/... is a suffix of /private/var/...
+ */
+export function spawnDirSpellings(dir: string): string[] {
+  const dirs = [dir, fs.realpathSync(dir)];
+  return [...new Set(dirs.flatMap((d) => [d, JSON.stringify(d).slice(1, -1)]))].sort((a, b) => b.length - a.length);
+}
+
+/**
+ * The CLI tells the model its working folder, so a reply can name the temp
+ * spawn folder. Replaces it with SPAWN_DIR_LABEL so the path never reaches
+ * the panel or the rewrite (#106).
+ */
+export function hideSpawnDir(response: ModelResponse, spellings: string[]): ModelResponse {
+  const text = spellings.reduce((t, d) => t.split(d).join(SPAWN_DIR_LABEL), response.text);
+  return text === response.text ? response : { ...response, text };
+}
+
 function createSpawnDir(): string {
   return fs.mkdtempSync(path.join(os.tmpdir(), "prompt-preflight-claude-"));
 }
@@ -146,6 +169,7 @@ function execClaude(
     const startedAt = performance.now();
     const args = buildClaudeArgs(request, profile);
     const spawnDir = createSpawnDir();
+    const spellings = spawnDirSpellings(spawnDir);
     const claudePath = resolveClaudePath(opts.claudePath, opts.cwd);
     opts.trace?.request(request, profile);
     const child = execFile(
@@ -187,7 +211,7 @@ function execClaude(
           return reject(failure);
         }
         try {
-          const response = parseCliOutput(stdout);
+          const response = hideSpawnDir(parseCliOutput(stdout), spellings);
           opts.trace?.response(response, rttMs);
           resolve(response);
         } catch (e) {

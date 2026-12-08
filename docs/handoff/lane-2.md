@@ -20,9 +20,14 @@ Lane 2 tickets (#28): #46, #13, #48, #18, #15, #47, #16.
 | #18 codebase access (decision) | #57 | Closed without merging (2026-12-01); its evaluation artifacts stay on `lane-2/18-code-access`. #18 closed 2026-12-05 | – |
 | #18 re-run with `deep-v2` | #62 | Closed without merging (2026-12-05), like #57; artifacts stay on `lane-2/18-recheck` | – |
 | #16 evaluation and decision (reading B) | #63 | Open, base `lane-2/18-recheck` | Merge or keep on the branch, asked on #63 |
-| #89 Submit only saves, Improve rewrites | #96 | Open | – |
-| #88 few-shot examples for the rewrite | #105, stacked on #96 | Open | Retarget to `main` after #96 merges |
-| #91 fold context gaps into assumptions | #107, stacked on #105 | Open | Retarget to `main` after #105 merges |
+| #89 Submit only saves, Improve rewrites | #96 | Merged 2026-12-06 (`318c129`) | – |
+| #88 few-shot examples for the rewrite | #105 | Merged 2026-12-07 (`38cb496`) | – |
+| #91 fold context gaps into assumptions | #109 (replaces the closed #107) | Merged 2026-12-07 (`97cab5f`); #91 closed | – |
+| Task titles end with "…" | #111 | Merged 2026-12-07 (`e033cd8`) | – |
+| #99 deep review stays usable while the draft is edited | #110 | Merged into `lane-2/91-fold-context-gaps` after #109 had merged it; reaches `main` with #117 | Merge #117 |
+| #106 hide the temp spawn folder from replies | #112 | Same as #110; reaches `main` with #117 | Merge #117 |
+| #113 remove the legacy deep path | #114 | Same as #110; reaches `main` with #117 | Merge #117 |
+| #86 stable typing (lane 3 ticket, done here) | #115 | Same as #110; reaches `main` with #117 | Merge #117 |
 
 The merged branches were deleted. `lane-2/48-instruction-files` and `lane-2/panel-questions` were recreated, because deleting them closed #62 and #80; both PRs were reopened with base `main`.
 
@@ -77,12 +82,12 @@ qaFrom(questions) → Array<{ question; answer }>
 - `OMIT_REASONS`;
 - `promptFileFacts(details)`.
 
-### C2 `buildDeepPrompt` (#13): `deep-v3`
+### C2 `buildDeepPrompt` (#13): `deep-v4`
 
 File: `core/src/deepPrompt.ts`. Pure.
 
 ```ts
-buildDeepPrompt({ bundle }: DeepFeedbackRequest, instructionText = "") → { system; user; promptVersion /* DEEP_PROMPT_VERSION = "deep-v3" */ }
+buildDeepPrompt({ bundle }: DeepFeedbackRequest, instructionText = "") → { system; user; promptVersion /* DEEP_PROMPT_VERSION = "deep-v4" */ }
 neutralizeMentions(text) / restoreMentions(text)
 ```
 
@@ -96,6 +101,7 @@ neutralizeMentions(text) / restoreMentions(text)
   7. Three examples.
 - **User order:** `<manifest>`, `<workspace>`, `<session>`, `<qa>`, `<draft>`. Empty sections are left out.
 - **#56 safeguard:** a zero-width space after every `@` in the instruction text (system prompt). The user message stays raw: the CLI adapter on main neutralizes stdin itself. `restoreMentions` removes one or more zero-width spaces after `@` in the reply.
+- **Spawn folder (#106):** since `deep-v4` one rule says never to mention the working directory or a path that is not in the material. The rule only lowers the rate; the guarantee is the adapter scrub (Change log, Lane 1 adapter).
 - **Version guard:** `core/test/deepPrompt.test.ts` stores a hash of the system text per version. Changing the text means bumping `DEEP_PROMPT_VERSION` and adding a hash.
 - **The model does not report manifest facts.** Missing, left-out and cut sources come from the code (C1) and show only in the session context. Since `deep-v3` (#91) the former gap kinds go elsewhere: a conflict between instruction files is one assumption naming both files and the one followed (none if the draft names no path); `[redacted]` is an assumption that the agent does not need the value; a placeholder such as `[TODO]` is a question; anything else the user can answer is a question, the rest an assumption.
 
@@ -157,11 +163,11 @@ AnswerInput = { id; text; option? } | { id; skip: true }
   - **Reasons:** short codes, never answer text.
 - **Panel (#72, as updated on #15):** there is no separate `questions` message; open questions arrive in C5's `deepView`.
   - Webview → host: `{ type: "answers", draftId, answers }`. The host checks it against the latest review's questions and refuses a stale review.
-  - Host → webview on refusal: `{ type: "answersRejected", draftId, reason }`, with a C4 reason code, `stale` (the draft changed, also while the session loads) `busy` (a Submit, review or rewrite is running) or `error` (saving failed). Nothing is saved, except when only the text changed after saving: then the host still sends the view with the answers in the history. No deep review starts while a Submit saves.
+  - Host → webview on refusal: `{ type: "answersRejected", draftId, reason }`, with a C4 reason code, `stale` (no review, or the draft was replaced by a new or opened task, also while the session loads; a text edit never makes answers stale, #99) `busy` (a Submit, review or rewrite is running) or `error` (saving failed). Nothing is saved on a refusal. No deep review starts while a Submit saves.
   - On success: one `answerEvent` per answer, then the `deepView` with the answers in the history. **No model call (#89):** the next deep review gets them through `qaFrom`, and an improved prompt from before them is dropped.
   - Deep review only reviews. Only the `improve` message ("Improve prompt") rewrites, always with `qaFrom` (every answer and skip of the draft so far).
 
-### C5 Deep review view (#47): v2
+### C5 Deep review view (#47): v3
 
 File: `core/src/deepView.ts`. Pure.
 
@@ -173,8 +179,8 @@ manifestRows(manifest) → ManifestRow[] /* { label; tokens; status: "included" 
 ```
 
 - **No context gaps (#91):** a stored review that still carries `contextGaps` loads and renders; the view ignores the field. The `instructions` row shows `PROVIDER_LOADS_FACT` when `details.providerLoads` is set.
-- **State priority:** `running` > `error` > `none` > `stale` > `ready`. Stale means `promptHash ≠ hashPrompt(currentDraft)`, and a review without a hash counts as stale.
-- **Actions:** `actionable` only in `ready`. `canImprove` equals `actionable`: every current review, with or without questions (#89; lane 1's `canImprove(review)` was removed).
+- **State priority:** `running` > `error` > `none` > `stale` > `ready`. Stale means `promptHash ≠ hashPrompt(currentDraft)`, and a review without a hash counts as stale. Since #99 stale is only information ("the draft changed since"): the webview no longer dims the review.
+- **Actions:** `actionable` in `ready` and `stale` (#99): a review belongs to the draft id, not its text. `canImprove` equals `actionable`: every current review, with or without questions (#89; lane 1's `canImprove(review)` was removed).
 - **Questions:** `openQuestions` covers the latest review only. `qaHistory` covers every answered or skipped question of the draft, oldest first. An item carries `optionsFrom: "workspace"` when its options are grounded (#73).
 - **Errors:** an error has exactly one action, from `feedbackMessage` and `ACTION_LABELS`.
 - **No score:** the deep review has none (lane 1 v2). The quick score belongs to lane 3 (#27).
@@ -209,6 +215,7 @@ Evaluation data is under `docs/measurements/code-access-2026-11-24*`, `grounded-
 |---|---|---|---|
 | #56 | 1 | The Claude CLI reads `@file` mentions in the prompt itself, outside the privacy policy (a `.env` file included). The working directory also reaches the model. Fixed on main (`0bbae69`): the adapter neutralizes stdin and runs the CLI in a temp directory. Closed 2026-11-30 | C2 neutralizes the instruction text in the system prompt, which the adapter does not touch |
 | #61 | 1 | The text-search fallback caps before the privacy filter and is not deterministic. Fixed by #68 | C6 passes no query, so it does not reach the fallback. T2 stays off |
+| #106 | 1 | The Claude CLI tells the model its working directory even with `--system-prompt`, so a reply could name the temp spawn folder. Side finding: the CLI also attaches the account email to each request; relevant for the study consent text | Both adapters replace the spawn folder in the reply with `[project folder]`; C2 `deep-v4` asks the model not to mention it |
 | #82 | 1 | With `claudePath: "claude"`, the CLI is not found when VS Code starts without the shell `PATH` (for example from the Dock); Enhance reports "Install CLI". Proposal: fall back to common install locations | Workaround: an absolute `claudePath` |
 
 ## Open
@@ -251,3 +258,8 @@ Evaluation data is under `docs/measurements/code-access-2026-11-24*`, `grounded-
 | 2026-12-07 | C3 instruction files | v1 | v1 | The block header asks for conflicts in assumptions instead of `contextGaps` (#91) |
 | 2026-12-07 | C5 deep review view | v1 | v2 | `DeepView.contextGaps` removed; old records still render; `instructions` row can carry `PROVIDER_LOADS_FACT` (#91) |
 | 2026-12-07 | Lane 1 schema | – | – | `contextGaps` removed from `DeepReview`, `DEEP_REPLY_SCHEMA`, `DEEP_OUTPUT_SCHEMA`, `parseDeepReview`, the legacy deep text and the rewrite request (#91) |
+| 2026-12-07 | C4 questions | v1 | v1 | A text edit never rejects answers; `stale` now means no review or a replaced draft (#99) |
+| 2026-12-07 | C5 deep review view | v2 | v3 | `actionable` and `canImprove` are true in `stale` too; the webview no longer dims an edited review. The host lets a running deep review or rewrite finish on edits, Improve rewrites the current text, and the improved prompt stays through edits (#99) |
+| 2026-12-07 | C2 `buildDeepPrompt` | deep-v3 | deep-v4 | One rule: never mention the working directory or a path that is not in the material; hash `59dd3574d8f9fc06` (#106) |
+| 2026-12-07 | Lane 1 adapter | – | – | `createClaudeProvider` and `createCodexProvider` replace the spawn folder (as created, resolved and JSON-escaped) in the reply text with `[project folder]` (`hideSpawnDir`). The rewrite prompt stays v2: the same rule there brought placeholders back on complete drafts (#106) |
+| 2026-12-07 | Lane 1 review path | – | – | The legacy deep path is removed: `Review`, `review()`, `parseReview`, `LEGACY_DEEP_REPLY_SCHEMA`, `DEEP_SYSTEM`. `buildReviewRequest(prompt, model, ctx?)` builds only the quick request (#113) |

@@ -43,7 +43,7 @@ export interface DeepView {
   qaHistory: QaItem[];
   /** "Session context"; null when there is no review. */
   manifest: { rows: ManifestRow[]; totalTokens: number; budget: number } | null;
-  /** Answers, the rewrite and other actions are allowed only when the review matches the draft. */
+  /** Answers and the rewrite are allowed for any review of the current draft, also after text edits (#99). */
   actionable: boolean;
   canImprove: boolean;
   /** Exactly one action for an error. */
@@ -81,7 +81,8 @@ export function deepReviewView(input: DeepViewInput): DeepView {
   const { review } = input;
   const stale = !!review && review.promptHash !== hashPrompt(input.draft);
   const state: DeepViewState = input.running ? "running" : input.error ? "error" : !review ? "none" : stale ? "stale" : "ready";
-  const actionable = state === "ready";
+  // A review of an earlier text of the same draft stays usable (#99); only the draft id decides.
+  const actionable = state === "ready" || state === "stale";
 
   const qaHistory: QaItem[] = input.questions
     .filter((q) => q.answer?.text.trim() || q.skippedAt)
