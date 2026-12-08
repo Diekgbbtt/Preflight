@@ -25,6 +25,8 @@ export interface ManifestRow {
 }
 
 export interface QaItem {
+  /** The question id, so a recorded answer can be amended or deleted from the history (#98). */
+  id: string;
   question: string;
   /** The answer text, or undefined when the user skipped the question. */
   answer?: string;
@@ -86,7 +88,9 @@ export function deepReviewView(input: DeepViewInput): DeepView {
 
   const qaHistory: QaItem[] = input.questions
     .filter((q) => q.answer?.text.trim() || q.skippedAt)
-    .map((q) => (q.answer?.text.trim() ? { question: q.question, answer: q.answer.text, skipped: false } : { question: q.question, skipped: true }));
+    .map((q) => (q.answer?.text.trim()
+      ? { id: q.id, question: q.question, answer: q.answer.text, skipped: false }
+      : { id: q.id, question: q.question, skipped: true }));
 
   let error: DeepView["error"];
   if (state === "error" && input.error) {

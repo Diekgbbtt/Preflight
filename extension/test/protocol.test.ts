@@ -16,6 +16,10 @@ describe("parseWebviewMessage", () => {
     [{ type: "renameTask", taskId: "t1", title: "Auth login work" }],
     [{ type: "feedbackAction", action: "set-cli-path" }],
     [{ type: "answers", draftId: "d1", answers: [{ id: "q1", skip: true }] }],
+    [{ type: "amendOptions", draftId: "d1", questionId: "q1" }],
+    [{ type: "amendAnswer", draftId: "d1", questionId: "q1", text: "src/b.ts", option: 1 }],
+    [{ type: "amendAnswer", draftId: "d1", questionId: "q1", skip: true }],
+    [{ type: "deleteAnswer", draftId: "d1", questionId: "q1" }],
   ])("accepts %j", (m) => {
     expect(parseWebviewMessage(m)).toEqual({ ok: true, message: m });
   });
@@ -43,6 +47,13 @@ describe("parseWebviewMessage", () => {
     [{ type: "deleteTask", taskId: 7 }, "deleteTask.taskId-not-string"],
     [{ type: "renameTask", taskId: "t1" }, "renameTask.title-not-string"],
     [{ type: "renameTask", title: "Auth" }, "renameTask.taskId-not-string"],
+    [{ type: "amendOptions" }, "amendOptions.draftId-not-string"],
+    [{ type: "amendOptions", draftId: "d1" }, "amendOptions.questionId-not-string"],
+    [{ type: "amendOptions", draftId: "d1", questionId: 7 }, "amendOptions.questionId-not-string"],
+    [{ type: "amendAnswer" }, "amendAnswer.draftId-not-string"],
+    [{ type: "amendAnswer", draftId: "d1" }, "amendAnswer.questionId-not-string"],
+    [{ type: "deleteAnswer" }, "deleteAnswer.draftId-not-string"],
+    [{ type: "deleteAnswer", draftId: "d1" }, "deleteAnswer.questionId-not-string"],
   ])("rejects %j as %s", (m, reason) => {
     expect(parseWebviewMessage(m)).toEqual({ ok: false, reason });
   });

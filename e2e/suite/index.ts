@@ -14,7 +14,7 @@ import { PromptPanel } from "../../extension/src/panel";
 import { PROTOCOL_VERSION } from "../../extension/src/protocol";
 import { StudyLog } from "../../extension/src/studyLog";
 import type { WorkspaceIndex } from "../../extension/src/workspace";
-import { checkHealth, createClaudeProvider, hashPrompt, mapError, TaskService, type DeepReviewRecord, type Question } from "@prompt-preflight/core";
+import { AMENDMENT_NOTE, checkHealth, createClaudeProvider, hashPrompt, mapError, TaskService, type DeepReviewRecord, type Question } from "@prompt-preflight/core";
 import {
   assembleContext,
   createFakeCli,
@@ -632,7 +632,7 @@ test("E17: the catalog lists tasks newest first and resume restores the chosen o
     assert.equal(setText.text, "Fix the login bug in src/auth.ts");
     const view = posted.filter(m => m.type === "deepView").at(-1) as { view: { state: string; qaHistory: Array<{ question: string; answer: string; skipped: boolean }> } };
     assert.equal(view.view.state, "ready");
-    assert.deepEqual(view.view.qaHistory, [{ question: "What should happen?", answer: "Redirect", skipped: false }]);
+    assert.deepEqual(view.view.qaHistory, [{ id: deepA.view.openQuestions[0].id, question: "What should happen?", answer: "Redirect", skipped: false }]);
     const improved = posted.find(m => m.type === "improved") as { improved: string };
     assert.equal(improved.improved, "Fix the login bug so that [expected result]");
     assert.equal((posted.filter(m => m.type === "taskCatalog").at(-1) as { current: string | null }).current, catalog.tasks[1].taskId);
@@ -738,7 +738,7 @@ test("E19: after a reload the catalog restores the chosen task's draft and Q&A (
     assert.equal(setText.text, draft);
     const view = second.posted.filter(m => m.type === "deepView").at(-1) as { view: { state: string; qaHistory: Array<{ question: string; answer: string; skipped: boolean }> } };
     assert.equal(view.view.state, "ready");
-    assert.deepEqual(view.view.qaHistory, [{ question: "What should happen?", answer: "Redirect", skipped: false }]);
+    assert.deepEqual(view.view.qaHistory, [{ id: deepA.view.openQuestions[0].id, question: "What should happen?", answer: "Redirect", skipped: false }]);
     const improved = second.posted.find(m => m.type === "improved") as { improved: string };
     assert.equal(improved.improved, "Fix the login bug so that [expected result]");
     await second.receive({ type: "send" });
@@ -858,6 +858,140 @@ test("E21: renaming a task updates its catalog key in place, without reordering 
     await receive({ type: "renameTask", taskId: workingId, title: "Greeting work" });
     const label = posted.filter(m => m.type === "taskTitle").at(-1) as { title: string };
     assert.equal(label.title, "Greeting work");
+  } finally {
+    await config.update("claudePath", before.claudePath, vscode.ConfigurationTarget.Global);
+    await config.update("sendTo", before.sendTo, vscode.ConfigurationTarget.Global);
+    await config.update("gateSending", before.gateSending, vscode.ConfigurationTarget.Global);
+    await sleep(200);
+    await fs.rm(dir, { recursive: true, force: true });
+    await fs.rm(path.dirname(cli), { recursive: true, force: true });
+  }
+});
+
+test("E22: an amended answer reaches the next review with the amendment note, and runs no model call on its own (#98)", async () => {
+  const config = vscode.workspace.getConfiguration("promptPreflight");
+  const before = { claudePath: config.get<string>("claudePath", "claude"), sendTo: config.get<string>("sendTo", "terminal"), gateSending: config.get<boolean>("gateSending", false) };
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "preflight-e2e-amend-"));
+  const stdinLog = path.join(dir, "stdin.log");
+  const cli = path.join(dir, "fake-claude");
+  await fs.writeFile(cli, `#!/usr/bin/env node
+let input = ""; process.stdin.on("data", d => input += d); process.stdin.on("end", () => {
+  require("node:fs").appendFileSync(${JSON.stringify(stdinLog)}, input + "\\n---\\n");
+  const result = process.argv.join(" ").includes("improvedPrompt") ? { improvedPrompt: "Add greet to [target]" }
+    : { issues: [], questions: [{ question: "What should happen?", why: "Done needs a goal", options: ["Redirect", "Error"] }], assumptions: [] };
+  console.log(JSON.stringify({ result: JSON.stringify(result), usage: { input_tokens: 12, output_tokens: 7 }, total_cost_usd: 0.002 }));
+});
+`);
+  await fs.chmod(cli, 0o755);
+  try {
+    await config.update("sendTo", "clipboard", vscode.ConfigurationTarget.Global);
+    await config.update("gateSending", false, vscode.ConfigurationTarget.Global);
+    await config.update("claudePath", cli, vscode.ConfigurationTarget.Global);
+    await sleep(300);
+    const log = new StudyLog(vscode.Uri.file(dir));
+    const { panel, posted, receive } = buildTaskPanel(dir, log);
+    panel.setText("Fix the login bug in src/auth.ts");
+    await sleep(250);
+    await receive({ type: "enhance" });
+    const deepA = posted.filter(m => m.type === "deepView").at(-1) as { draftId: string; view: { openQuestions: Array<{ id: string }> } };
+    assert.ok(deepA?.view?.openQuestions?.length === 1);
+    const id = deepA.view.openQuestions[0].id;
+    await receive({ type: "answers", draftId: deepA.draftId, answers: [{ id, text: "Redirect", option: 0 }] });
+    // The amend controls ride on the history; the options come from the store when the question is opened.
+    await receive({ type: "amendOptions", draftId: deepA.draftId, questionId: id });
+    const card = posted.filter(m => m.type === "amendCard").at(-1) as { questionId: string; options: string[]; answer: { text: string; option: number } };
+    assert.deepEqual(card, { ...card, questionId: id, options: ["Redirect", "Error"], answer: { text: "Redirect", option: 0 } });
+    // The amendment itself calls no model; the next review consumes the amended answer with the note.
+    await receive({ type: "amendAnswer", draftId: deepA.draftId, questionId: id, text: "Redirect home", option: 1 });
+    const calls = (await fs.readFile(stdinLog, "utf8")).split("\n---\n").filter(Boolean);
+    assert.equal(calls.length, 1, "the amend ran no model call");
+    const view = posted.filter(m => m.type === "deepView").at(-1) as { view: { qaHistory: Array<{ id: string; question: string; answer: string; skipped: boolean }> } };
+    assert.deepEqual(view.view.qaHistory, [{ id, question: "What should happen?", answer: "Redirect home", skipped: false }]);
+    const amend = JSON.parse((await fs.readFile(path.join(dir, "questions.jsonl"), "utf8")).trim().split("\n").at(-1) ?? "{}");
+    assert.equal(amend.id, id);
+    assert.deepEqual(amend.answer, { text: "Redirect home", option: 1, answeredAt: amend.ts });
+    assert.equal(amend.amendedAt, amend.ts);
+    await receive({ type: "improve" });
+    const after = (await fs.readFile(stdinLog, "utf8")).split("\n---\n").filter(Boolean);
+    assert.equal(after.length, 2, "the rewrite ran only on request");
+    assert.ok(after[1].includes("Redirect home"), "the rewrite consumes the amended answer");
+    assert.ok(after[1].includes(AMENDMENT_NOTE), "the rewrite carries the amendment note");
+    // A skipped question can gain a real answer the same way.
+    await receive({ type: "deepReview" });
+    const next = posted.filter(m => m.type === "deepView").at(-1) as { draftId: string; view: { openQuestions: Array<{ id: string }> } };
+    const newId = next.view.openQuestions[0].id;
+    await receive({ type: "answers", draftId: next.draftId, answers: [{ id: newId, skip: true }] });
+    await receive({ type: "amendAnswer", draftId: next.draftId, questionId: newId, text: "Show an error page" });
+    const last = JSON.parse((await fs.readFile(path.join(dir, "questions.jsonl"), "utf8")).trim().split("\n").at(-1) ?? "{}");
+    assert.equal(last.id, newId);
+    assert.equal(last.answer.text, "Show an error page");
+    assert.equal(last.amendedAt, last.ts);
+    const calls2 = (await fs.readFile(stdinLog, "utf8")).split("\n---\n").filter(Boolean);
+    assert.equal(calls2.length, 3, "the amend of the skip ran no model call");
+  } finally {
+    await config.update("claudePath", before.claudePath, vscode.ConfigurationTarget.Global);
+    await config.update("sendTo", before.sendTo, vscode.ConfigurationTarget.Global);
+    await config.update("gateSending", before.gateSending, vscode.ConfigurationTarget.Global);
+    await sleep(200);
+    await fs.rm(dir, { recursive: true, force: true });
+    await fs.rm(path.dirname(cli), { recursive: true, force: true });
+  }
+});
+
+test("E23: a deleted answer leaves the Q&A context, and the next review may re-ask it (#98)", async () => {
+  const config = vscode.workspace.getConfiguration("promptPreflight");
+  const before = { claudePath: config.get<string>("claudePath", "claude"), sendTo: config.get<string>("sendTo", "terminal"), gateSending: config.get<boolean>("gateSending", false) };
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "preflight-e2e-delete-answer-"));
+  const stdinLog = path.join(dir, "stdin.log");
+  const cli = path.join(dir, "fake-claude");
+  await fs.writeFile(cli, `#!/usr/bin/env node
+let input = ""; process.stdin.on("data", d => input += d); process.stdin.on("end", () => {
+  require("node:fs").appendFileSync(${JSON.stringify(stdinLog)}, input + "\\n---\\n");
+  const result = { issues: [], questions: [{ question: "What should happen?", why: "Done needs a goal", options: ["Redirect", "Error"] }], assumptions: [] };
+  console.log(JSON.stringify({ result: JSON.stringify(result), usage: { input_tokens: 12, output_tokens: 7 }, total_cost_usd: 0.002 }));
+});
+`);
+  await fs.chmod(cli, 0o755);
+  try {
+    await config.update("sendTo", "clipboard", vscode.ConfigurationTarget.Global);
+    await config.update("gateSending", false, vscode.ConfigurationTarget.Global);
+    await config.update("claudePath", cli, vscode.ConfigurationTarget.Global);
+    await sleep(300);
+    const log = new StudyLog(vscode.Uri.file(dir));
+    const { panel, posted, receive } = buildTaskPanel(dir, log);
+    panel.setText("Fix the login bug in src/auth.ts");
+    await sleep(250);
+    await receive({ type: "enhance" });
+    const deepA = posted.filter(m => m.type === "deepView").at(-1) as { draftId: string; view: { openQuestions: Array<{ id: string }> } };
+    const id = deepA.view.openQuestions[0].id;
+    await receive({ type: "answers", draftId: deepA.draftId, answers: [{ id, text: "Redirect", option: 0 }] });
+    // The next review consumes the answer first, so the delete has a recorded decision to remove.
+    await receive({ type: "deepReview" });
+    let calls = (await fs.readFile(stdinLog, "utf8")).split("\n---\n").filter(Boolean);
+    assert.equal(calls.length, 2);
+    assert.ok(calls[1].includes("Q: What should happen?\nA: Redirect"), "the second request saw the answer");
+    // Round 2 asked its own copy of the question; the recorded round-1 answer stays in the history.
+    const round2 = posted.filter(m => m.type === "deepView").at(-1) as { view: { openQuestions: Array<{ id: string }>; qaHistory: Array<{ id: string; answer: string }> } };
+    const round2Id = round2.view.openQuestions[0].id;
+    assert.notEqual(round2Id, id);
+    assert.deepEqual(round2.view.qaHistory, [{ id, question: "What should happen?", answer: "Redirect", skipped: false }]);
+    // Deleting the answer removes the decision: the question is open again and leaves the context.
+    await receive({ type: "deleteAnswer", draftId: deepA.draftId, questionId: id });
+    const view = posted.filter(m => m.type === "deepView").at(-1) as { view: { qaHistory: unknown[]; openQuestions: Array<{ id: string }> } };
+    assert.deepEqual(view.view.qaHistory, []);
+    assert.deepEqual(view.view.openQuestions.map(q => q.id), [round2Id]);
+    const deleted = JSON.parse((await fs.readFile(path.join(dir, "questions.jsonl"), "utf8")).trim().split("\n").at(-1) ?? "{}");
+    assert.equal(deleted.id, id);
+    assert.equal(deleted.deletedAt, deleted.ts);
+    assert.equal(deleted.answer, undefined);
+    // Nothing runs on its own; the next review re-asks the question without the old answer.
+    await receive({ type: "deepReview" });
+    calls = (await fs.readFile(stdinLog, "utf8")).split("\n---\n").filter(Boolean);
+    assert.equal(calls.length, 3, "the delete ran no model call");
+    assert.ok(!calls[2].includes("Redirect"), "the next request does not see the deleted answer");
+    const next = posted.filter(m => m.type === "deepView").at(-1) as { view: { openQuestions: Array<{ id: string }> } };
+    assert.equal(next.view.openQuestions.length, 1, "the shown review asks its own question again");
+    assert.ok(!next.view.openQuestions.some(q => q.id === id), "the deleted answer's question belongs to the earlier round");
   } finally {
     await config.update("claudePath", before.claudePath, vscode.ConfigurationTarget.Global);
     await config.update("sendTo", before.sendTo, vscode.ConfigurationTarget.Global);

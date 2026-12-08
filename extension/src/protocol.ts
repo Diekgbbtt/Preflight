@@ -34,6 +34,12 @@ export type WebviewMessage =
   | { type: "feedbackAction"; action: FeedbackAction }
   /** Answers to deep-review questions (#15). Entries are checked by `parseAnswersMessage` against the open questions. */
   | { type: "answers"; draftId: string; answers: unknown[] }
+  /** Ask the host for one recorded question's options, so the amend card can reopen them (#98). Options are lazy-loaded. */
+  | { type: "amendOptions"; draftId: string; questionId: string }
+  /** The amended choice for one recorded question (#98). Content is checked by `parseAmendMessage` against the recorded questions. */
+  | { type: "amendAnswer"; draftId: string; questionId: string; text?: unknown; option?: unknown; skip?: unknown }
+  /** Remove one recorded answer; the question becomes open again (#98). */
+  | { type: "deleteAnswer"; draftId: string; questionId: string }
   /** Start a fresh placeholder task (#92). */
   | { type: "newTask" }
   /** Resume a past task from the catalog (#92). */
@@ -77,6 +83,21 @@ export function parseWebviewMessage(value: unknown): ParseResult {
       if (typeof m.draftId !== "string") return { ok: false, reason: "answers.draftId-not-string" };
       if (!Array.isArray(m.answers)) return { ok: false, reason: "answers.answers-not-array" };
       return { ok: true, message: { type: "answers", draftId: m.draftId, answers: m.answers } };
+    case "amendOptions":
+      if (typeof m.draftId !== "string") return { ok: false, reason: "amendOptions.draftId-not-string" };
+      if (typeof m.questionId !== "string") return { ok: false, reason: "amendOptions.questionId-not-string" };
+      return { ok: true, message: { type: "amendOptions", draftId: m.draftId, questionId: m.questionId } };
+    case "amendAnswer":
+      if (typeof m.draftId !== "string") return { ok: false, reason: "amendAnswer.draftId-not-string" };
+      if (typeof m.questionId !== "string") return { ok: false, reason: "amendAnswer.questionId-not-string" };
+      return { ok: true, message: { type: "amendAnswer", draftId: m.draftId, questionId: m.questionId,
+        ...(m.text !== undefined ? { text: m.text } : {}),
+        ...(m.option !== undefined ? { option: m.option } : {}),
+        ...(m.skip !== undefined ? { skip: m.skip } : {}) } };
+    case "deleteAnswer":
+      if (typeof m.draftId !== "string") return { ok: false, reason: "deleteAnswer.draftId-not-string" };
+      if (typeof m.questionId !== "string") return { ok: false, reason: "deleteAnswer.questionId-not-string" };
+      return { ok: true, message: { type: "deleteAnswer", draftId: m.draftId, questionId: m.questionId } };
     case "openTask":
       if (typeof m.taskId !== "string") return { ok: false, reason: "openTask.taskId-not-string" };
       return { ok: true, message: { type: "openTask", taskId: m.taskId } };
@@ -119,6 +140,10 @@ export type HostMessage =
   | { type: "review"; mode: ReviewMode; text: string; error: string; code?: FeedbackErrorCode; action?: FeedbackAction; actionLabel?: string }
   /** The deep review (C5 view) made for `text`, re-posted on `ready`. */
   | { type: "deepView"; text: string; draftId: string; view: DeepView; usage?: ModelUsage }
+  /** One recorded question with its lazy-loaded options, for the amend card in the history (#98). */
+  | { type: "amendCard"; draftId: string; questionId: string; question: string; why: string; options: string[]; optionsFrom?: "workspace"; answer?: { text: string; option?: number }; skipped: boolean }
+  /** `reason` comes from `parseAmendMessage`, or "stale", "busy", "error", "unknown-or-open-id". */
+  | { type: "amendRejected"; draftId: string; questionId: string; reason: string }
   /** `reason` comes from `parseAnswersMessage`, or "stale". */
   | { type: "answersRejected"; draftId: string; reason: string }
   | { type: "reviewCancelled"; mode: ReviewMode }

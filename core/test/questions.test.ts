@@ -1,10 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
+  AMENDMENT_NOTE,
+  amendAnswerEvent,
   answerEvent,
+  deleteAnswerEvent,
   MAX_ANSWER_CHARS,
   openQuestions,
+  parseAmendMessage,
   parseAnswersMessage,
   qaFrom,
+  recordedQuestions,
   SCHEMA_VERSION,
   SKIPPED_ANSWER,
   type Event,
@@ -107,5 +112,103 @@ describe("answerEvent and qaFrom", () => {
       { question: "question q1", answer: "the admin login" },
       { question: "question q2", answer: SKIPPED_ANSWER },
     ]);
+  });
+});
+
+describe("amending and deleting recorded answers (#98)", () => {
+  const answered = q("a1", { answer: { text: "the admin login", answeredAt: "t" } });
+  const skipped = q("s1", { skippedAt: "t" });
+  const now = "2026-11-26T10:05:00.000Z";
+
+  it("deleteAnswerEvent keeps the id and clears every decision, so the question is open again", () => {
+    const deleted = deleteAnswerEvent(answered, now);
+    expect(deleted).toMatchObject({ id: "a1", draftId: "d1", reviewId: "r1", ts: now, deletedAt: now });
+    expect(deleted).not.toHaveProperty("answer");
+    expect(deleted).not.toHaveProperty("skippedAt");
+    expect(deleted).not.toHaveProperty("amendedAt");
+    expect(deleted).not.toHaveProperty("seq");
+    const unsKipped = deleteAnswerEvent(skipped, now);
+    expect(unsKipped).toMatchObject({ id: "s1", deletedAt: now });
+    expect(unsKipped).not.toHaveProperty("skippedAt");
+    expect(openQuestions([deleted]).map(x => x.id)).toEqual(["a1"]);
+  });
+
+  it("amendAnswerEvent records the new decision, marks it amended and clears the old markers", () => {
+    const amended = amendAnswerEvent(answered, { id: "a1", text: "the customer login", option: 1 }, now);
+    expect(amended).toMatchObject({ id: "a1", ts: now, answer: { text: "the customer login", option: 1, answeredAt: now }, amendedAt: now });
+    expect(amended).not.toHaveProperty("skippedAt");
+    expect(amended).not.toHaveProperty("deletedAt");
+    const toSkip = amendAnswerEvent(answered, { id: "a1", skip: true }, now);
+    expect(toSkip).toMatchObject({ id: "a1", skippedAt: now, amendedAt: now });
+    expect(toSkip).not.toHaveProperty("answer");
+    const reopened = amendAnswerEvent(q("a1", { deletedAt: "t" }), { id: "a1", text: "back" }, now);
+    expect(reopened).not.toHaveProperty("deletedAt");
+    expect(reopened).toMatchObject({ answer: { text: "back", answeredAt: now }, amendedAt: now });
+  });
+
+  it("a fresh answer after a delete clears the delete marker", () => {
+    const again = answerEvent(q("d1", { deletedAt: "t" }), { id: "d1", text: "again" }, now);
+    expect(again).not.toHaveProperty("deletedAt");
+    expect(again).toMatchObject({ answer: { text: "again", answeredAt: now } });
+  });
+
+  it("recordedQuestions keeps answered and skipped questions and drops open and deleted ones", () => {
+    const latest = [answered, skipped, q("o1"), q("d1", { deletedAt: "t" })];
+    expect(recordedQuestions(latest).map((x) => x.id)).toEqual(["a1", "s1"]);
+  });
+
+  it("qaFrom leaves deleted questions out and appends the amendment note to amended answers", () => {
+    const latest = [
+      answered,
+      q("a2", { answer: { text: "the customer login", answeredAt: "t" }, amendedAt: "t2" }),
+      skipped,
+      q("s2", { skippedAt: "t", amendedAt: "t2" }),
+      q("d1", { deletedAt: "t" }),
+    ];
+    expect(qaFrom(latest)).toEqual([
+      { question: "question a1", answer: "the admin login" },
+      { question: "question a2", answer: `the customer login\n(${AMENDMENT_NOTE})` },
+      { question: "question s1", answer: SKIPPED_ANSWER },
+      { question: "question s2", answer: `${SKIPPED_ANSWER}\n(${AMENDMENT_NOTE})` },
+    ]);
+  });
+});
+
+describe("parseAmendMessage (#98)", () => {
+  const answered = q("a1", { answer: { text: "the admin login", answeredAt: "t" } });
+  const skipped = q("s1", { skippedAt: "t" });
+  const parse = (raw: unknown, recorded = [answered, skipped]) => parseAmendMessage(raw, { draftId: "d1", recorded });
+  const msg = (over: Record<string, unknown> = {}) => ({ type: "amendAnswer", draftId: "d1", questionId: "a1", ...over });
+
+  it("accepts free text, an option alone, free text over an option, and a skip, for one recorded question", () => {
+    expect(parse(msg({ text: "  the customer login  ", option: 1 }))).toEqual({
+      ok: true, questionId: "a1", input: { id: "a1", text: "the customer login", option: 1 },
+    });
+    expect(parse(msg({ option: 0 }))).toEqual({ ok: true, questionId: "a1", input: { id: "a1", text: "admin", option: 0 } });
+    expect(parse({ ...msg({ skip: true }), questionId: "s1" }, [skipped])).toEqual({ ok: true, questionId: "s1", input: { id: "s1", skip: true } });
+  });
+
+  it.each([
+    ["not an object", "amendAnswer", [answered], "not-an-object"],
+    ["wrong type", { ...msg(), type: "answers" }, [answered], "wrong-type"],
+    ["another draft", { ...msg(), draftId: "d2" }, [answered], "wrong-draft"],
+    ["missing question id", { ...msg(), questionId: 7 }, [answered], "bad-question-id"],
+    ["unknown question", msg({ questionId: "nope" }), [answered], "unknown-or-open-id"],
+    ["an open question", msg({ questionId: "o1" }), [q("o1")], "unknown-or-open-id"],
+    ["a deleted question", msg({ questionId: "d1" }), [q("d1", { deletedAt: "t" })], "unknown-or-open-id"],
+    ["skip that is not true", msg({ skip: "yes" }), [answered], "bad-skip"],
+    ["skip with text", msg({ skip: true, text: "x" }), [answered], "bad-skip"],
+    ["option out of range", msg({ option: 2 }), [answered], "bad-option"],
+    ["option not an integer", msg({ option: 0.5 }), [answered], "bad-option"],
+    ["text not a string", msg({ text: 42 }), [answered], "bad-text"],
+    ["empty text and no option", msg({ text: "   " }), [answered], "empty-answer"],
+    ["text too long", msg({ text: "x".repeat(MAX_ANSWER_CHARS + 1) }), [answered], "text-too-long"],
+  ])("rejects %s", (_name, raw, recorded, reason) => {
+    expect(parse(raw, recorded)).toEqual({ ok: false, reason });
+  });
+
+  it("never puts answer text into the reason", () => {
+    const res = parse(msg({ text: "x".repeat(MAX_ANSWER_CHARS + 1) }));
+    expect(JSON.stringify(res)).not.toContain("xxx");
   });
 });

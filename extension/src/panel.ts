@@ -7,9 +7,13 @@ import {
   FeedbackService,
   hashManifest,
   loadDeepSession,
+  amendAnswerEvent,
   answerEvent,
+  deleteAnswerEvent,
+  parseAmendMessage,
   parseAnswersMessage,
   qaFrom,
+  recordedQuestions,
   QUICK_PROMPT_VERSION,
   improvePrompt,
   type DeepReview,
@@ -202,6 +206,16 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       case "answers":
         // Shape checked by the protocol; content by parseAnswersMessage inside submitAnswers.
         await this.submitAnswers(m);
+        break;
+      case "amendOptions":
+        await this.showAmendCard(m);
+        break;
+      case "amendAnswer":
+        // Shape checked by the protocol; content by parseAmendMessage inside submitAmend.
+        await this.submitAmend(m);
+        break;
+      case "deleteAnswer":
+        await this.submitDelete(m);
         break;
       case "input":
         this.onInput(m.text);
@@ -493,6 +507,84 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     const session = await loadDeepSession(draft.id, this.store);
     this.showDeepView({ type: "deepView", text, draftId: draft.id, usage: this.deepView?.usage,
       view: deepReviewView({ review: session.latest, questions: session.questions, draft: this.text }) });
+  }
+
+  /**
+   * The amend card for one recorded question (#98). Its options are lazy-loaded
+   * from the store when the question is opened, so the history carries only ids.
+   */
+  private async showAmendCard(m: { draftId: string; questionId: string }): Promise<void> {
+    const deep = this.deep;
+    const draft = this.draft;
+    const reject = (reason: string) => this.post({ type: "amendRejected", draftId: draft.id, questionId: m.questionId, reason });
+    if (this.submitting || this.running.deep || this.sending) return reject("busy");
+    if (!deep) return reject("stale");
+    if (m.draftId !== draft.id) return reject("wrong-draft");
+    try {
+      const session = await loadDeepSession(draft.id, this.store);
+      if (draft !== this.draft || deep !== this.deep) return reject("stale");
+      const question = recordedQuestions(session.questions).find(q => q.id === m.questionId);
+      if (!question) return reject("unknown-or-open-id");
+      this.post({
+        type: "amendCard", draftId: draft.id, questionId: question.id,
+        question: question.question, why: question.why, options: question.options,
+        ...(question.optionsFrom ? { optionsFrom: question.optionsFrom } : {}),
+        ...(question.answer?.text.trim() ? { answer: { text: question.answer.text, ...(question.answer.option !== undefined ? { option: question.answer.option } : {}) } } : {}),
+        skipped: !!question.skippedAt,
+      });
+    } catch {
+      reject("error");
+    }
+  }
+
+  /** Saves an amended answer (all or nothing). No model call: only Improve rewrites (#89, #98). */
+  private async submitAmend(m: { draftId: string; questionId: string; text?: unknown; option?: unknown; skip?: unknown }): Promise<void> {
+    const deep = this.deep;
+    const draft = this.draft;
+    const reject = (reason: string) => this.post({ type: "amendRejected", draftId: draft.id, questionId: m.questionId, reason });
+    if (this.submitting || this.running.deep || this.sending) return reject("busy");
+    if (!deep) return reject("stale");
+    if (m.draftId !== draft.id) return reject("wrong-draft");
+    this.submitting = true;
+    try {
+      const session = await loadDeepSession(draft.id, this.store);
+      // The draft can change while the session loads; never amend for an edited draft.
+      if (draft !== this.draft || deep !== this.deep) return reject("stale");
+      const parsed = parseAmendMessage(m, { draftId: draft.id, recorded: recordedQuestions(session.questions) });
+      if (!parsed.ok) return reject(parsed.reason);
+      const question = recordedQuestions(session.questions).find(q => q.id === parsed.questionId)!;
+      await this.store.questions.append(amendAnswerEvent(question, parsed.input, new Date().toISOString()));
+      if (draft !== this.draft || deep !== this.deep) return reject("stale");
+      // An improved prompt from before the amendment is outdated; Improve writes a new one (#89).
+      this.improved = undefined;
+      await this.refreshDeepView(deep.text, draft);
+    } catch {
+      reject("error");
+    } finally { this.submitting = false; }
+  }
+
+  /** Removes one recorded answer; the question is open again. No model call: only Improve rewrites (#89, #98). */
+  private async submitDelete(m: { draftId: string; questionId: string }): Promise<void> {
+    const deep = this.deep;
+    const draft = this.draft;
+    const reject = (reason: string) => this.post({ type: "amendRejected", draftId: draft.id, questionId: m.questionId, reason });
+    if (this.submitting || this.running.deep || this.sending) return reject("busy");
+    if (!deep) return reject("stale");
+    if (m.draftId !== draft.id) return reject("wrong-draft");
+    this.submitting = true;
+    try {
+      const session = await loadDeepSession(draft.id, this.store);
+      if (draft !== this.draft || deep !== this.deep) return reject("stale");
+      const question = recordedQuestions(session.questions).find(q => q.id === m.questionId);
+      if (!question) return reject("unknown-or-open-id");
+      await this.store.questions.append(deleteAnswerEvent(question, new Date().toISOString()));
+      if (draft !== this.draft || deep !== this.deep) return reject("stale");
+      // An improved prompt from before the delete is outdated; Improve writes a new one (#89).
+      this.improved = undefined;
+      await this.refreshDeepView(deep.text, draft);
+    } catch {
+      reject("error");
+    } finally { this.submitting = false; }
   }
 
   private runReview(mode: ReviewMode, attempt = 0, signal?: AbortSignal): Promise<ScoreReport | null> {
