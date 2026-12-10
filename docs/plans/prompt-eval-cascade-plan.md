@@ -1,6 +1,6 @@
 # Prompt eval cascade - master plan
 
-Status: Phases 0, A, A2, B, C, D, E and F complete. Phase G in progress.
+Status: Phases 0, A, A2, B, C, D, E, F and G complete. Phase H is e2e-green; awaiting the operator's final green light.
 
 The mission: a cascade of change requirements for the prompt evaluation system (quick review, deep review, prompt rewriter), grounded in `docs/research/five-axis-literature-corpus.md`, ending in extensive measurement.
 This plan is the single source of workflow truth.
@@ -18,8 +18,8 @@ Update it at every phase exit.
 | D: impact maps | C | one persisted impact map per change requirement | DONE |
 | E: attribute collection from literature | D | attribute enums + ambiguous-noun list persisted | DONE |
 | F: implementation (tdd) | E | every cascade ticket green | DONE |
-| G: measurement | F | persisted reports, resolved falsification gate | IN PROGRESS |
-| H: land, e2e, green light | G | operator green light | blocked |
+| G: measurement | F | persisted reports, resolved falsification gate | DONE (commit `1cf566e`, ship zone) |
+| H: land, e2e, green light | G | operator green light | AWAITING GREEN LIGHT (e2e green at `b3d4050`) |
 
 Edges: B needs the A routing; E needs D's maps; F needs E's enums; G needs F; H needs G.
 Phase A2 runs only if A classifies the work as needing diagnosis.
@@ -68,6 +68,11 @@ Phase A2 runs only if A classifies the work as needing diagnosis.
 - D26 (band re-derivation): the count-to-band tables re-derive rule-first over the extended leaf classes; conditional attributes follow the stated-only rule; every leaf is a presence check and never counts per item.
 - D27 (notes mechanism): a lexicon entry yields a note only when the shadowed attribute is absent, judged with the rule tier's existing signals; the subjective-adjective list stays as its own number-guarded note kind beside the lexicon.
 - D28 (coupling watch-list): the nine collected pairs stay separate in this cascade and become a covariance check in the Phase G measurement plan.
+- D29 (send-gate wiring): the product send path calls `SessionService.prepare`, the LLD target.
+  The quick lane's refresh function is the panel's `performReview("quick")`, so one path scores, persists and displays.
+  The gate keeps its fail-soft rule: a failed or absent refresh confirms on local warnings and never blocks the send.
+- D30 (walkthrough fake identity): the e2e fake classifies a deep request by the `<manifest>` context block, not by prompt wording.
+  The walkthrough counts distinct question ids because an answer appends an event to the question's stream.
 
 ## Step 0 record
 
@@ -204,5 +209,34 @@ Results (docs/reviews/prompt-eval-cascade-results.md):
 
 Falsification gate verdict: ship zone - proceed to Phase H with the owner sign-off request.
 Residual items carried: sentence-granular fixture integration, the bimodal collapse on imperative one-liners, the outcome-label re-anchoring (ticket #33 linkage), the benchmark's cross-prompt design.
+
+## Phase H record (land, e2e, green light)
+
+Owner sign-off: obtained before the merge, on the superseded no-rationale decision and RUBRIC_VERSION v3.
+The cascade branch merged into `main` with `--no-ff` at `f9a279d` (2026-12-10).
+Main after the merge: typecheck green, 1006 unit tests green across 49 files, build green.
+
+The send gate now runs through `SessionService.prepare`, the LLD target.
+With `gateSending` on, a stale score refreshes through the quick lane inside the 8 s deadline.
+The refresh function is the panel's `performReview("quick")`, so one path scores, persists and displays.
+A failed or absent refresh confirms on the local warnings alone and never blocks the send.
+`SessionService` and `isFreshScore` are generic over the score contract, so the layered report passes without a cast.
+`docs/USAGE.md` states the refresh and the fail-soft rule.
+
+E2E (2026-12-11): 25 of 25 tests pass against the rebuilt stack (commit `b3d4050`).
+- E2/E14/E15/E17/E18/E19: the fake CLI's rewrite reply escapes its newlines, so the generated script parses.
+- E17/E19: the stored rewrite assertion follows the placeholder-free labeled sections.
+- W-cascade: the fake classifies a deep request by the `<manifest>` user block, so it does not depend on prompt wording; the first deep round reads the missing state file safely.
+- W-cascade: question counts use distinct ids because an answer appends an event to the question's stream.
+- W-cascade asserts the weighted score displays and persists, the deep request carries the fresh quick score and the Q&A, the settled question is never re-asked, and the rewrite carries no placeholder.
+
+Residual items carried to the next cycle, as named in the results doc:
+- sentence-granular fixture integration;
+- the bimodal collapse on imperative one-liners;
+- outcome-label re-anchoring of footprint closure (ticket #33 linkage);
+- the benchmark's cross-prompt latency design;
+- the measurement plan's truth re-derivation under the extended grounds (disclosed).
+
+Exit artifact: the operator's final green light on this record.
 
 ## Decisions (append-only, continued)
