@@ -189,4 +189,20 @@ The rubric versions: RUBRIC_VERSION v3, QUICK_PROMPT_VERSION v4, deep-v7, IMPROV
 
 Exit artifact: every cascade ticket green in the worktree.
 
+## Phase G record (measurement)
+
+The measurement plan pre-registered thresholds and refutation conditions before any run (docs/plans/prompt-eval-cascade-measurement-plan.md).
+Execution order as planned: bundles rebuilt and marker-verified; the standing regression gates held (collapse 0/3 all-zero, proof successCriterions 20); the deep capture re-taken on deep-v7 with the prior capture backed up; the t0 suite (45 runs), the trajectory suite (90 runs) and the quick benchmark.
+
+Results (docs/reviews/prompt-eval-cascade-results.md):
+- The falsification gate: 2 cross-check rejections in 135 scored runs, reject rate 0.015 - the ship zone (at most 0.05). Both rejections are the verifier catching real integer-versus-labels disagreements.
+- t0 correctness: context 1.00, changeReq 1.00, successCriterions 0.87 - at or above every v2 counterpart; below the v3hfix2 proof reference with both misses on mid drafts.
+- The attribute-accuracy proxy metric activates: mean drift 0.23-1.59 per top, within-one-step at or above 0.99.
+- The flag tier audits 50 of 135 valid runs (37 percent), concentrated on the two judgment anchors.
+- Trajectories: saturation 0.89 (6 of 8 saturate exactly), stagnation about 0.17 plateau-adjusted, the delegation pair clean, 0 level drops; inversion 0.056 and integrity 0.069 miss their bars marginally, and all four events decompose into the known clause-fragment fixture artifact and the bimodal frame error on two short imperative drafts.
+- Latency guardrail: 11.7-12.2 s median against 20 s. The quick benchmark's cross-prompt comparison is invalid this cycle (the baseline variant's reply shape); disclosed.
+
+Falsification gate verdict: ship zone - proceed to Phase H with the owner sign-off request.
+Residual items carried: sentence-granular fixture integration, the bimodal collapse on imperative one-liners, the outcome-label re-anchoring (ticket #33 linkage), the benchmark's cross-prompt design.
+
 ## Decisions (append-only, continued)

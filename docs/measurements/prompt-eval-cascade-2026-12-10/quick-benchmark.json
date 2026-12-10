@@ -1,0 +1,58 @@
+{
+  "baselineRef": "776dd9ad1571687af9cd55564b588e277c4c2b3c",
+  "measuredAt": "2026-12-10T22:11:44.749Z",
+  "model": "haiku",
+  "thinkingEffort": "medium",
+  "samples": [
+    {
+      "variant": "before",
+      "latencyMs": 8588,
+      "ok": true,
+      "scoreAvailable": false,
+      "inputTokens": 1316,
+      "outputTokens": 1084
+    },
+    {
+      "variant": "after",
+      "latencyMs": 2989,
+      "ok": true,
+      "scoreAvailable": false,
+      "inputTokens": 4528,
+      "outputTokens": 282
+    },
+    {
+      "variant": "before",
+      "latencyMs": 6257,
+      "ok": true,
+      "scoreAvailable": false,
+      "inputTokens": 1317,
+      "outputTokens": 915
+    },
+    {
+      "variant": "after",
+      "latencyMs": 2729,
+      "ok": true,
+      "scoreAvailable": false,
+      "inputTokens": 4529,
+      "outputTokens": 249
+    },
+    {
+      "variant": "before",
+      "latencyMs": 7301,
+      "ok": true,
+      "scoreAvailable": false,
+      "inputTokens": 1317,
+      "outputTokens": 1126
+    },
+    {
+      "variant": "after",
+      "latencyMs": 2614,
+      "ok": true,
+      "scoreAvailable": true,
+      "inputTokens": 4529,
+      "outputTokens": 245
+    }
+  ],
+  "beforeMedianMs": 7301,
+  "afterMedianMs": 2729
+}
