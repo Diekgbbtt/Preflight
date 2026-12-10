@@ -7,19 +7,18 @@ import * as path from "node:path";
 import * as vscode from "vscode";
 import {
   DEEP_REPLY_SCHEMA,
-  QUICK_REPLY_SCHEMA,
-  RUBRIC_TEXT,
+  LAYERED_REPLY_SCHEMA,
   assemble,
+  parseLayeredScore,
   claudeCliRunner,
   estimateTokens,
   findPromptFileRefs,
   hashPrompt,
   improvePrompt,
   parseDeepReview,
-  parseQuickReview,
   type ContextBundle,
   type DeepReview,
-  type QuickReview,
+  type LayeredScoreReport,
 } from "@prompt-preflight/core";
 import { createCodeTools, type CodebaseTools } from "../extension/src/codeTools";
 import { createGitDiffSource, createPromptFilesSource, createTestCommandSource } from "../extension/src/contextSources";
@@ -80,14 +79,14 @@ export async function assembleContext(input: AssembleInput): Promise<ContextBund
 }
 
 /** Runs the quick review through the fake CLI and parses the reply. */
-export async function quickReview(draft: string, cliPath: string): Promise<QuickReview> {
+export async function quickReview(draft: string, cliPath: string): Promise<LayeredScoreReport | null> {
   const runner = claudeCliRunner(cliPath, workspaceRoot(), "high");
   const res = await runner({
-    system: `You review prompts. Reply with JSON only.\n${QUICK_REPLY_SCHEMA}`,
+    system: `You review prompts. Reply with JSON only.\n${LAYERED_REPLY_SCHEMA}`,
     user: `<prompt>\n${draft}\n</prompt>`,
     model: "sonnet",
   });
-  return parseQuickReview(res.text, draft, {
+  return parseLayeredScore(res.text, draft, {
     provider: "claude",
     model: "sonnet",
     thinkingEffort: "high",
@@ -99,7 +98,7 @@ export async function quickReview(draft: string, cliPath: string): Promise<Quick
 export async function deepReview(draft: string, cliPath: string): Promise<DeepReview> {
   const runner = claudeCliRunner(cliPath, workspaceRoot(), "high");
   const res = await runner({
-    system: `You coach a student on prompts. Reply with JSON only.\n${RUBRIC_TEXT}\n${DEEP_REPLY_SCHEMA}`,
+    system: `You coach a student on prompts. Reply with JSON only.\n${DEEP_REPLY_SCHEMA}`,
     user: `<prompt>\n${draft}\n</prompt>`,
     model: "sonnet",
   });
@@ -159,7 +158,17 @@ const result = system.includes("improvedPrompt")
         assumptions: [],
       })
     : JSON.stringify({
-        dimensions: { target: 20, action: 25, scope: 20, done: 25 },
+        dimensions: { context: 20, changeReq: 15, successCriterions: 20 },
+        detail: { systemContext: 15, taskContext: 0, functional: 15, nonFunctional: 0, target: 15, consequents: 0 },
+        attributes: {
+          systemContext: ["Affected area", "Source of truth", "Workflow position"],
+          taskContext: [],
+          functional: ["Capability", "Input-output contract"],
+          nonFunctional: [],
+          target: ["Surface", "What changes there"],
+          consequents: [],
+          successCriterions: ["Named test or check"],
+        },
         confidence: 0.8,
         issues: [],
         questions: [],

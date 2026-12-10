@@ -1,9 +1,17 @@
 import { buildReviewRequest, type ModelRunner, type ReviewContext } from "./review";
-import { parseQuickReview, type QuickReview, type ModelUsage, type ScoreMeta } from "./schema";
+import { parseLayeredScore, type LayeredScoreReport, type ModelUsage, type ScoreMeta } from "./schema";
+import type { ReviewIssue } from "./review";
 import type { Clock } from "./repository";
 import { deepFeedback, type DeepFeedbackDeps, type DeepFeedbackInput, type DeepFeedbackResult } from "./deepFeedback";
 
-export interface QuickResult extends QuickReview { usage: ModelUsage; latencyMs: number }
+export interface QuickResult {
+  /** Null when the reply was malformed or rejected by the count cross-check. */
+  score: LayeredScoreReport | null;
+  issues: ReviewIssue[];
+  questions: string[];
+  usage: ModelUsage;
+  latencyMs: number;
+}
 /** The quick path is the sole score producer. Runner and clock are injected at the composition root. */
 export class FeedbackService {
   constructor(private readonly clock: Clock) {}
@@ -11,8 +19,14 @@ export class FeedbackService {
     const started = this.clock.now();
     const response = await run(buildReviewRequest(draft, profile.model, context), signal);
     if (signal?.aborted) throw Object.assign(new Error("cancelled"), { code: "cancelled" });
-    return { ...parseQuickReview(response.text, draft, { ...profile, scoredAt: new Date(this.clock.now()).toISOString() }),
-      latencyMs: Math.max(0, this.clock.now() - started), usage: { inputTokens: response.inputTokens, outputTokens: response.outputTokens, costUsd: response.costUsd } };
+    const parsed = parseLayeredScore(response.text, draft, { ...profile, scoredAt: new Date(this.clock.now()).toISOString() });
+    return {
+      score: parsed,
+      issues: parsed?.issues ?? [],
+      questions: parsed?.questions ?? [],
+      usage: { inputTokens: response.inputTokens, outputTokens: response.outputTokens, costUsd: response.costUsd },
+      latencyMs: Math.max(0, this.clock.now() - started),
+    };
   }
   /** Deep path (#46): C1 with this service's clock. Provider, repositories and sources come from the composition root. */
   async deep(input: DeepFeedbackInput, deps: Omit<DeepFeedbackDeps, "clock">, signal?: AbortSignal): Promise<DeepFeedbackResult> {

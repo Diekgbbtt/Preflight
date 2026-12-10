@@ -26,8 +26,8 @@ import {
   isFreshScore,
   GatePolicy,
   presentFeedback,
-  type ScoreReport,
-  type QuickReview,
+  type LayeredScoreReport,
+  type QuickResult,
   type SendRecord,
   type RuleReport,
   CODEX_TIMEOUT_MS,
@@ -94,13 +94,13 @@ export class PromptPanel implements vscode.WebviewViewProvider {
   private view?: vscode.WebviewView;
   private text = "";
   private analysis?: RuleReport;
-  private score: ScoreReport | null = null;
-  private quick?: QuickReview;
+  private score: LayeredScoreReport | null = null;
+  private quick?: QuickResult;
   private quickText = "";
   private sending = false;
   private enhancing = false;
   private revision = 0;
-  private quickPending?: { text: string; promise: Promise<ScoreReport | null> };
+  private quickPending?: { text: string; promise: Promise<LayeredScoreReport | null> };
   private readonly feedback = new FeedbackService({ now: Date.now });
   private improved?: string;
   private deep?: { text: string; review: DeepReview };
@@ -587,7 +587,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     } finally { this.submitting = false; }
   }
 
-  private runReview(mode: ReviewMode, attempt = 0, signal?: AbortSignal): Promise<ScoreReport | null> {
+  private runReview(mode: ReviewMode, attempt = 0, signal?: AbortSignal): Promise<LayeredScoreReport | null> {
     if (mode === "deep") return this.performDeepReview(attempt, signal);
     if (this.quickPending?.text === this.text && !this.running.quick?.signal.aborted) {
       const active = this.running.quick;
@@ -604,7 +604,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
   }
 
   // Execution reports provider failures on the explicit review path.
-  private async performReview(mode: ReviewMode, attempt = 0, signal?: AbortSignal): Promise<ScoreReport | null> {
+  private async performReview(mode: ReviewMode, attempt = 0, signal?: AbortSignal): Promise<LayeredScoreReport | null> {
     const text = this.text;
     const draft = this.draft;
     if (!text.trim() || signal?.aborted) return null;

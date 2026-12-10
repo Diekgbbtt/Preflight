@@ -9,7 +9,7 @@
  * Bump `PROTOCOL_VERSION` on any breaking change, and change the copy in
  * `media/panel.js` with it (a test checks they match).
  */
-import { ACTION_LABELS, type DeepView, type FeedbackAction, type FeedbackErrorCode, type ModelUsage, type ReviewIssue, type RuleReport, type ScoreReport } from "@prompt-preflight/core";
+import { ACTION_LABELS, type DeepView, type FeedbackAction, type FeedbackErrorCode, type LayeredScoreReport, type ModelUsage, type ReviewIssue, type RuleReport } from "@prompt-preflight/core";
 
 export const PROTOCOL_VERSION = 2;
 
@@ -134,7 +134,7 @@ export type HostMessage =
   | { type: "sendTarget"; target: SendTarget }
   /** `feedback` is null while typing; it arrives after the pause. */
   | { type: "analysis"; text: string; analysis: RuleReport; feedback: PresentedFeedback | null }
-  | { type: "score"; text: string; state: ScoreState; score: ScoreReport | null }
+  | { type: "score"; text: string; state: ScoreState; score: LayeredScoreReport | null }
   | { type: "reviewing"; mode: ReviewMode; text: string }
   | { type: "review"; mode: ReviewMode; text: string; review: ReviewView }
   | { type: "review"; mode: ReviewMode; text: string; error: string; code?: FeedbackErrorCode; action?: FeedbackAction; actionLabel?: string }

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { Level, RubricDetailDimensions, RubricDimensions, RubricLabels, RubricTopDimensions } from "./types";
+import type { Level, RubricDetailDimensions, RubricLabels, RubricTopDimensions } from "./types";
 import type { ModelResponse, ReviewIssue } from "./review";
 import { crossCheckTops, weightedTotal, type CrossCheckOutcome } from "./rubric";
 
@@ -10,7 +10,7 @@ export const RUBRIC_VERSION = "v3";
 export const PROMPT_VERSION = "v1";
 
 /** Quick reviewer guardrails/examples, independent of the numeric rubric. Bump when they change. */
-export const QUICK_PROMPT_VERSION = "v3";
+export const QUICK_PROMPT_VERSION = "v4";
 
 /** Version of the separate improved-prompt prose. Bump when that prose changes. */
 export const IMPROVE_PROMPT_VERSION = "v2";
@@ -27,9 +27,6 @@ target (where it lives): 0 = no target at all; 5 = only the whole product; 10 = 
 scope (how the work is bounded) - the kinds: a pipeline step (an order of work, such as measure first); a decision settled or explicitly delegated (an open choice the draft closes, or one it hands to the agent); a codebase constraint (what must keep working or must not change). A kind counts as addressed when the draft states it or the task plainly has no instance of it (a single-surface change needs no pipeline). 0 = nothing about them; 5 = one kind; 10 = two kinds; 15 = all three kinds addressed; 20 = all three addressed and at least one existing behaviour, flow or record pinned as unchanged.
 
 successCriterions (how done is proven) - count these: a named test or check command; a statement phrased as an outcome the user gets or that must hold, not an instruction such as add, build or cut; a conditional behaviour or a boundary with its result. 0 = none; 5 = only instructions or a restated capability; 10 = a hope such as "should work"; 15 = one countable statement; 20 = a named test or check, or a main result plus a distinguishing edge result.`;
-
-/** Quick review reply shape. The rubric and this schema are the only scoring references in the system prompt. */
-export const QUICK_REPLY_SCHEMA = `{"dimensions":{"context":0-20,"changeReq":0-20,"target":0-20,"scope":0-20,"successCriterions":0-20},"confidence":0-1,"issues":[{"quote":"exact words from the prompt or empty","problem":"max 15 words","suggestion":"max 20 words"}],"questions":["max 20 short questions to the user"]}`;
 
 /** Layered quick review reply shape: three tops, six details, the judged attribute labels, then the shared fields. */
 export const LAYERED_REPLY_SCHEMA = `{"dimensions":{"context":0-20,"changeReq":0-20,"successCriterions":0-20},"detail":{"systemContext":0-20,"taskContext":0-20,"functional":0-20,"nonFunctional":0-20,"target":0-20,"consequents":0-20},"attributes":{"systemContext":["labels"],"taskContext":["labels"],"functional":["labels"],"nonFunctional":["labels"],"target":["labels"],"consequents":["labels"],"successCriterions":["labels"]},"confidence":0-1,"issues":[{"quote":"exact words from the prompt or empty","problem":"max 15 words","suggestion":"max 20 words"}],"questions":["max 20 short questions to the user"]}`;
@@ -49,8 +46,26 @@ const objectSchema = (properties: Record<string, object>) => ({
 const issueSchema = objectSchema({ quote: stringSchema, problem: stringSchema, suggestion: stringSchema });
 const dimensionSchema = { type: "integer", enum: [0, 5, 10, 15, 20] };
 
-export const QUICK_OUTPUT_SCHEMA = objectSchema({
-  dimensions: objectSchema({ context: dimensionSchema, changeReq: dimensionSchema, target: dimensionSchema, scope: dimensionSchema, successCriterions: dimensionSchema }),
+const labelsSchema = objectSchema({
+  systemContext: arraySchema(stringSchema),
+  taskContext: arraySchema(stringSchema),
+  functional: arraySchema(stringSchema),
+  nonFunctional: arraySchema(stringSchema),
+  target: arraySchema(stringSchema),
+  consequents: arraySchema(stringSchema),
+  successCriterions: arraySchema(stringSchema),
+});
+export const LAYERED_OUTPUT_SCHEMA = objectSchema({
+  dimensions: objectSchema({ context: dimensionSchema, changeReq: dimensionSchema, successCriterions: dimensionSchema }),
+  detail: objectSchema({
+    systemContext: dimensionSchema,
+    taskContext: dimensionSchema,
+    functional: dimensionSchema,
+    nonFunctional: dimensionSchema,
+    target: dimensionSchema,
+    consequents: dimensionSchema,
+  }),
+  attributes: labelsSchema,
   confidence: { type: "number" },
   issues: arraySchema(issueSchema),
   questions: arraySchema(stringSchema),
@@ -71,35 +86,13 @@ export function levelForScore(score: number): Level {
   return score >= 80 ? "clear" : score >= 55 ? "needs-work" : "vague";
 }
 
-export interface ScoreReport {
-  dimensions: RubricDimensions;
-  /** 0-100, the sum of the five dimensions. Never clamped. */
-  score: number;
-  level: Level;
-  provider: string;
-  model: string;
-  /** Provider-native effort value, passed through unchanged. */
-  thinkingEffort: string;
-  rubricVersion: string;
-  promptHash: string;
-  scoredAt: string;
-  /** Present only when the model supplied a finite number in 0..1. */
-  confidence?: number;
-}
-
-/** The caller-supplied part of a ScoreReport: everything except the parsed score itself. */
+/** The caller-supplied part of a score report: everything except the parsed score itself. */
 export interface ScoreMeta {
   provider: string;
   model: string;
   /** Provider-native effort value, passed through unchanged. */
   thinkingEffort: string;
   scoredAt: string;
-}
-
-export interface QuickReview {
-  score: ScoreReport | null;
-  issues: ReviewIssue[];
-  questions: string[];
 }
 
 export type ModelUsage = Pick<ModelResponse, "inputTokens" | "outputTokens" | "costUsd">;
@@ -130,8 +123,6 @@ export interface ImprovedPrompt {
   promptVersion: string;
 }
 
-const DIMENSION_KEYS = ["context", "changeReq", "target", "scope", "successCriterions"] as const;
-
 /** Pull the first JSON object out of a model reply (tolerates ```json fences and stray text).
  * Lives here so schema.ts stays a leaf module: review.ts imports it, not the other way round. */
 export function extractJson(text: string): unknown {
@@ -142,24 +133,6 @@ export function extractJson(text: string): unknown {
   if (start < 0 || end <= start) throw new Error("No JSON object in model reply");
   return JSON.parse(body.slice(start, end + 1));
 }
-/**
- * The five dimensions must be present, finite integers, multiples of 5, in range 0..20.
- * Extra keys are ignored. Any invalid dimension rejects the whole score.
- */
-function parseDimensions(raw: unknown): RubricDimensions | null {
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
-  const obj = raw as Record<string, unknown>;
-  const out = {} as RubricDimensions;
-  for (const key of DIMENSION_KEYS) {
-    const v = obj[key];
-    if (typeof v !== "number" || !Number.isFinite(v) || !Number.isInteger(v) || v % 5 !== 0 || v < 0 || v > 20) {
-      return null;
-    }
-    out[key] = v;
-  }
-  return out;
-}
-
 function asObject(text: string): Record<string, unknown> | null {
   let raw: unknown;
   try {
@@ -168,28 +141,6 @@ function asObject(text: string): Record<string, unknown> | null {
     return null;
   }
   return raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as Record<string, unknown>) : null;
-}
-
-export function parseScore(text: string, prompt: string, meta: ScoreMeta): ScoreReport | null {
-  const raw = asObject(text);
-  const dimensions = raw ? parseDimensions(raw.dimensions) : null;
-  if (!dimensions) return null;
-  const score = dimensions.context + dimensions.changeReq + dimensions.target + dimensions.scope + dimensions.successCriterions;
-  const report: ScoreReport = {
-    dimensions,
-    score,
-    level: levelForScore(score),
-    provider: meta.provider,
-    model: meta.model,
-    thinkingEffort: meta.thinkingEffort,
-    rubricVersion: RUBRIC_VERSION,
-    promptHash: hashPrompt(prompt),
-    scoredAt: meta.scoredAt,
-  };
-  if (typeof raw!.confidence === "number" && Number.isFinite(raw!.confidence) && raw!.confidence >= 0 && raw!.confidence <= 1) {
-    report.confidence = raw!.confidence;
-  }
-  return report;
 }
 
 /** The layered quick review report: three tops, six details, the judged labels, and the cross-check outcome. */
@@ -208,6 +159,8 @@ export interface LayeredScoreReport {
   scoredAt: string;
   confidence?: number;
   crossCheck: CrossCheckOutcome;
+  issues: ReviewIssue[];
+  questions: string[];
 }
 
 const TOP_KEYS = ["context", "changeReq", "successCriterions"] as const;
@@ -266,6 +219,8 @@ export function parseLayeredScore(text: string, prompt: string, meta: ScoreMeta)
     promptHash: hashPrompt(prompt),
     scoredAt: meta.scoredAt,
     crossCheck,
+    issues: parseIssues(raw.issues, prompt),
+    questions: parseStringList(raw.questions, MAX_QUESTIONS),
   };
   if (typeof raw!.confidence === "number" && Number.isFinite(raw!.confidence) && raw!.confidence >= 0 && raw!.confidence <= 1) {
     report.confidence = raw!.confidence;
@@ -303,16 +258,6 @@ function parseIssues(raw: unknown, prompt: string, max = MAX_ISSUES): ReviewIssu
 /** Keep only strings, at most max. */
 function parseStringList(raw: unknown, max: number): string[] {
   return (Array.isArray(raw) ? raw : []).filter((x): x is string => typeof x === "string").slice(0, max);
-}
-
-export function parseQuickReview(text: string, prompt: string, meta: ScoreMeta): QuickReview {
-  const raw = asObject(text);
-  if (!raw) return { score: null, issues: [], questions: [] };
-  return {
-    score: parseScore(text, prompt, meta),
-    issues: parseIssues(raw.issues, prompt),
-    questions: parseStringList(raw.questions, MAX_QUESTIONS),
-  };
 }
 
 export function parseDeepReview(text: string, prompt: string, meta: { usage: ModelUsage; latency: number }): DeepReview {

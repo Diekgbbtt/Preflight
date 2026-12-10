@@ -34,7 +34,7 @@ The hook reads one JSON object from stdin (`prompt`, optional `cwd`). It checks 
 
 ## Scores and contracts
 
-Target, Action, Scope and Done each contribute up to 25 points in the rule tier. The model rubric (quick lane, rubric v2) scores five axes: context, change request (`changeReq`), target, scope and success criterions (`successCriterions`), 0-20 each in steps of 5, summed to 0-100. Non-trivial levels are clear at 80+, needs-work at 55–79, and vague below 55. The clarification threshold and exceptions are separate from these display levels; see [usage](USAGE.md). Model verdicts are separate from rule scores.
+Target, Action, Scope and Done each contribute up to 25 points in the rule tier. The model rubric (quick lane, rubric v3) is layered: six details (systemContext, taskContext, functional, nonFunctional, target, consequents) score 0-20 each from their leaf attribute counts, three tops (context, changeReq, successCriterions) band over the subtree unions, and the weighted collective score scales them 25/50/25 to 0-100. The parser cross-checks each top against its count-derived band: one step of drift is flagged, more is rejected. Non-trivial levels are clear at 80+, needs-work at 55–79, and vague below 55. The clarification threshold and exceptions are separate from these display levels; see [usage](USAGE.md). Model verdicts are separate from rule scores.
 
 The legacy panel review parser tolerates JSON fences and surrounding text. Structured deep questions are adapted to strings for that panel. The separate versioned schema in `core/src/schema.ts` validates model dimension scores and defines quick review, deep review and improved-prompt contracts. The panel still displays rule scores and uses the legacy review path.
 

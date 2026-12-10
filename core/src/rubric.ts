@@ -71,6 +71,66 @@ export const PROOF_LEAVES: ReadonlyArray<LeafAttribute> = [
   { label: "Conditional behaviour with result" },
 ];
 
+/** The per-detail gloss and band text the prompt renders under each checklist line. */
+export const DETAIL_BANDS: Record<RubricDetail, { gloss: string; bands: string }> = {
+  systemContext: {
+    gloss: "the system around the task",
+    bands: "0 = none; 5 = the product name only; 10 = one leaf; 15 = two leaves; 20 = three or more leaves",
+  },
+  taskContext: {
+    gloss: "the task's footing",
+    bands: "0 = none; 10 = one leaf; 15 = two leaves; 20 = three or more leaves",
+  },
+  functional: {
+    gloss: "what must become true",
+    bands: "0 = no requirement; 5 = a wish without a subject; 10 = the capability only; 15 = capability plus one or two obligations; 20 = capability plus three or more",
+  },
+  nonFunctional: {
+    gloss: "quality attributes for this change, stated only",
+    bands: "0 = none stated; 10 = one kind; 15 = two kinds; 20 = three or more kinds. Absence neither helps nor hurts",
+  },
+  target: {
+    gloss: "where it lives",
+    bands: "0 = none; 5 = only the whole product; 10 = one area with no code anchor; 15 = the surface and what changes there, or a name the material cannot confirm; 20 = the surface and either an integration point the material shows or an explicit new-code bound",
+  },
+  consequents: {
+    gloss: "the change's footprint beyond the feature",
+    bands: "0 = none addressed and an instance is possible; 5 = one kind; 10 = two kinds; 15 = three kinds; 20 = four or more kinds, or three kinds with the consequence named concretely",
+  },
+};
+
+/** The three grounds of the changeReq top; the collector may extend them, the structure stays. */
+export const CHANGE_REQ_GROUNDS: ReadonlyArray<{ name: string; text: string }> = [
+  {
+    name: "functional",
+    text: "a capability stated together with at least one obligation (a beneficiary, a contract, a worked example, a precedence rule or exception behaviour)",
+  },
+  { name: "target grounding", text: "a surface named for the change together with what changes there" },
+  {
+    name: "footprint closure",
+    text: "at least one of a named consequence, a settled or delegated decision, a work order, a rollback path or a priority",
+  },
+];
+
+export const TOP_BANDS: Record<RubricTop, string> = {
+  context: "band over the leaves present across systemContext and taskContext. 0 = none; 5 = the product name only; 10 = one leaf; 15 = two leaves; 20 = three or more leaves",
+  changeReq: "band over the three grounds. 0 = none; 5 = a wish without a subject; 10 = one ground; 15 = two grounds; 20 = all three grounds, stated so the agent writes no guess",
+  successCriterions:
+    "count a named test or check; an outcome statement (an expected result or a measurable threshold, not an instruction such as add or fix); a conditional behaviour or boundary with its result. A test the draft names for this change counts even when phrased as part of the work. 0 = none; 5 = only instructions or a restated capability; 10 = a hope such as \"should work\"; 15 = one countable kind; 20 = a named test or check, or two kinds",
+};
+
+const lowerFirst = (label: string): string => label.charAt(0).toLowerCase() + label.slice(1);
+
+/** Renders the six detail checklist lines from the enum data, so the prompt has one source of the labels. */
+export function detailChecklists(): string {
+  return (Object.keys(DETAIL_BANDS) as RubricDetail[])
+    .map((detail) => {
+      const band = DETAIL_BANDS[detail];
+      return `- ${detail} (${band.gloss}): count ${DETAIL_LEAVES[detail].map((l) => lowerFirst(l.label)).join("; ")}. ${band.bands}.`;
+    })
+    .join("\n");
+}
+
 const norm = (label: string): string => label.trim().toLowerCase();
 
 /** Keeps the labels the reply emitted, split into enum members and unknown extras. Unknown labels never change a count. */

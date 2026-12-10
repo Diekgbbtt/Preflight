@@ -1,11 +1,13 @@
 // QuickReviewService (#33 area): wraps the product's quick review path, reused unchanged.
-// analyze() -> buildReviewRequest() -> Claude CLI -> parseQuickReview(), exactly as the
+// analyze() -> buildReviewRequest() -> Claude CLI -> parseLayeredScore(), exactly as the
 // extension invokes them, so a grade here is a grade in the product. The service adds only
 // repetition (k identical calls per draft state) and a per-axis median aggregation, because
 // single pointwise scores are noisy (one to two step moves between identical runs are known).
+// The five-slot Dims record carries the three tops plus the target and consequents details
+// in the retired axes' diagnostic slots, exactly as the v3h profile did.
 
 import {
-  analyze, buildReviewRequest, createClaudeProvider, parseQuickReview, type ScoreMeta,
+  analyze, buildReviewRequest, createClaudeProvider, parseLayeredScore, type ScoreMeta,
 } from "../../core/src/index";
 
 export const AXES = ["context", "changeReq", "target", "scope", "successCriterions"] as const;
@@ -76,12 +78,18 @@ export class QuickReviewService {
       return { dims: core.dims as Dims, total: core.total, level: core.level, latencyMs: Date.now() - started, costUsd };
     }
     const meta: ScoreMeta = { provider: "claude", model: this.deps.model, thinkingEffort: "medium", scoredAt: new Date().toISOString() };
-    const parsed = parseQuickReview(text, draft, meta);
-    if (!parsed.score) return { error: "unparsable" };
+    const parsed = parseLayeredScore(text, draft, meta);
+    if (!parsed) return { error: "unparsable-or-rejected" };
     return {
-      dims: parsed.score.dimensions as Dims,
-      total: parsed.score.score,
-      level: parsed.score.level as Level,
+      dims: {
+        context: parsed.dimensions.context,
+        changeReq: parsed.dimensions.changeReq,
+        target: parsed.details.target,
+        scope: parsed.details.consequents,
+        successCriterions: parsed.dimensions.successCriterions,
+      } as Dims,
+      total: parsed.score,
+      level: parsed.level as Level,
       latencyMs: Date.now() - started,
       costUsd,
     };

@@ -8,7 +8,7 @@
 // Build: npx esbuild scripts/debug-v3h-collapse.ts --bundle --platform=node --format=esm \
 //   --outfile=/tmp/debug-v3h-collapse.mjs --alias:vscode=./scripts/vscode-stub.ts
 //   node /tmp/debug-v3h-collapse.mjs replay
-//   node /tmp/debug-v3h-collapse.mjs probe [--text it1|t0|it2|<free text>] [--runs N] [--v2] [--no-notes] [--raw]
+//   node /tmp/debug-v3h-collapse.mjs probe [--text it1|t0|it2|<free text>] [--runs N] [--product] [--no-notes] [--raw]
 import { readFile, writeFile } from "node:fs/promises";
 import * as path from "node:path";
 import { analyze, buildReviewRequest, createClaudeProvider } from "../core/src/index";
@@ -73,7 +73,7 @@ async function replay() {
 }
 
 async function probe(args: string[]) {
-  const which = args.includes("--v2") ? "v2" : "v3h";
+  const which = args.includes("--product") ? "product" : "v3h";
   const textKey = args.find((a, i) => args[i - 1] === "--text") ?? "it1";
   const runs = Number(args[args.indexOf("--runs") + 1] ?? 3) || 3;
   const noNotes = args.includes("--no-notes");
@@ -90,8 +90,12 @@ async function probe(args: string[]) {
       const p = parseV3H(res.text);
       dims = p ? { ...p.top, target: p.middle.target, scope: p.middle.consequents } : null;
     } else {
+      // The product prompt answers in the layered contract; the tops fill the display slots.
       const body = res.text.slice(res.text.indexOf("{"), res.text.lastIndexOf("}") + 1);
-      try { dims = JSON.parse(body).dimensions ?? null; } catch { dims = null; }
+      try {
+        const raw = JSON.parse(body);
+        dims = raw.dimensions ? { ...raw.dimensions, target: raw.detail?.target ?? 0, scope: raw.detail?.consequents ?? 0 } : null;
+      } catch { dims = null; }
     }
     const total = dims ? AX5.reduce((s, a) => s + (dims![a] ?? 0), 0) : -1;
     const isZero = !!dims && AX5.every((a) => (dims![a] ?? 0) === 0);
@@ -107,6 +111,6 @@ const mode = process.argv[2];
 if (mode === "replay") await replay();
 else if (mode === "probe") await probe(process.argv.slice(3));
 else {
-  console.log("usage: replay | probe [--text it1|t0|it2|<free text>] [--runs N] [--v2] [--no-notes] [--raw]");
+  console.log("usage: replay | probe [--text it1|t0|it2|<free text>] [--runs N] [--product] [--no-notes] [--raw]");
   await writeFile(path.join(REPO, "docs/measurements/grader-pathology-2026-12-09/debug-readme.txt"), "debug harness usage: see scripts/debug-v3h-collapse.ts header\n");
 }

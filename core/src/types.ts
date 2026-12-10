@@ -32,18 +32,6 @@ export interface Dimensions {
   done: number;
 }
 
-/** The five model-scored rubric axes, 0-20 each. Retired by the layered rubric (v3); kept until the flat contract retires. */
-export type RubricAxis = "context" | "changeReq" | "target" | "scope" | "successCriterions";
-
-/** Five parts of the model score, 0-20 each, summed to 0-100. Retired by the layered rubric. */
-export interface RubricDimensions {
-  context: number;
-  changeReq: number;
-  target: number;
-  scope: number;
-  successCriterions: number;
-}
-
 /** The six scored details of the layered rubric, 0-20 each. */
 export type RubricDetail = "systemContext" | "taskContext" | "functional" | "nonFunctional" | "target" | "consequents";
 
