@@ -64,8 +64,9 @@ The changes git reports for the workspace folder (`git diff HEAD`); one deep rev
 _Avoid_: uncommitted changes (the old name), diff
 
 **Improved prompt**:
-The separate rewrite action that leaves unknown details as `[placeholders]`.
-_Avoid_: rewrite, fixed prompt
+The separate rewrite action with one single responsibility: improve the prompt from the recorded answers and the model's prompt-engineering knowledge, in light labeled sections (Context:, Change:, Success criterions:).
+It omits what the answers and the project documents do not supply, and never invents a fact; clarification stays the deep review's job.
+_Avoid_: rewrite, fixed prompt, placeholder prompt (the rewrite carries no [placeholders])
 
 ### Context and privacy
 

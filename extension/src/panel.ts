@@ -795,7 +795,12 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       if (!validation.ok) throw new Error(validation.message);
       const run = provider.complete;
       const qa = qaFrom((await loadDeepSession(draft.id, this.store)).questions);
-      const improved = await improvePrompt(text, deep.review, qa, run, profile.model, { now: Date.now }, ctrl.signal);
+      // The rewrite copies relevant facts from the project documents when the provider can carry them (#18).
+      const includeCode = consentedIncludeCode(this.cfg().get<IncludeCode>("context.includeCode", "prompt-files"), this.store.consent());
+      const block = provider.capabilities.supportsInstructionFiles && includeCode !== "off"
+        ? await createInstructionLoader().load((vscode.workspace.workspaceFolders ?? []).map(f => f.uri.fsPath), text, readInstructionConfig(true)).catch(() => ({ text: "", files: [] }))
+        : { text: "", files: [] };
+      const improved = await improvePrompt(text, deep.review, qa, run, profile.model, { now: Date.now }, ctrl.signal, block.text);
       if (ctrl.signal.aborted || draft !== this.draft) return;
       if (!improved) throw new SyntaxError("Invalid rewrite JSON");
       trace.parsed(improved);

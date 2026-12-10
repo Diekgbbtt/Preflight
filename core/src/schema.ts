@@ -13,7 +13,7 @@ export const PROMPT_VERSION = "v1";
 export const QUICK_PROMPT_VERSION = "v4";
 
 /** Version of the separate improved-prompt prose. Bump when that prose changes. */
-export const IMPROVE_PROMPT_VERSION = "v2";
+export const IMPROVE_PROMPT_VERSION = "v3";
 
 /** Shared scoring rubric with anchors for quick review. The only copy of the rubric. */
 export const RUBRIC_TEXT = `Score the prompt on five dimensions, 0-20 each, in steps of 5. The draft is part of the material: every attribute the draft states counts, and project context may confirm or add. A file, function or component name that appears in no material caps that dimension at 15, and only that dimension. For each dimension, count the attributes named in its anchors and map the count to the score.

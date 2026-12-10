@@ -94,15 +94,16 @@ export { extractJson } from "./schema";
  * Few-shot pairs for the rewrite (#88): two vague drafts keep [placeholders], two good drafts come back complete.
  * Generic on purpose: no facts about any real project.
  */
-export const IMPROVE_EXAMPLES: ReadonlyArray<{ draft: string; answers?: string[]; improved: string }> = [
+export const IMPROVE_EXAMPLES: ReadonlyArray<{ draft: string; answers?: string[]; instructions?: string; improved: string }> = [
   {
     draft: "add pagination to the list",
-    improved: "Add pagination to [which list? file or component], showing [how many items?] items per page. Keep the current sorting and filters.\nDone when: [how to check, e.g. a test or the second page loading].",
+    answers: ["Which list? The orders table on the reports page"],
+    improved: "Context: The orders table on the reports page lists orders and supports the current filters.\nChange: Add pagination to the orders table: page controls under the table fetch one page of rows at a time and keep the current sorting and filters applied.\nSuccess criterions: A test covers that a filtered page request returns only the matching rows and that the page controls disable on the last page.",
   },
   {
     draft: "the export is broken, fix it",
     answers: ["Which export? The CSV export on the reports page"],
-    improved: "Fix the CSV export on the reports page: [what goes wrong, e.g. an error or wrong columns]. It should [expected result].\nDone when: [how to check, e.g. a test that exports a sample report].",
+    improved: "Context: The reports page offers a CSV export.\nChange: Fix the CSV export on the reports page so it produces the CSV file again.\nSuccess criterions: A test reproduces the breakage and passes after the fix.",
   },
   {
     draft: "Rename greet to welcome in src/greet.ts and its callers; npm test must still pass.",
@@ -110,15 +111,20 @@ export const IMPROVE_EXAMPLES: ReadonlyArray<{ draft: string; answers?: string[]
   },
   {
     draft: "in src/api/users.ts getUser should return null not throw when the id is unknown, fix the callers in src/routes and add a test for it, npm test must pass",
-    improved: "In src/api/users.ts, make getUser return null instead of throwing when the id is unknown.\nUpdate its callers in src/routes.\nAdd a test for an unknown id.\nDone when: npm test passes.",
+    improved: "Context: src/api/users.ts exports getUser; the routes in src/routes call it.\nChange: In src/api/users.ts, make getUser return null instead of throwing when the id is unknown. Update its callers in src/routes to handle the null return.\nSuccess criterions: A test covers an unknown id returning null; npm test passes.",
   },
 ];
 
-const IMPROVE_SYSTEM = `You rewrite a coding-agent prompt. You do not do the task.
-Keep the user's intent and wording where possible.
-Use every answer the user gave.
-For every detail the user has not given, write a [placeholder] such as [which page?] or [expected result].
-If the draft already names what to change, where, and when it is done, keep it and add no placeholders.
+const IMPROVE_SYSTEM = `You rewrite a coding-agent prompt. You do not do the task, and you do not ask for details: clarification belongs to the deep review.
+Your single responsibility: improve the prompt from the answers the user already gave and your prompt-engineering knowledge.
+Keep the user's intent and wording where possible; change structure and precision only.
+Keep the prompt explicit about the task, the context, the constraints and the success criterions.
+State explicit constraints and what must not change next to the change.
+Prefer few strong concrete statements over repetition.
+Omit what neither the answers nor the project documents supply; never invent a file, a number or a behaviour.
+Copy relevant facts from the project documents into the fitting sections.
+When the draft already names what to change, where, and when it is done, keep it as it is.
+Otherwise render the rewrite in light labeled sections: "Context:", "Change:", "Success criterions:".
 Reply with JSON only, no prose, in this shape:
 ${IMPROVE_REPLY_SCHEMA}
 
@@ -134,6 +140,7 @@ export function buildImprovedPromptRequest(
   review: DeepReview,
   qa: Array<{ question: string; answer: string }> = [],
   model: string,
+  instructions = "",
 ): ModelRequest {
   const parts = [`<prompt>\n${prompt}\n</prompt>`];
   if (review.issues.length > 0) {
@@ -157,8 +164,9 @@ export function buildImprovedPromptRequest(
   parts.push(
     qa.length > 0
       ? `Answers:\n${qa.map((item) => `- ${item.question} ${item.answer}`).join("\n")}`
-      : "No questions have been answered. Use [placeholders] for unknown details.",
+      : "No questions have been answered.",
   );
+  if (instructions.trim()) parts.push(`<instructions>\n${instructions.trim()}\n</instructions>`);
   return { system: IMPROVE_SYSTEM, user: parts.join("\n\n"), model, responseSchema: IMPROVE_OUTPUT_SCHEMA };
 }
 
@@ -175,9 +183,10 @@ export async function improvePrompt(
   model: string,
   clock: { now(): number },
   signal?: AbortSignal,
+  instructions = "",
 ): Promise<ImprovedPrompt | null> {
   const started = clock.now();
-  const res = await run(buildImprovedPromptRequest(prompt, review, qa, model), signal);
+  const res = await run(buildImprovedPromptRequest(prompt, review, qa, model, instructions), signal);
   const latency = clock.now() - started;
   // The CLI adapter adds a zero-width space after every @ (#56); without this, "Use this prompt" would break @file mentions.
   return parseImprovedPrompt(restoreMentions(res.text), { inputTokens: res.inputTokens, outputTokens: res.outputTokens, costUsd: res.costUsd }, latency);

@@ -150,7 +150,7 @@ export async function createFakeCli(): Promise<string> {
 const systemIndex = process.argv.indexOf("--system-prompt");
 const system = systemIndex >= 0 ? process.argv[systemIndex + 1] : "";
 const result = system.includes("improvedPrompt")
-  ? JSON.stringify({ improvedPrompt: "Fix the login bug so that [expected result]" })
+  ? JSON.stringify({ improvedPrompt: "Context: The login flow signs the user in.\nChange: Fix the login bug.\nSuccess criterions: A test reproduces the breakage and passes after the fix." })
   : system.includes('"assumptions"')
     ? JSON.stringify({
         issues: [{ quote: "login", problem: "No expected result", suggestion: "State it" }],
