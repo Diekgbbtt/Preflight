@@ -221,23 +221,20 @@ async function main() {
   const dry = args.includes("--dry");
   const capture = args.includes("--capture-deep");
   const v3h = args.includes("--v3h");
-  const eax = (v3h ? ["context", "changeReq", "successCriterions"] : [...AXES]) as Axis[];
-  const gate = v3h ? 2 : 3;
+  // Both profiles grade three tops; the product profile (no flag) uses the layered product prompt,
+  // the --v3h profile the research prompt with its own parser. The five-axis eax path is retired.
+  const eax = ["context", "changeReq", "successCriterions"] as Axis[];
+  const gate = 2;
 
   const cases: CaseDef[] = (await readFile(path.join(REPO, "scripts/five-axis-cases.jsonl"), "utf8"))
     .split("\n").filter((l) => l.trim() && !l.startsWith("#")).map((l) => JSON.parse(l));
   const caseMap = new Map(cases.map((c) => [c.id, c]));
+  // Both profiles judge the three tops against the v3h top truths; the product bands keep them.
   const truths = new Map<string, Truth>();
-  if (v3h) {
+  {
     const raw = JSON.parse(await readFile(path.join(REPO, "scripts/grader-pathology-v3h-truth.json"), "utf8"));
     for (const [id, c] of Object.entries(raw.cases) as Array<[string, { top: Record<string, number> }]>) {
       truths.set(id, asTruth(c.top, eax));
-    }
-  } else {
-    const rawTruth = JSON.parse(await readFile(path.join(REPO, "scripts/five-axis-truth.json"), "utf8"));
-    for (const [id, t] of Object.entries(rawTruth) as Array<[string, Record<string, number>]>) {
-      if (id === "_meta") continue;
-      truths.set(id, asTruth(t, eax));
     }
   }
   const fixtures: Fixtures = await loadFixtures(path.join(REPO, "scripts/grader-pathology-fixtures.json"));
@@ -325,7 +322,7 @@ async function main() {
       }
       rows.push({
         id: c.id, strength: STRENGTH[c.id] ?? "mid", median: s.median, total: s.total, level: s.level, errors: s.errors,
-        perRun: s.perRun.map((r) => ({ dims: r.dims, total: r.total, level: r.level })),
+        perRun: s.perRun.map((r) => ({ dims: r.dims, total: r.total, level: r.level, labelDiffs: r.labelDiffs })),
         truth: Object.fromEntries(AXES.map((a) => [a, t[a]])), perAxis,
       });
       for (const r of s.perRun) { latencies.push(r.latencyMs); costUsd += r.costUsd; }
@@ -356,8 +353,27 @@ async function main() {
       strong: aggregate(ids.filter((id) => STRENGTH[id] === "strong")),
     };
     latencies.sort((a, b) => a - b);
+    // The falsification gate: how often the count cross-check rejects a reply on the existing cases,
+    // split malformed from cross-check rejections; plus the dormant attribute-accuracy proxy metric.
+    const allRuns: Array<string | { labelDiffs?: Record<string, number> }> = rows.flatMap((r) => [
+      ...(r.errors as string[]),
+      ...(r.perRun as Array<{ labelDiffs?: Record<string, number> }>),
+    ]);
+    const errors = allRuns.filter((e): e is string => typeof e === "string");
+    const crossCheckRejects = errors.filter((e) => e.startsWith("rejected:cross-check"));
+    const malformed = errors.filter((e) => e.startsWith("rejected:malformed"));
+    const diffs = allRuns.flatMap((r) => (r && typeof r === "object" && "labelDiffs" in r && r.labelDiffs ? [r.labelDiffs as Record<string, number>] : []));
+    const proxy = {
+      runs: diffs.length,
+      meanDrift: Object.fromEntries(["context", "changeReq", "successCriterions"].map((a) => [a, diffs.length ? Number((diffs.reduce((s2, d) => s2 + (d[a] ?? 0), 0) / diffs.length).toFixed(2)) : null])),
+      withinOneStep: Object.fromEntries(["context", "changeReq", "successCriterions"].map((a) => [a, diffs.length ? diffs.filter((d) => (d[a] ?? 99) <= 5).length / diffs.length : null])),
+    };
+    const rejectRate = {
+      runs: allRuns.length, crossCheckRejects: crossCheckRejects.length, malformed: malformed.length,
+      crossCheckRejectRate: allRuns.length ? Number((crossCheckRejects.length / allRuns.length).toFixed(3)) : null,
+    };
     const outT0 = {
-      label: `${label}-t0`, measuredAt: new Date().toISOString(), model: "haiku", rubricVersion: v3h ? "v3h" : "v2",
+      label: `${label}-t0`, measuredAt: new Date().toISOString(), model: "haiku", rubricVersion: v3h ? "v3h" : "v3",
       runsPerCase: runs, tolerance: TOLERANCE,
       correctRule: "|median - truth| <= 5; the worst-run variant requires every run to be correct",
       pools: {
@@ -367,11 +383,14 @@ async function main() {
         strong: ids.filter((id) => STRENGTH[id] === "strong"),
       },
       cases: rows, summary,
+      rejectRate, attributeAccuracyProxy: proxy,
       costUsd: Number(costUsd.toFixed(4)),
       latencyMs: { median: latencies[Math.floor(latencies.length / 2)], p90: latencies[Math.min(latencies.length - 1, Math.floor(latencies.length * 0.9))] },
     };
     await writeFile(path.join(outDir, `out-t0-${label}.json`), JSON.stringify(outT0, null, 2) + "\n");
     console.log("\nt0 per-axis correctness summary:", JSON.stringify(summary, null, 2));
+    console.log("cross-check reject rate:", JSON.stringify(rejectRate));
+    console.log("attribute-accuracy proxy:", JSON.stringify(proxy));
     return;
   }
 

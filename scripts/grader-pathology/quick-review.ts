@@ -7,7 +7,7 @@
 // in the retired axes' diagnostic slots, exactly as the v3h profile did.
 
 import {
-  analyze, buildReviewRequest, createClaudeProvider, parseLayeredScore, type ScoreMeta,
+  analyze, buildReviewRequest, createClaudeProvider, deriveTops, layeredRejection, parseLayeredScore, type ScoreMeta,
 } from "../../core/src/index";
 
 export const AXES = ["context", "changeReq", "target", "scope", "successCriterions"] as const;
@@ -15,7 +15,16 @@ export type Axis = (typeof AXES)[number];
 export type Level = "vague" | "needs-work" | "clear";
 export type Dims = Record<Axis, number>;
 
-export interface QuickScore { dims: Dims; total: number; level: Level; latencyMs: number; costUsd: number }
+export type TopAxis = "context" | "changeReq" | "successCriterions";
+export interface QuickScore {
+  dims: Dims;
+  total: number;
+  level: Level;
+  latencyMs: number;
+  costUsd: number;
+  /** Per-top absolute drift between the reported integer and the count-derived band; the attribute-accuracy proxy. */
+  labelDiffs?: Record<TopAxis, number>;
+}
 export type QuickResult = QuickScore | { error: string };
 
 export interface QuickReviewServiceDeps {
@@ -79,7 +88,12 @@ export class QuickReviewService {
     }
     const meta: ScoreMeta = { provider: "claude", model: this.deps.model, thinkingEffort: "medium", scoredAt: new Date().toISOString() };
     const parsed = parseLayeredScore(text, draft, meta);
-    if (!parsed) return { error: "unparsable-or-rejected" };
+    if (!parsed) {
+      // Distinguish a malformed reply from a cross-check rejection: the falsification gate reads the split.
+      const rej = layeredRejection(text);
+      return { error: rej ? (rej.kind === "malformed" ? "rejected:malformed" : `rejected:cross-check:${rej.top}:${rej.reported}:${rej.derived}`) : "unparsable" };
+    }
+    const derived = deriveTops(parsed.labels);
     return {
       dims: {
         context: parsed.dimensions.context,
@@ -92,6 +106,11 @@ export class QuickReviewService {
       level: parsed.level as Level,
       latencyMs: Date.now() - started,
       costUsd,
+      labelDiffs: {
+        context: Math.abs(parsed.dimensions.context - derived.context),
+        changeReq: Math.abs(parsed.dimensions.changeReq - derived.changeReq),
+        successCriterions: Math.abs(parsed.dimensions.successCriterions - derived.successCriterions),
+      },
     };
   }
 
