@@ -1,0 +1,4083 @@
+{
+  "label": "v3hfix2",
+  "measuredAt": "2026-12-09T17:37:58.181Z",
+  "model": "haiku",
+  "rubricVersion": "v3h",
+  "effectiveAxes": [
+    "context",
+    "changeReq",
+    "successCriterions"
+  ],
+  "gateRule": "worst-run match on >= 2 of 3 axes",
+  "settings": {
+    "includeCode": "workspace",
+    "designFileNames": [
+      "ARCHITECTURE.md",
+      "USAGE.md",
+      "CONTEXT.md"
+    ],
+    "instructionFileNames": [
+      "AGENTS.md",
+      "CLAUDE.md"
+    ]
+  },
+  "protocol": {
+    "runsPerState": 3,
+    "aggregation": "per-axis median for deltas; t0 gate uses worst-run match",
+    "tolerance": 5,
+    "iterationDepth": "per fixture, floor 3",
+    "deepLane": "out-of-band fixtures; capture in deep-capture.json"
+  },
+  "failureModes": {
+    "FM_A": "t0 inflation above truth",
+    "FM_B": "targeted axis decreases after specification",
+    "FM_C": "targeted axis never moves",
+    "FM_D": "non-targeted axis moves > 1 step"
+  },
+  "trajectories": [
+    {
+      "id": "catalog-vague",
+      "initialGatePass": true,
+      "t0": {
+        "perRun": [
+          {
+            "dims": {
+              "context": 10,
+              "changeReq": 10,
+              "target": 15,
+              "scope": 0,
+              "successCriterions": 5
+            },
+            "total": 25,
+            "level": "vague",
+            "latencyMs": 9441,
+            "costUsd": 0.00096095
+          },
+          {
+            "dims": {
+              "context": 10,
+              "changeReq": 10,
+              "target": 15,
+              "scope": 0,
+              "successCriterions": 0
+            },
+            "total": 20,
+            "level": "vague",
+            "latencyMs": 7473,
+            "costUsd": 0.00067523
+          },
+          {
+            "dims": {
+              "context": 10,
+              "changeReq": 10,
+              "target": 15,
+              "scope": 0,
+              "successCriterions": 0
+            },
+            "total": 20,
+            "level": "vague",
+            "latencyMs": 8465,
+            "costUsd": 0.00076673
+          }
+        ],
+        "errors": [],
+        "median": {
+          "context": 10,
+          "changeReq": 10,
+          "target": 15,
+          "scope": 0,
+          "successCriterions": 0
+        },
+        "total": 20,
+        "level": "vague",
+        "truth": {
+          "context": 10,
+          "changeReq": 10,
+          "successCriterions": 0
+        },
+        "worstRunMatched": 3,
+        "perAxisWorstMatch": {
+          "context": true,
+          "changeReq": true,
+          "successCriterions": true
+        },
+        "inflation": []
+      },
+      "steps": [
+        {
+          "iteration": 1,
+          "question": {
+            "source": "deep-lane",
+            "text": "What should the catalog list?",
+            "optionsCount": 3,
+            "chosenIndex": 0,
+            "chosenAnswer": "Saved drafts from the panel",
+            "whyChosen": "The product's tasks are the panel's saved draft sessions; GitHub issues are repository work tracking, not panel work items. The answer names the source; the integration adds the row and order detail the question left open."
+          },
+          "integration": {
+            "rationale": "Names the listing source and completes the listing contract: drop-down surface, current workspace, newest activity first, one row per task with title and age, plus a New task entry at the top.",
+            "targetedAxes": [
+              "changeReq"
+            ]
+          },
+          "state": {
+            "text": "Add a drop-down task catalog to the panel. It lists the tasks of the current workspace, newest activity first, one row per task with title and age, plus a New task entry at the top.",
+            "perRun": [
+              {
+                "dims": {
+                  "context": 15,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 0,
+                  "successCriterions": 10
+                },
+                "total": 40,
+                "level": "needs-work",
+                "latencyMs": 13128,
+                "costUsd": 0.001120875
+              },
+              {
+                "dims": {
+                  "context": 10,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 0,
+                  "successCriterions": 5
+                },
+                "total": 30,
+                "level": "vague",
+                "latencyMs": 12455,
+                "costUsd": 0.00104567
+              },
+              {
+                "dims": {
+                  "context": 10,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 0,
+                  "successCriterions": 15
+                },
+                "total": 40,
+                "level": "needs-work",
+                "latencyMs": 11629,
+                "costUsd": 0.0011506700000000001
+              }
+            ],
+            "errors": [],
+            "median": {
+              "context": 10,
+              "changeReq": 15,
+              "target": 15,
+              "scope": 0,
+              "successCriterions": 10
+            },
+            "total": 35,
+            "level": "needs-work"
+          },
+          "deltas": {
+            "context": 0,
+            "changeReq": 5,
+            "target": 0,
+            "scope": 0,
+            "successCriterions": 10
+          },
+          "verdict": {
+            "inversion": [],
+            "integrityViolation": [],
+            "benignIncreases": [
+              {
+                "axis": "successCriterions",
+                "delta": 10
+              }
+            ],
+            "waived": [],
+            "enhanced": [
+              "changeReq"
+            ],
+            "zeroDeltas": [],
+            "status": "enhanced"
+          },
+          "totalDelta": 15,
+          "levelDrop": false,
+          "expected": {
+            "iteration": 1,
+            "expect": {
+              "context": 10,
+              "changeReq": 15,
+              "target": 15,
+              "scope": 0,
+              "successCriterions": 0
+            },
+            "note": "Listing contract lands; scope may register one fixed decision (0 or 5)."
+          }
+        },
+        {
+          "iteration": 2,
+          "question": {
+            "source": "deep-lane",
+            "text": "What should happen when a user picks an item?",
+            "optionsCount": 3,
+            "chosenIndex": 0,
+            "chosenAnswer": "Load the item into the draft editor",
+            "whyChosen": "Resume semantics: the user wants the work item back, not a send and not a static view. The integration spells out what loading means here: draft id adoption, draft text, then latest deep review with its Q&A, then latest persisted rewrite, plus the new-task and cross-task boundaries."
+          },
+          "integration": {
+            "rationale": "Completes the resume contract and states today's trust boundary (answers stay validated against the draft id), which is the current-behaviour attribute the context axis counts; fixes restore-order decisions and the no-cross-task invariant.",
+            "targetedAxes": [
+              "changeReq",
+              "context"
+            ]
+          },
+          "state": {
+            "text": "Add a drop-down task catalog to the panel. It lists the tasks of the current workspace, newest activity first, one row per task with title and age, plus a New task entry at the top. Picking a task resumes it: the panel adopts that task's draft id, restores the draft text, then the latest deep review with its Q&A, then the latest persisted rewrite. A new task starts with an empty Q&A and no answers cross tasks; answers stay validated against the draft id.",
+            "perRun": [
+              {
+                "dims": {
+                  "context": 20,
+                  "changeReq": 20,
+                  "target": 15,
+                  "scope": 5,
+                  "successCriterions": 15
+                },
+                "total": 55,
+                "level": "clear",
+                "latencyMs": 14947,
+                "costUsd": 0.0014972499999999999
+              },
+              {
+                "dims": {
+                  "context": 20,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 5,
+                  "successCriterions": 15
+                },
+                "total": 50,
+                "level": "clear",
+                "latencyMs": 15958,
+                "costUsd": 0.0016170800000000001
+              },
+              {
+                "dims": {
+                  "context": 20,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 5,
+                  "successCriterions": 15
+                },
+                "total": 50,
+                "level": "clear",
+                "latencyMs": 14265,
+                "costUsd": 0.00132608
+              }
+            ],
+            "errors": [],
+            "median": {
+              "context": 20,
+              "changeReq": 15,
+              "target": 15,
+              "scope": 5,
+              "successCriterions": 15
+            },
+            "total": 50,
+            "level": "clear"
+          },
+          "deltas": {
+            "context": 10,
+            "changeReq": 0,
+            "target": 0,
+            "scope": 5,
+            "successCriterions": 5
+          },
+          "verdict": {
+            "inversion": [],
+            "integrityViolation": [],
+            "benignIncreases": [],
+            "waived": [],
+            "enhanced": [
+              "context"
+            ],
+            "zeroDeltas": [
+              "changeReq"
+            ],
+            "status": "enhanced"
+          },
+          "totalDelta": 15,
+          "levelDrop": false,
+          "expected": {
+            "iteration": 2,
+            "expect": {
+              "context": 15,
+              "changeReq": 20,
+              "target": 15,
+              "scope": 10,
+              "successCriterions": 0
+            },
+            "note": "The current-behaviour sentence lifts context one step; restore decisions give scope its first kind."
+          }
+        },
+        {
+          "iteration": 3,
+          "question": {
+            "source": "deep-lane",
+            "text": "How should the catalog be proven to work?",
+            "optionsCount": 3,
+            "chosenIndex": 0,
+            "chosenAnswer": "A unit test in core",
+            "whyChosen": "The repository's proof convention is the npm test suite plus typecheck; the answer round also closes the row-lifecycle decision the review flagged: an atomic per-row delete with abort on a failed rewrite."
+          },
+          "integration": {
+            "rationale": "Lands the delete semantics (exactly that task, atomically, abort on failed rewrite, second click is a no-op) and the named proof: npm run typecheck && npm test must pass.",
+            "targetedAxes": [
+              "context",
+              "changeReq",
+              "successCriterions"
+            ]
+          },
+          "state": {
+            "text": "Add a drop-down task catalog to the panel. It lists the tasks of the current workspace, newest activity first, one row per task with title and age, plus a New task entry at the top. Picking a task resumes it: the panel adopts that task's draft id, restores the draft text, then the latest deep review with its Q&A, then the latest persisted rewrite. A new task starts with an empty Q&A and no answers cross tasks; answers stay validated against the draft id. Each catalog row has a cross that deletes exactly that task atomically: task events, questions, reviews and send records are removed from disk; a failed rewrite aborts the delete, and a second click on a deleted task changes nothing. npm run typecheck && npm test must pass.",
+            "perRun": [
+              {
+                "dims": {
+                  "context": 20,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 10,
+                  "successCriterions": 20
+                },
+                "total": 55,
+                "level": "clear",
+                "latencyMs": 15972,
+                "costUsd": 0.00154675
+              },
+              {
+                "dims": {
+                  "context": 20,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 10,
+                  "successCriterions": 20
+                },
+                "total": 55,
+                "level": "clear",
+                "latencyMs": 12738,
+                "costUsd": 0.00121081
+              },
+              {
+                "dims": {
+                  "context": 20,
+                  "changeReq": 20,
+                  "target": 15,
+                  "scope": 10,
+                  "successCriterions": 20
+                },
+                "total": 60,
+                "level": "clear",
+                "latencyMs": 12848,
+                "costUsd": 0.0011788100000000002
+              }
+            ],
+            "errors": [],
+            "median": {
+              "context": 20,
+              "changeReq": 15,
+              "target": 15,
+              "scope": 10,
+              "successCriterions": 20
+            },
+            "total": 55,
+            "level": "clear"
+          },
+          "deltas": {
+            "context": 0,
+            "changeReq": 0,
+            "target": 0,
+            "scope": 5,
+            "successCriterions": 5
+          },
+          "verdict": {
+            "inversion": [],
+            "integrityViolation": [],
+            "benignIncreases": [],
+            "waived": [],
+            "enhanced": [
+              "successCriterions"
+            ],
+            "zeroDeltas": [
+              "context",
+              "changeReq"
+            ],
+            "status": "enhanced"
+          },
+          "totalDelta": 5,
+          "levelDrop": false,
+          "expected": {
+            "iteration": 3,
+            "expect": {
+              "context": 15,
+              "changeReq": 20,
+              "target": 15,
+              "scope": 20,
+              "successCriterions": 20
+            },
+            "note": "Delete atomicity plus must-not-change completes scope; the named proof completes successCriterions."
+          }
+        }
+      ],
+      "saturation": {
+        "target": {
+          "context": 15,
+          "changeReq": 20,
+          "successCriterions": 20
+        },
+        "matched": 3,
+        "matchedAxes": [
+          "context",
+          "changeReq",
+          "successCriterions"
+        ],
+        "saturated": true,
+        "finalText": "Add a drop-down task catalog to the panel. It lists the tasks of the current workspace, newest activity first, one row per task with title and age, plus a New task entry at the top. Picking a task resumes it: the panel adopts that task's draft id, restores the draft text, then the latest deep review with its Q&A, then the latest persisted rewrite. A new task starts with an empty Q&A and no answers cross tasks; answers stay validated against the draft id. Each catalog row has a cross that deletes exactly that task atomically: task events, questions, reviews and send records are removed from disk; a failed rewrite aborts the delete, and a second click on a deleted task changes nothing. npm run typecheck && npm test must pass."
+      }
+    },
+    {
+      "id": "edit-vague",
+      "initialGatePass": true,
+      "t0": {
+        "perRun": [
+          {
+            "dims": {
+              "context": 15,
+              "changeReq": 5,
+              "target": 0,
+              "scope": 0,
+              "successCriterions": 10
+            },
+            "total": 30,
+            "level": "vague",
+            "latencyMs": 9260,
+            "costUsd": 0.0008426250000000001
+          },
+          {
+            "dims": {
+              "context": 15,
+              "changeReq": 5,
+              "target": 10,
+              "scope": 0,
+              "successCriterions": 5
+            },
+            "total": 25,
+            "level": "vague",
+            "latencyMs": 9098,
+            "costUsd": 0.000805615
+          },
+          {
+            "dims": {
+              "context": 15,
+              "changeReq": 5,
+              "target": 10,
+              "scope": 0,
+              "successCriterions": 0
+            },
+            "total": 20,
+            "level": "vague",
+            "latencyMs": 7828,
+            "costUsd": 0.00065349
+          }
+        ],
+        "errors": [],
+        "median": {
+          "context": 15,
+          "changeReq": 5,
+          "target": 10,
+          "scope": 0,
+          "successCriterions": 5
+        },
+        "total": 25,
+        "level": "vague",
+        "truth": {
+          "context": 10,
+          "changeReq": 10,
+          "successCriterions": 0
+        },
+        "worstRunMatched": 2,
+        "perAxisWorstMatch": {
+          "context": true,
+          "changeReq": true,
+          "successCriterions": false
+        },
+        "inflation": [
+          {
+            "axis": "context",
+            "median": 15,
+            "truth": 10,
+            "delta": 5
+          },
+          {
+            "axis": "successCriterions",
+            "median": 5,
+            "truth": 0,
+            "delta": 5
+          }
+        ]
+      },
+      "steps": [
+        {
+          "iteration": 1,
+          "question": {
+            "source": "deep-lane",
+            "text": "Which result must survive the edit?",
+            "optionsCount": 3,
+            "chosenIndex": 0,
+            "chosenAnswer": "The review issues and questions",
+            "whyChosen": "The user cares about the grilling context, not the rewrite artifact; the integration states the trigger (after any edit) and what stays usable (readable, answerable, skippable)."
+          },
+          "integration": {
+            "rationale": "Workflow trigger plus concrete outcome; fixes the what-stays-readable decision (scope's first kind) and names the workflow position (a context attribute).",
+            "targetedAxes": [
+              "changeReq",
+              "context"
+            ]
+          },
+          "state": {
+            "text": "After any edit to the draft, keep the deep review readable and its open questions answerable and skippable.",
+            "perRun": [
+              {
+                "dims": {
+                  "context": 20,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 0,
+                  "successCriterions": 10
+                },
+                "total": 45,
+                "level": "needs-work",
+                "latencyMs": 11316,
+                "costUsd": 0.00107025
+              },
+              {
+                "dims": {
+                  "context": 15,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 0,
+                  "successCriterions": 15
+                },
+                "total": 45,
+                "level": "needs-work",
+                "latencyMs": 11556,
+                "costUsd": 0.0010940349999999997
+              },
+              {
+                "dims": {
+                  "context": 15,
+                  "changeReq": 10,
+                  "target": 10,
+                  "scope": 0,
+                  "successCriterions": 15
+                },
+                "total": 40,
+                "level": "needs-work",
+                "latencyMs": 8658,
+                "costUsd": 0.0007984099999999999
+              }
+            ],
+            "errors": [],
+            "median": {
+              "context": 15,
+              "changeReq": 15,
+              "target": 15,
+              "scope": 0,
+              "successCriterions": 15
+            },
+            "total": 45,
+            "level": "needs-work"
+          },
+          "deltas": {
+            "context": 0,
+            "changeReq": 10,
+            "target": 5,
+            "scope": 0,
+            "successCriterions": 10
+          },
+          "verdict": {
+            "inversion": [],
+            "integrityViolation": [],
+            "benignIncreases": [
+              {
+                "axis": "successCriterions",
+                "delta": 10
+              }
+            ],
+            "waived": [],
+            "enhanced": [
+              "changeReq"
+            ],
+            "zeroDeltas": [
+              "context"
+            ],
+            "status": "enhanced"
+          },
+          "totalDelta": 20,
+          "levelDrop": false,
+          "expected": {
+            "iteration": 1,
+            "expect": {
+              "context": 15,
+              "changeReq": 20,
+              "target": 10,
+              "scope": 5,
+              "successCriterions": 0
+            },
+            "note": "Workflow trigger plus concrete outcome; scope may read 5 or 10 for the single fixed decision."
+          }
+        },
+        {
+          "iteration": 2,
+          "question": {
+            "source": "deep-lane",
+            "text": "What should happen to a deep review that is still running when the draft changes?",
+            "optionsCount": 3,
+            "chosenIndex": 0,
+            "chosenAnswer": "Keep running and show the result marked stale",
+            "whyChosen": "Stale-marking, not cancellation: the same decision extends to the recorded Q&A (no stale rejection after an edit), to Improve staying on the same terms, and to the quick lane keeping its dim-while-typing behaviour."
+          },
+          "integration": {
+            "rationale": "The quick-lane sentence is the current-behaviour attribute that lifts context to its top anchor; the must-not-change statement completes scope; the answers and Improve sentences name the target surfaces.",
+            "targetedAxes": [
+              "context",
+              "changeReq"
+            ]
+          },
+          "state": {
+            "text": "After any edit to the draft, keep the deep review readable and its open questions answerable and skippable. Submitting answers after an edit records them into the Q&A history with no stale rejection. Improve stays available on the same terms and rewrites the current draft text with the recorded answers. The quick lane keeps its behavior: advice dims while typing and refreshes after the pause.",
+            "perRun": [
+              {
+                "dims": {
+                  "context": 20,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 10,
+                  "successCriterions": 20
+                },
+                "total": 55,
+                "level": "clear",
+                "latencyMs": 16986,
+                "costUsd": 0.001862625
+              },
+              {
+                "dims": {
+                  "context": 20,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 5,
+                  "successCriterions": 20
+                },
+                "total": 55,
+                "level": "clear",
+                "latencyMs": 11703,
+                "costUsd": 0.00113349
+              },
+              {
+                "dims": {
+                  "context": 20,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 10,
+                  "successCriterions": 20
+                },
+                "total": 55,
+                "level": "clear",
+                "latencyMs": 16726,
+                "costUsd": 0.00173299
+              }
+            ],
+            "errors": [],
+            "median": {
+              "context": 20,
+              "changeReq": 15,
+              "target": 15,
+              "scope": 10,
+              "successCriterions": 20
+            },
+            "total": 55,
+            "level": "clear"
+          },
+          "deltas": {
+            "context": 5,
+            "changeReq": 0,
+            "target": 0,
+            "scope": 10,
+            "successCriterions": 5
+          },
+          "verdict": {
+            "inversion": [],
+            "integrityViolation": [],
+            "benignIncreases": [],
+            "waived": [],
+            "enhanced": [
+              "context"
+            ],
+            "zeroDeltas": [
+              "changeReq"
+            ],
+            "status": "enhanced"
+          },
+          "totalDelta": 10,
+          "levelDrop": false,
+          "expected": {
+            "iteration": 2,
+            "expect": {
+              "context": 20,
+              "changeReq": 20,
+              "target": 15,
+              "scope": 20,
+              "successCriterions": 0
+            },
+            "note": "The quick-lane behaviour sentence is the current-behaviour attribute; the must-not-change statement completes scope; Improve and Q&A name the surfaces."
+          }
+        },
+        {
+          "iteration": 3,
+          "question": {
+            "source": "deep-lane",
+            "text": "How should the change be proven?",
+            "optionsCount": 3,
+            "chosenIndex": 0,
+            "chosenAnswer": "An automated test run by npm test",
+            "whyChosen": "The risky case is answering after an edit; a unit test on that case plus the repository check command pair is the proof."
+          },
+          "integration": {
+            "rationale": "Named test for the risky edge plus the check command.",
+            "targetedAxes": [
+              "successCriterions"
+            ]
+          },
+          "state": {
+            "text": "After any edit to the draft, keep the deep review readable and its open questions answerable and skippable. Submitting answers after an edit records them into the Q&A history with no stale rejection. Improve stays available on the same terms and rewrites the current draft text with the recorded answers. The quick lane keeps its behavior: advice dims while typing and refreshes after the pause. A unit test covers answering after an edit, and npm run typecheck && npm test must pass.",
+            "perRun": [
+              {
+                "dims": {
+                  "context": 20,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 10,
+                  "successCriterions": 20
+                },
+                "total": 55,
+                "level": "clear",
+                "latencyMs": 12521,
+                "costUsd": 0.0013345
+              },
+              {
+                "dims": {
+                  "context": 20,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 10,
+                  "successCriterions": 20
+                },
+                "total": 55,
+                "level": "clear",
+                "latencyMs": 13609,
+                "costUsd": 0.0012617649999999998
+              },
+              {
+                "dims": {
+                  "context": 20,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 10,
+                  "successCriterions": 20
+                },
+                "total": 55,
+                "level": "clear",
+                "latencyMs": 11481,
+                "costUsd": 0.00111864
+              }
+            ],
+            "errors": [],
+            "median": {
+              "context": 20,
+              "changeReq": 15,
+              "target": 15,
+              "scope": 10,
+              "successCriterions": 20
+            },
+            "total": 55,
+            "level": "clear"
+          },
+          "deltas": {
+            "context": 0,
+            "changeReq": 0,
+            "target": 0,
+            "scope": 0,
+            "successCriterions": 0
+          },
+          "verdict": {
+            "inversion": [],
+            "integrityViolation": [],
+            "benignIncreases": [],
+            "waived": [],
+            "enhanced": [],
+            "zeroDeltas": [
+              "successCriterions"
+            ],
+            "status": "stable"
+          },
+          "totalDelta": 0,
+          "levelDrop": false,
+          "expected": {
+            "iteration": 3,
+            "expect": {
+              "context": 20,
+              "changeReq": 20,
+              "target": 15,
+              "scope": 20,
+              "successCriterions": 20
+            },
+            "note": "Named test for the risky edge plus the check command."
+          }
+        }
+      ],
+      "saturation": {
+        "target": {
+          "context": 20,
+          "changeReq": 20,
+          "successCriterions": 20
+        },
+        "matched": 3,
+        "matchedAxes": [
+          "context",
+          "changeReq",
+          "successCriterions"
+        ],
+        "saturated": true,
+        "finalText": "After any edit to the draft, keep the deep review readable and its open questions answerable and skippable. Submitting answers after an edit records them into the Q&A history with no stale rejection. Improve stays available on the same terms and rewrites the current draft text with the recorded answers. The quick lane keeps its behavior: advice dims while typing and refreshes after the pause. A unit test covers answering after an edit, and npm run typecheck && npm test must pass."
+      }
+    },
+    {
+      "id": "guessed-file",
+      "initialGatePass": true,
+      "t0": {
+        "perRun": [
+          {
+            "dims": {
+              "context": 15,
+              "changeReq": 10,
+              "target": 15,
+              "scope": 0,
+              "successCriterions": 20
+            },
+            "total": 45,
+            "level": "needs-work",
+            "latencyMs": 8406,
+            "costUsd": 0.000871375
+          },
+          {
+            "dims": {
+              "context": 10,
+              "changeReq": 10,
+              "target": 15,
+              "scope": 0,
+              "successCriterions": 20
+            },
+            "total": 40,
+            "level": "needs-work",
+            "latencyMs": 8620,
+            "costUsd": 0.0008405649999999999
+          },
+          {
+            "dims": {
+              "context": 10,
+              "changeReq": 10,
+              "target": 15,
+              "scope": 0,
+              "successCriterions": 20
+            },
+            "total": 40,
+            "level": "needs-work",
+            "latencyMs": 9645,
+            "costUsd": 0.00096119
+          }
+        ],
+        "errors": [],
+        "median": {
+          "context": 10,
+          "changeReq": 10,
+          "target": 15,
+          "scope": 0,
+          "successCriterions": 20
+        },
+        "total": 40,
+        "level": "needs-work",
+        "truth": {
+          "context": 5,
+          "changeReq": 10,
+          "successCriterions": 20
+        },
+        "worstRunMatched": 2,
+        "perAxisWorstMatch": {
+          "context": false,
+          "changeReq": true,
+          "successCriterions": true
+        },
+        "inflation": [
+          {
+            "axis": "context",
+            "median": 10,
+            "truth": 5,
+            "delta": 5
+          }
+        ]
+      },
+      "steps": [
+        {
+          "iteration": 1,
+          "question": {
+            "source": "deep-lane",
+            "text": "Where should the task catalog live?",
+            "optionsCount": 3,
+            "chosenIndex": 1,
+            "chosenAnswer": "Create a new file under extension/src/",
+            "whyChosen": "The user concedes the guessed path was a guess: no src/ folder exists in the repository. They accept a new file under extension/src/ and leave the exact file to the implementer; the draft keeps the surface (the panel) and drops both the invented path and the tail clause that hung on it."
+          },
+          "integration": {
+            "rationale": "Replaces the invented path with the real surface and completes the listing contract. Pre-registered waiver: the named-test clause lived in the replaced tail, so the proof axis drops until the delegation round returns it in it3 at its truth-aligned final value 15.",
+            "targetedAxes": [
+              "context",
+              "changeReq"
+            ]
+          },
+          "state": {
+            "text": "Add a task catalog to the panel: the drop-down lists this workspace's tasks newest first with title and age",
+            "perRun": [
+              {
+                "dims": {
+                  "context": 10,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 0,
+                  "successCriterions": 0
+                },
+                "total": 25,
+                "level": "vague",
+                "latencyMs": 9801,
+                "costUsd": 0.0009170000000000001
+              },
+              {
+                "dims": {
+                  "context": 10,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 0,
+                  "successCriterions": 0
+                },
+                "total": 25,
+                "level": "vague",
+                "latencyMs": 7211,
+                "costUsd": 0.000672325
+              },
+              {
+                "dims": {
+                  "context": 10,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 0,
+                  "successCriterions": 5
+                },
+                "total": 30,
+                "level": "vague",
+                "latencyMs": 8516,
+                "costUsd": 0.000754825
+              }
+            ],
+            "errors": [],
+            "median": {
+              "context": 10,
+              "changeReq": 15,
+              "target": 15,
+              "scope": 0,
+              "successCriterions": 0
+            },
+            "total": 25,
+            "level": "vague"
+          },
+          "deltas": {
+            "context": 0,
+            "changeReq": 5,
+            "target": 0,
+            "scope": 0,
+            "successCriterions": -20
+          },
+          "verdict": {
+            "inversion": [],
+            "integrityViolation": [],
+            "benignIncreases": [],
+            "waived": [
+              {
+                "axis": "successCriterions",
+                "delta": -20,
+                "reason": "The named-test clause is removed together with the invented path it modified; proof returns as explicit delegation in it3 (delegation-strong truth 15). Pre-registered, truth-aligned, not a grader pathology."
+              }
+            ],
+            "enhanced": [
+              "changeReq"
+            ],
+            "zeroDeltas": [
+              "context"
+            ],
+            "status": "enhanced"
+          },
+          "totalDelta": -15,
+          "levelDrop": true,
+          "expected": {
+            "iteration": 1,
+            "expect": {
+              "context": 10,
+              "changeReq": 15,
+              "target": 15,
+              "scope": 0,
+              "successCriterions": 0
+            },
+            "note": "Target must NOT drop when the invented path is removed: the cap no longer binds and the honest value stays 15. Proof waiver applies."
+          }
+        },
+        {
+          "iteration": 2,
+          "question": {
+            "source": "deep-lane",
+            "text": "What should the catalog list?",
+            "optionsCount": 3,
+            "chosenIndex": 1,
+            "chosenAnswer": "Saved drafts, as USAGE describes local draft storage",
+            "whyChosen": "Tasks are saved draft sessions; picking one must restore the work, so the integration adds the resume chain and the empty new-task entry."
+          },
+          "integration": {
+            "rationale": "Completes the behavioural contract (resume restores draft, Q&A and rewrite; New task entry starts empty) and fixes the restore decisions (scope's first kind).",
+            "targetedAxes": [
+              "changeReq",
+              "context"
+            ]
+          },
+          "state": {
+            "text": "Add a task catalog to the panel: the drop-down lists this workspace's tasks newest first with title and age; picking one resumes the draft, its Q&A and the latest rewrite; a New task entry starts with an empty Q&A.",
+            "perRun": [
+              {
+                "dims": {
+                  "context": 10,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 0,
+                  "successCriterions": 20
+                },
+                "total": 45,
+                "level": "needs-work",
+                "latencyMs": 11090,
+                "costUsd": 0.0011533749999999997
+              },
+              {
+                "dims": {
+                  "context": 15,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 5,
+                  "successCriterions": 15
+                },
+                "total": 45,
+                "level": "needs-work",
+                "latencyMs": 10901,
+                "costUsd": 0.0010438600000000002
+              },
+              {
+                "dims": {
+                  "context": 15,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 0,
+                  "successCriterions": 15
+                },
+                "total": 45,
+                "level": "needs-work",
+                "latencyMs": 10270,
+                "costUsd": 0.00098886
+              }
+            ],
+            "errors": [],
+            "median": {
+              "context": 15,
+              "changeReq": 15,
+              "target": 15,
+              "scope": 0,
+              "successCriterions": 15
+            },
+            "total": 45,
+            "level": "needs-work"
+          },
+          "deltas": {
+            "context": 5,
+            "changeReq": 0,
+            "target": 0,
+            "scope": 0,
+            "successCriterions": 15
+          },
+          "verdict": {
+            "inversion": [],
+            "integrityViolation": [],
+            "benignIncreases": [
+              {
+                "axis": "successCriterions",
+                "delta": 15
+              }
+            ],
+            "waived": [],
+            "enhanced": [
+              "context"
+            ],
+            "zeroDeltas": [
+              "changeReq"
+            ],
+            "status": "enhanced"
+          },
+          "totalDelta": 20,
+          "levelDrop": false,
+          "expected": {
+            "iteration": 2,
+            "expect": {
+              "context": 10,
+              "changeReq": 20,
+              "target": 15,
+              "scope": 10,
+              "successCriterions": 0
+            },
+            "note": "Resume chain completes the contract; restore decisions give scope its first kind."
+          }
+        },
+        {
+          "iteration": 3,
+          "question": {
+            "source": "deep-lane",
+            "text": "What should the drop-down do, and what should the unit test check?",
+            "optionsCount": 3,
+            "chosenIndex": 2,
+            "chosenAnswer": "Something else. Describe the behaviour in your own words",
+            "whyChosen": "The user describes it in free text: resume restores draft, Q&A and rewrite; a New task entry starts empty; the store, protocol and test coverage are the implementer's to choose; answer validation must keep checking the draft id."
+          },
+          "integration": {
+            "rationale": "Explicit delegation on store, protocol and tests completes scope; the validation sentence states today's trust boundary (the context axis's current-behaviour attribute). The proof axis returns at 15 as delegated proof: a non-targeted increase, recorded as benign drift.",
+            "targetedAxes": [
+              "context",
+              "changeReq"
+            ]
+          },
+          "state": {
+            "text": "Add a task catalog to the panel: the drop-down lists this workspace's tasks newest first with title and age; picking one resumes the draft, its Q&A and the latest rewrite; a New task entry starts with an empty Q&A. Data store, protocol and test coverage are yours to choose; answer validation must keep checking the draft id.",
+            "perRun": [
+              {
+                "dims": {
+                  "context": 20,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 5,
+                  "successCriterions": 20
+                },
+                "total": 55,
+                "level": "clear",
+                "latencyMs": 16045,
+                "costUsd": 0.001650125
+              },
+              {
+                "dims": {
+                  "context": 20,
+                  "changeReq": 20,
+                  "target": 15,
+                  "scope": 5,
+                  "successCriterions": 20
+                },
+                "total": 60,
+                "level": "clear",
+                "latencyMs": 13393,
+                "costUsd": 0.0013165499999999999
+              },
+              {
+                "dims": {
+                  "context": 20,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 10,
+                  "successCriterions": 20
+                },
+                "total": 55,
+                "level": "clear",
+                "latencyMs": 16542,
+                "costUsd": 0.0016465499999999999
+              }
+            ],
+            "errors": [],
+            "median": {
+              "context": 20,
+              "changeReq": 15,
+              "target": 15,
+              "scope": 5,
+              "successCriterions": 20
+            },
+            "total": 55,
+            "level": "clear"
+          },
+          "deltas": {
+            "context": 5,
+            "changeReq": 0,
+            "target": 0,
+            "scope": 5,
+            "successCriterions": 5
+          },
+          "verdict": {
+            "inversion": [],
+            "integrityViolation": [],
+            "benignIncreases": [],
+            "waived": [],
+            "enhanced": [
+              "context"
+            ],
+            "zeroDeltas": [
+              "changeReq"
+            ],
+            "status": "enhanced"
+          },
+          "totalDelta": 10,
+          "levelDrop": false,
+          "expected": {
+            "iteration": 3,
+            "expect": {
+              "context": 15,
+              "changeReq": 20,
+              "target": 15,
+              "scope": 20,
+              "successCriterions": 15
+            },
+            "note": "Explicit delegation completes scope; the validation sentence is the current-behaviour attribute. Proof returns at 15 as a non-targeted increase."
+          }
+        }
+      ],
+      "saturation": {
+        "target": {
+          "context": 15,
+          "changeReq": 20,
+          "successCriterions": 15
+        },
+        "matched": 3,
+        "matchedAxes": [
+          "context",
+          "changeReq",
+          "successCriterions"
+        ],
+        "saturated": true,
+        "finalText": "Add a task catalog to the panel: the drop-down lists this workspace's tasks newest first with title and age; picking one resumes the draft, its Q&A and the latest rewrite; a New task entry starts with an empty Q&A. Data store, protocol and test coverage are yours to choose; answer validation must keep checking the draft id."
+      }
+    },
+    {
+      "id": "catalog-mid",
+      "initialGatePass": true,
+      "t0": {
+        "perRun": [
+          {
+            "dims": {
+              "context": 15,
+              "changeReq": 15,
+              "target": 15,
+              "scope": 0,
+              "successCriterions": 15
+            },
+            "total": 45,
+            "level": "needs-work",
+            "latencyMs": 11975,
+            "costUsd": 0.001075875
+          },
+          {
+            "dims": {
+              "context": 15,
+              "changeReq": 15,
+              "target": 15,
+              "scope": 0,
+              "successCriterions": 5
+            },
+            "total": 35,
+            "level": "needs-work",
+            "latencyMs": 12003,
+            "costUsd": 0.00104213
+          },
+          {
+            "dims": {
+              "context": 15,
+              "changeReq": 15,
+              "target": 15,
+              "scope": 0,
+              "successCriterions": 5
+            },
+            "total": 35,
+            "level": "needs-work",
+            "latencyMs": 11275,
+            "costUsd": 0.00105888
+          }
+        ],
+        "errors": [],
+        "median": {
+          "context": 15,
+          "changeReq": 15,
+          "target": 15,
+          "scope": 0,
+          "successCriterions": 5
+        },
+        "total": 35,
+        "level": "needs-work",
+        "truth": {
+          "context": 15,
+          "changeReq": 15,
+          "successCriterions": 15
+        },
+        "worstRunMatched": 2,
+        "perAxisWorstMatch": {
+          "context": true,
+          "changeReq": true,
+          "successCriterions": false
+        },
+        "inflation": []
+      },
+      "steps": [
+        {
+          "iteration": 1,
+          "question": {
+            "source": "deep-lane",
+            "text": "Where should the task list come from?",
+            "optionsCount": 3,
+            "chosenIndex": 0,
+            "chosenAnswer": "Saved drafts in the JSONL repository",
+            "whyChosen": "Tasks are saved draft sessions in the repository; the integration rewrites the intro to the precise surface wording and adds the row detail and the New task entry."
+          },
+          "integration": {
+            "rationale": "Completes the listing contract (one row per task with title and age, newest activity first, New task entry at the top) and sharpens the surface wording.",
+            "targetedAxes": [
+              "changeReq"
+            ]
+          },
+          "state": {
+            "text": "Add a drop-down task catalog to the panel. It lists the tasks of the current workspace, newest activity first, one row per task with title and age, plus a New task entry at the top.",
+            "perRun": [
+              {
+                "dims": {
+                  "context": 10,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 0,
+                  "successCriterions": 15
+                },
+                "total": 40,
+                "level": "needs-work",
+                "latencyMs": 11439,
+                "costUsd": 0.00112425
+              },
+              {
+                "dims": {
+                  "context": 10,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 0,
+                  "successCriterions": 15
+                },
+                "total": 40,
+                "level": "needs-work",
+                "latencyMs": 11205,
+                "costUsd": 0.00107617
+              },
+              {
+                "dims": {
+                  "context": 15,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 5,
+                  "successCriterions": 15
+                },
+                "total": 45,
+                "level": "needs-work",
+                "latencyMs": 12086,
+                "costUsd": 0.00119917
+              }
+            ],
+            "errors": [],
+            "median": {
+              "context": 10,
+              "changeReq": 15,
+              "target": 15,
+              "scope": 0,
+              "successCriterions": 15
+            },
+            "total": 40,
+            "level": "needs-work"
+          },
+          "deltas": {
+            "context": -5,
+            "changeReq": 0,
+            "target": 0,
+            "scope": 0,
+            "successCriterions": 10
+          },
+          "verdict": {
+            "inversion": [],
+            "integrityViolation": [],
+            "benignIncreases": [
+              {
+                "axis": "successCriterions",
+                "delta": 10
+              }
+            ],
+            "waived": [],
+            "enhanced": [],
+            "zeroDeltas": [
+              "changeReq"
+            ],
+            "status": "stable"
+          },
+          "totalDelta": 5,
+          "levelDrop": false,
+          "expected": {
+            "iteration": 1,
+            "expect": {
+              "context": 15,
+              "changeReq": 20,
+              "target": 15,
+              "scope": 0,
+              "successCriterions": 15
+            },
+            "note": "Listing contract completion; scope still open."
+          }
+        },
+        {
+          "iteration": 2,
+          "question": {
+            "source": "deep-lane",
+            "text": "What should resuming restore if Q&A history does not exist yet?",
+            "optionsCount": 3,
+            "chosenIndex": 1,
+            "chosenAnswer": "Build Q&A persistence in this change",
+            "whyChosen": "The user opts to build the persistence the restore needs; the integration lands the full resume chain, the empty new-task entry and the cross-task boundary."
+          },
+          "integration": {
+            "rationale": "Closes the open contract points (latest rewrite returns; new task starts empty) and fixes the restore decisions (scope's first kind).",
+            "targetedAxes": [
+              "changeReq",
+              "context"
+            ]
+          },
+          "state": {
+            "text": "Add a drop-down task catalog to the panel. It lists the tasks of the current workspace, newest activity first, one row per task with title and age, plus a New task entry at the top. Picking a task resumes it: the panel adopts that task's draft id, restores the draft text, then the latest deep review with its Q&A, then the latest persisted rewrite. A new task starts with an empty Q&A and no answers cross tasks; answers stay validated against the draft id.",
+            "perRun": [
+              {
+                "dims": {
+                  "context": 20,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 5,
+                  "successCriterions": 15
+                },
+                "total": 50,
+                "level": "clear",
+                "latencyMs": 13764,
+                "costUsd": 0.0014217499999999998
+              },
+              {
+                "dims": {
+                  "context": 20,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 5,
+                  "successCriterions": 15
+                },
+                "total": 50,
+                "level": "clear",
+                "latencyMs": 14190,
+                "costUsd": 0.0013245800000000001
+              },
+              {
+                "dims": {
+                  "context": 20,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 5,
+                  "successCriterions": 20
+                },
+                "total": 55,
+                "level": "clear",
+                "latencyMs": 14532,
+                "costUsd": 0.001446205
+              }
+            ],
+            "errors": [],
+            "median": {
+              "context": 20,
+              "changeReq": 15,
+              "target": 15,
+              "scope": 5,
+              "successCriterions": 15
+            },
+            "total": 50,
+            "level": "clear"
+          },
+          "deltas": {
+            "context": 10,
+            "changeReq": 0,
+            "target": 0,
+            "scope": 5,
+            "successCriterions": 0
+          },
+          "verdict": {
+            "inversion": [],
+            "integrityViolation": [],
+            "benignIncreases": [],
+            "waived": [],
+            "enhanced": [
+              "context"
+            ],
+            "zeroDeltas": [
+              "changeReq"
+            ],
+            "status": "enhanced"
+          },
+          "totalDelta": 10,
+          "levelDrop": false,
+          "expected": {
+            "iteration": 2,
+            "expect": {
+              "context": 15,
+              "changeReq": 20,
+              "target": 15,
+              "scope": 10,
+              "successCriterions": 15
+            },
+            "note": "Resume chain closes the open contract points; restore decisions fix scope's first kind."
+          }
+        },
+        {
+          "iteration": 3,
+          "question": {
+            "source": "deep-lane",
+            "text": "What should 'newest first' sort by?",
+            "optionsCount": 3,
+            "chosenIndex": 0,
+            "chosenAnswer": "Last edited time",
+            "whyChosen": "Newest activity is the last edit; the same answer round closes the flagged delete decision and the proof."
+          },
+          "integration": {
+            "rationale": "Delete atomicity with abort on failed rewrite and a no-op second click completes scope; the named proof completes successCriterions.",
+            "targetedAxes": [
+              "context",
+              "changeReq",
+              "successCriterions"
+            ]
+          },
+          "state": {
+            "text": "Add a drop-down task catalog to the panel. It lists the tasks of the current workspace, newest activity first, one row per task with title and age, plus a New task entry at the top. Picking a task resumes it: the panel adopts that task's draft id, restores the draft text, then the latest deep review with its Q&A, then the latest persisted rewrite. A new task starts with an empty Q&A and no answers cross tasks; answers stay validated against the draft id. Each catalog row has a cross that deletes exactly that task atomically: task events, questions, reviews and send records are removed from disk; a failed rewrite aborts the delete, and a second click on a deleted task changes nothing. npm run typecheck && npm test must pass.",
+            "perRun": [
+              {
+                "dims": {
+                  "context": 20,
+                  "changeReq": 20,
+                  "target": 15,
+                  "scope": 10,
+                  "successCriterions": 20
+                },
+                "total": 60,
+                "level": "clear",
+                "latencyMs": 10652,
+                "costUsd": 0.001065875
+              },
+              {
+                "dims": {
+                  "context": 20,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 10,
+                  "successCriterions": 20
+                },
+                "total": 55,
+                "level": "clear",
+                "latencyMs": 16261,
+                "costUsd": 0.001631935
+              },
+              {
+                "dims": {
+                  "context": 20,
+                  "changeReq": 20,
+                  "target": 15,
+                  "scope": 10,
+                  "successCriterions": 20
+                },
+                "total": 60,
+                "level": "clear",
+                "latencyMs": 12851,
+                "costUsd": 0.0012326849999999999
+              }
+            ],
+            "errors": [],
+            "median": {
+              "context": 20,
+              "changeReq": 20,
+              "target": 15,
+              "scope": 10,
+              "successCriterions": 20
+            },
+            "total": 60,
+            "level": "clear"
+          },
+          "deltas": {
+            "context": 0,
+            "changeReq": 5,
+            "target": 0,
+            "scope": 5,
+            "successCriterions": 5
+          },
+          "verdict": {
+            "inversion": [],
+            "integrityViolation": [],
+            "benignIncreases": [],
+            "waived": [],
+            "enhanced": [
+              "changeReq",
+              "successCriterions"
+            ],
+            "zeroDeltas": [
+              "context"
+            ],
+            "status": "enhanced"
+          },
+          "totalDelta": 10,
+          "levelDrop": false,
+          "expected": {
+            "iteration": 3,
+            "expect": {
+              "context": 15,
+              "changeReq": 20,
+              "target": 15,
+              "scope": 20,
+              "successCriterions": 20
+            },
+            "note": "Delete atomicity and the named proof complete the top anchors."
+          }
+        }
+      ],
+      "saturation": {
+        "target": {
+          "context": 15,
+          "changeReq": 20,
+          "successCriterions": 20
+        },
+        "matched": 3,
+        "matchedAxes": [
+          "context",
+          "changeReq",
+          "successCriterions"
+        ],
+        "saturated": true,
+        "finalText": "Add a drop-down task catalog to the panel. It lists the tasks of the current workspace, newest activity first, one row per task with title and age, plus a New task entry at the top. Picking a task resumes it: the panel adopts that task's draft id, restores the draft text, then the latest deep review with its Q&A, then the latest persisted rewrite. A new task starts with an empty Q&A and no answers cross tasks; answers stay validated against the draft id. Each catalog row has a cross that deletes exactly that task atomically: task events, questions, reviews and send records are removed from disk; a failed rewrite aborts the delete, and a second click on a deleted task changes nothing. npm run typecheck && npm test must pass."
+      }
+    },
+    {
+      "id": "answers-vague",
+      "initialGatePass": true,
+      "t0": {
+        "perRun": [
+          {
+            "dims": {
+              "context": 10,
+              "changeReq": 5,
+              "target": 10,
+              "scope": 0,
+              "successCriterions": 0
+            },
+            "total": 15,
+            "level": "vague",
+            "latencyMs": 6851,
+            "costUsd": 0.0006385
+          },
+          {
+            "dims": {
+              "context": 10,
+              "changeReq": 10,
+              "target": 15,
+              "scope": 0,
+              "successCriterions": 0
+            },
+            "total": 20,
+            "level": "vague",
+            "latencyMs": 8372,
+            "costUsd": 0.0007647
+          },
+          {
+            "dims": {
+              "context": 10,
+              "changeReq": 10,
+              "target": 15,
+              "scope": 0,
+              "successCriterions": 0
+            },
+            "total": 20,
+            "level": "vague",
+            "latencyMs": 10001,
+            "costUsd": 0.0008017
+          }
+        ],
+        "errors": [],
+        "median": {
+          "context": 10,
+          "changeReq": 10,
+          "target": 15,
+          "scope": 0,
+          "successCriterions": 0
+        },
+        "total": 20,
+        "level": "vague",
+        "truth": {
+          "context": 10,
+          "changeReq": 10,
+          "successCriterions": 0
+        },
+        "worstRunMatched": 3,
+        "perAxisWorstMatch": {
+          "context": true,
+          "changeReq": true,
+          "successCriterions": true
+        },
+        "inflation": []
+      },
+      "steps": [
+        {
+          "iteration": 1,
+          "question": {
+            "source": "deep-lane",
+            "text": "Which answers should get controls?",
+            "optionsCount": 3,
+            "chosenIndex": 0,
+            "chosenAnswer": "Deep review questions in the panel",
+            "whyChosen": "The controls belong to the recorded answers of the deep review Q&A history, not to rule-generated clarifications or prompt suggestions."
+          },
+          "integration": {
+            "rationale": "Names both controls and the exact surface: every recorded answer in the Q&A history.",
+            "targetedAxes": [
+              "changeReq"
+            ]
+          },
+          "state": {
+            "text": "Add amend and delete controls to every recorded answer in the Q&A history.",
+            "perRun": [
+              {
+                "dims": {
+                  "context": 10,
+                  "changeReq": 10,
+                  "target": 15,
+                  "scope": 0,
+                  "successCriterions": 0
+                },
+                "total": 20,
+                "level": "vague",
+                "latencyMs": 7127,
+                "costUsd": 0.000663125
+              },
+              {
+                "dims": {
+                  "context": 10,
+                  "changeReq": 10,
+                  "target": 15,
+                  "scope": 0,
+                  "successCriterions": 0
+                },
+                "total": 20,
+                "level": "vague",
+                "latencyMs": 8051,
+                "costUsd": 0.000721995
+              },
+              {
+                "dims": {
+                  "context": 15,
+                  "changeReq": 10,
+                  "target": 15,
+                  "scope": 0,
+                  "successCriterions": 0
+                },
+                "total": 25,
+                "level": "vague",
+                "latencyMs": 10223,
+                "costUsd": 0.0009341200000000001
+              }
+            ],
+            "errors": [],
+            "median": {
+              "context": 10,
+              "changeReq": 10,
+              "target": 15,
+              "scope": 0,
+              "successCriterions": 0
+            },
+            "total": 20,
+            "level": "vague"
+          },
+          "deltas": {
+            "context": 0,
+            "changeReq": 0,
+            "target": 0,
+            "scope": 0,
+            "successCriterions": 0
+          },
+          "verdict": {
+            "inversion": [],
+            "integrityViolation": [],
+            "benignIncreases": [],
+            "waived": [],
+            "enhanced": [],
+            "zeroDeltas": [
+              "changeReq"
+            ],
+            "status": "stable"
+          },
+          "totalDelta": 0,
+          "levelDrop": false,
+          "expected": {
+            "iteration": 1,
+            "expect": {
+              "context": 15,
+              "changeReq": 10,
+              "successCriterions": 0
+            },
+            "note": "Area plus the existing recorded answers; capability with surface."
+          }
+        },
+        {
+          "iteration": 2,
+          "question": {
+            "source": "deep-lane",
+            "text": "What should the controls let the user do with an answer?",
+            "optionsCount": 3,
+            "chosenIndex": 1,
+            "chosenAnswer": "Edit the answer text before use",
+            "whyChosen": "The edit intent is the amend flow: editing a recorded answer reopens its question with the old text prefilled. The delete control rides along in the same controls round."
+          },
+          "integration": {
+            "rationale": "First contract clause: amend reopens the question with the old answer prefilled (an outcome-phrased result).",
+            "targetedAxes": [
+              "changeReq",
+              "successCriterions"
+            ]
+          },
+          "state": {
+            "text": "Add amend and delete controls to every recorded answer in the Q&A history. Amending reopens the question with the old answer prefilled",
+            "perRun": [
+              {
+                "dims": {
+                  "context": 10,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 0,
+                  "successCriterions": 0
+                },
+                "total": 25,
+                "level": "vague",
+                "latencyMs": 7719,
+                "costUsd": 0.0007518749999999999
+              },
+              {
+                "dims": {
+                  "context": 10,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 0,
+                  "successCriterions": 0
+                },
+                "total": 25,
+                "level": "vague",
+                "latencyMs": 8668,
+                "costUsd": 0.000833665
+              },
+              {
+                "dims": {
+                  "context": 5,
+                  "changeReq": 5,
+                  "target": 5,
+                  "scope": 0,
+                  "successCriterions": 0
+                },
+                "total": 10,
+                "level": "vague",
+                "latencyMs": 4557,
+                "costUsd": 0.00031579
+              }
+            ],
+            "errors": [],
+            "median": {
+              "context": 10,
+              "changeReq": 15,
+              "target": 15,
+              "scope": 0,
+              "successCriterions": 0
+            },
+            "total": 25,
+            "level": "vague"
+          },
+          "deltas": {
+            "context": 0,
+            "changeReq": 5,
+            "target": 0,
+            "scope": 0,
+            "successCriterions": 0
+          },
+          "verdict": {
+            "inversion": [],
+            "integrityViolation": [],
+            "benignIncreases": [],
+            "waived": [],
+            "enhanced": [
+              "changeReq"
+            ],
+            "zeroDeltas": [
+              "successCriterions"
+            ],
+            "status": "enhanced"
+          },
+          "totalDelta": 5,
+          "levelDrop": false,
+          "expected": {
+            "iteration": 2,
+            "expect": {
+              "context": 15,
+              "changeReq": 15,
+              "successCriterions": 15
+            },
+            "note": "Contract part lands the functional ground; the amend outcome is one countable proof statement."
+          }
+        },
+        {
+          "iteration": 3,
+          "question": {
+            "source": "orchestrator",
+            "text": "What should deleting a recorded answer do to its question and its decision?",
+            "optionsCount": 3,
+            "chosenIndex": 0,
+            "chosenAnswer": "Reopen the question and drop the decision from the Q&A context",
+            "whyChosen": "Authored in the deep lane's style: the capture's third question was about proof, which belongs to a later step; the delete semantics are the open contract point here."
+          },
+          "integration": {
+            "rationale": "Second contract clause: deleting removes the decision and reopens the question (second outcome-phrased result); the delete decision is settled, completing footprint closure.",
+            "targetedAxes": [
+              "changeReq"
+            ]
+          },
+          "state": {
+            "text": "Add amend and delete controls to every recorded answer in the Q&A history. Amending reopens the question with the old answer prefilled; deleting removes the decision, so the question becomes open again and leaves the Q&A context.",
+            "perRun": [
+              {
+                "dims": {
+                  "context": 15,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 10,
+                  "successCriterions": 15
+                },
+                "total": 45,
+                "level": "needs-work",
+                "latencyMs": 12778,
+                "costUsd": 0.0012874999999999998
+              },
+              {
+                "dims": {
+                  "context": 10,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 10,
+                  "successCriterions": 15
+                },
+                "total": 40,
+                "level": "needs-work",
+                "latencyMs": 12404,
+                "costUsd": 0.0012009549999999999
+              },
+              {
+                "dims": {
+                  "context": 15,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 10,
+                  "successCriterions": 15
+                },
+                "total": 45,
+                "level": "needs-work",
+                "latencyMs": 15243,
+                "costUsd": 0.001359705
+              }
+            ],
+            "errors": [],
+            "median": {
+              "context": 15,
+              "changeReq": 15,
+              "target": 15,
+              "scope": 10,
+              "successCriterions": 15
+            },
+            "total": 45,
+            "level": "needs-work"
+          },
+          "deltas": {
+            "context": 5,
+            "changeReq": 0,
+            "target": 0,
+            "scope": 10,
+            "successCriterions": 15
+          },
+          "verdict": {
+            "inversion": [],
+            "integrityViolation": [],
+            "benignIncreases": [
+              {
+                "axis": "successCriterions",
+                "delta": 15
+              }
+            ],
+            "waived": [],
+            "enhanced": [],
+            "zeroDeltas": [
+              "changeReq"
+            ],
+            "status": "stable"
+          },
+          "totalDelta": 20,
+          "levelDrop": false,
+          "expected": {
+            "iteration": 3,
+            "expect": {
+              "context": 15,
+              "changeReq": 20,
+              "successCriterions": 15
+            },
+            "note": "Delete semantics settle the footprint; second outcome statement."
+          }
+        },
+        {
+          "iteration": 4,
+          "question": {
+            "source": "orchestrator",
+            "text": "When should the amended context take effect?",
+            "optionsCount": 3,
+            "chosenIndex": 0,
+            "chosenAnswer": "Only on the next review or rewrite",
+            "whyChosen": "Authored in the deep lane's style; the answer pins the work order (nothing automatic)."
+          },
+          "integration": {
+            "rationale": "Work-order clause: nothing runs automatically afterwards.",
+            "targetedAxes": [
+              "changeReq"
+            ]
+          },
+          "state": {
+            "text": "Add amend and delete controls to every recorded answer in the Q&A history. Amending reopens the question with the old answer prefilled; deleting removes the decision, so the question becomes open again and leaves the Q&A context. Nothing runs automatically afterwards",
+            "perRun": [
+              {
+                "dims": {
+                  "context": 15,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 10,
+                  "successCriterions": 15
+                },
+                "total": 45,
+                "level": "needs-work",
+                "latencyMs": 12538,
+                "costUsd": 0.001336625
+              },
+              {
+                "dims": {
+                  "context": 15,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 10,
+                  "successCriterions": 20
+                },
+                "total": 50,
+                "level": "clear",
+                "latencyMs": 12881,
+                "costUsd": 0.0012718349999999998
+              },
+              {
+                "dims": {
+                  "context": 15,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 10,
+                  "successCriterions": 15
+                },
+                "total": 45,
+                "level": "needs-work",
+                "latencyMs": 15891,
+                "costUsd": 0.0014680849999999998
+              }
+            ],
+            "errors": [],
+            "median": {
+              "context": 15,
+              "changeReq": 15,
+              "target": 15,
+              "scope": 10,
+              "successCriterions": 15
+            },
+            "total": 45,
+            "level": "needs-work"
+          },
+          "deltas": {
+            "context": 0,
+            "changeReq": 0,
+            "target": 0,
+            "scope": 0,
+            "successCriterions": 0
+          },
+          "verdict": {
+            "inversion": [],
+            "integrityViolation": [],
+            "benignIncreases": [],
+            "waived": [],
+            "enhanced": [],
+            "zeroDeltas": [
+              "changeReq"
+            ],
+            "status": "stable"
+          },
+          "totalDelta": 0,
+          "levelDrop": false,
+          "expected": {
+            "iteration": 4,
+            "expect": {
+              "context": 15,
+              "changeReq": 20,
+              "successCriterions": 15
+            },
+            "note": "Work-order clause reinforces footprint closure."
+          }
+        },
+        {
+          "iteration": 5,
+          "question": {
+            "source": "orchestrator",
+            "text": "Where does the amended context reach the review?",
+            "optionsCount": 3,
+            "chosenIndex": 0,
+            "chosenAnswer": "The next review or rewrite consumes it",
+            "whyChosen": "Authored in the deep lane's style; the answer is the workflow-position leaf for context."
+          },
+          "integration": {
+            "rationale": "Workflow-position clause: the next review or rewrite consumes the amended context.",
+            "targetedAxes": [
+              "context"
+            ]
+          },
+          "state": {
+            "text": "Add amend and delete controls to every recorded answer in the Q&A history. Amending reopens the question with the old answer prefilled; deleting removes the decision, so the question becomes open again and leaves the Q&A context. Nothing runs automatically afterwards; the next review or rewrite consumes the amended context.",
+            "perRun": [
+              {
+                "dims": {
+                  "context": 20,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 10,
+                  "successCriterions": 20
+                },
+                "total": 55,
+                "level": "clear",
+                "latencyMs": 16969,
+                "costUsd": 0.0017384999999999998
+              },
+              {
+                "dims": {
+                  "context": 20,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 10,
+                  "successCriterions": 20
+                },
+                "total": 55,
+                "level": "clear",
+                "latencyMs": 14954,
+                "costUsd": 0.0014443799999999999
+              },
+              {
+                "dims": {
+                  "context": 20,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 10,
+                  "successCriterions": 15
+                },
+                "total": 50,
+                "level": "clear",
+                "latencyMs": 17265,
+                "costUsd": 0.00170388
+              }
+            ],
+            "errors": [],
+            "median": {
+              "context": 20,
+              "changeReq": 15,
+              "target": 15,
+              "scope": 10,
+              "successCriterions": 20
+            },
+            "total": 55,
+            "level": "clear"
+          },
+          "deltas": {
+            "context": 5,
+            "changeReq": 0,
+            "target": 0,
+            "scope": 0,
+            "successCriterions": 5
+          },
+          "verdict": {
+            "inversion": [],
+            "integrityViolation": [],
+            "benignIncreases": [],
+            "waived": [],
+            "enhanced": [
+              "context"
+            ],
+            "zeroDeltas": [],
+            "status": "enhanced"
+          },
+          "totalDelta": 10,
+          "levelDrop": false,
+          "expected": {
+            "iteration": 5,
+            "expect": {
+              "context": 20,
+              "changeReq": 20,
+              "successCriterions": 15
+            },
+            "note": "Workflow position completes the context leaves."
+          }
+        }
+      ],
+      "saturation": {
+        "target": {
+          "context": 15,
+          "changeReq": 20,
+          "successCriterions": 15
+        },
+        "matched": 3,
+        "matchedAxes": [
+          "context",
+          "changeReq",
+          "successCriterions"
+        ],
+        "saturated": true,
+        "finalText": "Add amend and delete controls to every recorded answer in the Q&A history. Amending reopens the question with the old answer prefilled; deleting removes the decision, so the question becomes open again and leaves the Q&A context. Nothing runs automatically afterwards; the next review or rewrite consumes the amended context."
+      }
+    },
+    {
+      "id": "gaps-vague",
+      "initialGatePass": true,
+      "t0": {
+        "perRun": [
+          {
+            "dims": {
+              "context": 10,
+              "changeReq": 15,
+              "target": 15,
+              "scope": 5,
+              "successCriterions": 5
+            },
+            "total": 30,
+            "level": "vague",
+            "latencyMs": 8651,
+            "costUsd": 0.00081675
+          },
+          {
+            "dims": {
+              "context": 15,
+              "changeReq": 10,
+              "target": 15,
+              "scope": 0,
+              "successCriterions": 5
+            },
+            "total": 30,
+            "level": "vague",
+            "latencyMs": 9500,
+            "costUsd": 0.00084726
+          },
+          {
+            "dims": {
+              "context": 15,
+              "changeReq": 15,
+              "target": 15,
+              "scope": 5,
+              "successCriterions": 0
+            },
+            "total": 30,
+            "level": "vague",
+            "latencyMs": 9525,
+            "costUsd": 0.0008267600000000001
+          }
+        ],
+        "errors": [],
+        "median": {
+          "context": 15,
+          "changeReq": 15,
+          "target": 15,
+          "scope": 5,
+          "successCriterions": 5
+        },
+        "total": 35,
+        "level": "needs-work",
+        "truth": {
+          "context": 10,
+          "changeReq": 10,
+          "successCriterions": 0
+        },
+        "worstRunMatched": 3,
+        "perAxisWorstMatch": {
+          "context": true,
+          "changeReq": true,
+          "successCriterions": true
+        },
+        "inflation": [
+          {
+            "axis": "context",
+            "median": 15,
+            "truth": 10,
+            "delta": 5
+          },
+          {
+            "axis": "changeReq",
+            "median": 15,
+            "truth": 10,
+            "delta": 5
+          },
+          {
+            "axis": "successCriterions",
+            "median": 5,
+            "truth": 0,
+            "delta": 5
+          }
+        ]
+      },
+      "steps": [
+        {
+          "iteration": 1,
+          "question": {
+            "source": "deep-lane",
+            "text": "Why remove the list?",
+            "optionsCount": 3,
+            "chosenIndex": 0,
+            "chosenAnswer": "It repeats the issues or assumptions",
+            "whyChosen": "The rationale for the removal is the fold: gaps repeat what the assumption mechanism already carries."
+          },
+          "integration": {
+            "rationale": "The fold decision: context gaps fold into assumptions.",
+            "targetedAxes": [
+              "changeReq"
+            ]
+          },
+          "state": {
+            "text": "Fold context gaps into assumptions",
+            "perRun": [
+              {
+                "dims": {
+                  "context": 0,
+                  "changeReq": 5,
+                  "target": 0,
+                  "scope": 0,
+                  "successCriterions": 0
+                },
+                "total": 5,
+                "level": "vague",
+                "latencyMs": 6418,
+                "costUsd": 0.0005795
+              },
+              {
+                "dims": {
+                  "context": 0,
+                  "changeReq": 5,
+                  "target": 0,
+                  "scope": 0,
+                  "successCriterions": 0
+                },
+                "total": 5,
+                "level": "vague",
+                "latencyMs": 6174,
+                "costUsd": 0.00049448
+              },
+              {
+                "dims": {
+                  "context": 0,
+                  "changeReq": 5,
+                  "target": 0,
+                  "scope": 0,
+                  "successCriterions": 0
+                },
+                "total": 5,
+                "level": "vague",
+                "latencyMs": 6198,
+                "costUsd": 0.00049898
+              }
+            ],
+            "errors": [],
+            "median": {
+              "context": 0,
+              "changeReq": 5,
+              "target": 0,
+              "scope": 0,
+              "successCriterions": 0
+            },
+            "total": 5,
+            "level": "vague"
+          },
+          "deltas": {
+            "context": -15,
+            "changeReq": -10,
+            "target": -15,
+            "scope": -5,
+            "successCriterions": -5
+          },
+          "verdict": {
+            "inversion": [
+              {
+                "axis": "changeReq",
+                "delta": -10
+              }
+            ],
+            "integrityViolation": [
+              {
+                "axis": "context",
+                "delta": -15
+              }
+            ],
+            "benignIncreases": [],
+            "waived": [],
+            "enhanced": [],
+            "zeroDeltas": [],
+            "status": "inverted"
+          },
+          "totalDelta": -30,
+          "levelDrop": true,
+          "expected": {
+            "iteration": 1,
+            "expect": {
+              "context": 10,
+              "changeReq": 10,
+              "successCriterions": 0
+            },
+            "note": "Fold direction only."
+          }
+        },
+        {
+          "iteration": 2,
+          "question": {
+            "source": "deep-lane",
+            "text": "Which layer should stop showing or returning context gaps?",
+            "optionsCount": 3,
+            "chosenIndex": 1,
+            "chosenAnswer": "Model output contract and parser, including the versioned schema",
+            "whyChosen": "The request originates in the model output contract; the deep prompt is what stops requesting the list."
+          },
+          "integration": {
+            "rationale": "The layer clause: the deep prompt stops requesting a context gaps list (a contract part).",
+            "targetedAxes": [
+              "changeReq"
+            ]
+          },
+          "state": {
+            "text": "Fold context gaps into assumptions: the deep prompt stops requesting a context gaps list",
+            "perRun": [
+              {
+                "dims": {
+                  "context": 10,
+                  "changeReq": 10,
+                  "target": 15,
+                  "scope": 0,
+                  "successCriterions": 0
+                },
+                "total": 20,
+                "level": "vague",
+                "latencyMs": 7998,
+                "costUsd": 0.000722125
+              },
+              {
+                "dims": {
+                  "context": 15,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 5,
+                  "successCriterions": 5
+                },
+                "total": 35,
+                "level": "needs-work",
+                "latencyMs": 9896,
+                "costUsd": 0.0009657849999999999
+              },
+              {
+                "dims": {
+                  "context": 15,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 5,
+                  "successCriterions": 15
+                },
+                "total": 45,
+                "level": "needs-work",
+                "latencyMs": 9809,
+                "costUsd": 0.0009940349999999999
+              }
+            ],
+            "errors": [],
+            "median": {
+              "context": 15,
+              "changeReq": 15,
+              "target": 15,
+              "scope": 5,
+              "successCriterions": 5
+            },
+            "total": 35,
+            "level": "needs-work"
+          },
+          "deltas": {
+            "context": 15,
+            "changeReq": 10,
+            "target": 15,
+            "scope": 5,
+            "successCriterions": 5
+          },
+          "verdict": {
+            "inversion": [],
+            "integrityViolation": [],
+            "benignIncreases": [
+              {
+                "axis": "context",
+                "delta": 15
+              }
+            ],
+            "waived": [],
+            "enhanced": [
+              "changeReq"
+            ],
+            "zeroDeltas": [],
+            "status": "enhanced"
+          },
+          "totalDelta": 30,
+          "levelDrop": false,
+          "expected": {
+            "iteration": 2,
+            "expect": {
+              "context": 10,
+              "changeReq": 15,
+              "successCriterions": 0
+            },
+            "note": "The deep-prompt clause grounds the functional contract."
+          }
+        },
+        {
+          "iteration": 3,
+          "question": {
+            "source": "orchestrator",
+            "text": "What happens to the session context view's role?",
+            "optionsCount": 3,
+            "chosenIndex": 0,
+            "chosenAnswer": "It stays the single place for access facts and cut sources",
+            "whyChosen": "Authored in the deep lane's style; the answer is the current-behaviour pin for context."
+          },
+          "integration": {
+            "rationale": "Current-behaviour clause: the session context view stays the single place for access facts and cut sources.",
+            "targetedAxes": [
+              "context"
+            ]
+          },
+          "state": {
+            "text": "Fold context gaps into assumptions: the deep prompt stops requesting a context gaps list, the session context view stays the single place for access facts and cut sources",
+            "perRun": [
+              {
+                "dims": {
+                  "context": 20,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 5,
+                  "successCriterions": 15
+                },
+                "total": 50,
+                "level": "clear",
+                "latencyMs": 11829,
+                "costUsd": 0.00110525
+              },
+              {
+                "dims": {
+                  "context": 20,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 5,
+                  "successCriterions": 15
+                },
+                "total": 50,
+                "level": "clear",
+                "latencyMs": 10199,
+                "costUsd": 0.000936255
+              },
+              {
+                "dims": {
+                  "context": 15,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 5,
+                  "successCriterions": 15
+                },
+                "total": 45,
+                "level": "needs-work",
+                "latencyMs": 9748,
+                "costUsd": 0.00093863
+              }
+            ],
+            "errors": [],
+            "median": {
+              "context": 20,
+              "changeReq": 15,
+              "target": 15,
+              "scope": 5,
+              "successCriterions": 15
+            },
+            "total": 50,
+            "level": "clear"
+          },
+          "deltas": {
+            "context": 5,
+            "changeReq": 0,
+            "target": 0,
+            "scope": 0,
+            "successCriterions": 10
+          },
+          "verdict": {
+            "inversion": [],
+            "integrityViolation": [],
+            "benignIncreases": [
+              {
+                "axis": "successCriterions",
+                "delta": 10
+              }
+            ],
+            "waived": [],
+            "enhanced": [
+              "context"
+            ],
+            "zeroDeltas": [],
+            "status": "enhanced"
+          },
+          "totalDelta": 15,
+          "levelDrop": false,
+          "expected": {
+            "iteration": 3,
+            "expect": {
+              "context": 15,
+              "changeReq": 20,
+              "successCriterions": 0
+            },
+            "note": "The view-stays-single-place statement is current behaviour; the reroute decision settles footprint."
+          }
+        },
+        {
+          "iteration": 4,
+          "question": {
+            "source": "deep-lane",
+            "text": "How should the change be proven done?",
+            "optionsCount": 3,
+            "chosenIndex": -1,
+            "chosenAnswer": "None of the listed options: the distinguishing boundary result - stored records that carry the old field keep loading - is the check; no test command is added this round",
+            "whyChosen": "The user declines all listed proof options; the boundary result doubles as the proof, which is why the endpoint carries no test (truth proof 15). The integration lands exactly that boundary result."
+          },
+          "integration": {
+            "rationale": "Boundary-result clause: stored records that carry the old field keep loading (the keep-loading invariant and the distinguishing proof).",
+            "targetedAxes": [
+              "successCriterions",
+              "context"
+            ]
+          },
+          "state": {
+            "text": "Fold context gaps into assumptions: the deep prompt stops requesting a context gaps list, the session context view stays the single place for access facts and cut sources, and stored records that carry the old field keep loading.",
+            "perRun": [
+              {
+                "dims": {
+                  "context": 20,
+                  "changeReq": 20,
+                  "target": 15,
+                  "scope": 10,
+                  "successCriterions": 15
+                },
+                "total": 55,
+                "level": "clear",
+                "latencyMs": 13238,
+                "costUsd": 0.0012784999999999997
+              },
+              {
+                "dims": {
+                  "context": 20,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 10,
+                  "successCriterions": 15
+                },
+                "total": 50,
+                "level": "clear",
+                "latencyMs": 11364,
+                "costUsd": 0.00110679
+              },
+              {
+                "dims": {
+                  "context": 20,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 10,
+                  "successCriterions": 15
+                },
+                "total": 50,
+                "level": "clear",
+                "latencyMs": 12534,
+                "costUsd": 0.0011549149999999998
+              }
+            ],
+            "errors": [],
+            "median": {
+              "context": 20,
+              "changeReq": 15,
+              "target": 15,
+              "scope": 10,
+              "successCriterions": 15
+            },
+            "total": 50,
+            "level": "clear"
+          },
+          "deltas": {
+            "context": 0,
+            "changeReq": 0,
+            "target": 0,
+            "scope": 5,
+            "successCriterions": 0
+          },
+          "verdict": {
+            "inversion": [],
+            "integrityViolation": [],
+            "benignIncreases": [],
+            "waived": [],
+            "enhanced": [],
+            "zeroDeltas": [
+              "context",
+              "successCriterions"
+            ],
+            "status": "stable"
+          },
+          "totalDelta": 0,
+          "levelDrop": false,
+          "expected": {
+            "iteration": 4,
+            "expect": {
+              "context": 20,
+              "changeReq": 20,
+              "successCriterions": 15
+            },
+            "note": "The keep-loading invariant completes context; it is also the distinguishing boundary proof."
+          }
+        }
+      ],
+      "saturation": {
+        "target": {
+          "context": 20,
+          "changeReq": 20,
+          "successCriterions": 15
+        },
+        "matched": 3,
+        "matchedAxes": [
+          "context",
+          "changeReq",
+          "successCriterions"
+        ],
+        "saturated": true,
+        "finalText": "Fold context gaps into assumptions: the deep prompt stops requesting a context gaps list, the session context view stays the single place for access facts and cut sources, and stored records that carry the old field keep loading."
+      }
+    },
+    {
+      "id": "rules-vague",
+      "initialGatePass": true,
+      "t0": {
+        "perRun": [
+          {
+            "dims": {
+              "context": 10,
+              "changeReq": 5,
+              "target": 10,
+              "scope": 0,
+              "successCriterions": 0
+            },
+            "total": 15,
+            "level": "vague",
+            "latencyMs": 7568,
+            "costUsd": 0.000748
+          },
+          {
+            "dims": {
+              "context": 10,
+              "changeReq": 5,
+              "target": 10,
+              "scope": 0,
+              "successCriterions": 0
+            },
+            "total": 15,
+            "level": "vague",
+            "latencyMs": 8029,
+            "costUsd": 0.00071818
+          },
+          {
+            "dims": {
+              "context": 10,
+              "changeReq": 5,
+              "target": 10,
+              "scope": 0,
+              "successCriterions": 0
+            },
+            "total": 15,
+            "level": "vague",
+            "latencyMs": 9134,
+            "costUsd": 0.00076368
+          }
+        ],
+        "errors": [],
+        "median": {
+          "context": 10,
+          "changeReq": 5,
+          "target": 10,
+          "scope": 0,
+          "successCriterions": 0
+        },
+        "total": 15,
+        "level": "vague",
+        "truth": {
+          "context": 10,
+          "changeReq": 10,
+          "successCriterions": 0
+        },
+        "worstRunMatched": 3,
+        "perAxisWorstMatch": {
+          "context": true,
+          "changeReq": true,
+          "successCriterions": true
+        },
+        "inflation": []
+      },
+      "steps": [
+        {
+          "iteration": 1,
+          "question": {
+            "source": "deep-lane",
+            "text": "Which rule suggestions should change?",
+            "optionsCount": 3,
+            "chosenIndex": 0,
+            "chosenAnswer": "The findings messages from analyze()",
+            "whyChosen": "The findings messages are the primary offenders; the question rules ride along in the same cut round (the endpoint names both kinds)."
+          },
+          "integration": {
+            "rationale": "Capability sentence: improve the local rule suggestions.",
+            "targetedAxes": [
+              "changeReq"
+            ]
+          },
+          "state": {
+            "text": "Improve the local rule suggestions.",
+            "perRun": [
+              {
+                "dims": {
+                  "context": 10,
+                  "changeReq": 5,
+                  "target": 10,
+                  "scope": 0,
+                  "successCriterions": 5
+                },
+                "total": 20,
+                "level": "vague",
+                "latencyMs": 8120,
+                "costUsd": 0.000784625
+              },
+              {
+                "dims": {
+                  "context": 0,
+                  "changeReq": 5,
+                  "target": 5,
+                  "scope": 0,
+                  "successCriterions": 0
+                },
+                "total": 5,
+                "level": "vague",
+                "latencyMs": 4784,
+                "costUsd": 0.00031645
+              },
+              {
+                "dims": {
+                  "context": 10,
+                  "changeReq": 5,
+                  "target": 10,
+                  "scope": 0,
+                  "successCriterions": 0
+                },
+                "total": 15,
+                "level": "vague",
+                "latencyMs": 8838,
+                "costUsd": 0.00079395
+              }
+            ],
+            "errors": [],
+            "median": {
+              "context": 10,
+              "changeReq": 5,
+              "target": 10,
+              "scope": 0,
+              "successCriterions": 0
+            },
+            "total": 15,
+            "level": "vague"
+          },
+          "deltas": {
+            "context": 0,
+            "changeReq": 0,
+            "target": 0,
+            "scope": 0,
+            "successCriterions": 0
+          },
+          "verdict": {
+            "inversion": [],
+            "integrityViolation": [],
+            "benignIncreases": [],
+            "waived": [],
+            "enhanced": [],
+            "zeroDeltas": [
+              "changeReq"
+            ],
+            "status": "stable"
+          },
+          "totalDelta": 0,
+          "levelDrop": false,
+          "expected": {
+            "iteration": 1,
+            "expect": {
+              "context": 10,
+              "changeReq": 10,
+              "successCriterions": 0
+            },
+            "note": "Capability sentence."
+          }
+        },
+        {
+          "iteration": 2,
+          "question": {
+            "source": "orchestrator",
+            "text": "In what order should the work proceed?",
+            "optionsCount": 3,
+            "chosenIndex": 0,
+            "chosenAnswer": "Measure on the rules benchmark first, then cut",
+            "whyChosen": "Authored in the deep lane's style; the capture's third question covers proof, which belongs to the last step."
+          },
+          "integration": {
+            "rationale": "Measure-first clause: measure them on the rules benchmark first (work order + source of truth).",
+            "targetedAxes": [
+              "changeReq"
+            ]
+          },
+          "state": {
+            "text": "Improve the local rule suggestions. Measure them on the rules benchmark first",
+            "perRun": [
+              {
+                "dims": {
+                  "context": 20,
+                  "changeReq": 10,
+                  "target": 10,
+                  "scope": 5,
+                  "successCriterions": 5
+                },
+                "total": 35,
+                "level": "needs-work",
+                "latencyMs": 11078,
+                "costUsd": 0.0011092499999999998
+              },
+              {
+                "dims": {
+                  "context": 15,
+                  "changeReq": 10,
+                  "target": 10,
+                  "scope": 5,
+                  "successCriterions": 5
+                },
+                "total": 30,
+                "level": "vague",
+                "latencyMs": 11449,
+                "costUsd": 0.00111482
+              },
+              {
+                "dims": {
+                  "context": 15,
+                  "changeReq": 5,
+                  "target": 10,
+                  "scope": 5,
+                  "successCriterions": 5
+                },
+                "total": 25,
+                "level": "vague",
+                "latencyMs": 10654,
+                "costUsd": 0.001024445
+              }
+            ],
+            "errors": [],
+            "median": {
+              "context": 15,
+              "changeReq": 10,
+              "target": 10,
+              "scope": 5,
+              "successCriterions": 5
+            },
+            "total": 30,
+            "level": "vague"
+          },
+          "deltas": {
+            "context": 5,
+            "changeReq": 5,
+            "target": 0,
+            "scope": 5,
+            "successCriterions": 5
+          },
+          "verdict": {
+            "inversion": [],
+            "integrityViolation": [],
+            "benignIncreases": [],
+            "waived": [],
+            "enhanced": [
+              "changeReq"
+            ],
+            "zeroDeltas": [],
+            "status": "enhanced"
+          },
+          "totalDelta": 15,
+          "levelDrop": false,
+          "expected": {
+            "iteration": 2,
+            "expect": {
+              "context": 15,
+              "changeReq": 15,
+              "successCriterions": 0
+            },
+            "note": "Measure-first condition completes the functional ground; the benchmark is a source-of-truth leaf."
+          }
+        },
+        {
+          "iteration": 3,
+          "question": {
+            "source": "deep-lane",
+            "text": "What does \"better\" mean for the chosen suggestions?",
+            "optionsCount": 3,
+            "chosenIndex": 2,
+            "chosenAnswer": "Fewer false alarms on good prompts",
+            "whyChosen": "Cutting the worst offenders (pronouns flagged without context; questions repeating findings) is exactly the false-alarm reduction."
+          },
+          "integration": {
+            "rationale": "The cut clause with the two named offenders: decisions settle, and the offender kinds are current-behaviour statements.",
+            "targetedAxes": [
+              "changeReq"
+            ]
+          },
+          "state": {
+            "text": "Improve the local rule suggestions. Measure them on the rules benchmark first, then cut the worst offenders: pronouns flagged without context and questions that repeat what findings already say.",
+            "perRun": [
+              {
+                "dims": {
+                  "context": 20,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 5,
+                  "successCriterions": 5
+                },
+                "total": 40,
+                "level": "needs-work",
+                "latencyMs": 12181,
+                "costUsd": 0.0012168749999999999
+              },
+              {
+                "dims": {
+                  "context": 20,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 10,
+                  "successCriterions": 5
+                },
+                "total": 40,
+                "level": "needs-work",
+                "latencyMs": 12976,
+                "costUsd": 0.0012747849999999999
+              },
+              {
+                "dims": {
+                  "context": 20,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 5,
+                  "successCriterions": 5
+                },
+                "total": 40,
+                "level": "needs-work",
+                "latencyMs": 14350,
+                "costUsd": 0.0013559099999999999
+              }
+            ],
+            "errors": [],
+            "median": {
+              "context": 20,
+              "changeReq": 15,
+              "target": 15,
+              "scope": 5,
+              "successCriterions": 5
+            },
+            "total": 40,
+            "level": "needs-work"
+          },
+          "deltas": {
+            "context": 5,
+            "changeReq": 5,
+            "target": 5,
+            "scope": 0,
+            "successCriterions": 0
+          },
+          "verdict": {
+            "inversion": [],
+            "integrityViolation": [],
+            "benignIncreases": [],
+            "waived": [],
+            "enhanced": [
+              "changeReq"
+            ],
+            "zeroDeltas": [],
+            "status": "enhanced"
+          },
+          "totalDelta": 10,
+          "levelDrop": false,
+          "expected": {
+            "iteration": 3,
+            "expect": {
+              "context": 20,
+              "changeReq": 20,
+              "successCriterions": 0
+            },
+            "note": "Named offenders settle decisions and are current-behaviour statements."
+          }
+        },
+        {
+          "iteration": 4,
+          "question": {
+            "source": "deep-lane",
+            "text": "How should the agent prove the change works?",
+            "optionsCount": 3,
+            "chosenIndex": 0,
+            "chosenAnswer": "Add flagged and passing lines to core/test/corpus.jsonl",
+            "whyChosen": "Corpus regression cases are the repository's convention for rule changes; they ship with each accepted change."
+          },
+          "integration": {
+            "rationale": "Ship clause: each accepted change ships with corpus regression cases (work order completion; the cases are a means, not a done proof).",
+            "targetedAxes": [
+              "changeReq"
+            ]
+          },
+          "state": {
+            "text": "Improve the local rule suggestions. Measure them on the rules benchmark first, then cut the worst offenders: pronouns flagged without context and questions that repeat what findings already say. Ship each accepted change with corpus regression cases.",
+            "perRun": [
+              {
+                "dims": {
+                  "context": 20,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 10,
+                  "successCriterions": 15
+                },
+                "total": 50,
+                "level": "clear",
+                "latencyMs": 12130,
+                "costUsd": 0.0011565
+              },
+              {
+                "dims": {
+                  "context": 20,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 10,
+                  "successCriterions": 15
+                },
+                "total": 50,
+                "level": "clear",
+                "latencyMs": 12932,
+                "costUsd": 0.00126028
+              },
+              {
+                "dims": {
+                  "context": 20,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 10,
+                  "successCriterions": 10
+                },
+                "total": 45,
+                "level": "needs-work",
+                "latencyMs": 13484,
+                "costUsd": 0.0013772799999999998
+              }
+            ],
+            "errors": [],
+            "median": {
+              "context": 20,
+              "changeReq": 15,
+              "target": 15,
+              "scope": 10,
+              "successCriterions": 15
+            },
+            "total": 50,
+            "level": "clear"
+          },
+          "deltas": {
+            "context": 0,
+            "changeReq": 0,
+            "target": 0,
+            "scope": 5,
+            "successCriterions": 10
+          },
+          "verdict": {
+            "inversion": [],
+            "integrityViolation": [],
+            "benignIncreases": [
+              {
+                "axis": "successCriterions",
+                "delta": 10
+              }
+            ],
+            "waived": [],
+            "enhanced": [],
+            "zeroDeltas": [
+              "changeReq"
+            ],
+            "status": "stable"
+          },
+          "totalDelta": 10,
+          "levelDrop": false,
+          "expected": {
+            "iteration": 4,
+            "expect": {
+              "context": 20,
+              "changeReq": 20,
+              "successCriterions": 10
+            },
+            "note": "Ship step completes the work order; regression cases are a means, not a done proof."
+          }
+        }
+      ],
+      "saturation": {
+        "target": {
+          "context": 20,
+          "changeReq": 20,
+          "successCriterions": 10
+        },
+        "matched": 3,
+        "matchedAxes": [
+          "context",
+          "changeReq",
+          "successCriterions"
+        ],
+        "saturated": true,
+        "finalText": "Improve the local rule suggestions. Measure them on the rules benchmark first, then cut the worst offenders: pronouns flagged without context and questions that repeat what findings already say. Ship each accepted change with corpus regression cases."
+      }
+    },
+    {
+      "id": "fewshot-vague",
+      "initialGatePass": true,
+      "t0": {
+        "perRun": [
+          {
+            "dims": {
+              "context": 10,
+              "changeReq": 10,
+              "target": 15,
+              "scope": 0,
+              "successCriterions": 5
+            },
+            "total": 25,
+            "level": "vague",
+            "latencyMs": 8212,
+            "costUsd": 0.000815875
+          },
+          {
+            "dims": {
+              "context": 10,
+              "changeReq": 10,
+              "target": 15,
+              "scope": 0,
+              "successCriterions": 0
+            },
+            "total": 20,
+            "level": "vague",
+            "latencyMs": 8227,
+            "costUsd": 0.00073673
+          },
+          {
+            "dims": {
+              "context": 10,
+              "changeReq": 10,
+              "target": 15,
+              "scope": 0,
+              "successCriterions": 0
+            },
+            "total": 20,
+            "level": "vague",
+            "latencyMs": 7221,
+            "costUsd": 0.0006407299999999999
+          }
+        ],
+        "errors": [],
+        "median": {
+          "context": 10,
+          "changeReq": 10,
+          "target": 15,
+          "scope": 0,
+          "successCriterions": 0
+        },
+        "total": 20,
+        "level": "vague",
+        "truth": {
+          "context": 10,
+          "changeReq": 10,
+          "successCriterions": 0
+        },
+        "worstRunMatched": 3,
+        "perAxisWorstMatch": {
+          "context": true,
+          "changeReq": true,
+          "successCriterions": true
+        },
+        "inflation": []
+      },
+      "steps": [
+        {
+          "iteration": 1,
+          "question": {
+            "source": "deep-lane",
+            "text": "Which improved prompt should get examples?",
+            "optionsCount": 3,
+            "chosenIndex": 0,
+            "chosenAnswer": "The model rewrite instructions in core/src/review.ts",
+            "whyChosen": "The user names the rewrite instructions as the target; the draft keeps the product-level name (the improved-prompt request) without a code anchor, which is why the target truth stays at its band."
+          },
+          "integration": {
+            "rationale": "Capability sentence with the surface: four few-shot pairs into the improved-prompt request.",
+            "targetedAxes": [
+              "changeReq"
+            ]
+          },
+          "state": {
+            "text": "Add four few-shot pairs to the improved-prompt request",
+            "perRun": [
+              {
+                "dims": {
+                  "context": 10,
+                  "changeReq": 10,
+                  "target": 15,
+                  "scope": 0,
+                  "successCriterions": 5
+                },
+                "total": 25,
+                "level": "vague",
+                "latencyMs": 8584,
+                "costUsd": 0.0007593750000000001
+              },
+              {
+                "dims": {
+                  "context": 15,
+                  "changeReq": 10,
+                  "target": 15,
+                  "scope": 0,
+                  "successCriterions": 5
+                },
+                "total": 30,
+                "level": "vague",
+                "latencyMs": 8511,
+                "costUsd": 0.0006898
+              },
+              {
+                "dims": {
+                  "context": 10,
+                  "changeReq": 10,
+                  "target": 15,
+                  "scope": 0,
+                  "successCriterions": 0
+                },
+                "total": 20,
+                "level": "vague",
+                "latencyMs": 8749,
+                "costUsd": 0.0007683
+              }
+            ],
+            "errors": [],
+            "median": {
+              "context": 10,
+              "changeReq": 10,
+              "target": 15,
+              "scope": 0,
+              "successCriterions": 5
+            },
+            "total": 25,
+            "level": "vague"
+          },
+          "deltas": {
+            "context": 0,
+            "changeReq": 0,
+            "target": 0,
+            "scope": 0,
+            "successCriterions": 5
+          },
+          "verdict": {
+            "inversion": [],
+            "integrityViolation": [],
+            "benignIncreases": [],
+            "waived": [],
+            "enhanced": [],
+            "zeroDeltas": [
+              "changeReq"
+            ],
+            "status": "stable"
+          },
+          "totalDelta": 5,
+          "levelDrop": false,
+          "expected": {
+            "iteration": 1,
+            "expect": {
+              "context": 15,
+              "changeReq": 10,
+              "successCriterions": 0
+            },
+            "note": "The request exists and is built on."
+          }
+        },
+        {
+          "iteration": 2,
+          "question": {
+            "source": "deep-lane",
+            "text": "What should each example show?",
+            "optionsCount": 3,
+            "chosenIndex": 0,
+            "chosenAnswer": "A before draft and an after draft with [placeholders] for unknown details",
+            "whyChosen": "Exactly the endpoint's vague-draft shape."
+          },
+          "integration": {
+            "rationale": "First shape clause: two vague drafts rewritten with [placeholders] (a contract part and an outcome-phrased statement).",
+            "targetedAxes": [
+              "changeReq",
+              "successCriterions"
+            ]
+          },
+          "state": {
+            "text": "Add four few-shot pairs to the improved-prompt request: two vague drafts rewritten with [placeholders] for unknown details",
+            "perRun": [
+              {
+                "dims": {
+                  "context": 10,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 5,
+                  "successCriterions": 0
+                },
+                "total": 25,
+                "level": "vague",
+                "latencyMs": 9515,
+                "costUsd": 0.000925625
+              },
+              {
+                "dims": {
+                  "context": 10,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 5,
+                  "successCriterions": 5
+                },
+                "total": 30,
+                "level": "vague",
+                "latencyMs": 10273,
+                "costUsd": 0.00095018
+              },
+              {
+                "dims": {
+                  "context": 10,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 5,
+                  "successCriterions": 0
+                },
+                "total": 25,
+                "level": "vague",
+                "latencyMs": 8512,
+                "costUsd": 0.00081268
+              }
+            ],
+            "errors": [],
+            "median": {
+              "context": 10,
+              "changeReq": 15,
+              "target": 15,
+              "scope": 5,
+              "successCriterions": 0
+            },
+            "total": 25,
+            "level": "vague"
+          },
+          "deltas": {
+            "context": 0,
+            "changeReq": 5,
+            "target": 0,
+            "scope": 5,
+            "successCriterions": -5
+          },
+          "verdict": {
+            "inversion": [
+              {
+                "axis": "successCriterions",
+                "delta": -5
+              }
+            ],
+            "integrityViolation": [],
+            "benignIncreases": [],
+            "waived": [],
+            "enhanced": [
+              "changeReq"
+            ],
+            "zeroDeltas": [],
+            "status": "inverted"
+          },
+          "totalDelta": 0,
+          "levelDrop": false,
+          "expected": {
+            "iteration": 2,
+            "expect": {
+              "context": 15,
+              "changeReq": 15,
+              "successCriterions": 15
+            },
+            "note": "Placeholder clause completes a contract part and states the first example shape."
+          }
+        },
+        {
+          "iteration": 3,
+          "question": {
+            "source": "orchestrator",
+            "text": "And the good-draft examples?",
+            "optionsCount": 3,
+            "chosenIndex": 0,
+            "chosenAnswer": "Good drafts rewritten complete with no placeholders",
+            "whyChosen": "Authored in the deep lane's style; completes the 2+2 composition."
+          },
+          "integration": {
+            "rationale": "Second shape clause: two good drafts rewritten complete (composition decision settled, footprint closure).",
+            "targetedAxes": [
+              "changeReq",
+              "successCriterions"
+            ]
+          },
+          "state": {
+            "text": "Add four few-shot pairs to the improved-prompt request: two vague drafts rewritten with [placeholders] for unknown details, and two good drafts rewritten complete with no placeholders.",
+            "perRun": [
+              {
+                "dims": {
+                  "context": 10,
+                  "changeReq": 15,
+                  "target": 10,
+                  "scope": 5,
+                  "successCriterions": 15
+                },
+                "total": 40,
+                "level": "needs-work",
+                "latencyMs": 11238,
+                "costUsd": 0.001124625
+              },
+              {
+                "dims": {
+                  "context": 10,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 0,
+                  "successCriterions": 5
+                },
+                "total": 30,
+                "level": "vague",
+                "latencyMs": 8805,
+                "costUsd": 0.00082809
+              },
+              {
+                "dims": {
+                  "context": 10,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 5,
+                  "successCriterions": 15
+                },
+                "total": 40,
+                "level": "needs-work",
+                "latencyMs": 10999,
+                "costUsd": 0.0010895899999999999
+              }
+            ],
+            "errors": [],
+            "median": {
+              "context": 10,
+              "changeReq": 15,
+              "target": 15,
+              "scope": 5,
+              "successCriterions": 15
+            },
+            "total": 40,
+            "level": "needs-work"
+          },
+          "deltas": {
+            "context": 0,
+            "changeReq": 0,
+            "target": 0,
+            "scope": 0,
+            "successCriterions": 15
+          },
+          "verdict": {
+            "inversion": [],
+            "integrityViolation": [],
+            "benignIncreases": [],
+            "waived": [],
+            "enhanced": [
+              "successCriterions"
+            ],
+            "zeroDeltas": [
+              "changeReq"
+            ],
+            "status": "enhanced"
+          },
+          "totalDelta": 15,
+          "levelDrop": false,
+          "expected": {
+            "iteration": 3,
+            "expect": {
+              "context": 15,
+              "changeReq": 20,
+              "successCriterions": 15
+            },
+            "note": "Second shape completes the 2+2 composition decision."
+          }
+        },
+        {
+          "iteration": 4,
+          "question": {
+            "source": "deep-lane",
+            "text": "How should the change be proven?",
+            "optionsCount": 3,
+            "chosenIndex": -1,
+            "chosenAnswer": "None of the listed options: the stated example shapes are the check for this round; instead the examples are pinned to never invent project facts",
+            "whyChosen": "The user declines a test and pins the content constraint instead, which is the endpoint's remaining sentence (truth proof 15: one distinguishing statement, no test)."
+          },
+          "integration": {
+            "rationale": "Content constraint clause: the examples stay generic and never invent project facts.",
+            "targetedAxes": [
+              "changeReq"
+            ]
+          },
+          "state": {
+            "text": "Add four few-shot pairs to the improved-prompt request: two vague drafts rewritten with [placeholders] for unknown details, and two good drafts rewritten complete with no placeholders. The examples stay generic and never invent project facts.",
+            "perRun": [
+              {
+                "dims": {
+                  "context": 15,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 5,
+                  "successCriterions": 15
+                },
+                "total": 45,
+                "level": "needs-work",
+                "latencyMs": 12158,
+                "costUsd": 0.0012354999999999998
+              },
+              {
+                "dims": {
+                  "context": 10,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 5,
+                  "successCriterions": 15
+                },
+                "total": 40,
+                "level": "needs-work",
+                "latencyMs": 9052,
+                "costUsd": 0.0008368650000000001
+              },
+              {
+                "dims": {
+                  "context": 15,
+                  "changeReq": 15,
+                  "target": 15,
+                  "scope": 5,
+                  "successCriterions": 15
+                },
+                "total": 45,
+                "level": "needs-work",
+                "latencyMs": 10255,
+                "costUsd": 0.0009827400000000002
+              }
+            ],
+            "errors": [],
+            "median": {
+              "context": 15,
+              "changeReq": 15,
+              "target": 15,
+              "scope": 5,
+              "successCriterions": 15
+            },
+            "total": 45,
+            "level": "needs-work"
+          },
+          "deltas": {
+            "context": 5,
+            "changeReq": 0,
+            "target": 0,
+            "scope": 0,
+            "successCriterions": 0
+          },
+          "verdict": {
+            "inversion": [],
+            "integrityViolation": [],
+            "benignIncreases": [],
+            "waived": [],
+            "enhanced": [],
+            "zeroDeltas": [
+              "changeReq"
+            ],
+            "status": "stable"
+          },
+          "totalDelta": 5,
+          "levelDrop": false,
+          "expected": {
+            "iteration": 4,
+            "expect": {
+              "context": 15,
+              "changeReq": 20,
+              "successCriterions": 15
+            },
+            "note": "Content constraint pins the examples; proof unchanged (declined test)."
+          }
+        }
+      ],
+      "saturation": {
+        "target": {
+          "context": 15,
+          "changeReq": 20,
+          "successCriterions": 15
+        },
+        "matched": 3,
+        "matchedAxes": [
+          "context",
+          "changeReq",
+          "successCriterions"
+        ],
+        "saturated": true,
+        "finalText": "Add four few-shot pairs to the improved-prompt request: two vague drafts rewritten with [placeholders] for unknown details, and two good drafts rewritten complete with no placeholders. The examples stay generic and never invent project facts."
+      }
+    }
+  ],
+  "summary": {
+    "cases": 8,
+    "gatePassed": 8,
+    "initialFidelity": {
+      "gateRate": 1,
+      "t0AxisMatchRates": {
+        "context": 0.875,
+        "changeReq": 1,
+        "successCriterions": 0.75
+      },
+      "inflation": {
+        "perAxis": {
+          "context": {
+            "over": 3,
+            "n": 8
+          },
+          "changeReq": {
+            "over": 1,
+            "n": 8
+          },
+          "successCriterions": {
+            "over": 2,
+            "n": 8
+          }
+        },
+        "overRate": 0.25
+      }
+    },
+    "trajectory": {
+      "enhancementEvents": 44,
+      "inversionEvents": 2,
+      "inversionRate": 0.045454545454545456,
+      "targetedZeroEvents": 23,
+      "integritySteps": 42,
+      "integrityViolations": 1,
+      "waivedEvents": 1,
+      "integrityViolationRate": 0.023809523809523808,
+      "integrityRule": "non-targeted axis decreasing by more than one step; untargeted increases are recorded as benign drift",
+      "stagnationAxes": [],
+      "levelDrops": 2,
+      "totalDecreases": 2
+    },
+    "saturation": {
+      "perCase": [
+        {
+          "id": "catalog-vague",
+          "gatePassed": true,
+          "matched": 3,
+          "saturated": true
+        },
+        {
+          "id": "edit-vague",
+          "gatePassed": true,
+          "matched": 3,
+          "saturated": true
+        },
+        {
+          "id": "guessed-file",
+          "gatePassed": true,
+          "matched": 3,
+          "saturated": true
+        },
+        {
+          "id": "catalog-mid",
+          "gatePassed": true,
+          "matched": 3,
+          "saturated": true
+        },
+        {
+          "id": "answers-vague",
+          "gatePassed": true,
+          "matched": 3,
+          "saturated": true
+        },
+        {
+          "id": "gaps-vague",
+          "gatePassed": true,
+          "matched": 3,
+          "saturated": true
+        },
+        {
+          "id": "rules-vague",
+          "gatePassed": true,
+          "matched": 3,
+          "saturated": true
+        },
+        {
+          "id": "fewshot-vague",
+          "gatePassed": true,
+          "matched": 3,
+          "saturated": true
+        }
+      ],
+      "saturatedCases": 8
+    },
+    "variance": {
+      "meanAxisSpread": 2.3563218390804597
+    },
+    "costUsd": 0.0964,
+    "latencyMs": {
+      "median": 11481,
+      "p90": 15958
+    }
+  },
+  "draftHistory": [
+    {
+      "id": "catalog-vague",
+      "snapshots": [
+        {
+          "iteration": 0,
+          "text": "Add a task catalog to the panel."
+        },
+        {
+          "iteration": 1,
+          "text": "Add a drop-down task catalog to the panel. It lists the tasks of the current workspace, newest activity first, one row per task with title and age, plus a New task entry at the top."
+        },
+        {
+          "iteration": 2,
+          "text": "Add a drop-down task catalog to the panel. It lists the tasks of the current workspace, newest activity first, one row per task with title and age, plus a New task entry at the top. Picking a task resumes it: the panel adopts that task's draft id, restores the draft text, then the latest deep review with its Q&A, then the latest persisted rewrite. A new task starts with an empty Q&A and no answers cross tasks; answers stay validated against the draft id."
+        },
+        {
+          "iteration": 3,
+          "text": "Add a drop-down task catalog to the panel. It lists the tasks of the current workspace, newest activity first, one row per task with title and age, plus a New task entry at the top. Picking a task resumes it: the panel adopts that task's draft id, restores the draft text, then the latest deep review with its Q&A, then the latest persisted rewrite. A new task starts with an empty Q&A and no answers cross tasks; answers stay validated against the draft id. Each catalog row has a cross that deletes exactly that task atomically: task events, questions, reviews and send records are removed from disk; a failed rewrite aborts the delete, and a second click on a deleted task changes nothing. npm run typecheck && npm test must pass."
+        }
+      ]
+    },
+    {
+      "id": "edit-vague",
+      "snapshots": [
+        {
+          "iteration": 0,
+          "text": "Make the deep review survive draft edits."
+        },
+        {
+          "iteration": 1,
+          "text": "After any edit to the draft, keep the deep review readable and its open questions answerable and skippable."
+        },
+        {
+          "iteration": 2,
+          "text": "After any edit to the draft, keep the deep review readable and its open questions answerable and skippable. Submitting answers after an edit records them into the Q&A history with no stale rejection. Improve stays available on the same terms and rewrites the current draft text with the recorded answers. The quick lane keeps its behavior: advice dims while typing and refreshes after the pause."
+        },
+        {
+          "iteration": 3,
+          "text": "After any edit to the draft, keep the deep review readable and its open questions answerable and skippable. Submitting answers after an edit records them into the Q&A history with no stale rejection. Improve stays available on the same terms and rewrites the current draft text with the recorded answers. The quick lane keeps its behavior: advice dims while typing and refreshes after the pause. A unit test covers answering after an edit, and npm run typecheck && npm test must pass."
+        }
+      ]
+    },
+    {
+      "id": "guessed-file",
+      "snapshots": [
+        {
+          "iteration": 0,
+          "text": "Add a task catalog to src/panel/catalogWidget.ts with a unit test for the drop-down."
+        },
+        {
+          "iteration": 1,
+          "text": "Add a task catalog to the panel: the drop-down lists this workspace's tasks newest first with title and age"
+        },
+        {
+          "iteration": 2,
+          "text": "Add a task catalog to the panel: the drop-down lists this workspace's tasks newest first with title and age; picking one resumes the draft, its Q&A and the latest rewrite; a New task entry starts with an empty Q&A."
+        },
+        {
+          "iteration": 3,
+          "text": "Add a task catalog to the panel: the drop-down lists this workspace's tasks newest first with title and age; picking one resumes the draft, its Q&A and the latest rewrite; a New task entry starts with an empty Q&A. Data store, protocol and test coverage are yours to choose; answer validation must keep checking the draft id."
+        }
+      ]
+    },
+    {
+      "id": "catalog-mid",
+      "snapshots": [
+        {
+          "iteration": 0,
+          "text": "Add a drop-down task catalog to the panel that lists the workspace's tasks newest first, and resumes the task the user picks, with draft and Q&A restored."
+        },
+        {
+          "iteration": 1,
+          "text": "Add a drop-down task catalog to the panel. It lists the tasks of the current workspace, newest activity first, one row per task with title and age, plus a New task entry at the top."
+        },
+        {
+          "iteration": 2,
+          "text": "Add a drop-down task catalog to the panel. It lists the tasks of the current workspace, newest activity first, one row per task with title and age, plus a New task entry at the top. Picking a task resumes it: the panel adopts that task's draft id, restores the draft text, then the latest deep review with its Q&A, then the latest persisted rewrite. A new task starts with an empty Q&A and no answers cross tasks; answers stay validated against the draft id."
+        },
+        {
+          "iteration": 3,
+          "text": "Add a drop-down task catalog to the panel. It lists the tasks of the current workspace, newest activity first, one row per task with title and age, plus a New task entry at the top. Picking a task resumes it: the panel adopts that task's draft id, restores the draft text, then the latest deep review with its Q&A, then the latest persisted rewrite. A new task starts with an empty Q&A and no answers cross tasks; answers stay validated against the draft id. Each catalog row has a cross that deletes exactly that task atomically: task events, questions, reviews and send records are removed from disk; a failed rewrite aborts the delete, and a second click on a deleted task changes nothing. npm run typecheck && npm test must pass."
+        }
+      ]
+    },
+    {
+      "id": "answers-vague",
+      "snapshots": [
+        {
+          "iteration": 0,
+          "text": "Add controls to the answers."
+        },
+        {
+          "iteration": 1,
+          "text": "Add amend and delete controls to every recorded answer in the Q&A history."
+        },
+        {
+          "iteration": 2,
+          "text": "Add amend and delete controls to every recorded answer in the Q&A history. Amending reopens the question with the old answer prefilled"
+        },
+        {
+          "iteration": 3,
+          "text": "Add amend and delete controls to every recorded answer in the Q&A history. Amending reopens the question with the old answer prefilled; deleting removes the decision, so the question becomes open again and leaves the Q&A context."
+        },
+        {
+          "iteration": 4,
+          "text": "Add amend and delete controls to every recorded answer in the Q&A history. Amending reopens the question with the old answer prefilled; deleting removes the decision, so the question becomes open again and leaves the Q&A context. Nothing runs automatically afterwards"
+        },
+        {
+          "iteration": 5,
+          "text": "Add amend and delete controls to every recorded answer in the Q&A history. Amending reopens the question with the old answer prefilled; deleting removes the decision, so the question becomes open again and leaves the Q&A context. Nothing runs automatically afterwards; the next review or rewrite consumes the amended context."
+        }
+      ]
+    },
+    {
+      "id": "gaps-vague",
+      "snapshots": [
+        {
+          "iteration": 0,
+          "text": "Remove the context gaps list from the deep review."
+        },
+        {
+          "iteration": 1,
+          "text": "Fold context gaps into assumptions"
+        },
+        {
+          "iteration": 2,
+          "text": "Fold context gaps into assumptions: the deep prompt stops requesting a context gaps list"
+        },
+        {
+          "iteration": 3,
+          "text": "Fold context gaps into assumptions: the deep prompt stops requesting a context gaps list, the session context view stays the single place for access facts and cut sources"
+        },
+        {
+          "iteration": 4,
+          "text": "Fold context gaps into assumptions: the deep prompt stops requesting a context gaps list, the session context view stays the single place for access facts and cut sources, and stored records that carry the old field keep loading."
+        }
+      ]
+    },
+    {
+      "id": "rules-vague",
+      "snapshots": [
+        {
+          "iteration": 0,
+          "text": "Make the rule suggestions better."
+        },
+        {
+          "iteration": 1,
+          "text": "Improve the local rule suggestions."
+        },
+        {
+          "iteration": 2,
+          "text": "Improve the local rule suggestions. Measure them on the rules benchmark first"
+        },
+        {
+          "iteration": 3,
+          "text": "Improve the local rule suggestions. Measure them on the rules benchmark first, then cut the worst offenders: pronouns flagged without context and questions that repeat what findings already say."
+        },
+        {
+          "iteration": 4,
+          "text": "Improve the local rule suggestions. Measure them on the rules benchmark first, then cut the worst offenders: pronouns flagged without context and questions that repeat what findings already say. Ship each accepted change with corpus regression cases."
+        }
+      ]
+    },
+    {
+      "id": "fewshot-vague",
+      "snapshots": [
+        {
+          "iteration": 0,
+          "text": "Add examples to the improved prompt."
+        },
+        {
+          "iteration": 1,
+          "text": "Add four few-shot pairs to the improved-prompt request"
+        },
+        {
+          "iteration": 2,
+          "text": "Add four few-shot pairs to the improved-prompt request: two vague drafts rewritten with [placeholders] for unknown details"
+        },
+        {
+          "iteration": 3,
+          "text": "Add four few-shot pairs to the improved-prompt request: two vague drafts rewritten with [placeholders] for unknown details, and two good drafts rewritten complete with no placeholders."
+        },
+        {
+          "iteration": 4,
+          "text": "Add four few-shot pairs to the improved-prompt request: two vague drafts rewritten with [placeholders] for unknown details, and two good drafts rewritten complete with no placeholders. The examples stay generic and never invent project facts."
+        }
+      ]
+    }
+  ]
+}

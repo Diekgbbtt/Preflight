@@ -6,7 +6,7 @@ This describes the active panel and the control-plane foundation merged through 
 
 | Location | Responsibility |
 |---|---|
-| `core/src/analyze.ts`, `patterns.ts`, `types.ts` | Pure synchronous analysis, regexes, four score dimensions, findings and clarification questions |
+| `core/src/analyze.ts`, `patterns.ts`, `types.ts` | Pure synchronous analysis, regexes, four rule dimensions, findings and clarification questions |
 | `core/src/review.ts` | Review prompts, `ModelRunner` contract, JSON extraction and review parsing |
 | `core/src/claudeCli.ts` | Node child-process adapter and CLI usage parsing |
 | `extension/src/extension.ts` | VS Code activation, commands, global storage and service wiring |
@@ -34,7 +34,7 @@ The hook reads one JSON object from stdin (`prompt`, optional `cwd`). It checks 
 
 ## Scores and contracts
 
-Target, Action, Scope and Done each contribute up to 25 points. Non-trivial levels are clear at 80+, needs-work at 55–79, and vague below 55. The clarification threshold and exceptions are separate from these display levels; see [usage](USAGE.md). Model verdicts are separate from rule scores.
+Target, Action, Scope and Done each contribute up to 25 points in the rule tier. The model rubric (quick lane, rubric v2) scores five axes: context, change request (`changeReq`), target, scope and success criterions (`successCriterions`), 0-20 each in steps of 5, summed to 0-100. Non-trivial levels are clear at 80+, needs-work at 55–79, and vague below 55. The clarification threshold and exceptions are separate from these display levels; see [usage](USAGE.md). Model verdicts are separate from rule scores.
 
 The legacy panel review parser tolerates JSON fences and surrounding text. Structured deep questions are adapted to strings for that panel. The separate versioned schema in `core/src/schema.ts` validates model dimension scores and defines quick review, deep review and improved-prompt contracts. The panel still displays rule scores and uses the legacy review path.
 

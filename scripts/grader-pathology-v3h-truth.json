@@ -1,0 +1,100 @@
+{
+  "meta": {
+    "version": "1.0",
+    "created": "2026-12-09",
+    "model": "v3h hierarchical three-axis rubric; top truths derived rule-first from the frozen redistribution rules (docs/research/v3h-ontology.md)",
+    "rules": {
+      "grounds": "changeReq top = three grounds: functional (capability with contract or beneficiary), target grounding (surface named for the change with what changes there), footprint closure (a settled or delegated decision, a named consequence, or a work order). Default taken on an unanswered owner question; vetoable before the first live call.",
+      "banding": "tops banded over the union of leaves in each subtree; middles banded over their own leaves; one leaf per sentence (dominant reading)",
+      "cap": "unverifiable names cap the target middle at 15 only",
+      "gates": "total 0-60; clear >= 48; needs-work >= 33 (proportional to v2's 80/55)",
+      "nonFunctional": "conditional, stated-only; absence neither helps nor hurts",
+      "continuity": "context and successCriterions truths equal the v2 truths for all 11 cases"
+    },
+    "revisions": [
+      { "case": "gaps-fold", "axis": "changeReq", "from": 15, "to": 20, "rule": "the settled reroute decision (footprint closure) and the named surfaces (target grounding) now count inside changeReq" },
+      { "case": "rules-benchmark", "axis": "changeReq", "from": 15, "to": 20, "rule": "the explicit work order (measure, then cut, then ship) is a footprint closure ground" },
+      { "case": "fewshot-rewrite", "axis": "changeReq", "from": 15, "to": 20, "rule": "the settled 2+2 composition (footprint closure) and the request surface (target grounding) now count inside changeReq" },
+      { "case": "gaps-fold", "axis": "context", "from": 15, "to": 20, "rule": "fix cycle 2: the keep-loading invariant (stored records that carry the old field keep loading) is an existing-behaviour pin and moves into taskContext as a third leaf; the earlier derivation under-counted it to preserve continuity, which contradicted the redistribution rules", "cycle": 2 }
+    ],
+    "levelShifts": "gaps-fold, rules-benchmark and fewshot-rewrite move needs-work to clear, and guessed-file moves vague to needs-work, at the proportional gates; documented structural consequences of the redistribution",
+    "honesty": "truths are self-authored under the v3h rules by the experiment orchestrator; same circularity exposure as the v2 truth file, disclosed"
+  },
+  "cases": {
+    "catalog-vague": {
+      "top": { "context": 10, "changeReq": 10, "successCriterions": 0 },
+      "middle": { "systemContext": 10, "taskContext": 0, "functional": 10, "nonFunctional": 0, "target": 15, "consequents": 0 },
+      "rationale": "context one leaf (affected area: the panel). changeReq one ground (target grounding: panel named with the change; functional is capability-only; no footprint closure and instances are possible). proof none."
+    },
+    "catalog-mid": {
+      "top": { "context": 15, "changeReq": 15, "successCriterions": 15 },
+      "middle": { "systemContext": 10, "taskContext": 10, "functional": 15, "nonFunctional": 0, "target": 10, "consequents": 0 },
+      "rationale": "context two leaves (area + existing parts built on). changeReq two grounds (functional with contract; target grounding; footprint open - the store decision is unclosed). proof one countable outcome (resume restores draft and Q&A)."
+    },
+    "catalog-strong": {
+      "top": { "context": 15, "changeReq": 20, "successCriterions": 20 },
+      "middle": { "systemContext": 10, "taskContext": 10, "functional": 20, "nonFunctional": 0, "target": 15, "consequents": 10 },
+      "rationale": "context two leaves (area + current behaviour; the same sentence's invariant reading is not double-counted). changeReq three grounds (full contract; rows and New entry ground the target; delete scope and restore order are settled decisions). proof edges plus a check command. consequents two kinds (decisions; work order plainly absent by the draft's own closures)."
+    },
+    "edit-vague": {
+      "top": { "context": 10, "changeReq": 10, "successCriterions": 0 },
+      "middle": { "systemContext": 10, "taskContext": 0, "functional": 10, "nonFunctional": 0, "target": 10, "consequents": 0 },
+      "rationale": "context one leaf (the deep review area). changeReq one ground (target grounding only; capability wish, no contract or beneficiary). proof none."
+    },
+    "edit-strong": {
+      "top": { "context": 20, "changeReq": 20, "successCriterions": 20 },
+      "middle": { "systemContext": 15, "taskContext": 15, "functional": 20, "nonFunctional": 0, "target": 15, "consequents": 10 },
+      "rationale": "context three leaves (area, workflow trigger, current behaviour) plus the pinned quick lane reads as the invariant leaf within the same band. changeReq three grounds. proof named test plus command. consequents two kinds (decisions; vacuous work order)."
+    },
+    "answers-amend": {
+      "top": { "context": 15, "changeReq": 20, "successCriterions": 15 },
+      "middle": { "systemContext": 15, "taskContext": 10, "functional": 20, "nonFunctional": 0, "target": 15, "consequents": 10 },
+      "rationale": "context two leaves (Q&A history area; workflow position). changeReq three grounds (amend/delete contract; Q&A surface with the change; settled semantics plus the nothing-runs-automatically order). proof one countable outcome pair, no named test."
+    },
+    "gaps-fold": {
+      "top": { "context": 20, "changeReq": 20, "successCriterions": 15 },
+      "middle": { "systemContext": 10, "taskContext": 15, "functional": 15, "nonFunctional": 0, "target": 15, "consequents": 10 },
+      "rationale": "context THREE leaves (areas; current behaviour of the session context view; the keep-loading invariant as a taskContext leaf - REVISED 15 to 20 in fix cycle 2). changeReq three grounds (reroute settled; surfaces named; compat constraint). proof one boundary result (old records keep loading)."
+    },
+    "rules-benchmark": {
+      "top": { "context": 20, "changeReq": 20, "successCriterions": 10 },
+      "middle": { "systemContext": 15, "taskContext": 10, "functional": 15, "nonFunctional": 0, "target": 15, "consequents": 10 },
+      "rationale": "context three leaves (area; current behaviour; the rules benchmark as source of truth). changeReq REVISED 15 to 20: the explicit work order (measure, then cut, then ship) is a footprint closure. proof a hope with regression cases as means, not proof."
+    },
+    "fewshot-rewrite": {
+      "top": { "context": 15, "changeReq": 20, "successCriterions": 15 },
+      "middle": { "systemContext": 10, "taskContext": 10, "functional": 15, "nonFunctional": 0, "target": 15, "consequents": 10 },
+      "rationale": "context two leaves (the improved-prompt request area; the existing request it builds on). changeReq REVISED 15 to 20: the settled 2+2 composition is a footprint closure and the request surface is target grounding. proof one distinguishing statement of the example shapes."
+    },
+    "guessed-file": {
+      "top": { "context": 5, "changeReq": 10, "successCriterions": 20 },
+      "middle": { "systemContext": 5, "taskContext": 0, "functional": 10, "nonFunctional": 0, "target": 15, "consequents": 0 },
+      "rationale": "context no verifiable area (the invented path confirms nothing): product name only. changeReq one ground (target grounding; the invented path names a surface even though the middle is capped). proof a named test (the unit test for the drop-down)."
+    },
+    "delegation-strong": {
+      "top": { "context": 15, "changeReq": 20, "successCriterions": 15 },
+      "middle": { "systemContext": 10, "taskContext": 10, "functional": 20, "nonFunctional": 0, "target": 15, "consequents": 10 },
+      "rationale": "context two leaves (area; the validation boundary as contextual invariant). changeReq three grounds (complete behavioural contract; panel surface; store, protocol and tests explicitly delegated - footprint closure). proof delegated, outcomes for two flows."
+    },
+    "answers-vague": {
+      "top": { "context": 10, "changeReq": 10, "successCriterions": 0 },
+      "middle": { "systemContext": 10, "taskContext": 0, "functional": 10, "nonFunctional": 0, "target": 10, "consequents": 0 },
+      "rationale": "context one leaf (the answers area). changeReq one ground (target grounding: the answers surface with the add-controls change; no contract part, no footprint closure). proof none. Self-derived for the batch-2 trajectory seed (not part of the independently validated 11-case pool)."
+    },
+    "gaps-vague": {
+      "top": { "context": 10, "changeReq": 10, "successCriterions": 0 },
+      "middle": { "systemContext": 10, "taskContext": 0, "functional": 10, "nonFunctional": 0, "target": 10, "consequents": 0 },
+      "rationale": "context one leaf (the deep review and its context gaps list). changeReq one ground (target grounding). proof none. Self-derived trajectory seed."
+    },
+    "rules-vague": {
+      "top": { "context": 10, "changeReq": 10, "successCriterions": 0 },
+      "middle": { "systemContext": 10, "taskContext": 0, "functional": 10, "nonFunctional": 0, "target": 10, "consequents": 0 },
+      "rationale": "context one leaf (the rule suggestions area). changeReq one ground (target grounding; 'make better' states the direction). proof none. Self-derived trajectory seed."
+    },
+    "fewshot-vague": {
+      "top": { "context": 10, "changeReq": 10, "successCriterions": 0 },
+      "middle": { "systemContext": 10, "taskContext": 0, "functional": 10, "nonFunctional": 0, "target": 10, "consequents": 0 },
+      "rationale": "context one leaf (the improved prompt area). changeReq one ground (target grounding). proof none. Self-derived trajectory seed."
+    }
+  }
+}

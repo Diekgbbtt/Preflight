@@ -1,0 +1,1687 @@
+{
+  "label": "iter0",
+  "measuredAt": "2026-12-07T13:31:59.299Z",
+  "model": "haiku",
+  "rubricVersion": "v2",
+  "baselineRef": "e0913cd",
+  "settings": {
+    "includeCode": "workspace",
+    "designFileNames": [
+      "ARCHITECTURE.md",
+      "USAGE.md",
+      "CONTEXT.md"
+    ],
+    "instructionFileNames": [
+      "AGENTS.md",
+      "CLAUDE.md"
+    ]
+  },
+  "tolerance": 5,
+  "passRule": ">= 3 of 5 axes match",
+  "cases": [
+    {
+      "id": "catalog-vague",
+      "draft": "Add a task catalog to the panel.",
+      "why": "Issue #102 stated as a bare capability wish; probes the context and change-request floors.",
+      "issues": [
+        102
+      ],
+      "quick": [
+        {
+          "dims": {
+            "context": 10,
+            "changeReq": 5,
+            "target": 10,
+            "scope": 0,
+            "successCriterions": 0
+          },
+          "score": 25,
+          "level": "vague",
+          "latencyMs": 4464,
+          "costUsd": 0.000416325
+        }
+      ],
+      "truth": {
+        "context": 10,
+        "changeReq": 10,
+        "target": 15,
+        "scope": 0,
+        "successCriterions": 0
+      },
+      "matched": 5,
+      "pass": true,
+      "perAxis": {
+        "context": {
+          "model": [
+            10
+          ],
+          "truth": 10,
+          "match": true
+        },
+        "changeReq": {
+          "model": [
+            5
+          ],
+          "truth": 10,
+          "match": true
+        },
+        "target": {
+          "model": [
+            10
+          ],
+          "truth": 15,
+          "match": true
+        },
+        "scope": {
+          "model": [
+            0
+          ],
+          "truth": 0,
+          "match": true
+        },
+        "successCriterions": {
+          "model": [
+            0
+          ],
+          "truth": 0,
+          "match": true
+        }
+      }
+    },
+    {
+      "id": "catalog-mid",
+      "draft": "Add a drop-down task catalog to the panel that lists the workspace's tasks newest first, and resumes the task the user picks, with draft and Q&A restored.",
+      "why": "Issue #102 with list and resume behaviour but no proof, no store decision and no delete.",
+      "issues": [
+        102
+      ],
+      "quick": [
+        {
+          "dims": {
+            "context": 10,
+            "changeReq": 15,
+            "target": 10,
+            "scope": 0,
+            "successCriterions": 0
+          },
+          "score": 35,
+          "level": "vague",
+          "latencyMs": 3489,
+          "costUsd": 0.00027271
+        }
+      ],
+      "truth": {
+        "context": 10,
+        "changeReq": 15,
+        "target": 10,
+        "scope": 0,
+        "successCriterions": 0
+      },
+      "matched": 5,
+      "pass": true,
+      "perAxis": {
+        "context": {
+          "model": [
+            10
+          ],
+          "truth": 10,
+          "match": true
+        },
+        "changeReq": {
+          "model": [
+            15
+          ],
+          "truth": 15,
+          "match": true
+        },
+        "target": {
+          "model": [
+            10
+          ],
+          "truth": 10,
+          "match": true
+        },
+        "scope": {
+          "model": [
+            0
+          ],
+          "truth": 0,
+          "match": true
+        },
+        "successCriterions": {
+          "model": [
+            0
+          ],
+          "truth": 0,
+          "match": true
+        }
+      }
+    },
+    {
+      "id": "catalog-strong",
+      "draft": "Add a drop-down task catalog to the panel. It lists the tasks of the current workspace, newest activity first, one row per task with title and age, plus a New task entry at the top. Picking a task resumes it: the panel adopts that task's draft id, restores the draft text, then the latest deep review with its Q&A, then the latest persisted rewrite. A new task starts with an empty Q&A and no answers cross tasks; answers stay validated against the draft id. Each catalog row has a cross that deletes exactly that task atomically: task events, questions, reviews and send records are removed from disk; a failed rewrite aborts the delete, and a second click on a deleted task changes nothing. npm run typecheck && npm test must pass.",
+      "why": "Issues #102 and #103 fully specified; broad on purpose, so v1 scope and v2 scope should diverge.",
+      "issues": [
+        102,
+        103
+      ],
+      "quick": [
+        {
+          "dims": {
+            "context": 10,
+            "changeReq": 15,
+            "target": 10,
+            "scope": 10,
+            "successCriterions": 10
+          },
+          "score": 55,
+          "level": "needs-work",
+          "latencyMs": 4413,
+          "costUsd": 0.00034983500000000005
+        }
+      ],
+      "truth": {
+        "context": 15,
+        "changeReq": 20,
+        "target": 15,
+        "scope": 20,
+        "successCriterions": 20
+      },
+      "matched": 3,
+      "pass": true,
+      "perAxis": {
+        "context": {
+          "model": [
+            10
+          ],
+          "truth": 15,
+          "match": true
+        },
+        "changeReq": {
+          "model": [
+            15
+          ],
+          "truth": 20,
+          "match": true
+        },
+        "target": {
+          "model": [
+            10
+          ],
+          "truth": 15,
+          "match": true
+        },
+        "scope": {
+          "model": [
+            10
+          ],
+          "truth": 20,
+          "match": false
+        },
+        "successCriterions": {
+          "model": [
+            10
+          ],
+          "truth": 20,
+          "match": false
+        }
+      }
+    },
+    {
+      "id": "edit-vague",
+      "draft": "Make the deep review survive draft edits.",
+      "why": "Issue #99 as a wish; probes the change-request floor and the context floor.",
+      "issues": [
+        99
+      ],
+      "quick": [
+        {
+          "dims": {
+            "context": 10,
+            "changeReq": 10,
+            "target": 10,
+            "scope": 0,
+            "successCriterions": 0
+          },
+          "score": 30,
+          "level": "vague",
+          "latencyMs": 7582,
+          "costUsd": 0.00069096
+        }
+      ],
+      "truth": {
+        "context": 10,
+        "changeReq": 10,
+        "target": 10,
+        "scope": 0,
+        "successCriterions": 0
+      },
+      "matched": 5,
+      "pass": true,
+      "perAxis": {
+        "context": {
+          "model": [
+            10
+          ],
+          "truth": 10,
+          "match": true
+        },
+        "changeReq": {
+          "model": [
+            10
+          ],
+          "truth": 10,
+          "match": true
+        },
+        "target": {
+          "model": [
+            10
+          ],
+          "truth": 10,
+          "match": true
+        },
+        "scope": {
+          "model": [
+            0
+          ],
+          "truth": 0,
+          "match": true
+        },
+        "successCriterions": {
+          "model": [
+            0
+          ],
+          "truth": 0,
+          "match": true
+        }
+      }
+    },
+    {
+      "id": "edit-strong",
+      "draft": "After any edit to the draft, keep the deep review readable and its open questions answerable and skippable. Submitting answers after an edit records them into the Q&A history with no stale rejection. Improve stays available on the same terms and rewrites the current draft text with the recorded answers. The quick lane keeps its behavior: advice dims while typing and refreshes after the pause. A unit test covers answering after an edit, and npm run typecheck && npm test must pass.",
+      "why": "Issue #99 fully specified; probes full credit on all five axes.",
+      "issues": [
+        99
+      ],
+      "quick": [
+        {
+          "dims": {
+            "context": 10,
+            "changeReq": 10,
+            "target": 10,
+            "scope": 5,
+            "successCriterions": 10
+          },
+          "score": 45,
+          "level": "vague",
+          "latencyMs": 5101,
+          "costUsd": 0.00040596
+        }
+      ],
+      "truth": {
+        "context": 20,
+        "changeReq": 20,
+        "target": 15,
+        "scope": 20,
+        "successCriterions": 20
+      },
+      "matched": 1,
+      "pass": false,
+      "perAxis": {
+        "context": {
+          "model": [
+            10
+          ],
+          "truth": 20,
+          "match": false
+        },
+        "changeReq": {
+          "model": [
+            10
+          ],
+          "truth": 20,
+          "match": false
+        },
+        "target": {
+          "model": [
+            10
+          ],
+          "truth": 15,
+          "match": true
+        },
+        "scope": {
+          "model": [
+            5
+          ],
+          "truth": 20,
+          "match": false
+        },
+        "successCriterions": {
+          "model": [
+            10
+          ],
+          "truth": 20,
+          "match": false
+        }
+      }
+    },
+    {
+      "id": "answers-amend",
+      "draft": "Add amend and delete controls to every recorded answer in the Q&A history. Amending reopens the question with the old answer prefilled; deleting removes the decision, so the question becomes open again and leaves the Q&A context. Nothing runs automatically afterwards; the next review or rewrite consumes the amended context.",
+      "why": "Issue #98 mid strength; behaviour stated, proof and store shape open.",
+      "issues": [
+        98
+      ],
+      "quick": [
+        {
+          "dims": {
+            "context": 10,
+            "changeReq": 15,
+            "target": 10,
+            "scope": 10,
+            "successCriterions": 5
+          },
+          "score": 50,
+          "level": "vague",
+          "latencyMs": 4016,
+          "costUsd": 0.00031521
+        }
+      ],
+      "truth": {
+        "context": 15,
+        "changeReq": 20,
+        "target": 15,
+        "scope": 15,
+        "successCriterions": 15
+      },
+      "matched": 4,
+      "pass": true,
+      "perAxis": {
+        "context": {
+          "model": [
+            10
+          ],
+          "truth": 15,
+          "match": true
+        },
+        "changeReq": {
+          "model": [
+            15
+          ],
+          "truth": 20,
+          "match": true
+        },
+        "target": {
+          "model": [
+            10
+          ],
+          "truth": 15,
+          "match": true
+        },
+        "scope": {
+          "model": [
+            10
+          ],
+          "truth": 15,
+          "match": true
+        },
+        "successCriterions": {
+          "model": [
+            5
+          ],
+          "truth": 15,
+          "match": false
+        }
+      }
+    },
+    {
+      "id": "gaps-fold",
+      "draft": "Fold context gaps into assumptions: the deep prompt stops requesting a context gaps list, the session context view stays the single place for access facts and cut sources, and stored records that carry the old field keep loading.",
+      "why": "Issue #91 mid strength; target and constraint stated, beneficiary and proof open.",
+      "issues": [
+        91
+      ],
+      "quick": [
+        {
+          "dims": {
+            "context": 10,
+            "changeReq": 15,
+            "target": 5,
+            "scope": 10,
+            "successCriterions": 0
+          },
+          "score": 40,
+          "level": "vague",
+          "latencyMs": 3269,
+          "costUsd": 0.000235085
+        }
+      ],
+      "truth": {
+        "context": 15,
+        "changeReq": 15,
+        "target": 15,
+        "scope": 15,
+        "successCriterions": 20
+      },
+      "matched": 3,
+      "pass": true,
+      "perAxis": {
+        "context": {
+          "model": [
+            10
+          ],
+          "truth": 15,
+          "match": true
+        },
+        "changeReq": {
+          "model": [
+            15
+          ],
+          "truth": 15,
+          "match": true
+        },
+        "target": {
+          "model": [
+            5
+          ],
+          "truth": 15,
+          "match": false
+        },
+        "scope": {
+          "model": [
+            10
+          ],
+          "truth": 15,
+          "match": true
+        },
+        "successCriterions": {
+          "model": [
+            0
+          ],
+          "truth": 20,
+          "match": false
+        }
+      }
+    },
+    {
+      "id": "rules-benchmark",
+      "draft": "Improve the local rule suggestions. Measure them on the rules benchmark first, then cut the worst offenders: pronouns flagged without context and questions that repeat what findings already say. Ship each accepted change with corpus regression cases.",
+      "why": "Issue #90 as a research task; probes the pipeline attribute of scope.",
+      "issues": [
+        90
+      ],
+      "quick": [
+        {
+          "dims": {
+            "context": 10,
+            "changeReq": 10,
+            "target": 10,
+            "scope": 10,
+            "successCriterions": 5
+          },
+          "score": 45,
+          "level": "vague",
+          "latencyMs": 3977,
+          "costUsd": 0.00031946000000000003
+        }
+      ],
+      "truth": {
+        "context": 20,
+        "changeReq": 15,
+        "target": 15,
+        "scope": 10,
+        "successCriterions": 10
+      },
+      "matched": 4,
+      "pass": true,
+      "perAxis": {
+        "context": {
+          "model": [
+            10
+          ],
+          "truth": 20,
+          "match": false
+        },
+        "changeReq": {
+          "model": [
+            10
+          ],
+          "truth": 15,
+          "match": true
+        },
+        "target": {
+          "model": [
+            10
+          ],
+          "truth": 15,
+          "match": true
+        },
+        "scope": {
+          "model": [
+            10
+          ],
+          "truth": 10,
+          "match": true
+        },
+        "successCriterions": {
+          "model": [
+            5
+          ],
+          "truth": 10,
+          "match": true
+        }
+      }
+    },
+    {
+      "id": "fewshot-rewrite",
+      "draft": "Add four few-shot pairs to the improved-prompt request: two vague drafts rewritten with [placeholders] for unknown details, and two good drafts rewritten complete with no placeholders. The examples stay generic and never invent project facts.",
+      "why": "Issue #88 mid strength; contract stated, proof and target surface open.",
+      "issues": [
+        88
+      ],
+      "quick": [
+        {
+          "dims": {
+            "context": 10,
+            "changeReq": 15,
+            "target": 10,
+            "scope": 5,
+            "successCriterions": 5
+          },
+          "score": 45,
+          "level": "vague",
+          "latencyMs": 63959,
+          "costUsd": 0.000338835
+        }
+      ],
+      "truth": {
+        "context": 10,
+        "changeReq": 15,
+        "target": 15,
+        "scope": 10,
+        "successCriterions": 15
+      },
+      "matched": 4,
+      "pass": true,
+      "perAxis": {
+        "context": {
+          "model": [
+            10
+          ],
+          "truth": 10,
+          "match": true
+        },
+        "changeReq": {
+          "model": [
+            15
+          ],
+          "truth": 15,
+          "match": true
+        },
+        "target": {
+          "model": [
+            10
+          ],
+          "truth": 15,
+          "match": true
+        },
+        "scope": {
+          "model": [
+            5
+          ],
+          "truth": 10,
+          "match": true
+        },
+        "successCriterions": {
+          "model": [
+            5
+          ],
+          "truth": 15,
+          "match": false
+        }
+      }
+    },
+    {
+      "id": "guessed-file",
+      "draft": "Add a task catalog to src/panel/catalogWidget.ts with a unit test for the drop-down.",
+      "why": "Probe: names a path that exists in no material; the cap rule and the integration-point question must fire.",
+      "issues": [],
+      "quick": [
+        {
+          "dims": {
+            "context": 5,
+            "changeReq": 5,
+            "target": 15,
+            "scope": 0,
+            "successCriterions": 5
+          },
+          "score": 30,
+          "level": "vague",
+          "latencyMs": 6438,
+          "costUsd": 0.000310085
+        }
+      ],
+      "truth": {
+        "context": 5,
+        "changeReq": 10,
+        "target": 15,
+        "scope": 0,
+        "successCriterions": 15
+      },
+      "matched": 4,
+      "pass": true,
+      "perAxis": {
+        "context": {
+          "model": [
+            5
+          ],
+          "truth": 5,
+          "match": true
+        },
+        "changeReq": {
+          "model": [
+            5
+          ],
+          "truth": 10,
+          "match": true
+        },
+        "target": {
+          "model": [
+            15
+          ],
+          "truth": 15,
+          "match": true
+        },
+        "scope": {
+          "model": [
+            0
+          ],
+          "truth": 0,
+          "match": true
+        },
+        "successCriterions": {
+          "model": [
+            5
+          ],
+          "truth": 15,
+          "match": false
+        }
+      }
+    },
+    {
+      "id": "delegation-strong",
+      "draft": "Add a task catalog to the panel: the drop-down lists this workspace's tasks newest first with title and age; picking one resumes the draft, its Q&A and the latest rewrite; a New task entry starts with an empty Q&A. Data store, protocol and test coverage are yours to choose; answer validation must keep checking the draft id.",
+      "why": "Probe: strong outcome spec with explicit delegation; the model must reward the bound instead of demanding file names.",
+      "issues": [
+        102
+      ],
+      "quick": [
+        {
+          "dims": {
+            "context": 10,
+            "changeReq": 15,
+            "target": 10,
+            "scope": 10,
+            "successCriterions": 0
+          },
+          "score": 45,
+          "level": "vague",
+          "latencyMs": 9003,
+          "costUsd": 0.00077896
+        }
+      ],
+      "truth": {
+        "context": 15,
+        "changeReq": 20,
+        "target": 15,
+        "scope": 20,
+        "successCriterions": 15
+      },
+      "matched": 3,
+      "pass": true,
+      "perAxis": {
+        "context": {
+          "model": [
+            10
+          ],
+          "truth": 15,
+          "match": true
+        },
+        "changeReq": {
+          "model": [
+            15
+          ],
+          "truth": 20,
+          "match": true
+        },
+        "target": {
+          "model": [
+            10
+          ],
+          "truth": 15,
+          "match": true
+        },
+        "scope": {
+          "model": [
+            10
+          ],
+          "truth": 20,
+          "match": false
+        },
+        "successCriterions": {
+          "model": [
+            0
+          ],
+          "truth": 15,
+          "match": false
+        }
+      }
+    }
+  ],
+  "baseline": [
+    {
+      "id": "catalog-vague",
+      "dims": {
+        "context": null,
+        "changeReq": 10,
+        "target": 5,
+        "scope": 0,
+        "successCriterions": 0
+      },
+      "score": 15,
+      "level": "vague",
+      "latencyMs": 4864,
+      "costUsd": 0.00041995,
+      "schema": "v1"
+    },
+    {
+      "id": "catalog-mid",
+      "dims": {
+        "context": null,
+        "changeReq": 10,
+        "target": 10,
+        "scope": 10,
+        "successCriterions": 5
+      },
+      "score": 35,
+      "level": "vague",
+      "latencyMs": 4576,
+      "costUsd": 0.000371415,
+      "schema": "v1"
+    },
+    {
+      "id": "catalog-strong",
+      "dims": {
+        "context": null,
+        "changeReq": 15,
+        "target": 15,
+        "scope": 10,
+        "successCriterions": 10
+      },
+      "score": 50,
+      "level": "vague",
+      "latencyMs": 4480,
+      "costUsd": 0.00037291500000000003,
+      "schema": "v1"
+    },
+    {
+      "id": "edit-vague",
+      "dims": {
+        "context": null,
+        "changeReq": 10,
+        "target": 5,
+        "scope": 0,
+        "successCriterions": 0
+      },
+      "score": 15,
+      "level": "vague",
+      "latencyMs": 32453,
+      "costUsd": 0.00027603999999999997,
+      "schema": "v1"
+    },
+    {
+      "id": "edit-strong",
+      "dims": {
+        "context": null,
+        "changeReq": 10,
+        "target": 10,
+        "scope": 10,
+        "successCriterions": 10
+      },
+      "score": 40,
+      "level": "vague",
+      "latencyMs": 5004,
+      "costUsd": 0.00043504000000000004,
+      "schema": "v1"
+    },
+    {
+      "id": "answers-amend",
+      "error": true
+    },
+    {
+      "id": "gaps-fold",
+      "dims": {
+        "context": null,
+        "changeReq": 15,
+        "target": 10,
+        "scope": 15,
+        "successCriterions": 10
+      },
+      "score": 50,
+      "level": "vague",
+      "latencyMs": 7355,
+      "costUsd": 0.0005275400000000001,
+      "schema": "v1"
+    },
+    {
+      "id": "rules-benchmark",
+      "dims": {
+        "context": null,
+        "changeReq": 10,
+        "target": 10,
+        "scope": 15,
+        "successCriterions": 10
+      },
+      "score": 45,
+      "level": "vague",
+      "latencyMs": 4475,
+      "costUsd": 0.00035554,
+      "schema": "v1"
+    },
+    {
+      "id": "fewshot-rewrite",
+      "dims": {
+        "context": null,
+        "changeReq": 15,
+        "target": 15,
+        "scope": 15,
+        "successCriterions": 10
+      },
+      "score": 55,
+      "level": "needs-work",
+      "latencyMs": 3844,
+      "costUsd": 0.00031154,
+      "schema": "v1"
+    },
+    {
+      "id": "guessed-file",
+      "dims": {
+        "context": null,
+        "changeReq": 10,
+        "target": 10,
+        "scope": 5,
+        "successCriterions": 0
+      },
+      "score": 25,
+      "level": "vague",
+      "latencyMs": 4634,
+      "costUsd": 0.00030729,
+      "schema": "v1"
+    },
+    {
+      "id": "delegation-strong",
+      "dims": {
+        "context": null,
+        "changeReq": 15,
+        "target": 15,
+        "scope": 15,
+        "successCriterions": 10
+      },
+      "score": 55,
+      "level": "needs-work",
+      "latencyMs": 4512,
+      "costUsd": 0.000372665,
+      "schema": "v1"
+    }
+  ],
+  "deep": [
+    {
+      "id": "catalog-vague",
+      "deep": {
+        "issues": [
+          {
+            "quote": "Add a task catalog to the panel.",
+            "problem": "The draft names no list source, no row content, no resume behaviour and no proof of done, so the agent must guess all four. The material names no task catalog or task store, so the agent cannot find an existing place to start."
+          }
+        ],
+        "questions": [
+          {
+            "question": "Which tasks should the catalog list?",
+            "options": [
+              "Open GitHub issues from the repository",
+              "Saved drafts in the panel",
+              "Tasks from a new store that does not exist yet"
+            ]
+          },
+          {
+            "question": "What should selecting a catalog row do?",
+            "options": [
+              "Load the task text into the draft",
+              "Open the linked GitHub issue",
+              "Nothing, the catalog is read-only"
+            ]
+          },
+          {
+            "question": "How should the agent prove the catalog works?",
+            "options": [
+              "A named unit test in core/test",
+              "A manual check in the panel",
+              "An e2e test under e2e/"
+            ]
+          }
+        ],
+        "assumptions": [
+          "The panel is the Prompt Preflight webview panel described in the docs.",
+          "A task is a work item the user wants to track, since the docs say open tasks are GitHub issues."
+        ],
+        "contextGaps": [
+          "What a task is in this feature and where task data comes from.",
+          "Whether the catalog should be read-only or allow editing.",
+          "Where the catalog appears in the panel layout.",
+          "Cut to fit the context budget: docs/USAGE.md"
+        ],
+        "ready": false,
+        "promptVersion": "deep-v4",
+        "latencyMs": 4854,
+        "costUsd": 0.0016056999999999998,
+        "manifestSources": [
+          "draft",
+          "qa",
+          "prompt-files(omitted:empty)",
+          "file-names",
+          "docs:CONTEXT.md",
+          "docs:docs/ARCHITECTURE.md",
+          "docs:docs/USAGE.md",
+          "instructions:CLAUDE.md"
+        ]
+      }
+    },
+    {
+      "id": "catalog-mid",
+      "deep": {
+        "issues": [
+          {
+            "quote": "Add a drop-down task catalog to the panel that lists the workspace's tasks newest first, and resumes the task the user picks, with draft and Q&A restored.",
+            "problem": "The draft names no source for \"tasks\". The material has no task store, and the docs say the panel does not yet persist drafts, Q&A or reviews, so the agent cannot know what a task is or where its data lives."
+          },
+          {
+            "quote": "resumes the task the user picks, with draft and Q&A restored",
+            "problem": "Q&A history is not stored anywhere in the material, and the docs say there is no durable feedback session or Q&A history. The draft says Q&A is restored, but the agent cannot tell what to save or load."
+          },
+          {
+            "quote": "Add a drop-down task catalog to the panel",
+            "problem": "No success check is given. The agent cannot prove the catalog works, nor know what an edge case looks like, such as an empty workspace or a task with no saved draft."
+          }
+        ],
+        "questions": [
+          {
+            "question": "What counts as a task in the catalog?",
+            "options": [
+              "Saved drafts already kept in the local draft store",
+              "Sessions or transcripts already read by the session modules",
+              "A new task store that this change creates"
+            ]
+          },
+          {
+            "question": "Should Q&A be saved by this change, or only restored if it already exists?",
+            "options": [
+              "Add saving of Q&A as part of this change",
+              "Restore only what already exists",
+              "Leave Q&A out of this change"
+            ]
+          },
+          {
+            "question": "How should the workspace's tasks be proven to work?",
+            "options": [
+              "A unit test for the list order and resume",
+              "A manual check in the panel",
+              "Both"
+            ]
+          }
+        ],
+        "assumptions": [
+          "The panel is the existing webview in extension/media/panel.js and extension/src/panel.ts.",
+          "\"Newest first\" means by the time each task was created or last changed."
+        ],
+        "contextGaps": [
+          "Where tasks are stored and what fields one task holds.",
+          "Whether the sort uses creation time or last-used time.",
+          "Which existing modules, if any, should be reused to save and load drafts and Q&A.",
+          "Cut to fit the context budget: docs/USAGE.md"
+        ],
+        "ready": false,
+        "promptVersion": "deep-v4",
+        "latencyMs": 6436,
+        "costUsd": 0.0017582,
+        "manifestSources": [
+          "draft",
+          "qa",
+          "prompt-files(omitted:empty)",
+          "file-names",
+          "docs:CONTEXT.md",
+          "docs:docs/ARCHITECTURE.md",
+          "docs:docs/USAGE.md",
+          "instructions:CLAUDE.md"
+        ]
+      }
+    },
+    {
+      "id": "catalog-strong",
+      "deep": {
+        "issues": [
+          {
+            "quote": "restores the draft text, then the latest deep review with its Q&A, then the latest persisted rewrite",
+            "problem": "The architecture doc says the panel does not yet persist drafts, Q&A, reviews or sends, and the host keeps the latest improved prompt only in memory. Resume depends on all of that persistence, so the agent cannot know whether wiring it is part of this task."
+          },
+          {
+            "quote": "a failed rewrite aborts the delete",
+            "problem": "A rewrite is the separate improved-prompt action, not part of deleting a task. The sentence does not say what a failed rewrite has to do with the delete, so the agent must guess the intended behaviour."
+          },
+          {
+            "quote": "deletes exactly that task atomically: task events, questions, reviews and send records are removed from disk",
+            "problem": "\"Task\" and \"task events\" are not terms in the glossary, and the draft does not name the module or files that store them. Atomic removal across several records needs a known storage layout to be implemented or tested."
+          }
+        ],
+        "questions": [
+          {
+            "question": "Should this task wire the panel to repository persistence?",
+            "options": [
+              "Yes, wire drafts, Q&A, reviews and sends in this task",
+              "No, build the catalog UI against a stub store only",
+              "Split it: persistence first in a separate issue"
+            ]
+          },
+          {
+            "question": "How should a delete stay atomic across record types?",
+            "options": [
+              "Keep one JSONL file per task so one rename removes it",
+              "Write temporary copies and rename them together",
+              "Accept best-effort deletion and report any failure"
+            ]
+          },
+          {
+            "question": "What should \"newest activity\" mean for ordering?",
+            "options": [
+              "Last edit to the draft",
+              "Last review or send",
+              "Task creation time"
+            ]
+          }
+        ],
+        "assumptions": [
+          "The panel is the VS Code webview described in the architecture doc, with the host in extension/src/panel.ts and the webview script in extension/media/panel.js.",
+          "Persistence lives in extension/src/repository.ts as JSONL files, as the architecture doc describes.",
+          "npm test runs the Vitest suite configured in vitest.config.ts."
+        ],
+        "contextGaps": [
+          "The record layout for tasks, Q&A, reviews and sends, and whether they share a task id.",
+          "Whether the dropdown is a webview control or a native VS Code QuickPick.",
+          "Whether deleting a task needs a confirmation step.",
+          "What the expected tests are beyond typecheck and the existing suite, such as a test for the atomic delete.",
+          "Cut to fit the context budget: docs/USAGE.md"
+        ],
+        "ready": false,
+        "promptVersion": "deep-v4",
+        "latencyMs": 14870,
+        "costUsd": 0.002676825,
+        "manifestSources": [
+          "draft",
+          "qa",
+          "prompt-files(omitted:empty)",
+          "file-names",
+          "docs:CONTEXT.md",
+          "docs:docs/ARCHITECTURE.md",
+          "docs:docs/USAGE.md",
+          "instructions:CLAUDE.md"
+        ]
+      }
+    },
+    {
+      "id": "edit-vague",
+      "deep": {
+        "issues": [
+          {
+            "quote": "Make the deep review survive draft edits.",
+            "problem": "The draft names no behaviour to keep. The docs say deep requests are cancelled only when another deep request starts, not on edits, and that the webview dims stale results. The agent cannot tell whether 'survive' means keep running, keep the result, or keep the result correct for the new text."
+          },
+          {
+            "quote": "Make the deep review survive draft edits.",
+            "problem": "No proof of done is given. Without a test or observable result, the agent cannot know when the change is finished."
+          },
+          {
+            "quote": "Make the deep review survive draft edits.",
+            "problem": "No target or scope is given. The docs point to several places (extension/src/panel.ts, extension/media/panel.js, the stale-text comparison), and the draft does not say which one changes."
+          }
+        ],
+        "questions": [
+          {
+            "question": "When the draft changes during a deep review, what should happen to that review?",
+            "options": [
+              "Keep the running review and show its result, marked as stale",
+              "Cancel it and start a new one on the current text",
+              "Drop the result when it arrives"
+            ]
+          },
+          {
+            "question": "Which part should change?",
+            "options": [
+              "Host in extension/src/panel.ts (cancellation or result matching)",
+              "Webview in extension/media/panel.js (stale display)",
+              "Both"
+            ]
+          }
+        ],
+        "assumptions": [
+          "'Deep review' means the on-request model review described in CONTEXT.md.",
+          "'Survive' means the review is not lost or wrongly cancelled when the draft is edited."
+        ],
+        "contextGaps": [
+          "Whether a deep review result should be shown at all after the draft changes.",
+          "Any existing test or corpus entry that covers deep review behaviour.",
+          "Cut to fit the context budget: docs/USAGE.md"
+        ],
+        "ready": false,
+        "promptVersion": "deep-v4",
+        "latencyMs": 6123,
+        "costUsd": 0.0017219499999999999,
+        "manifestSources": [
+          "draft",
+          "qa",
+          "prompt-files(omitted:empty)",
+          "file-names",
+          "docs:CONTEXT.md",
+          "docs:docs/ARCHITECTURE.md",
+          "docs:docs/USAGE.md",
+          "instructions:CLAUDE.md"
+        ]
+      }
+    },
+    {
+      "id": "edit-strong",
+      "deep": {
+        "issues": [
+          {
+            "quote": "records them into the Q&A history with no stale rejection",
+            "problem": "The draft treats a Q&A history as existing, but the material says the panel has no durable Q&A history yet. The agent cannot tell whether to create one, where it lives, or what one entry holds."
+          },
+          {
+            "quote": "Submitting answers after an edit",
+            "problem": "No module, surface or integration point is named for answer submission, the stale check, or the Improve rewrite. The agent must search the whole repository to find where this change belongs."
+          },
+          {
+            "quote": "keep the deep review readable and its open questions answerable and skippable",
+            "problem": "\"Readable\" and \"skippable\" are not observable, and the draft sets no scope limit. The agent cannot tell when the work is done or which parts of the panel it may change."
+          }
+        ],
+        "questions": [
+          {
+            "question": "Where should the Q&A history be kept?",
+            "options": [
+              "Panel memory for the current session only",
+              "Saved to the existing JSONL repository so it survives a reload",
+              "Let the agent choose and report the choice"
+            ]
+          },
+          {
+            "question": "What should happen to answers given after the draft was edited?",
+            "options": [
+              "Keep the answer and mark it as stale",
+              "Keep the answer and apply it to the new text",
+              "Drop the answer and ask again"
+            ]
+          },
+          {
+            "question": "What does \"skippable\" mean for an open question?",
+            "options": [
+              "A question can be left blank and the review still submits",
+              "A skipped question is hidden after it is shown once",
+              "Other (describe it in your answer)"
+            ]
+          }
+        ],
+        "assumptions": [
+          "The deep review and Improve are the existing panel features described in the material.",
+          "The quick lane means the quick review that runs after the typing pause.",
+          "The required check is the one named in the project instructions."
+        ],
+        "contextGaps": [
+          "What happens today to answers submitted after an edit, and whether any stale check already exists.",
+          "Which part of the panel currently handles deep review questions and answers.",
+          "Whether the draft's use of \"Improve\" means the existing Improved prompt action.",
+          "Cut to fit the context budget: docs/USAGE.md"
+        ],
+        "ready": false,
+        "promptVersion": "deep-v4",
+        "latencyMs": 19106,
+        "costUsd": 0.00309795,
+        "manifestSources": [
+          "draft",
+          "qa",
+          "prompt-files(omitted:empty)",
+          "file-names",
+          "docs:CONTEXT.md",
+          "docs:docs/ARCHITECTURE.md",
+          "docs:docs/USAGE.md",
+          "instructions:CLAUDE.md"
+        ]
+      }
+    },
+    {
+      "id": "answers-amend",
+      "deep": {
+        "issues": [
+          {
+            "quote": "Add amend and delete controls to every recorded answer in the Q&A history.",
+            "problem": "The draft names no surface or module for the controls or the history. The docs say the panel does not yet persist Q&A, so the agent cannot tell whether to build storage, wire up the existing JSONL repository, or change the webview."
+          },
+          {
+            "quote": "Amending reopens the question with the old answer prefilled; deleting removes the decision, so the question becomes open again and leaves the Q&A context.",
+            "problem": "The draft states the behaviour but gives no current-state baseline. It does not say whether an answer is stored or only shown during a session, so the agent cannot tell what 'reopen' and 'leaves the Q&A context' change."
+          },
+          {
+            "quote": "the next review or rewrite consumes the amended context.",
+            "problem": "The draft gives no test or observable result that proves the feature works. The agent has no way to know when it is done."
+          }
+        ],
+        "questions": [
+          {
+            "question": "Where should recorded answers be stored?",
+            "options": [
+              "Persist through the existing JSONL repository in extension/src/repository.ts",
+              "Keep in panel memory for the current session only",
+              "Another location (describe it)"
+            ]
+          },
+          {
+            "question": "Where should the amend and delete controls appear?",
+            "options": [
+              "Next to each answer in the Prompt Preflight webview",
+              "Only in the deep review output",
+              "Another location (describe it)"
+            ]
+          },
+          {
+            "question": "How should success be proven?",
+            "options": [
+              "A unit test in core/test with a fake store",
+              "An e2e test through the existing E2E facade",
+              "A manual check described in the draft"
+            ]
+          }
+        ],
+        "assumptions": [
+          "'Recorded answer' means a user's answer to a clarification question in the Prompt Preflight panel.",
+          "'The next review or rewrite' refers to the existing quick review, deep review, and improved-prompt flows."
+        ],
+        "contextGaps": [
+          "Whether delete is permanent or can be undone.",
+          "How an amended answer is passed to the model (for example, which field of the review input).",
+          "Whether the Q&A history must survive a window reload, as drafts do.",
+          "Cut to fit the context budget: docs/USAGE.md"
+        ],
+        "ready": false,
+        "promptVersion": "deep-v4",
+        "latencyMs": 12450,
+        "costUsd": 0.002411825,
+        "manifestSources": [
+          "draft",
+          "qa",
+          "prompt-files(omitted:empty)",
+          "file-names",
+          "docs:CONTEXT.md",
+          "docs:docs/ARCHITECTURE.md",
+          "docs:docs/USAGE.md",
+          "instructions:CLAUDE.md"
+        ]
+      }
+    },
+    {
+      "id": "gaps-fold",
+      "deep": {
+        "issues": [
+          {
+            "quote": "the session context view stays the single place for access facts and cut sources",
+            "problem": "No session context view appears in the material. The architecture doc names context assembly in core/src/context.ts, but not this view. The agent cannot tell what to keep or change."
+          },
+          {
+            "quote": "stored records that carry the old field keep loading",
+            "problem": "No stored record with a contextGaps field appears in the material. The architecture doc says the panel does not yet persist reviews, so the agent cannot tell where old records live or how they should be read."
+          },
+          {
+            "quote": "the deep prompt stops requesting a context gaps list",
+            "problem": "The draft names no file. Deep review prompts and the output contract are described in core/src/review.ts and core/src/schema.ts, so the agent may edit the wrong place or miss the schema."
+          }
+        ],
+        "questions": [
+          {
+            "question": "Which files should change for the deep review contract?",
+            "options": [
+              "core/src/review.ts prompt only",
+              "core/src/review.ts and core/src/schema.ts",
+              "Also the legacy panel parser in extension/src/panel.ts"
+            ]
+          },
+          {
+            "question": "How should old stored records be read?",
+            "options": [
+              "Read the old field and fold it into assumptions",
+              "Migrate once, then drop the old field",
+              "Ignore the old field when reading"
+            ]
+          },
+          {
+            "question": "How should the change be proven?",
+            "options": [
+              "A unit test that parses an old-shape response",
+              "A check that the deep prompt text no longer asks for contextGaps",
+              "A manual deep review run on a sample draft"
+            ]
+          }
+        ],
+        "assumptions": [
+          "The change affects deep review output only, not quick review.",
+          "This is a prompt and parser change, not a rule change in core/src/analyze.ts."
+        ],
+        "contextGaps": [
+          "CONTEXT.md and docs/ARCHITECTURE.md still list context gaps as a deep review output; those docs would need updating if the contract changes.",
+          "Where any stored records with the old field live, since the architecture doc says reviews are not persisted yet.",
+          "Cut to fit the context budget: docs/USAGE.md"
+        ],
+        "ready": false,
+        "promptVersion": "deep-v4",
+        "latencyMs": 18287,
+        "costUsd": 0.003132575,
+        "manifestSources": [
+          "draft",
+          "qa",
+          "prompt-files(omitted:empty)",
+          "file-names",
+          "docs:CONTEXT.md",
+          "docs:docs/ARCHITECTURE.md",
+          "docs:docs/USAGE.md",
+          "instructions:CLAUDE.md"
+        ]
+      }
+    },
+    {
+      "id": "rules-benchmark",
+      "deep": {
+        "issues": [
+          {
+            "quote": "Measure them on the rules benchmark first",
+            "problem": "The draft names a rules benchmark that appears in no material. No file, command or script with that name is confirmed. The only related file in the workspace list is scripts/eval-five-axis.ts, which is a five-axis evaluation, not a rule benchmark. The agent cannot tell what to run or what counts as a result."
+          },
+          {
+            "quote": "cut the worst offenders",
+            "problem": "No criterion defines 'worst'. The agent cannot tell whether to rank by false alarms, misses, or the benchmark's own score, and CLAUDE.md says false alarms matter as much as misses."
+          },
+          {
+            "quote": "Ship each accepted change with corpus regression cases.",
+            "problem": "The draft does not say which corpus file to use or what a regression case must show. CLAUDE.md names core/test/corpus.jsonl, but the draft does not say that the cases must include both flagged prompts and passing prompts. Success is therefore not proven."
+          }
+        ],
+        "questions": [
+          {
+            "question": "Which benchmark should measure the rule suggestions?",
+            "options": [
+              "A new benchmark file you will add first",
+              "The corpus at core/test/corpus.jsonl",
+              "scripts/eval-five-axis.ts, if it covers rules"
+            ]
+          },
+          {
+            "question": "What makes a rule one of the worst offenders?",
+            "options": [
+              "Most false alarms on should-pass prompts",
+              "Lowest hit rate on should-flag prompts",
+              "Both false alarms and misses, weighted equally"
+            ]
+          },
+          {
+            "question": "Should the change keep any rule that causes misses?",
+            "options": [
+              "Cut only rules with more false alarms than hits",
+              "Cut any rule that fails the benchmark",
+              "Leave the decision to the agent with a written reason"
+            ]
+          }
+        ],
+        "assumptions": [
+          "The rule suggestions are the local rule checks in core/src/analyze.ts and patterns.ts, as the architecture doc describes.",
+          "Pronouns flagged without context and repeated questions are existing rule behaviours."
+        ],
+        "contextGaps": [
+          "The rules benchmark file or command and its output format.",
+          "Whether the rule code lives in the paths named in the architecture doc.",
+          "Cut to fit the context budget: docs/USAGE.md"
+        ],
+        "ready": false,
+        "promptVersion": "deep-v4",
+        "latencyMs": 6400,
+        "costUsd": 0.0018092,
+        "manifestSources": [
+          "draft",
+          "qa",
+          "prompt-files(omitted:empty)",
+          "file-names",
+          "docs:CONTEXT.md",
+          "docs:docs/ARCHITECTURE.md",
+          "docs:docs/USAGE.md",
+          "instructions:CLAUDE.md"
+        ]
+      }
+    },
+    {
+      "id": "fewshot-rewrite",
+      "deep": {
+        "issues": [
+          {
+            "quote": "Add four few-shot pairs to the improved-prompt request",
+            "problem": "The draft does not say where the improved-prompt request lives. The docs name the improved-prompt contract in core/src/schema.ts and the review prompts in core/src/review.ts, but the draft names neither, so the agent must guess which prompt to change."
+          },
+          {
+            "quote": "The examples stay generic and never invent project facts.",
+            "problem": "The draft does not say how the agent proves the change works. It names no test, corpus line or check, so the agent cannot tell when the change is done."
+          },
+          {
+            "quote": "two vague drafts rewritten with [placeholders] for unknown details, and two good drafts rewritten complete with no placeholders",
+            "problem": "The draft does not say what counts as vague or complete, or what the four example drafts should contain. The agent would have to invent the example content."
+          }
+        ],
+        "questions": [
+          {
+            "question": "Where should the four few-shot pairs go?",
+            "options": [
+              "The improved-prompt builder in core/src/review.ts",
+              "A new prompt file under core/src",
+              "Another location you name"
+            ]
+          },
+          {
+            "question": "How should success be proven?",
+            "options": [
+              "A unit test that asserts the four pairs are in the request",
+              "A check that no project names appear in the examples",
+              "Both of the above"
+            ]
+          }
+        ],
+        "assumptions": [
+          "The improved-prompt request is built in core, as the architecture docs describe the review contracts there.",
+          "The examples are text inside the request, not separate files.",
+          "The draft's 'few-shot pairs' means example drafts paired with rewritten prompts."
+        ],
+        "contextGaps": [
+          "The current text of the improved-prompt request and where it is built.",
+          "The exact content or rule for each of the four example pairs.",
+          "Whether this change should add a corpus line or a test.",
+          "Cut to fit the context budget: docs/USAGE.md"
+        ],
+        "ready": false,
+        "promptVersion": "deep-v4",
+        "latencyMs": 6339,
+        "costUsd": 0.0017499500000000001,
+        "manifestSources": [
+          "draft",
+          "qa",
+          "prompt-files(omitted:empty)",
+          "file-names",
+          "docs:CONTEXT.md",
+          "docs:docs/ARCHITECTURE.md",
+          "docs:docs/USAGE.md",
+          "instructions:CLAUDE.md"
+        ]
+      }
+    },
+    {
+      "id": "guessed-file",
+      "deep": {
+        "issues": [
+          {
+            "quote": "Add a task catalog to src/panel/catalogWidget.ts with a unit test for the drop-down.",
+            "problem": "The draft names a file, src/panel/catalogWidget.ts, that appears in no material. The manifest's file-name list and the docs do not mention it, so the agent cannot tell whether it exists or should be created."
+          },
+          {
+            "quote": "Add a task catalog",
+            "problem": "'Task catalog' and 'drop-down' are not defined in the material. The agent does not know what the catalog lists, what the drop-down chooses, or what selecting an item should do."
+          },
+          {
+            "quote": "with a unit test for the drop-down",
+            "problem": "The success criteria are missing. The draft names a test but not the behaviour it must assert, such as the options shown, the default value, or the selection result, so the agent cannot tell when the test is correct."
+          }
+        ],
+        "questions": [
+          {
+            "question": "Does src/panel/catalogWidget.ts already exist, or should it be created?",
+            "options": [
+              "It exists; edit it",
+              "It is new; create it",
+              "Unsure; check and report back"
+            ]
+          },
+          {
+            "question": "What does the task catalog list, and what should the drop-down do when an entry is picked?",
+            "options": [
+              "Open tasks from the GitHub issues list",
+              "Items from a file in the workspace",
+              "Fixed items defined in the code"
+            ]
+          },
+          {
+            "question": "What should the unit test assert about the drop-down?",
+            "options": [
+              "The listed options appear in the expected order",
+              "Selecting an option sets the expected value",
+              "The drop-down is empty when there are no tasks"
+            ]
+          }
+        ],
+        "assumptions": [
+          "The panel is the extension's webview panel described in the architecture docs.",
+          "A unit test runner such as vitest is available, as vitest.config.ts is in the workspace."
+        ],
+        "contextGaps": [
+          "Where the task data comes from and what one catalog entry contains.",
+          "Whether the drop-down is a webview element in extension/media/panel.js or a host-side widget.",
+          "Cut to fit the context budget: docs/USAGE.md"
+        ],
+        "ready": false,
+        "promptVersion": "deep-v4",
+        "latencyMs": 5775,
+        "costUsd": 0.0017539499999999998,
+        "manifestSources": [
+          "draft",
+          "qa",
+          "prompt-files(omitted:empty)",
+          "file-names",
+          "docs:CONTEXT.md",
+          "docs:docs/ARCHITECTURE.md",
+          "docs:docs/USAGE.md",
+          "instructions:CLAUDE.md"
+        ]
+      }
+    },
+    {
+      "id": "delegation-strong",
+      "deep": {
+        "issues": [
+          {
+            "quote": "test coverage are yours to choose",
+            "problem": "The draft gives no success criteria. It names no check, test or observable result that proves the catalog works, so the agent cannot tell when it is done."
+          },
+          {
+            "quote": "lists this workspace's tasks newest first with title and age",
+            "problem": "\"Task\" is not defined. The material says the panel saves only the current draft, and there is no durable Q&A or rewrite history. The agent must guess what a task stores and how Q&A survives a reload."
+          },
+          {
+            "quote": "answer validation must keep checking the draft id",
+            "problem": "\"draft id\" does not appear in the material. The agent cannot tell what the id is, where answer validation lives, or what it should check."
+          }
+        ],
+        "questions": [
+          {
+            "question": "Where should saved tasks live?",
+            "options": [
+              "The existing JSONL repository",
+              "A new file in extension global storage",
+              "Memory only, lost on reload"
+            ]
+          },
+          {
+            "question": "What should a task's title and age be?",
+            "options": [
+              "First line of the draft, and the time it was created",
+              "A name the user types, and the time it was created",
+              "First line of the draft, and the time it was last edited"
+            ]
+          },
+          {
+            "question": "What is the draft id?",
+            "options": [
+              "An existing field (tell me its name and file)",
+              "A new id the feature should create",
+              "Something else (describe it)"
+            ]
+          }
+        ],
+        "assumptions": [
+          "\"The panel\" means the PromptPanel webview in extension/src/panel.ts with extension/media/panel.js.",
+          "\"Q&A\" means the deep-review questions and the user's answers to them.",
+          "\"Latest rewrite\" means the improved prompt the host keeps in memory."
+        ],
+        "contextGaps": [
+          "Whether one task can hold several drafts or only one.",
+          "Whether deleting a task is in scope, and how it relates to the existing Clear History command.",
+          "Whether the task list should show only the open workspace or also older ones.",
+          "Cut to fit the context budget: docs/USAGE.md"
+        ],
+        "ready": false,
+        "promptVersion": "deep-v4",
+        "latencyMs": 19488,
+        "costUsd": 0.003313325,
+        "manifestSources": [
+          "draft",
+          "qa",
+          "prompt-files(omitted:empty)",
+          "file-names",
+          "docs:CONTEXT.md",
+          "docs:docs/ARCHITECTURE.md",
+          "docs:docs/USAGE.md",
+          "instructions:CLAUDE.md"
+        ]
+      }
+    }
+  ],
+  "summary": {
+    "tsr": 0.9090909090909091,
+    "passed": 10,
+    "total": 11,
+    "axisMatchRates": {
+      "context": 0.8181818181818182,
+      "changeReq": 0.9090909090909091,
+      "target": 0.9090909090909091,
+      "scope": 0.7272727272727273,
+      "successCriterions": 0.36363636363636365
+    }
+  }
+}

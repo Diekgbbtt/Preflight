@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { analyzeRules, GatePolicy, isFreshScore, parseScore, SessionService, type ScoreReport } from "../src";
 const draft = "Add a passing test in src/login.ts";
-const report = (value = 25): ScoreReport => parseScore(JSON.stringify({ dimensions: { target: value, action: value, scope: value, done: value } }), draft,
+const report = (value = 20): ScoreReport => parseScore(JSON.stringify({ dimensions: { context: value, changeReq: value, target: value, scope: value, successCriterions: value } }), draft,
   { provider: "stub", model: "quick", thinkingEffort: "low", scoredAt: "2026-11-18T00:00:00Z" })!;
 
 describe("shared gate policy", () => {
@@ -10,10 +10,10 @@ describe("shared gate policy", () => {
     [false, 5, draft, "send"],
     [true, null, draft, "confirm"],
     [true, 5, draft, "confirm"],
-    [true, 25, draft, "send"],
-    [true, 25, "Use sk-1234567890abcdefghij", "confirm"],
-    [true, 25, "Use [value]", "confirm"],
-    [true, 25, "Delete production database", "confirm"],
+    [true, 20, draft, "send"],
+    [true, 20, "Use sk-1234567890abcdefghij", "confirm"],
+    [true, 20, "Use [value]", "confirm"],
+    [true, 20, "Delete production database", "confirm"],
   ] as const)("enabled=%s value=%s %s => %s", (enabled, value, text, action) => {
     expect(GatePolicy.decide(analyzeRules(text), value === null ? null : report(value), { gateSending: enabled, threshold: 65 }).action).toBe(action);
   });

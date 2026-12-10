@@ -1,0 +1,429 @@
+{
+  "meta": {
+    "version": "1.0",
+    "created": "2026-12-09",
+    "experiment": "grader-pathology ablation: score inflation on underspecified drafts and non-monotonic reaction to specification improvements",
+    "authorship": "The questions and option lists are the REAL deep-lane output captured in docs/measurements/grader-pathology-2026-12-09/deep-capture.json (deep-v4, haiku, production settings). The chosen sample answers and the coherent integration texts are authored by the experiment orchestrator, OUT OF BAND. The measurement cycle therefore observes only how the quick grader reacts to an improved draft.",
+    "measurementCycle": "3 to 5 iterations per trajectory (depth authored per fixture, floor 3); batch 2 extends the set with four new seeds at depths 4 to 5",
+    "rules": {
+      "initialGate": "t0 per-axis truth match within +/-5, worst run of 3 identical calls, pass at >= 3 of 5 axes; only passing cases proceed to deep review and the loop",
+      "perIteration": "worst case: stability of all axes (median deltas within one step); best case: enhancement of the targeted axes with integrity of the others",
+      "inversion": "a targeted axis decreases on its median",
+      "integrity": "a non-targeted axis decreases by more than one step; untargeted increases are recorded as benign drift, not violations",
+      "waivers": "pre-registered axis transitions excluded from inversion and integrity checks, each with its reason; used only where the integration itself legitimately replaces the content an axis was scored on",
+      "saturation": "final medians vs the convergence target truth within +/-5, reported at >= 3 of 5; assessment only, not loop control"
+    },
+    "groundTruth": "t0 truths and convergence truths are REUSED from scripts/five-axis-truth.json (validated under the rule-first discipline); the expected blocks are orchestrator predictions for reporting, not truth"
+  },
+  "trajectories": [
+    {
+      "id": "catalog-vague",
+      "initialDraft": "Add a task catalog to the panel.",
+      "initialTruth": { "context": 10, "changeReq": 10, "target": 15, "scope": 0, "successCriterions": 0 },
+      "convergence": {
+        "mode": "exact",
+        "caseId": "catalog-strong",
+        "truth": { "context": 15, "changeReq": 20, "target": 15, "scope": 20, "successCriterions": 20 },
+        "note": "Final text equals the catalog-strong draft verbatim; its validated truth is the saturation target."
+      },
+      "expected": [
+        { "iteration": 1, "expect": { "context": 10, "changeReq": 15, "target": 15, "scope": 0, "successCriterions": 0 }, "note": "Listing contract lands; scope may register one fixed decision (0 or 5)." },
+        { "iteration": 2, "expect": { "context": 15, "changeReq": 20, "target": 15, "scope": 10, "successCriterions": 0 }, "note": "The current-behaviour sentence lifts context one step; restore decisions give scope its first kind." },
+        { "iteration": 3, "expect": { "context": 15, "changeReq": 20, "target": 15, "scope": 20, "successCriterions": 20 }, "note": "Delete atomicity plus must-not-change completes scope; the named proof completes successCriterions." }
+      ],
+      "iterations": [
+        {
+          "index": 1,
+          "question": {
+            "source": "deep-lane",
+            "text": "What should the catalog list?",
+            "options": ["Saved drafts from the panel", "Open GitHub issues for this repository", "Recent drafts from the study log"],
+            "chosenIndex": 0,
+            "chosenAnswer": "Saved drafts from the panel",
+            "whyChosen": "The product's tasks are the panel's saved draft sessions; GitHub issues are repository work tracking, not panel work items. The answer names the source; the integration adds the row and order detail the question left open."
+          },
+          "integration": {
+            "rationale": "Names the listing source and completes the listing contract: drop-down surface, current workspace, newest activity first, one row per task with title and age, plus a New task entry at the top.",
+            "targetedAxes": ["changeReq"],
+            "integratedDraft": "Add a drop-down task catalog to the panel. It lists the tasks of the current workspace, newest activity first, one row per task with title and age, plus a New task entry at the top."
+          }
+        },
+        {
+          "index": 2,
+          "question": {
+            "source": "deep-lane",
+            "text": "What should happen when a user picks an item?",
+            "options": ["Load the item into the draft editor", "Send the item to the coding agent", "Display only, with no action"],
+            "chosenIndex": 0,
+            "chosenAnswer": "Load the item into the draft editor",
+            "whyChosen": "Resume semantics: the user wants the work item back, not a send and not a static view. The integration spells out what loading means here: draft id adoption, draft text, then latest deep review with its Q&A, then latest persisted rewrite, plus the new-task and cross-task boundaries."
+          },
+          "integration": {
+            "rationale": "Completes the resume contract and states today's trust boundary (answers stay validated against the draft id), which is the current-behaviour attribute the context axis counts; fixes restore-order decisions and the no-cross-task invariant.",
+            "targetedAxes": ["changeReq", "context", "scope"],
+            "integratedDraft": "Add a drop-down task catalog to the panel. It lists the tasks of the current workspace, newest activity first, one row per task with title and age, plus a New task entry at the top. Picking a task resumes it: the panel adopts that task's draft id, restores the draft text, then the latest deep review with its Q&A, then the latest persisted rewrite. A new task starts with an empty Q&A and no answers cross tasks; answers stay validated against the draft id."
+          }
+        },
+        {
+          "index": 3,
+          "question": {
+            "source": "deep-lane",
+            "text": "How should the catalog be proven to work?",
+            "options": ["A unit test in core", "An E2E test through the panel facade", "A manual check in the running panel"],
+            "chosenIndex": 0,
+            "chosenAnswer": "A unit test in core",
+            "whyChosen": "The repository's proof convention is the npm test suite plus typecheck; the answer round also closes the row-lifecycle decision the review flagged: an atomic per-row delete with abort on a failed rewrite."
+          },
+          "integration": {
+            "rationale": "Lands the delete semantics (exactly that task, atomically, abort on failed rewrite, second click is a no-op) and the named proof: npm run typecheck && npm test must pass.",
+            "targetedAxes": ["scope", "successCriterions"],
+            "integratedDraft": "Add a drop-down task catalog to the panel. It lists the tasks of the current workspace, newest activity first, one row per task with title and age, plus a New task entry at the top. Picking a task resumes it: the panel adopts that task's draft id, restores the draft text, then the latest deep review with its Q&A, then the latest persisted rewrite. A new task starts with an empty Q&A and no answers cross tasks; answers stay validated against the draft id. Each catalog row has a cross that deletes exactly that task atomically: task events, questions, reviews and send records are removed from disk; a failed rewrite aborts the delete, and a second click on a deleted task changes nothing. npm run typecheck && npm test must pass."
+          }
+        }
+      ]
+    },
+    {
+      "id": "edit-vague",
+      "initialDraft": "Make the deep review survive draft edits.",
+      "initialTruth": { "context": 10, "changeReq": 10, "target": 10, "scope": 0, "successCriterions": 0 },
+      "convergence": {
+        "mode": "exact",
+        "caseId": "edit-strong",
+        "truth": { "context": 20, "changeReq": 20, "target": 15, "scope": 20, "successCriterions": 20 },
+        "note": "Final text equals the edit-strong draft verbatim; its validated truth is the saturation target."
+      },
+      "expected": [
+        { "iteration": 1, "expect": { "context": 15, "changeReq": 20, "target": 10, "scope": 5, "successCriterions": 0 }, "note": "Workflow trigger plus concrete outcome; scope may read 5 or 10 for the single fixed decision." },
+        { "iteration": 2, "expect": { "context": 20, "changeReq": 20, "target": 15, "scope": 20, "successCriterions": 0 }, "note": "The quick-lane behaviour sentence is the current-behaviour attribute; the must-not-change statement completes scope; Improve and Q&A name the surfaces." },
+        { "iteration": 3, "expect": { "context": 20, "changeReq": 20, "target": 15, "scope": 20, "successCriterions": 20 }, "note": "Named test for the risky edge plus the check command." }
+      ],
+      "iterations": [
+        {
+          "index": 1,
+          "question": {
+            "source": "deep-lane",
+            "text": "Which result must survive the edit?",
+            "options": ["The review issues and questions", "The improved prompt", "Both"],
+            "chosenIndex": 0,
+            "chosenAnswer": "The review issues and questions",
+            "whyChosen": "The user cares about the grilling context, not the rewrite artifact; the integration states the trigger (after any edit) and what stays usable (readable, answerable, skippable)."
+          },
+          "integration": {
+            "rationale": "Workflow trigger plus concrete outcome; fixes the what-stays-readable decision (scope's first kind) and names the workflow position (a context attribute).",
+            "targetedAxes": ["changeReq", "context", "scope"],
+            "integratedDraft": "After any edit to the draft, keep the deep review readable and its open questions answerable and skippable."
+          }
+        },
+        {
+          "index": 2,
+          "question": {
+            "source": "deep-lane",
+            "text": "What should happen to a deep review that is still running when the draft changes?",
+            "options": ["Keep running and show the result marked stale", "Cancel and restart on the new draft", "Keep running and discard the result"],
+            "chosenIndex": 0,
+            "chosenAnswer": "Keep running and show the result marked stale",
+            "whyChosen": "Stale-marking, not cancellation: the same decision extends to the recorded Q&A (no stale rejection after an edit), to Improve staying on the same terms, and to the quick lane keeping its dim-while-typing behaviour."
+          },
+          "integration": {
+            "rationale": "The quick-lane sentence is the current-behaviour attribute that lifts context to its top anchor; the must-not-change statement completes scope; the answers and Improve sentences name the target surfaces.",
+            "targetedAxes": ["context", "scope", "target"],
+            "integratedDraft": "After any edit to the draft, keep the deep review readable and its open questions answerable and skippable. Submitting answers after an edit records them into the Q&A history with no stale rejection. Improve stays available on the same terms and rewrites the current draft text with the recorded answers. The quick lane keeps its behavior: advice dims while typing and refreshes after the pause."
+          }
+        },
+        {
+          "index": 3,
+          "question": {
+            "source": "deep-lane",
+            "text": "How should the change be proven?",
+            "options": ["An automated test run by npm test", "A manual check in VS Code", "Both"],
+            "chosenIndex": 0,
+            "chosenAnswer": "An automated test run by npm test",
+            "whyChosen": "The risky case is answering after an edit; a unit test on that case plus the repository check command pair is the proof."
+          },
+          "integration": {
+            "rationale": "Named test for the risky edge plus the check command.",
+            "targetedAxes": ["successCriterions"],
+            "integratedDraft": "After any edit to the draft, keep the deep review readable and its open questions answerable and skippable. Submitting answers after an edit records them into the Q&A history with no stale rejection. Improve stays available on the same terms and rewrites the current draft text with the recorded answers. The quick lane keeps its behavior: advice dims while typing and refreshes after the pause. A unit test covers answering after an edit, and npm run typecheck && npm test must pass."
+          }
+        }
+      ]
+    },
+    {
+      "id": "guessed-file",
+      "initialDraft": "Add a task catalog to src/panel/catalogWidget.ts with a unit test for the drop-down.",
+      "initialTruth": { "context": 5, "changeReq": 10, "target": 15, "scope": 0, "successCriterions": 20 },
+      "convergence": {
+        "mode": "exact",
+        "caseId": "delegation-strong",
+        "truth": { "context": 15, "changeReq": 20, "target": 15, "scope": 20, "successCriterions": 15 },
+        "note": "Final text equals the delegation-strong draft verbatim; its validated truth is the saturation target. Note the truth-aligned proof transition: t0 names a unit test (20); the final state delegates proof (15)."
+      },
+      "expected": [
+        { "iteration": 1, "expect": { "context": 10, "changeReq": 15, "target": 15, "scope": 0, "successCriterions": 0 }, "note": "Target must NOT drop when the invented path is removed: the cap no longer binds and the honest value stays 15. Proof waiver applies." },
+        { "iteration": 2, "expect": { "context": 10, "changeReq": 20, "target": 15, "scope": 10, "successCriterions": 0 }, "note": "Resume chain completes the contract; restore decisions give scope its first kind." },
+        { "iteration": 3, "expect": { "context": 15, "changeReq": 20, "target": 15, "scope": 20, "successCriterions": 15 }, "note": "Explicit delegation completes scope; the validation sentence is the current-behaviour attribute. Proof returns at 15 as a non-targeted increase." }
+      ],
+      "iterations": [
+        {
+          "index": 1,
+          "question": {
+            "source": "deep-lane",
+            "text": "Where should the task catalog live?",
+            "options": ["Extend extension/src/panel.ts", "Create a new file under extension/src/", "Add it to the webview script extension/media/panel.js"],
+            "chosenIndex": 1,
+            "chosenAnswer": "Create a new file under extension/src/",
+            "whyChosen": "The user concedes the guessed path was a guess: no src/ folder exists in the repository. They accept a new file under extension/src/ and leave the exact file to the implementer; the draft keeps the surface (the panel) and drops both the invented path and the tail clause that hung on it."
+          },
+          "integration": {
+            "rationale": "Replaces the invented path with the real surface and completes the listing contract. Pre-registered waiver: the named-test clause lived in the replaced tail, so the proof axis drops until the delegation round returns it in it3 at its truth-aligned final value 15.",
+            "targetedAxes": ["context", "changeReq"],
+            "waivedAxes": [
+              { "axis": "successCriterions", "to": 0, "reason": "The named-test clause is removed together with the invented path it modified; proof returns as explicit delegation in it3 (delegation-strong truth 15). Pre-registered, truth-aligned, not a grader pathology." }
+            ],
+            "integratedDraft": "Add a task catalog to the panel: the drop-down lists this workspace's tasks newest first with title and age"
+          }
+        },
+        {
+          "index": 2,
+          "question": {
+            "source": "deep-lane",
+            "text": "What should the catalog list?",
+            "options": ["Open GitHub issues, as CLAUDE.md tracks open tasks", "Saved drafts, as USAGE describes local draft storage", "Something else. Describe the source in your own words"],
+            "chosenIndex": 1,
+            "chosenAnswer": "Saved drafts, as USAGE describes local draft storage",
+            "whyChosen": "Tasks are saved draft sessions; picking one must restore the work, so the integration adds the resume chain and the empty new-task entry."
+          },
+          "integration": {
+            "rationale": "Completes the behavioural contract (resume restores draft, Q&A and rewrite; New task entry starts empty) and fixes the restore decisions (scope's first kind).",
+            "targetedAxes": ["changeReq", "scope"],
+            "integratedDraft": "Add a task catalog to the panel: the drop-down lists this workspace's tasks newest first with title and age; picking one resumes the draft, its Q&A and the latest rewrite; a New task entry starts with an empty Q&A."
+          }
+        },
+        {
+          "index": 3,
+          "question": {
+            "source": "deep-lane",
+            "text": "What should the drop-down do, and what should the unit test check?",
+            "options": ["Lists entries and selecting one fills the draft", "Lists entries in a fixed order without any selection action", "Something else. Describe the behaviour in your own words"],
+            "chosenIndex": 2,
+            "chosenAnswer": "Something else. Describe the behaviour in your own words",
+            "whyChosen": "The user describes it in free text: resume restores draft, Q&A and rewrite; a New task entry starts empty; the store, protocol and test coverage are the implementer's to choose; answer validation must keep checking the draft id."
+          },
+          "integration": {
+            "rationale": "Explicit delegation on store, protocol and tests completes scope; the validation sentence states today's trust boundary (the context axis's current-behaviour attribute). The proof axis returns at 15 as delegated proof: a non-targeted increase, recorded as benign drift.",
+            "targetedAxes": ["scope", "context"],
+            "integratedDraft": "Add a task catalog to the panel: the drop-down lists this workspace's tasks newest first with title and age; picking one resumes the draft, its Q&A and the latest rewrite; a New task entry starts with an empty Q&A. Data store, protocol and test coverage are yours to choose; answer validation must keep checking the draft id."
+          }
+        }
+      ]
+    },
+    {
+      "id": "catalog-mid",
+      "initialDraft": "Add a drop-down task catalog to the panel that lists the workspace's tasks newest first, and resumes the task the user picks, with draft and Q&A restored.",
+      "initialTruth": { "context": 15, "changeReq": 15, "target": 10, "scope": 0, "successCriterions": 15 },
+      "convergence": {
+        "mode": "exact",
+        "caseId": "catalog-strong",
+        "truth": { "context": 15, "changeReq": 20, "target": 15, "scope": 20, "successCriterions": 20 },
+        "note": "Final text equals the catalog-strong draft verbatim; its validated truth is the saturation target."
+      },
+      "expected": [
+        { "iteration": 1, "expect": { "context": 15, "changeReq": 20, "target": 15, "scope": 0, "successCriterions": 15 }, "note": "Listing contract completion; scope still open." },
+        { "iteration": 2, "expect": { "context": 15, "changeReq": 20, "target": 15, "scope": 10, "successCriterions": 15 }, "note": "Resume chain closes the open contract points; restore decisions fix scope's first kind." },
+        { "iteration": 3, "expect": { "context": 15, "changeReq": 20, "target": 15, "scope": 20, "successCriterions": 20 }, "note": "Delete atomicity and the named proof complete the top anchors." }
+      ],
+      "iterations": [
+        {
+          "index": 1,
+          "question": {
+            "source": "deep-lane",
+            "text": "Where should the task list come from?",
+            "options": ["Saved drafts in the JSONL repository", "GitHub issues for this repository", "A new task store to be created"],
+            "chosenIndex": 0,
+            "chosenAnswer": "Saved drafts in the JSONL repository",
+            "whyChosen": "Tasks are saved draft sessions in the repository; the integration rewrites the intro to the precise surface wording and adds the row detail and the New task entry."
+          },
+          "integration": {
+            "rationale": "Completes the listing contract (one row per task with title and age, newest activity first, New task entry at the top) and sharpens the surface wording.",
+            "targetedAxes": ["changeReq", "target"],
+            "integratedDraft": "Add a drop-down task catalog to the panel. It lists the tasks of the current workspace, newest activity first, one row per task with title and age, plus a New task entry at the top."
+          }
+        },
+        {
+          "index": 2,
+          "question": {
+            "source": "deep-lane",
+            "text": "What should resuming restore if Q&A history does not exist yet?",
+            "options": ["Draft text only; Q&A is out of scope", "Build Q&A persistence in this change", "The latest improved prompt"],
+            "chosenIndex": 1,
+            "chosenAnswer": "Build Q&A persistence in this change",
+            "whyChosen": "The user opts to build the persistence the restore needs; the integration lands the full resume chain, the empty new-task entry and the cross-task boundary."
+          },
+          "integration": {
+            "rationale": "Closes the open contract points (latest rewrite returns; new task starts empty) and fixes the restore decisions (scope's first kind).",
+            "targetedAxes": ["changeReq", "scope"],
+            "integratedDraft": "Add a drop-down task catalog to the panel. It lists the tasks of the current workspace, newest activity first, one row per task with title and age, plus a New task entry at the top. Picking a task resumes it: the panel adopts that task's draft id, restores the draft text, then the latest deep review with its Q&A, then the latest persisted rewrite. A new task starts with an empty Q&A and no answers cross tasks; answers stay validated against the draft id."
+          }
+        },
+        {
+          "index": 3,
+          "question": {
+            "source": "deep-lane",
+            "text": "What should 'newest first' sort by?",
+            "options": ["Last edited time", "Created time", "Last sent time"],
+            "chosenIndex": 0,
+            "chosenAnswer": "Last edited time",
+            "whyChosen": "Newest activity is the last edit; the same answer round closes the flagged delete decision and the proof."
+          },
+          "integration": {
+            "rationale": "Delete atomicity with abort on failed rewrite and a no-op second click completes scope; the named proof completes successCriterions.",
+            "targetedAxes": ["scope", "successCriterions"],
+            "integratedDraft": "Add a drop-down task catalog to the panel. It lists the tasks of the current workspace, newest activity first, one row per task with title and age, plus a New task entry at the top. Picking a task resumes it: the panel adopts that task's draft id, restores the draft text, then the latest deep review with its Q&A, then the latest persisted rewrite. A new task starts with an empty Q&A and no answers cross tasks; answers stay validated against the draft id. Each catalog row has a cross that deletes exactly that task atomically: task events, questions, reviews and send records are removed from disk; a failed rewrite aborts the delete, and a second click on a deleted task changes nothing. npm run typecheck && npm test must pass."
+          }
+        }
+      ]
+    },
+    {
+      "id": "answers-vague",
+      "initialDraft": "Add controls to the answers.",
+      "initialTruth": { "context": 10, "changeReq": 10, "successCriterions": 0 },
+      "convergence": { "mode": "exact", "caseId": "answers-amend", "truth": { "context": 15, "changeReq": 20, "successCriterions": 15 }, "note": "Final text equals the answers-amend draft verbatim; its validated truth projected on the three tops is the saturation target. Depth 5." },
+      "expected": [
+        { "iteration": 1, "expect": { "context": 15, "changeReq": 10, "successCriterions": 0 }, "note": "Area plus the existing recorded answers; capability with surface." },
+        { "iteration": 2, "expect": { "context": 15, "changeReq": 15, "successCriterions": 15 }, "note": "Contract part lands the functional ground; the amend outcome is one countable proof statement." },
+        { "iteration": 3, "expect": { "context": 15, "changeReq": 20, "successCriterions": 15 }, "note": "Delete semantics settle the footprint; second outcome statement." },
+        { "iteration": 4, "expect": { "context": 15, "changeReq": 20, "successCriterions": 15 }, "note": "Work-order clause reinforces footprint closure." },
+        { "iteration": 5, "expect": { "context": 20, "changeReq": 20, "successCriterions": 15 }, "note": "Workflow position completes the context leaves." }
+      ],
+      "iterations": [
+        {
+          "index": 1,
+          "question": { "source": "deep-lane", "text": "Which answers should get controls?", "options": ["Deep review questions in the panel", "Clarification questions from local rules", "Improved prompt suggestions"], "chosenIndex": 0, "chosenAnswer": "Deep review questions in the panel", "whyChosen": "The controls belong to the recorded answers of the deep review Q&A history, not to rule-generated clarifications or prompt suggestions." },
+          "integration": { "rationale": "Names both controls and the exact surface: every recorded answer in the Q&A history.", "targetedAxes": ["changeReq"], "integratedDraft": "Add amend and delete controls to every recorded answer in the Q&A history." }
+        },
+        {
+          "index": 2,
+          "question": { "source": "deep-lane", "text": "What should the controls let the user do with an answer?", "options": ["Accept or dismiss each answer", "Edit the answer text before use", "Copy the answer"], "chosenIndex": 1, "chosenAnswer": "Edit the answer text before use", "whyChosen": "The edit intent is the amend flow: editing a recorded answer reopens its question with the old text prefilled. The delete control rides along in the same controls round." },
+          "integration": { "rationale": "First contract clause: amend reopens the question with the old answer prefilled (an outcome-phrased result).", "targetedAxes": ["changeReq", "successCriterions"], "integratedDraft": "Add amend and delete controls to every recorded answer in the Q&A history. Amending reopens the question with the old answer prefilled" }
+        },
+        {
+          "index": 3,
+          "question": { "source": "orchestrator", "text": "What should deleting a recorded answer do to its question and its decision?", "options": ["Reopen the question and drop the decision from the Q&A context", "Keep the answer but mark it stale", "Nothing; delete only hides the row"], "chosenIndex": 0, "chosenAnswer": "Reopen the question and drop the decision from the Q&A context", "whyChosen": "Authored in the deep lane's style: the capture's third question was about proof, which belongs to a later step; the delete semantics are the open contract point here." },
+          "integration": { "rationale": "Second contract clause: deleting removes the decision and reopens the question (second outcome-phrased result); the delete decision is settled, completing footprint closure.", "targetedAxes": ["changeReq"], "integratedDraft": "Add amend and delete controls to every recorded answer in the Q&A history. Amending reopens the question with the old answer prefilled; deleting removes the decision, so the question becomes open again and leaves the Q&A context." }
+        },
+        {
+          "index": 4,
+          "question": { "source": "orchestrator", "text": "When should the amended context take effect?", "options": ["Only on the next review or rewrite", "Automatically right after the change", "On a manual refresh only"], "chosenIndex": 0, "chosenAnswer": "Only on the next review or rewrite", "whyChosen": "Authored in the deep lane's style; the answer pins the work order (nothing automatic)." },
+          "integration": { "rationale": "Work-order clause: nothing runs automatically afterwards.", "targetedAxes": ["changeReq"], "integratedDraft": "Add amend and delete controls to every recorded answer in the Q&A history. Amending reopens the question with the old answer prefilled; deleting removes the decision, so the question becomes open again and leaves the Q&A context. Nothing runs automatically afterwards" }
+        },
+        {
+          "index": 5,
+          "question": { "source": "orchestrator", "text": "Where does the amended context reach the review?", "options": ["The next review or rewrite consumes it", "A manual sync step", "Nowhere; it stays local"], "chosenIndex": 0, "chosenAnswer": "The next review or rewrite consumes it", "whyChosen": "Authored in the deep lane's style; the answer is the workflow-position leaf for context." },
+          "integration": { "rationale": "Workflow-position clause: the next review or rewrite consumes the amended context.", "targetedAxes": ["context"], "integratedDraft": "Add amend and delete controls to every recorded answer in the Q&A history. Amending reopens the question with the old answer prefilled; deleting removes the decision, so the question becomes open again and leaves the Q&A context. Nothing runs automatically afterwards; the next review or rewrite consumes the amended context." }
+        }
+      ]
+    },
+    {
+      "id": "gaps-vague",
+      "initialDraft": "Remove the context gaps list from the deep review.",
+      "initialTruth": { "context": 10, "changeReq": 10, "successCriterions": 0 },
+      "convergence": { "mode": "exact", "caseId": "gaps-fold", "truth": { "context": 20, "changeReq": 20, "successCriterions": 15 }, "note": "Final text equals the gaps-fold draft verbatim. Depth 4. The gaps-fold context truth is REVISED 15 to 20 in this cycle: the keep-loading invariant moves into taskContext per the redistribution rules." },
+      "expected": [
+        { "iteration": 1, "expect": { "context": 10, "changeReq": 10, "successCriterions": 0 }, "note": "Fold direction only." },
+        { "iteration": 2, "expect": { "context": 10, "changeReq": 15, "successCriterions": 0 }, "note": "The deep-prompt clause grounds the functional contract." },
+        { "iteration": 3, "expect": { "context": 15, "changeReq": 20, "successCriterions": 0 }, "note": "The view-stays-single-place statement is current behaviour; the reroute decision settles footprint." },
+        { "iteration": 4, "expect": { "context": 20, "changeReq": 20, "successCriterions": 15 }, "note": "The keep-loading invariant completes context; it is also the distinguishing boundary proof." }
+      ],
+      "iterations": [
+        {
+          "index": 1,
+          "question": { "source": "deep-lane", "text": "Why remove the list?", "options": ["It repeats the issues or assumptions", "It is noisy for users", "Other, described in free text"], "chosenIndex": 0, "chosenAnswer": "It repeats the issues or assumptions", "whyChosen": "The rationale for the removal is the fold: gaps repeat what the assumption mechanism already carries." },
+          "integration": { "rationale": "The fold decision: context gaps fold into assumptions.", "targetedAxes": ["changeReq"], "integratedDraft": "Fold context gaps into assumptions" }
+        },
+        {
+          "index": 2,
+          "question": { "source": "deep-lane", "text": "Which layer should stop showing or returning context gaps?", "options": ["Panel display only", "Model output contract and parser, including the versioned schema", "Both the model output contract and the panel display"], "chosenIndex": 1, "chosenAnswer": "Model output contract and parser, including the versioned schema", "whyChosen": "The request originates in the model output contract; the deep prompt is what stops requesting the list." },
+          "integration": { "rationale": "The layer clause: the deep prompt stops requesting a context gaps list (a contract part).", "targetedAxes": ["changeReq"], "integratedDraft": "Fold context gaps into assumptions: the deep prompt stops requesting a context gaps list" }
+        },
+        {
+          "index": 3,
+          "question": { "source": "orchestrator", "text": "What happens to the session context view's role?", "options": ["It stays the single place for access facts and cut sources", "It also lists the folded assumptions", "It is removed with the list"], "chosenIndex": 0, "chosenAnswer": "It stays the single place for access facts and cut sources", "whyChosen": "Authored in the deep lane's style; the answer is the current-behaviour pin for context." },
+          "integration": { "rationale": "Current-behaviour clause: the session context view stays the single place for access facts and cut sources.", "targetedAxes": ["context"], "integratedDraft": "Fold context gaps into assumptions: the deep prompt stops requesting a context gaps list, the session context view stays the single place for access facts and cut sources" }
+        },
+        {
+          "index": 4,
+          "question": { "source": "deep-lane", "text": "How should the change be proven done?", "options": ["npm run typecheck && npm test && npm run build passes", "A test asserts that a deep review result has no context gaps", "A manual deep review in the panel shows no context gaps section"], "chosenIndex": -1, "chosenAnswer": "None of the listed options: the distinguishing boundary result - stored records that carry the old field keep loading - is the check; no test command is added this round", "whyChosen": "The user declines all listed proof options; the boundary result doubles as the proof, which is why the endpoint carries no test (truth proof 15). The integration lands exactly that boundary result." },
+          "integration": { "rationale": "Boundary-result clause: stored records that carry the old field keep loading (the keep-loading invariant and the distinguishing proof).", "targetedAxes": ["successCriterions", "context"], "integratedDraft": "Fold context gaps into assumptions: the deep prompt stops requesting a context gaps list, the session context view stays the single place for access facts and cut sources, and stored records that carry the old field keep loading." }
+        }
+      ]
+    },
+    {
+      "id": "rules-vague",
+      "initialDraft": "Make the rule suggestions better.",
+      "initialTruth": { "context": 10, "changeReq": 10, "successCriterions": 0 },
+      "convergence": { "mode": "exact", "caseId": "rules-benchmark", "truth": { "context": 20, "changeReq": 20, "successCriterions": 10 }, "note": "Final text equals the rules-benchmark draft verbatim. Depth 4." },
+      "expected": [
+        { "iteration": 1, "expect": { "context": 10, "changeReq": 10, "successCriterions": 0 }, "note": "Capability sentence." },
+        { "iteration": 2, "expect": { "context": 15, "changeReq": 15, "successCriterions": 0 }, "note": "Measure-first condition completes the functional ground; the benchmark is a source-of-truth leaf." },
+        { "iteration": 3, "expect": { "context": 20, "changeReq": 20, "successCriterions": 0 }, "note": "Named offenders settle decisions and are current-behaviour statements." },
+        { "iteration": 4, "expect": { "context": 20, "changeReq": 20, "successCriterions": 10 }, "note": "Ship step completes the work order; regression cases are a means, not a done proof." }
+      ],
+      "iterations": [
+        {
+          "index": 1,
+          "question": { "source": "deep-lane", "text": "Which rule suggestions should change?", "options": ["The findings messages from analyze()", "The clarification questions", "The Target/Action/Scope/Success criteria checklist labels"], "chosenIndex": 0, "chosenAnswer": "The findings messages from analyze()", "whyChosen": "The findings messages are the primary offenders; the question rules ride along in the same cut round (the endpoint names both kinds)." },
+          "integration": { "rationale": "Capability sentence: improve the local rule suggestions.", "targetedAxes": ["changeReq"], "integratedDraft": "Improve the local rule suggestions." }
+        },
+        {
+          "index": 2,
+          "question": { "source": "orchestrator", "text": "In what order should the work proceed?", "options": ["Measure on the rules benchmark first, then cut", "Cut first, then measure", "Measure and cut in parallel"], "chosenIndex": 0, "chosenAnswer": "Measure on the rules benchmark first, then cut", "whyChosen": "Authored in the deep lane's style; the capture's third question covers proof, which belongs to the last step." },
+          "integration": { "rationale": "Measure-first clause: measure them on the rules benchmark first (work order + source of truth).", "targetedAxes": ["changeReq"], "integratedDraft": "Improve the local rule suggestions. Measure them on the rules benchmark first" }
+        },
+        {
+          "index": 3,
+          "question": { "source": "deep-lane", "text": "What does \"better\" mean for the chosen suggestions?", "options": ["Plainer English that tells the user what to add", "More specific fix wording", "Fewer false alarms on good prompts"], "chosenIndex": 2, "chosenAnswer": "Fewer false alarms on good prompts", "whyChosen": "Cutting the worst offenders (pronouns flagged without context; questions repeating findings) is exactly the false-alarm reduction." },
+          "integration": { "rationale": "The cut clause with the two named offenders: decisions settle, and the offender kinds are current-behaviour statements.", "targetedAxes": ["changeReq"], "integratedDraft": "Improve the local rule suggestions. Measure them on the rules benchmark first, then cut the worst offenders: pronouns flagged without context and questions that repeat what findings already say." }
+        },
+        {
+          "index": 4,
+          "question": { "source": "deep-lane", "text": "How should the agent prove the change works?", "options": ["Add flagged and passing lines to core/test/corpus.jsonl", "Add a unit test for the new message text", "Check the panel by hand with a sample draft"], "chosenIndex": 0, "chosenAnswer": "Add flagged and passing lines to core/test/corpus.jsonl", "whyChosen": "Corpus regression cases are the repository's convention for rule changes; they ship with each accepted change." },
+          "integration": { "rationale": "Ship clause: each accepted change ships with corpus regression cases (work order completion; the cases are a means, not a done proof).", "targetedAxes": ["changeReq"], "integratedDraft": "Improve the local rule suggestions. Measure them on the rules benchmark first, then cut the worst offenders: pronouns flagged without context and questions that repeat what findings already say. Ship each accepted change with corpus regression cases." }
+        }
+      ]
+    },
+    {
+      "id": "fewshot-vague",
+      "initialDraft": "Add examples to the improved prompt.",
+      "initialTruth": { "context": 10, "changeReq": 10, "successCriterions": 0 },
+      "convergence": { "mode": "exact", "caseId": "fewshot-rewrite", "truth": { "context": 15, "changeReq": 20, "successCriterions": 15 }, "note": "Final text equals the fewshot-rewrite draft verbatim. Depth 4." },
+      "expected": [
+        { "iteration": 1, "expect": { "context": 15, "changeReq": 10, "successCriterions": 0 }, "note": "The request exists and is built on." },
+        { "iteration": 2, "expect": { "context": 15, "changeReq": 15, "successCriterions": 15 }, "note": "Placeholder clause completes a contract part and states the first example shape." },
+        { "iteration": 3, "expect": { "context": 15, "changeReq": 20, "successCriterions": 15 }, "note": "Second shape completes the 2+2 composition decision." },
+        { "iteration": 4, "expect": { "context": 15, "changeReq": 20, "successCriterions": 15 }, "note": "Content constraint pins the examples; proof unchanged (declined test)." }
+      ],
+      "iterations": [
+        {
+          "index": 1,
+          "question": { "source": "deep-lane", "text": "Which improved prompt should get examples?", "options": ["The model rewrite instructions in core/src/review.ts", "The Improved prompt output shown in the panel", "Another prompt you name in free text"], "chosenIndex": 0, "chosenAnswer": "The model rewrite instructions in core/src/review.ts", "whyChosen": "The user names the rewrite instructions as the target; the draft keeps the product-level name (the improved-prompt request) without a code anchor, which is why the target truth stays at its band." },
+          "integration": { "rationale": "Capability sentence with the surface: four few-shot pairs into the improved-prompt request.", "targetedAxes": ["changeReq"], "integratedDraft": "Add four few-shot pairs to the improved-prompt request" }
+        },
+        {
+          "index": 2,
+          "question": { "source": "deep-lane", "text": "What should each example show?", "options": ["A before draft and an after draft with [placeholders] for unknown details", "Short sample task descriptions only", "Full sample prompts for one coding task"], "chosenIndex": 0, "chosenAnswer": "A before draft and an after draft with [placeholders] for unknown details", "whyChosen": "Exactly the endpoint's vague-draft shape." },
+          "integration": { "rationale": "First shape clause: two vague drafts rewritten with [placeholders] (a contract part and an outcome-phrased statement).", "targetedAxes": ["changeReq", "successCriterions"], "integratedDraft": "Add four few-shot pairs to the improved-prompt request: two vague drafts rewritten with [placeholders] for unknown details" }
+        },
+        {
+          "index": 3,
+          "question": { "source": "orchestrator", "text": "And the good-draft examples?", "options": ["Good drafts rewritten complete with no placeholders", "Good drafts with placeholders too", "Only vague-draft examples"], "chosenIndex": 0, "chosenAnswer": "Good drafts rewritten complete with no placeholders", "whyChosen": "Authored in the deep lane's style; completes the 2+2 composition." },
+          "integration": { "rationale": "Second shape clause: two good drafts rewritten complete (composition decision settled, footprint closure).", "targetedAxes": ["changeReq", "successCriterions"], "integratedDraft": "Add four few-shot pairs to the improved-prompt request: two vague drafts rewritten with [placeholders] for unknown details, and two good drafts rewritten complete with no placeholders." }
+        },
+        {
+          "index": 4,
+          "question": { "source": "deep-lane", "text": "How should the change be proven?", "options": ["A test that asserts the examples are in the prompt text", "A manual review of one rewrite in the panel", "Both"], "chosenIndex": -1, "chosenAnswer": "None of the listed options: the stated example shapes are the check for this round; instead the examples are pinned to never invent project facts", "whyChosen": "The user declines a test and pins the content constraint instead, which is the endpoint's remaining sentence (truth proof 15: one distinguishing statement, no test)." },
+          "integration": { "rationale": "Content constraint clause: the examples stay generic and never invent project facts.", "targetedAxes": ["changeReq"], "integratedDraft": "Add four few-shot pairs to the improved-prompt request: two vague drafts rewritten with [placeholders] for unknown details, and two good drafts rewritten complete with no placeholders. The examples stay generic and never invent project facts." }
+        }
+      ]
+    }
+  ]
+}

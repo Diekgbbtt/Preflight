@@ -24,12 +24,24 @@ export interface Finding {
   range?: Range;
 }
 
-/** Four parts of the score, 0–25 each. */
+/** Four parts of the rule-tier score, 0–25 each. The rule tier keeps the four axes. */
 export interface Dimensions {
   target: number;
   action: number;
   scope: number;
   done: number;
+}
+
+/** The five model-scored rubric axes, 0–20 each. */
+export type RubricAxis = "context" | "changeReq" | "target" | "scope" | "successCriterions";
+
+/** Five parts of the model score, 0–20 each, summed to 0–100. */
+export interface RubricDimensions {
+  context: number;
+  changeReq: number;
+  target: number;
+  scope: number;
+  successCriterions: number;
 }
 
 export type Level = "trivial" | "clear" | "needs-work" | "vague";

@@ -1,0 +1,793 @@
+{
+  "label": "iter1",
+  "measuredAt": "2026-12-07T13:46:06.826Z",
+  "model": "haiku",
+  "rubricVersion": "v2",
+  "baselineRef": null,
+  "settings": {
+    "includeCode": "workspace",
+    "designFileNames": [
+      "ARCHITECTURE.md",
+      "USAGE.md",
+      "CONTEXT.md"
+    ],
+    "instructionFileNames": [
+      "AGENTS.md",
+      "CLAUDE.md"
+    ]
+  },
+  "tolerance": 5,
+  "passRule": ">= 3 of 5 axes match",
+  "cases": [
+    {
+      "id": "catalog-vague",
+      "draft": "Add a task catalog to the panel.",
+      "why": "Issue #102 stated as a bare capability wish; probes the context and change-request floors.",
+      "issues": [
+        102
+      ],
+      "quick": [
+        {
+          "dims": {
+            "context": 10,
+            "changeReq": 10,
+            "target": 10,
+            "scope": 0,
+            "successCriterions": 0
+          },
+          "score": 30,
+          "level": "vague",
+          "latencyMs": 7540,
+          "costUsd": 0.0007337
+        }
+      ],
+      "truth": {
+        "context": 10,
+        "changeReq": 10,
+        "target": 15,
+        "scope": 0,
+        "successCriterions": 0
+      },
+      "matched": 5,
+      "pass": true,
+      "perAxis": {
+        "context": {
+          "model": [
+            10
+          ],
+          "truth": 10,
+          "match": true
+        },
+        "changeReq": {
+          "model": [
+            10
+          ],
+          "truth": 10,
+          "match": true
+        },
+        "target": {
+          "model": [
+            10
+          ],
+          "truth": 15,
+          "match": true
+        },
+        "scope": {
+          "model": [
+            0
+          ],
+          "truth": 0,
+          "match": true
+        },
+        "successCriterions": {
+          "model": [
+            0
+          ],
+          "truth": 0,
+          "match": true
+        }
+      }
+    },
+    {
+      "id": "catalog-mid",
+      "draft": "Add a drop-down task catalog to the panel that lists the workspace's tasks newest first, and resumes the task the user picks, with draft and Q&A restored.",
+      "why": "Issue #102 with list and resume behaviour but no proof, no store decision and no delete.",
+      "issues": [
+        102
+      ],
+      "quick": [
+        {
+          "dims": {
+            "context": 5,
+            "changeReq": 10,
+            "target": 10,
+            "scope": 0,
+            "successCriterions": 5
+          },
+          "score": 30,
+          "level": "vague",
+          "latencyMs": 4487,
+          "costUsd": 0.000362655
+        }
+      ],
+      "truth": {
+        "context": 10,
+        "changeReq": 15,
+        "target": 10,
+        "scope": 0,
+        "successCriterions": 0
+      },
+      "matched": 5,
+      "pass": true,
+      "perAxis": {
+        "context": {
+          "model": [
+            5
+          ],
+          "truth": 10,
+          "match": true
+        },
+        "changeReq": {
+          "model": [
+            10
+          ],
+          "truth": 15,
+          "match": true
+        },
+        "target": {
+          "model": [
+            10
+          ],
+          "truth": 10,
+          "match": true
+        },
+        "scope": {
+          "model": [
+            0
+          ],
+          "truth": 0,
+          "match": true
+        },
+        "successCriterions": {
+          "model": [
+            5
+          ],
+          "truth": 0,
+          "match": true
+        }
+      }
+    },
+    {
+      "id": "catalog-strong",
+      "draft": "Add a drop-down task catalog to the panel. It lists the tasks of the current workspace, newest activity first, one row per task with title and age, plus a New task entry at the top. Picking a task resumes it: the panel adopts that task's draft id, restores the draft text, then the latest deep review with its Q&A, then the latest persisted rewrite. A new task starts with an empty Q&A and no answers cross tasks; answers stay validated against the draft id. Each catalog row has a cross that deletes exactly that task atomically: task events, questions, reviews and send records are removed from disk; a failed rewrite aborts the delete, and a second click on a deleted task changes nothing. npm run typecheck && npm test must pass.",
+      "why": "Issues #102 and #103 fully specified; broad on purpose, so v1 scope and v2 scope should diverge.",
+      "issues": [
+        102,
+        103
+      ],
+      "quick": [
+        {
+          "dims": {
+            "context": 10,
+            "changeReq": 15,
+            "target": 10,
+            "scope": 10,
+            "successCriterions": 10
+          },
+          "score": 55,
+          "level": "needs-work",
+          "latencyMs": 6497,
+          "costUsd": 0.00041803
+        }
+      ],
+      "truth": {
+        "context": 15,
+        "changeReq": 20,
+        "target": 15,
+        "scope": 20,
+        "successCriterions": 20
+      },
+      "matched": 3,
+      "pass": true,
+      "perAxis": {
+        "context": {
+          "model": [
+            10
+          ],
+          "truth": 15,
+          "match": true
+        },
+        "changeReq": {
+          "model": [
+            15
+          ],
+          "truth": 20,
+          "match": true
+        },
+        "target": {
+          "model": [
+            10
+          ],
+          "truth": 15,
+          "match": true
+        },
+        "scope": {
+          "model": [
+            10
+          ],
+          "truth": 20,
+          "match": false
+        },
+        "successCriterions": {
+          "model": [
+            10
+          ],
+          "truth": 20,
+          "match": false
+        }
+      }
+    },
+    {
+      "id": "edit-vague",
+      "draft": "Make the deep review survive draft edits.",
+      "why": "Issue #99 as a wish; probes the change-request floor and the context floor.",
+      "issues": [
+        99
+      ],
+      "quick": [
+        {
+          "dims": {
+            "context": 5,
+            "changeReq": 5,
+            "target": 0,
+            "scope": 0,
+            "successCriterions": 0
+          },
+          "score": 10,
+          "level": "vague",
+          "latencyMs": 3643,
+          "costUsd": 0.000243905
+        }
+      ],
+      "truth": {
+        "context": 10,
+        "changeReq": 10,
+        "target": 10,
+        "scope": 0,
+        "successCriterions": 0
+      },
+      "matched": 4,
+      "pass": true,
+      "perAxis": {
+        "context": {
+          "model": [
+            5
+          ],
+          "truth": 10,
+          "match": true
+        },
+        "changeReq": {
+          "model": [
+            5
+          ],
+          "truth": 10,
+          "match": true
+        },
+        "target": {
+          "model": [
+            0
+          ],
+          "truth": 10,
+          "match": false
+        },
+        "scope": {
+          "model": [
+            0
+          ],
+          "truth": 0,
+          "match": true
+        },
+        "successCriterions": {
+          "model": [
+            0
+          ],
+          "truth": 0,
+          "match": true
+        }
+      }
+    },
+    {
+      "id": "edit-strong",
+      "draft": "After any edit to the draft, keep the deep review readable and its open questions answerable and skippable. Submitting answers after an edit records them into the Q&A history with no stale rejection. Improve stays available on the same terms and rewrites the current draft text with the recorded answers. The quick lane keeps its behavior: advice dims while typing and refreshes after the pause. A unit test covers answering after an edit, and npm run typecheck && npm test must pass.",
+      "why": "Issue #99 fully specified; probes full credit on all five axes.",
+      "issues": [
+        99
+      ],
+      "quick": [
+        {
+          "dims": {
+            "context": 10,
+            "changeReq": 10,
+            "target": 10,
+            "scope": 5,
+            "successCriterions": 10
+          },
+          "score": 45,
+          "level": "vague",
+          "latencyMs": 4857,
+          "costUsd": 0.00040215499999999996
+        }
+      ],
+      "truth": {
+        "context": 20,
+        "changeReq": 20,
+        "target": 15,
+        "scope": 20,
+        "successCriterions": 20
+      },
+      "matched": 1,
+      "pass": false,
+      "perAxis": {
+        "context": {
+          "model": [
+            10
+          ],
+          "truth": 20,
+          "match": false
+        },
+        "changeReq": {
+          "model": [
+            10
+          ],
+          "truth": 20,
+          "match": false
+        },
+        "target": {
+          "model": [
+            10
+          ],
+          "truth": 15,
+          "match": true
+        },
+        "scope": {
+          "model": [
+            5
+          ],
+          "truth": 20,
+          "match": false
+        },
+        "successCriterions": {
+          "model": [
+            10
+          ],
+          "truth": 20,
+          "match": false
+        }
+      }
+    },
+    {
+      "id": "answers-amend",
+      "draft": "Add amend and delete controls to every recorded answer in the Q&A history. Amending reopens the question with the old answer prefilled; deleting removes the decision, so the question becomes open again and leaves the Q&A context. Nothing runs automatically afterwards; the next review or rewrite consumes the amended context.",
+      "why": "Issue #98 mid strength; behaviour stated, proof and store shape open.",
+      "issues": [
+        98
+      ],
+      "quick": [
+        {
+          "dims": {
+            "context": 10,
+            "changeReq": 10,
+            "target": 10,
+            "scope": 5,
+            "successCriterions": 0
+          },
+          "score": 35,
+          "level": "vague",
+          "latencyMs": 4585,
+          "costUsd": 0.00034253
+        }
+      ],
+      "truth": {
+        "context": 15,
+        "changeReq": 20,
+        "target": 15,
+        "scope": 15,
+        "successCriterions": 15
+      },
+      "matched": 2,
+      "pass": false,
+      "perAxis": {
+        "context": {
+          "model": [
+            10
+          ],
+          "truth": 15,
+          "match": true
+        },
+        "changeReq": {
+          "model": [
+            10
+          ],
+          "truth": 20,
+          "match": false
+        },
+        "target": {
+          "model": [
+            10
+          ],
+          "truth": 15,
+          "match": true
+        },
+        "scope": {
+          "model": [
+            5
+          ],
+          "truth": 15,
+          "match": false
+        },
+        "successCriterions": {
+          "model": [
+            0
+          ],
+          "truth": 15,
+          "match": false
+        }
+      }
+    },
+    {
+      "id": "gaps-fold",
+      "draft": "Fold context gaps into assumptions: the deep prompt stops requesting a context gaps list, the session context view stays the single place for access facts and cut sources, and stored records that carry the old field keep loading.",
+      "why": "Issue #91 mid strength; target and constraint stated, beneficiary and proof open.",
+      "issues": [
+        91
+      ],
+      "quick": [
+        {
+          "dims": {
+            "context": 15,
+            "changeReq": 15,
+            "target": 15,
+            "scope": 10,
+            "successCriterions": 5
+          },
+          "score": 60,
+          "level": "needs-work",
+          "latencyMs": 8139,
+          "costUsd": 0.000784655
+        }
+      ],
+      "truth": {
+        "context": 15,
+        "changeReq": 15,
+        "target": 15,
+        "scope": 15,
+        "successCriterions": 20
+      },
+      "matched": 4,
+      "pass": true,
+      "perAxis": {
+        "context": {
+          "model": [
+            15
+          ],
+          "truth": 15,
+          "match": true
+        },
+        "changeReq": {
+          "model": [
+            15
+          ],
+          "truth": 15,
+          "match": true
+        },
+        "target": {
+          "model": [
+            15
+          ],
+          "truth": 15,
+          "match": true
+        },
+        "scope": {
+          "model": [
+            10
+          ],
+          "truth": 15,
+          "match": true
+        },
+        "successCriterions": {
+          "model": [
+            5
+          ],
+          "truth": 20,
+          "match": false
+        }
+      }
+    },
+    {
+      "id": "rules-benchmark",
+      "draft": "Improve the local rule suggestions. Measure them on the rules benchmark first, then cut the worst offenders: pronouns flagged without context and questions that repeat what findings already say. Ship each accepted change with corpus regression cases.",
+      "why": "Issue #90 as a research task; probes the pipeline attribute of scope.",
+      "issues": [
+        90
+      ],
+      "quick": [
+        {
+          "dims": {
+            "context": 10,
+            "changeReq": 10,
+            "target": 10,
+            "scope": 5,
+            "successCriterions": 5
+          },
+          "score": 40,
+          "level": "vague",
+          "latencyMs": 5392,
+          "costUsd": 0.00037427999999999995
+        }
+      ],
+      "truth": {
+        "context": 20,
+        "changeReq": 15,
+        "target": 15,
+        "scope": 10,
+        "successCriterions": 10
+      },
+      "matched": 4,
+      "pass": true,
+      "perAxis": {
+        "context": {
+          "model": [
+            10
+          ],
+          "truth": 20,
+          "match": false
+        },
+        "changeReq": {
+          "model": [
+            10
+          ],
+          "truth": 15,
+          "match": true
+        },
+        "target": {
+          "model": [
+            10
+          ],
+          "truth": 15,
+          "match": true
+        },
+        "scope": {
+          "model": [
+            5
+          ],
+          "truth": 10,
+          "match": true
+        },
+        "successCriterions": {
+          "model": [
+            5
+          ],
+          "truth": 10,
+          "match": true
+        }
+      }
+    },
+    {
+      "id": "fewshot-rewrite",
+      "draft": "Add four few-shot pairs to the improved-prompt request: two vague drafts rewritten with [placeholders] for unknown details, and two good drafts rewritten complete with no placeholders. The examples stay generic and never invent project facts.",
+      "why": "Issue #88 mid strength; contract stated, proof and target surface open.",
+      "issues": [
+        88
+      ],
+      "quick": [
+        {
+          "dims": {
+            "context": 10,
+            "changeReq": 15,
+            "target": 10,
+            "scope": 10,
+            "successCriterions": 5
+          },
+          "score": 50,
+          "level": "vague",
+          "latencyMs": 11492,
+          "costUsd": 0.00106728
+        }
+      ],
+      "truth": {
+        "context": 10,
+        "changeReq": 15,
+        "target": 15,
+        "scope": 10,
+        "successCriterions": 15
+      },
+      "matched": 4,
+      "pass": true,
+      "perAxis": {
+        "context": {
+          "model": [
+            10
+          ],
+          "truth": 10,
+          "match": true
+        },
+        "changeReq": {
+          "model": [
+            15
+          ],
+          "truth": 15,
+          "match": true
+        },
+        "target": {
+          "model": [
+            10
+          ],
+          "truth": 15,
+          "match": true
+        },
+        "scope": {
+          "model": [
+            10
+          ],
+          "truth": 10,
+          "match": true
+        },
+        "successCriterions": {
+          "model": [
+            5
+          ],
+          "truth": 15,
+          "match": false
+        }
+      }
+    },
+    {
+      "id": "guessed-file",
+      "draft": "Add a task catalog to src/panel/catalogWidget.ts with a unit test for the drop-down.",
+      "why": "Probe: names a path that exists in no material; the cap rule and the integration-point question must fire.",
+      "issues": [],
+      "quick": [
+        {
+          "dims": {
+            "context": 10,
+            "changeReq": 10,
+            "target": 15,
+            "scope": 0,
+            "successCriterions": 10
+          },
+          "score": 45,
+          "level": "vague",
+          "latencyMs": 7739,
+          "costUsd": 0.0006912800000000001
+        }
+      ],
+      "truth": {
+        "context": 5,
+        "changeReq": 10,
+        "target": 15,
+        "scope": 0,
+        "successCriterions": 15
+      },
+      "matched": 5,
+      "pass": true,
+      "perAxis": {
+        "context": {
+          "model": [
+            10
+          ],
+          "truth": 5,
+          "match": true
+        },
+        "changeReq": {
+          "model": [
+            10
+          ],
+          "truth": 10,
+          "match": true
+        },
+        "target": {
+          "model": [
+            15
+          ],
+          "truth": 15,
+          "match": true
+        },
+        "scope": {
+          "model": [
+            0
+          ],
+          "truth": 0,
+          "match": true
+        },
+        "successCriterions": {
+          "model": [
+            10
+          ],
+          "truth": 15,
+          "match": true
+        }
+      }
+    },
+    {
+      "id": "delegation-strong",
+      "draft": "Add a task catalog to the panel: the drop-down lists this workspace's tasks newest first with title and age; picking one resumes the draft, its Q&A and the latest rewrite; a New task entry starts with an empty Q&A. Data store, protocol and test coverage are yours to choose; answer validation must keep checking the draft id.",
+      "why": "Probe: strong outcome spec with explicit delegation; the model must reward the bound instead of demanding file names.",
+      "issues": [
+        102
+      ],
+      "quick": [
+        {
+          "dims": {
+            "context": 10,
+            "changeReq": 15,
+            "target": 15,
+            "scope": 10,
+            "successCriterions": 15
+          },
+          "score": 65,
+          "level": "needs-work",
+          "latencyMs": 8970,
+          "costUsd": 0.000772655
+        }
+      ],
+      "truth": {
+        "context": 15,
+        "changeReq": 20,
+        "target": 15,
+        "scope": 20,
+        "successCriterions": 15
+      },
+      "matched": 4,
+      "pass": true,
+      "perAxis": {
+        "context": {
+          "model": [
+            10
+          ],
+          "truth": 15,
+          "match": true
+        },
+        "changeReq": {
+          "model": [
+            15
+          ],
+          "truth": 20,
+          "match": true
+        },
+        "target": {
+          "model": [
+            15
+          ],
+          "truth": 15,
+          "match": true
+        },
+        "scope": {
+          "model": [
+            10
+          ],
+          "truth": 20,
+          "match": false
+        },
+        "successCriterions": {
+          "model": [
+            15
+          ],
+          "truth": 15,
+          "match": true
+        }
+      }
+    }
+  ],
+  "summary": {
+    "tsr": 0.8181818181818182,
+    "passed": 9,
+    "total": 11,
+    "axisMatchRates": {
+      "context": 0.8181818181818182,
+      "changeReq": 0.8181818181818182,
+      "target": 0.9090909090909091,
+      "scope": 0.6363636363636364,
+      "successCriterions": 0.5454545454545454
+    }
+  }
+}

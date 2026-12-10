@@ -10,10 +10,17 @@ The vocabulary below is used verbatim in code, tests, docs, and tickets.
 
 **Rule pre-check**:
 The free, instant tier 1 score that `analyze()` computes from the four dimensions.
+The rule tier keeps the four rule dimensions; the model rubric scores five axes.
 _Avoid_: pre-score, rule score
+
+**Rubric axes**:
+The five model-scored parts of the rubric (v2): context, change request (key `changeReq`), target, scope, success criterions (key `successCriterions`).
+Each axis is 0-20 in steps of 5, and the parser sums to 0-100.
+_Avoid_: action (the retired second axis), done (the retired fifth name), four dimensions (the model rubric has five)
 
 **Success criteria**:
 The fourth rule dimension (internal key `done`): the draft states the expected behaviour, an end state, or a check that proves the task is done. The checklist labels it "Success criteria".
+The rubric axis for the same idea is successCriterions and scores acceptance coverage on the five-axis rubric.
 _Avoid_: done when, done condition, end conditions
 
 **Quick review**:

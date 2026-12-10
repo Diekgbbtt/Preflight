@@ -1,32 +1,37 @@
 import { createHash } from "node:crypto";
-import type { Dimensions, Level } from "./types";
+import type { Level, RubricDimensions } from "./types";
 import type { ModelResponse, ReviewIssue } from "./review";
 
 /** Version of the shared review rubric. Bump when the anchors change. */
-export const RUBRIC_VERSION = "v1";
+export const RUBRIC_VERSION = "v2";
 
 /** Version of the existing deep review prompt prose. */
 export const PROMPT_VERSION = "v1";
 
-/** Quick reviewer guardrails/examples, independent of the unchanged numeric rubric. */
-export const QUICK_PROMPT_VERSION = "v2";
+/** Quick reviewer guardrails/examples, independent of the numeric rubric. Bump when they change. */
+export const QUICK_PROMPT_VERSION = "v3";
 
 /** Version of the separate improved-prompt prose. Bump when that prose changes. */
 export const IMPROVE_PROMPT_VERSION = "v2";
 
-/** Shared scoring rubric with anchors for quick and deep review. The only copy of the rubric. */
-export const RUBRIC_TEXT = `Score the prompt on four dimensions, 0-25 each, in steps of 5.
+/** Shared scoring rubric with anchors for quick review. The only copy of the rubric. */
+export const RUBRIC_TEXT = `Score the prompt on five dimensions, 0-20 each, in steps of 5. The draft is part of the material: every attribute the draft states counts, and project context may confirm or add. A file, function or component name that appears in no material caps that dimension at 15, and only that dimension. For each dimension, count the attributes named in its anchors and map the count to the score.
 
-target (where): 0 = no target at all; 5 = only a vague area such as "the app"; 10 = a named area of the wrong kind; 15 = names a file, function or component but may not be the right one; 20 = names the right place with a small ambiguity; 25 = the exact file, function or component.
-action (what): 0 = no action; 5 = only vague verbs such as "improve it"; 10 = a verb but no object; 15 = verb plus object but still ambiguous; 20 = a concrete change with one small gap; 25 = the exact change to make.
-scope (how much): 0 = no bound at all; 5 = a whole-project rewrite; 10 = broad, several areas at once; 15 = one task with unclear edges; 20 = one task with mostly clear edges; 25 = one task, clear edges, and what must not change is stated.
-done (how we know): 0 = no success criteria; 5 = only restates the problem; 10 = a hope such as "should work"; 15 = describes what is wrong but not the goal; 20 = the expected behaviour for the main case; 25 = the expected behaviour or a test that proves it is done.`;
+context (what surrounds the task) - the attributes: the affected area; what that area does today or which existing parts it builds on; a source of truth such as a ticket, design document or benchmark; where the task sits in the workflow. 0 = none of them; 5 = the product name only; 10 = one; 15 = two; 20 = three or more.
+
+changeReq (what must become true) - the attributes: the capability; who benefits or when it applies; the input-output contract (what goes in, what comes out, what must hold). 0 = no requirement; 5 = a wish without a subject, such as "make it better"; 10 = the capability only; 15 = capability plus contract, one part open; 20 = all three, stated so the agent writes no guess.
+
+target (where it lives): 0 = no target at all; 5 = only the whole product; 10 = one product area with no code anchor; 15 = the surface and what changes there, or a code construct the material cannot confirm; 20 = the surface and either an integration point the material shows or an explicit new-code bound such as "new file, wired into X".
+
+scope (how the work is bounded) - the kinds: a pipeline step (an order of work, such as measure first); a decision settled or explicitly delegated (an open choice the draft closes, or one it hands to the agent); a codebase constraint (what must keep working or must not change). A kind counts as addressed when the draft states it or the task plainly has no instance of it (a single-surface change needs no pipeline). 0 = nothing about them; 5 = one kind; 10 = two kinds; 15 = all three kinds addressed; 20 = all three addressed and at least one existing behaviour, flow or record pinned as unchanged.
+
+successCriterions (how done is proven) - count these: a named test or check command; a statement phrased as an outcome the user gets or that must hold, not an instruction such as add, build or cut; a conditional behaviour or a boundary with its result. 0 = none; 5 = only instructions or a restated capability; 10 = a hope such as "should work"; 15 = one countable statement; 20 = a named test or check, or a main result plus a distinguishing edge result.`;
 
 /** Quick review reply shape. The rubric and this schema are the only scoring references in the system prompt. */
-export const QUICK_REPLY_SCHEMA = `{"dimensions":{"target":0-25,"action":0-25,"scope":0-25,"done":0-25},"confidence":0-1,"issues":[{"quote":"exact words from the prompt or empty","problem":"max 15 words","suggestion":"max 20 words"}],"questions":["max 20 short questions to the user"]}`;
+export const QUICK_REPLY_SCHEMA = `{"dimensions":{"context":0-20,"changeReq":0-20,"target":0-20,"scope":0-20,"successCriterions":0-20},"confidence":0-1,"issues":[{"quote":"exact words from the prompt or empty","problem":"max 15 words","suggestion":"max 20 words"}],"questions":["max 20 short questions to the user"]}`;
 
 /** Deep review reply shape. Deep review never scores and never writes the improved prompt. */
-export const DEEP_REPLY_SCHEMA = `{"issues":[{"quote":"exact words from the prompt or empty","problem":"what is missing and why it matters","suggestion":"how to fix it"}],"questions":[{"question":"...","why":"why the agent needs it","options":["max 3 choices"]}],"assumptions":["..."]}`;
+export const DEEP_REPLY_SCHEMA = `{"issues":[{"quote":"exact words from the prompt or empty","problem":"what is missing and why it matters","suggestion":"how to fix it"}],"questions":[{"question":"...","why":"why the agent needs it","options":["max 3 choices"]}],"assumptions":["..."],"ready":true|false}`;
 
 /** Improved-prompt reply shape. Unknown details stay as [placeholders]. */
 export const IMPROVE_REPLY_SCHEMA = `{"improvedPrompt":"..."}`;
@@ -38,10 +43,10 @@ const objectSchema = (properties: Record<string, object>) => ({
   type: "object", properties, required: Object.keys(properties), additionalProperties: false,
 });
 const issueSchema = objectSchema({ quote: stringSchema, problem: stringSchema, suggestion: stringSchema });
-const dimensionSchema = { type: "integer", enum: [0, 5, 10, 15, 20, 25] };
+const dimensionSchema = { type: "integer", enum: [0, 5, 10, 15, 20] };
 
 export const QUICK_OUTPUT_SCHEMA = objectSchema({
-  dimensions: objectSchema({ target: dimensionSchema, action: dimensionSchema, scope: dimensionSchema, done: dimensionSchema }),
+  dimensions: objectSchema({ context: dimensionSchema, changeReq: dimensionSchema, target: dimensionSchema, scope: dimensionSchema, successCriterions: dimensionSchema }),
   confidence: { type: "number" },
   issues: arraySchema(issueSchema),
   questions: arraySchema(stringSchema),
@@ -50,6 +55,7 @@ export const DEEP_OUTPUT_SCHEMA = objectSchema({
   issues: arraySchema(issueSchema),
   questions: arraySchema(objectSchema({ question: stringSchema, why: stringSchema, options: arraySchema(stringSchema) })),
   assumptions: arraySchema(stringSchema),
+  ready: { type: "boolean" },
 });
 export const IMPROVE_OUTPUT_SCHEMA = objectSchema({ improvedPrompt: stringSchema });
 
@@ -62,8 +68,8 @@ export function levelForScore(score: number): Level {
 }
 
 export interface ScoreReport {
-  dimensions: Dimensions;
-  /** 0-100, the sum of the four dimensions. Never clamped. */
+  dimensions: RubricDimensions;
+  /** 0-100, the sum of the five dimensions. Never clamped. */
   score: number;
   level: Level;
   provider: string;
@@ -105,6 +111,8 @@ export interface DeepReview {
   issues: ReviewIssue[];
   questions: DeepQuestion[];
   assumptions: string[];
+  /** True when no open decision remains for the user; absent when the model omitted it. */
+  ready?: boolean;
   usage: ModelUsage;
   latency: number;
   promptVersion: string;
@@ -118,7 +126,7 @@ export interface ImprovedPrompt {
   promptVersion: string;
 }
 
-const DIMENSION_KEYS = ["target", "action", "scope", "done"] as const;
+const DIMENSION_KEYS = ["context", "changeReq", "target", "scope", "successCriterions"] as const;
 
 /** Pull the first JSON object out of a model reply (tolerates ```json fences and stray text).
  * Lives here so schema.ts stays a leaf module: review.ts imports it, not the other way round. */
@@ -131,16 +139,16 @@ export function extractJson(text: string): unknown {
   return JSON.parse(body.slice(start, end + 1));
 }
 /**
- * The four dimensions must be present, finite integers, multiples of 5, in range 0..25.
+ * The five dimensions must be present, finite integers, multiples of 5, in range 0..20.
  * Extra keys are ignored. Any invalid dimension rejects the whole score.
  */
-function parseDimensions(raw: unknown): Dimensions | null {
+function parseDimensions(raw: unknown): RubricDimensions | null {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
   const obj = raw as Record<string, unknown>;
-  const out = {} as Dimensions;
+  const out = {} as RubricDimensions;
   for (const key of DIMENSION_KEYS) {
     const v = obj[key];
-    if (typeof v !== "number" || !Number.isFinite(v) || !Number.isInteger(v) || v % 5 !== 0 || v < 0 || v > 25) {
+    if (typeof v !== "number" || !Number.isFinite(v) || !Number.isInteger(v) || v % 5 !== 0 || v < 0 || v > 20) {
       return null;
     }
     out[key] = v;
@@ -162,7 +170,7 @@ export function parseScore(text: string, prompt: string, meta: ScoreMeta): Score
   const raw = asObject(text);
   const dimensions = raw ? parseDimensions(raw.dimensions) : null;
   if (!dimensions) return null;
-  const score = dimensions.target + dimensions.action + dimensions.scope + dimensions.done;
+  const score = dimensions.context + dimensions.changeReq + dimensions.target + dimensions.scope + dimensions.successCriterions;
   const report: ScoreReport = {
     dimensions,
     score,
@@ -181,11 +189,12 @@ export function parseScore(text: string, prompt: string, meta: ScoreMeta): Score
 }
 
 const MAX_ISSUES = 20;
+const MAX_DEEP_ISSUES = 3;
 const MAX_QUESTIONS = 20;
 const MAX_OPTIONS = 3;
 
-/** Keep at most 20 issues with a non-empty problem. A quote survives only when it occurs in the prompt. */
-function parseIssues(raw: unknown, prompt: string): ReviewIssue[] {
+/** Keep at most max issues with a non-empty problem. A quote survives only when it occurs in the prompt. */
+function parseIssues(raw: unknown, prompt: string, max = MAX_ISSUES): ReviewIssue[] {
   const list = Array.isArray(raw) ? raw : [];
   const out: ReviewIssue[] = [];
   for (const item of list) {
@@ -202,7 +211,7 @@ function parseIssues(raw: unknown, prompt: string): ReviewIssue[] {
       problem,
       suggestion,
     });
-    if (out.length >= MAX_ISSUES) break;
+    if (out.length >= max) break;
   }
   return out;
 }
@@ -239,9 +248,10 @@ export function parseDeepReview(text: string, prompt: string, meta: { usage: Mod
     if (questions.length >= MAX_QUESTIONS) break;
   }
   return {
-    issues: parseIssues(raw.issues, prompt),
+    issues: parseIssues(raw.issues, prompt, MAX_DEEP_ISSUES),
     questions,
     assumptions: parseStringList(raw.assumptions, Infinity),
+    ...(typeof raw.ready === "boolean" ? { ready: raw.ready } : {}),
     usage: meta.usage,
     latency: meta.latency,
     promptVersion: PROMPT_VERSION,

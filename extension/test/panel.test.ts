@@ -94,7 +94,7 @@ beforeEach(async () => {
   platform.window.terminals.length = 0;
   platform.window.createTerminal.mockClear(); platform.window.showErrorMessage.mockClear();
   const cli = path.join(dir, "fake-claude");
-  await writeFile(cli, '#!/usr/bin/env node\nprocess.stdin.resume();process.stdin.on("end",()=>console.log(JSON.stringify({result:JSON.stringify(process.argv.join(" ").includes("improvedPrompt")?{improvedPrompt:"Add greet to [target]"}:process.argv.join(" ").includes("assumptions")?{issues:[],questions:[{question:"Which target?",why:"Locate the change",options:[]}],assumptions:[]}:{dimensions:{target:25,action:25,scope:25,done:25},issues:[],questions:[]}),usage:{input_tokens:12,output_tokens:7},total_cost_usd:0.002})));\n');
+  await writeFile(cli, '#!/usr/bin/env node\nprocess.stdin.resume();process.stdin.on("end",()=>console.log(JSON.stringify({result:JSON.stringify(process.argv.join(" ").includes("improvedPrompt")?{improvedPrompt:"Add greet to [target]"}:process.argv.join(" ").includes("no prose")?{issues:[],questions:[{question:"Which target?",why:"Locate the change",options:[]}],assumptions:[],ready:false}:{dimensions:{context:20,changeReq:20,target:20,scope:20,successCriterions:20},issues:[],questions:[]}),usage:{input_tokens:12,output_tokens:7},total_cost_usd:0.002})));\n');
   await chmod(cli, 0o755);
   platform.settings.claudePath = cli;
   events = []; messages = [];
