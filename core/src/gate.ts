@@ -5,7 +5,7 @@ export interface GateSettings { gateSending: boolean; threshold: number; scoreRe
 export type GateDecision = { action: "send" | "confirm"; reasons: string[] };
 /** The gating fields both score contracts carry; the layered report satisfies it structurally. */
 export interface FreshScore { promptHash: string; rubricVersion: string; score: number }
-export function isFreshScore(score: FreshScore | null | undefined, draft: string): score is FreshScore {
+export function isFreshScore<S extends FreshScore>(score: S | null | undefined, draft: string): score is S {
   return !!score && score.promptHash === hashPrompt(draft) && score.rubricVersion === RUBRIC_VERSION;
 }
 
@@ -26,9 +26,9 @@ export const GatePolicy = {
 };
 
 /** Send orchestration owns freshness and a hard deadline, including providers that ignore abort. */
-export class SessionService {
-  constructor(private readonly quick: (draft: string, signal: AbortSignal) => Promise<FreshScore | null>, private readonly timeoutMs = 8000) {}
-  async prepare(draft: string, rules: RuleReport, score: FreshScore | null, settings: GateSettings): Promise<{ score: FreshScore | null; decision: GateDecision }> {
+export class SessionService<S extends FreshScore = FreshScore> {
+  constructor(private readonly quick: (draft: string, signal: AbortSignal) => Promise<S | null>, private readonly timeoutMs = 8000) {}
+  async prepare(draft: string, rules: RuleReport, score: S | null, settings: GateSettings): Promise<{ score: S | null; decision: GateDecision }> {
     let current = isFreshScore(score, draft) ? score : null;
     if (settings.gateSending && !current) {
       const ctrl = new AbortController();

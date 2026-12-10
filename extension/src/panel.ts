@@ -25,6 +25,7 @@ import {
   hashPrompt,
   isFreshScore,
   GatePolicy,
+  SessionService,
   presentFeedback,
   type LayeredScoreReport,
   type QuickResult,
@@ -866,9 +867,15 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     try {
       // A send is also an initialization trigger (#92): short drafts join a task here.
       await this.ensureTask(text).catch(() => console.error("Preflight could not store the task"));
-      const score = isFreshScore(this.score, text) ? this.score : null;
-      const decision = GatePolicy.decide(rules, score, {
-        gateSending: this.cfg().get<boolean>("gateSending", false),
+      // The send gate owns freshness: with gateSending on, a stale score refreshes through the
+      // quick lane within the deadline (the LLD target wiring; the quick review service's product seam).
+      const gateSending = this.cfg().get<boolean>("gateSending", false);
+      const sessions = new SessionService<LayeredScoreReport>(async (draftText: string, signal: AbortSignal) => {
+        // performReview returns the parsed layered score; it also persists and displays it.
+        return this.performReview("quick", 0, signal);
+      });
+      const { score, decision } = await sessions.prepare(text, rules, isFreshScore(this.score, text) ? this.score : null, {
+        gateSending,
         threshold: this.cfg().get<number>("scoreThreshold", 65),
         scoreRequired: false,
       });
