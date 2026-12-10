@@ -75,7 +75,7 @@ describe("advisory extension rules", () => {
     const rules = analyzeRules(text);
     expect(rules.hardBlock).toBe(false);
     expect(rules.findings.find(f => f.rule === "secret")?.severity).toBe("warning");
-    expect(rules.findings.some(f => f.rule === "vague-verb")).toBe(true);
+    expect(rules.findings.some(f => f.rule === "ambiguous-noun")).toBe(true);
   });
 });
 

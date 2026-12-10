@@ -9,6 +9,7 @@ export * from "./cliPath";
 export { CODEX_TIMEOUT_MS } from "./codexCli";
 export { CLAUDE_TIMEOUT_MS, buildClaudeArgs, claudeCliRunner, createClaudeProvider, parseCliOutput } from "./claudeCli";
 export { SECRETS } from "./patterns";
+export * from "./lexicon";
 export * from "./repository";
 export * from "./context";
 export * from "./promptFiles";

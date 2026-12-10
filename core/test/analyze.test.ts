@@ -4,8 +4,19 @@ import { analyze, findPathRefs } from "../src";
 describe("analyze", () => {
   it("returns ranges that point at the flagged words", () => {
     const text = "Please improve the app";
-    const f = analyze(text).findings.find((f) => f.rule === "vague-verb")!;
-    expect(text.slice(f.range!.start, f.range!.end)).toBe("improve");
+    // The lexicon flags ambiguous nouns and chunks; "the app" is the match here, not the verb.
+    const f = analyze(text).findings.find((f) => f.rule === "ambiguous-noun")!;
+    expect(text.slice(f.range!.start, f.range!.end)).toBe("the app");
+  });
+
+  it("fires the ambiguous-noun note only when the shadowed attribute is absent", () => {
+    // "validation" is in the lexicon; the draft gives no invalid/required signal, so the note fires.
+    expect(analyze("Please improve validation").findings.filter((f) => f.rule === "ambiguous-noun").map((f) => f.message)).toContain('"validation" is ambiguous here. state what goes in, what comes out and what must hold.');
+    // The same word with the attribute present earns no note.
+    expect(analyze("Change the button label from Save to Submit in src/form.ts and update the test; npm test must pass.")
+      .findings.some((f) => f.rule === "ambiguous-noun")).toBe(false);
+    // A synonym the old vague-word list never contained still earns the note.
+    expect(analyze("Fix the stuff in the export").findings.some((f) => f.message.includes('"stuff"'))).toBe(true);
   });
 
   it("flags paths that don't exist in the workspace", () => {
