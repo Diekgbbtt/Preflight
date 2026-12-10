@@ -17,6 +17,8 @@ describe("analyze", () => {
       .findings.some((f) => f.rule === "ambiguous-noun")).toBe(false);
     // A synonym the old vague-word list never contained still earns the note.
     expect(analyze("Fix the stuff in the export").findings.some((f) => f.message.includes('"stuff"'))).toBe(true);
+    // An entry must not suppress itself: "the existing code" with no concrete behaviour statement fires.
+    expect(analyze("Fix the existing code").findings.some((f) => f.message.includes('"the existing code"'))).toBe(true);
   });
 
   it("flags paths that don't exist in the workspace", () => {

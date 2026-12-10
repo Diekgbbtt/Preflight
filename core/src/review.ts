@@ -1,6 +1,6 @@
 import type { RuleReport, Range } from "./types";
 import { restoreMentions } from "./deepPrompt";
-import { CHANGE_REQ_GROUNDS, TOP_BANDS, detailChecklists } from "./rubric";
+import { CHANGE_REQ_GROUNDS, TOP_BANDS, detailChecklists, proofChecklist } from "./rubric";
 import {
   IMPROVE_REPLY_SCHEMA,
   IMPROVE_OUTPUT_SCHEMA,
@@ -50,7 +50,7 @@ ${detailChecklists()}
 Top scores (each 0-20, steps of 5):
 - context: ${TOP_BANDS.context}.
 - changeReq: three grounds. Ground 1 ${CHANGE_REQ_GROUNDS[0].name}: ${CHANGE_REQ_GROUNDS[0].text}. Ground 2 ${CHANGE_REQ_GROUNDS[1].name}: ${CHANGE_REQ_GROUNDS[1].text}. Ground 3 ${CHANGE_REQ_GROUNDS[2].name}: ${CHANGE_REQ_GROUNDS[2].text}. ${TOP_BANDS.changeReq}.
-- successCriterions: ${TOP_BANDS.successCriterions}.
+- successCriterions (how done is proven): count: ${proofChecklist()}. ${TOP_BANDS.successCriterions}.
 
 The interface computes the total from your tops with weights context 25, changeReq 50, successCriterions 25; never output a total or a verdict.
 Attributes: in the attributes field, echo for each detail the canonical labels you judged present, exactly as spelled above; do the same for successCriterions. The reply is cross-checked against these labels: a top more than one step from its count-derived band is rejected.

@@ -355,13 +355,15 @@ async function main() {
     latencies.sort((a, b) => a - b);
     // The falsification gate: how often the count cross-check rejects a reply on the existing cases,
     // split malformed from cross-check rejections; plus the dormant attribute-accuracy proxy metric.
-    const allRuns: Array<string | { labelDiffs?: Record<string, number> }> = rows.flatMap((r) => [
+    const allRuns: Array<string | { crossCheck?: { status?: string } }> = rows.flatMap((r) => [
       ...(r.errors as string[]),
-      ...(r.perRun as Array<{ labelDiffs?: Record<string, number> }>),
+      ...(r.perRun as Array<{ crossCheck?: { status?: string } }>),
     ]);
     const errors = allRuns.filter((e): e is string => typeof e === "string");
     const crossCheckRejects = errors.filter((e) => e.startsWith("rejected:cross-check"));
     const malformed = errors.filter((e) => e.startsWith("rejected:malformed"));
+    const flags = allRuns.filter((r) => typeof r === "object" && r.crossCheck?.status === "flag").length;
+    const okAccepted = allRuns.filter((r) => typeof r === "object" && r.crossCheck?.status === "ok").length;
     const diffs = allRuns.flatMap((r) => (r && typeof r === "object" && "labelDiffs" in r && r.labelDiffs ? [r.labelDiffs as Record<string, number>] : []));
     const proxy = {
       runs: diffs.length,
@@ -369,7 +371,7 @@ async function main() {
       withinOneStep: Object.fromEntries(["context", "changeReq", "successCriterions"].map((a) => [a, diffs.length ? diffs.filter((d) => (d[a] ?? 99) <= 5).length / diffs.length : null])),
     };
     const rejectRate = {
-      runs: allRuns.length, crossCheckRejects: crossCheckRejects.length, malformed: malformed.length,
+      runs: allRuns.length, accepted: okAccepted, flagged: flags, crossCheckRejects: crossCheckRejects.length, malformed: malformed.length,
       crossCheckRejectRate: allRuns.length ? Number((crossCheckRejects.length / allRuns.length).toFixed(3)) : null,
     };
     const outT0 = {

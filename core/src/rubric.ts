@@ -10,6 +10,8 @@ export interface LeafAttribute {
   label: string;
   /** Stated-only: the prompt asks for it when it applies, and absence neither helps nor hurts. */
   conditional?: boolean;
+  /** The synonym expressions the prompt lists so the model detects paraphrases as the same leaf. */
+  synonyms?: ReadonlyArray<string>;
 }
 
 export const DETAIL_LEAVES: Record<RubricDetail, ReadonlyArray<LeafAttribute>> = {
@@ -64,11 +66,15 @@ export const DETAIL_LEAVES: Record<RubricDetail, ReadonlyArray<LeafAttribute>> =
   ],
 };
 
-/** The proof top's own enum: the three validated countables, with the synonym expressions the collector placed as variants. */
+/**
+ * The proof top's own enum: the three validated countables, with the synonym
+ * expressions the collector placed as variants (spec amendment 1: they are
+ * expressions of these leaves, not new leaves, so no validated truth changes).
+ */
 export const PROOF_LEAVES: ReadonlyArray<LeafAttribute> = [
-  { label: "Named test or check" },
-  { label: "Outcome statement" },
-  { label: "Conditional behaviour with result" },
+  { label: "Named test or check", synonyms: ["a test named for this change even when phrased as part of the work", "a check command"] },
+  { label: "Outcome statement", synonyms: ["the expected behaviour of a fix", "a measurable threshold"] },
+  { label: "Conditional behaviour with result", synonyms: ["an edge case with its result", "an adversarial input with its expected result"] },
 ];
 
 /** The per-detail gloss and band text the prompt renders under each checklist line. */
@@ -116,19 +122,27 @@ export const TOP_BANDS: Record<RubricTop, string> = {
   context: "band over the leaves present across systemContext and taskContext. 0 = none; 5 = the product name only; 10 = one leaf; 15 = two leaves; 20 = three or more leaves",
   changeReq: "band over the three grounds. 0 = none; 5 = a wish without a subject; 10 = one ground; 15 = two grounds; 20 = all three grounds, stated so the agent writes no guess",
   successCriterions:
-    "count a named test or check; an outcome statement (an expected result or a measurable threshold, not an instruction such as add or fix); a conditional behaviour or boundary with its result. A test the draft names for this change counts even when phrased as part of the work. 0 = none; 5 = only instructions or a restated capability; 10 = a hope such as \"should work\"; 15 = one countable kind; 20 = a named test or check, or two kinds",
+    "The countables are the three labels above; a named test counts even when the draft phrases it as part of the work. 0 = none; 5 = only instructions or a restated capability; 10 = a hope such as \"should work\"; 15 = one countable kind; 20 = a named test or check, or two kinds",
 };
 
-const lowerFirst = (label: string): string => label.charAt(0).toLowerCase() + label.slice(1);
+const renderLeaf = (leaf: LeafAttribute): string => {
+  const base = leaf.conditional ? `${leaf.label} (stated only; absence neither helps nor hurts)` : leaf.label;
+  return leaf.synonyms ? `${base} [${leaf.synonyms.join(" | ")}]` : base;
+};
 
 /** Renders the six detail checklist lines from the enum data, so the prompt has one source of the labels. */
 export function detailChecklists(): string {
   return (Object.keys(DETAIL_BANDS) as RubricDetail[])
     .map((detail) => {
       const band = DETAIL_BANDS[detail];
-      return `- ${detail} (${band.gloss}): count ${DETAIL_LEAVES[detail].map((l) => lowerFirst(l.label)).join("; ")}. ${band.bands}.`;
+      return `- ${detail} (${band.gloss}): count: ${DETAIL_LEAVES[detail].map(renderLeaf).join("; ")}. ${band.bands}.`;
     })
     .join("\n");
+}
+
+/** Renders the proof top's leaf list, so the reply's successCriterions labels echo exactly these. */
+export function proofChecklist(): string {
+  return PROOF_LEAVES.map(renderLeaf).join("; ");
 }
 
 const norm = (label: string): string => label.trim().toLowerCase();
@@ -230,13 +244,15 @@ export function crossCheckTops(tops: RubricTopDimensions, labels: Partial<Rubric
       splitLabels(labels.consequents, DETAIL_LEAVES.consequents).known.length > 0
     );
   };
+  // Every top is checked: a rejection anywhere rejects the whole reply, even when another top only flags.
+  let flag: CrossCheckOutcome | null = null;
   for (const top of Object.keys(derived) as RubricTop[]) {
     const reported = tops[top];
     const expected = derived[top];
     if (reported === expected) continue;
     if (!hasLabels(top) && labelFreeAnchors[top].includes(reported)) continue;
-    if (Math.abs(reported - expected) <= 5) return { status: "flag", top, reported, derived: expected };
-    return { status: "reject", top, reported, derived: expected };
+    if (Math.abs(reported - expected) > 5) return { status: "reject", top, reported, derived: expected };
+    flag = { status: "flag", top, reported, derived: expected };
   }
-  return { status: "ok" };
+  return flag ?? { status: "ok" };
 }

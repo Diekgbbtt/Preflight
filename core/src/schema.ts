@@ -15,19 +15,6 @@ export const QUICK_PROMPT_VERSION = "v4";
 /** Version of the separate improved-prompt prose. Bump when that prose changes. */
 export const IMPROVE_PROMPT_VERSION = "v3";
 
-/** Shared scoring rubric with anchors for quick review. The only copy of the rubric. */
-export const RUBRIC_TEXT = `Score the prompt on five dimensions, 0-20 each, in steps of 5. The draft is part of the material: every attribute the draft states counts, and project context may confirm or add. A file, function or component name that appears in no material caps that dimension at 15, and only that dimension. For each dimension, count the attributes named in its anchors and map the count to the score.
-
-context (what surrounds the task) - the attributes: the affected area; what that area does today or which existing parts it builds on; a source of truth such as a ticket, design document or benchmark; where the task sits in the workflow. 0 = none of them; 5 = the product name only; 10 = one; 15 = two; 20 = three or more.
-
-changeReq (what must become true) - the attributes: the capability; who benefits or when it applies; the input-output contract (what goes in, what comes out, what must hold). 0 = no requirement; 5 = a wish without a subject, such as "make it better"; 10 = the capability only; 15 = capability plus contract, one part open; 20 = all three, stated so the agent writes no guess.
-
-target (where it lives): 0 = no target at all; 5 = only the whole product; 10 = one product area with no code anchor; 15 = the surface and what changes there, or a code construct the material cannot confirm; 20 = the surface and either an integration point the material shows or an explicit new-code bound such as "new file, wired into X".
-
-scope (how the work is bounded) - the kinds: a pipeline step (an order of work, such as measure first); a decision settled or explicitly delegated (an open choice the draft closes, or one it hands to the agent); a codebase constraint (what must keep working or must not change). A kind counts as addressed when the draft states it or the task plainly has no instance of it (a single-surface change needs no pipeline). 0 = nothing about them; 5 = one kind; 10 = two kinds; 15 = all three kinds addressed; 20 = all three addressed and at least one existing behaviour, flow or record pinned as unchanged.
-
-successCriterions (how done is proven) - count these: a named test or check command; a statement phrased as an outcome the user gets or that must hold, not an instruction such as add, build or cut; a conditional behaviour or a boundary with its result. 0 = none; 5 = only instructions or a restated capability; 10 = a hope such as "should work"; 15 = one countable statement; 20 = a named test or check, or a main result plus a distinguishing edge result.`;
-
 /** Layered quick review reply shape: three tops, six details, the judged attribute labels, then the shared fields. */
 export const LAYERED_REPLY_SCHEMA = `{"dimensions":{"context":0-20,"changeReq":0-20,"successCriterions":0-20},"detail":{"systemContext":0-20,"taskContext":0-20,"functional":0-20,"nonFunctional":0-20,"target":0-20,"consequents":0-20},"attributes":{"systemContext":["labels"],"taskContext":["labels"],"functional":["labels"],"nonFunctional":["labels"],"target":["labels"],"consequents":["labels"],"successCriterions":["labels"]},"confidence":0-1,"issues":[{"quote":"exact words from the prompt or empty","problem":"max 15 words","suggestion":"max 20 words"}],"questions":["max 20 short questions to the user"]}`;
 
@@ -173,18 +160,17 @@ export function layeredRejection(text: string):
   | null {
   const raw = asObject(text);
   if (!raw) return { kind: "malformed" };
-  const tops = parseStepedIntegers(raw.dimensions, TOP_KEYS);
-  const details = parseStepedIntegers(raw.detail, DETAIL_KEYS);
-  if (!tops || !details) return { kind: "malformed" };
-  const cc = crossCheckTops({ context: tops.context, changeReq: tops.changeReq, successCriterions: tops.successCriterions }, parseLabels(raw.attributes));
-  return cc.status === "reject" ? { kind: "cross-check", top: cc.top, reported: cc.reported, derived: cc.derived } : null;
+  const parsed = parseLayeredShape(raw);
+  if (!parsed) return { kind: "malformed" };
+  const crossCheck = crossCheckTops(parsed.dimensions, parseLabels(raw.attributes));
+  return crossCheck.status === "reject" ? { kind: "cross-check", top: crossCheck.top, reported: crossCheck.reported, derived: crossCheck.derived } : null;
 }
 
 const TOP_KEYS = ["context", "changeReq", "successCriterions"] as const;
 const DETAIL_KEYS = ["systemContext", "taskContext", "functional", "nonFunctional", "target", "consequents"] as const;
 const LABEL_KEYS = [...DETAIL_KEYS, "successCriterions"] as const;
 
-function parseStepedIntegers(raw: unknown, keys: readonly string[]): Record<string, number> | null {
+function parseSteppedIntegers(raw: unknown, keys: readonly string[]): Record<string, number> | null {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
   const obj = raw as Record<string, unknown>;
   const out: Record<string, number> = {};
@@ -212,20 +198,30 @@ function parseLabels(raw: unknown): RubricLabels {
  * A reported top more than one step from its count-derived band rejects the
  * whole score; exactly one step flags it and keeps the score.
  */
+/** The shape both layered readers share: tops and details in range, steps of 5, all present. */
+function parseLayeredShape(raw: Record<string, unknown>): { dimensions: RubricTopDimensions; details: RubricDetailDimensions } | null {
+  const tops = parseSteppedIntegers(raw.dimensions, TOP_KEYS);
+  const details = parseSteppedIntegers(raw.detail, DETAIL_KEYS);
+  if (!tops || !details) return null;
+  return {
+    dimensions: { context: tops.context, changeReq: tops.changeReq, successCriterions: tops.successCriterions },
+    details: details as unknown as RubricDetailDimensions,
+  };
+}
+
 export function parseLayeredScore(text: string, prompt: string, meta: ScoreMeta): LayeredScoreReport | null {
   const raw = asObject(text);
   if (!raw) return null;
-  const tops = parseStepedIntegers(raw.dimensions, TOP_KEYS);
-  const details = parseStepedIntegers(raw.detail, DETAIL_KEYS);
-  if (!tops || !details) return null;
+  const shape = parseLayeredShape(raw);
+  if (!shape) return null;
+  const { dimensions, details } = shape;
   const labels = parseLabels(raw.attributes);
-  const dimensions: RubricTopDimensions = { context: tops.context, changeReq: tops.changeReq, successCriterions: tops.successCriterions };
   const crossCheck = crossCheckTops(dimensions, labels);
   if (crossCheck.status === "reject") return null;
   const score = weightedTotal(dimensions);
   const report: LayeredScoreReport = {
     dimensions,
-    details: details as unknown as RubricDetailDimensions,
+    details,
     labels,
     score,
     level: levelForScore(score),

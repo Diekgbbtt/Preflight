@@ -126,3 +126,18 @@ No attribute counts per item; every leaf is a presence check.
 The subjective-adjective list stays as its own number-guarded note kind beside the lexicon; the ticket replaces the ambiguous-word notes, not the other note kinds.
 4. The truth re-derivation duty: extending grounds 1 and 3 changes which drafts reach the changeReq bands, so the three risen mid-case truths, the delegation pair and the taskContext top band re-derive under the extended classes before the Phase G measurement.
 The coupling watch-list of nine pairs becomes a covariance check in the Phase G plan; no criterion merges in this cascade.
+
+## Amendment: the review-stage decisions
+
+The two-axis review (Standards and Spec) over the branch diff produced findings, resolved as follows.
+
+1. The cross-check evaluates every top: a rejection anywhere rejects the whole reply, even when another top only flags.
+2. The rewrite keeps an already-clear draft as it is, unlabeled: the labeled sections serve drafts that need restructuring, and an already complete draft stays verbatim.
+This is recorded as a deliberate addition to the light-sections decision.
+3. The strict verifier discards a rejected reply's issues and questions with its score: a reply whose integers disagree with its own labels is not trusted, and the panel shows no feedback from it.
+4. The proof top's synonyms render in the quick prompt as bracketed expressions of the three countables; they add no leaf and change no band.
+5. The conditional leaves render with a "(stated only; absence neither helps nor hurts)" marker; the conditional flag is a prompt-rendering and documentation attribute, not a scoring change.
+6. The deep lane renders its detail checklists from the rubric module (one source, no second copy), copies relevant facts from the project documents, and takes the weakest top as the one whose score divided by its weight is lowest.
+7. The flat rubric text and the placeholder mandate retire from the code and CLAUDE.md respectively.
+8. The lexicon's absence signals must not match the entry's own phrase; the shared signal constants extract where identical.
+9. The reject-rate metric counts accepted, flagged, cross-check-rejected and malformed runs.

@@ -54,18 +54,30 @@ describe("parseLayeredScore", () => {
     expect(s?.score).toBe(38);
   });
 
-  it("rejects a top more than one step from its count-derived band", () => {
+  it("names the offending top and both integers in the rejection diagnostic", () => {
     // No labels anywhere, but the reply reports context 15 against a derived 0: two steps.
     const reply = JSON.stringify({
       dimensions: { context: 15, changeReq: 0, successCriterions: 0 },
       detail: { systemContext: 0, taskContext: 0, functional: 0, nonFunctional: 0, target: 0, consequents: 0 },
       attributes: { systemContext: [], taskContext: [], functional: [], nonFunctional: [], target: [], consequents: [], successCriterions: [] },
     });
-    expect(parseLayeredScore(reply, "p", meta)).toBeNull();
-    // The rejection diagnostic names the offending top and both integers, for the trace seam.
     expect(layeredRejection(reply)).toEqual({ kind: "cross-check", top: "context", reported: 15, derived: 0 });
     expect(layeredRejection("sorry, no")).toEqual({ kind: "malformed" });
     expect(layeredRejection(CONSISTENT_REPLY)).toBeNull();
+  });
+
+  it("rejects when any top drifts more than one step, even if another top only flags", () => {
+    // context reports 15 with one leaf (one step: flag), proof reports 0 with two kinds (two steps: reject).
+    const reply = JSON.stringify({
+      dimensions: { context: 15, changeReq: 0, successCriterions: 0 },
+      detail: { systemContext: 0, taskContext: 0, functional: 0, nonFunctional: 0, target: 0, consequents: 0 },
+      attributes: {
+        systemContext: ["Affected area"], taskContext: [], functional: [], nonFunctional: [], target: [], consequents: [],
+        successCriterions: ["Named test or check", "Outcome statement"],
+      },
+    });
+    expect(parseLayeredScore(reply, "p", meta)).toBeNull();
+    expect(layeredRejection(reply)).toEqual({ kind: "cross-check", top: "successCriterions", reported: 0, derived: 20 });
   });
 
   it.each([

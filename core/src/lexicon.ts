@@ -6,6 +6,10 @@
 // outcome words). Every entry carries its own absence signal.
 import type { Category } from "./types";
 
+/** Shared absence signals: what the change does, where it lands, and a measurable bound. */
+const CHANGE_ABSENT = /\b(?:add|create|update|delete|remove|rename|move|send|fetch|store|show|hide|block|allow|return|prevent|limit)\b/i;
+const SURFACE_ABSENT = /[\w/-]+\.[a-z]|\b(?:src|lib|components?|pages?|api|server|client|views?|screens?|module|service)\b/i;
+
 export interface LexiconEntry {
   /** The canonical phrase; matching is word-bounded and case-insensitive. */
   phrase: string;
@@ -73,7 +77,7 @@ export const AMBIGUOUS_NOUNS: ReadonlyArray<LexiconEntry> = [
   { phrase: "the thing", shadows: "functional: capability", chunk: true, absentWhen: /\b(?:add|create|update|delete|remove|rename|move|send|fetch|store|show|hide|block|allow)\b/i },
   { phrase: "the app", variants: ["the application", "the website", "the site", "the project"], shadows: "systemContext: affected area", chunk: true, absentWhen: /[\w/-]+\.[a-z]|\b(?:src|lib|components?|pages?|api|server|client|views?|screens?|module|service)\b/i },
   { phrase: "the system", variants: ["the frontend", "the backend"], shadows: "systemContext: affected area", chunk: true, absentWhen: /[\w/-]+\.[a-z]|\b(?:src|lib|components?|pages?|api|server|client|views?|screens?|module|service)\b/i },
-  { phrase: "the codebase", variants: ["the repo", "the repository"], shadows: "systemContext: affected area", chunk: true, absentWhen: /[\w/-]+\.[a-z]|\b(?:src|lib|components?|pages?|api|server|client|module|service)\b/i },
+  { phrase: "the codebase", variants: ["the repo", "the repository"], shadows: "systemContext: affected area", chunk: true, absentWhen: SURFACE_ABSENT },
   { phrase: "the code", shadows: "target: surface", chunk: true, absentWhen: /[\w/-]+\.[a-z]|\b(?:src|lib|components?|pages?|api|server|client|module|service|function|method|class)\b/i },
   { phrase: "all", variants: ["every", "everywhere", "everything"], shadows: "target: enumerated places", absentWhen: /\b(?:each|both|list of|named|following|these)\b/i },
   { phrase: "the whole", variants: ["the entire"], shadows: "target: enumerated places", chunk: true, absentWhen: /\b(?:each|both|list of|named|following|these)\b/i },
@@ -83,7 +87,7 @@ export const AMBIGUOUS_NOUNS: ReadonlyArray<LexiconEntry> = [
   { phrase: "fix", variants: ["improvement", "enhancement"], shadows: "functional: capability", absentWhen: /\b(?:add|create|update|delete|remove|rename|move|send|fetch|store|show|hide|block|allow|return|prevent|limit)\b/i },
   { phrase: "functionality", variants: ["support"], shadows: "functional: capability", absentWhen: /\b(?:add|create|update|delete|remove|rename|move|send|fetch|store|show|hide|block|allow|return|prevent|limit)\b/i },
   { phrase: "the data", variants: ["the state", "the output"], shadows: "functional: input-output contract", chunk: true, absentWhen: /\b(?:returns?|yields?|outputs?|sends?|receives?|contains?|carries?|format|field|column|row|json|csv|xml)\b/i },
-  { phrase: "some", variants: ["several", "various", "multiple"], shadows: "functional: input-output contract", absentWhen: /\d\b|\b(?:one|two|three|four|five|six|seven|eight|nine|ten)\b/i },
+  { phrase: "some", variants: ["several", "various", "multiple", "more"], shadows: "functional: input-output contract", absentWhen: /\d\b|\b(?:one|two|three|four|five|six|seven|eight|nine|ten)\b/i },
   { phrase: "the user", variants: ["the users"], shadows: "functional: beneficiary or applicability", chunk: true, absentWhen: /\b(?:when|whenever|during|after|before|admin|customer|visitor|member|owner|guest|editor|reviewer|operator)\b/i },
   { phrase: "make it work", shadows: "functional: input-output contract", chunk: true, absentWhen: /\b(?:returns?|yields?|outputs?|shows?|displays?|passes?|succeeds?)\b/i },
   { phrase: "make it better", variants: ["make it faster", "make it nicer", "make it simpler"], shadows: "functional: capability", chunk: true, absentWhen: /\b(?:add|create|update|delete|remove|rename|move|send|fetch|store|show|hide|block|allow|return|prevent|limit)\b/i },
@@ -117,7 +121,7 @@ export const AMBIGUOUS_NOUNS: ReadonlyArray<LexiconEntry> = [
   { phrase: "the docs", variants: ["the spec", "the documentation"], shadows: "systemContext: source of truth", chunk: true, absentWhen: /\b(?:ticket|document|specification|design|benchmark|readme|issue|link)\b/i },
   { phrase: "without breaking anything", variants: ["do not break anything"], shadows: "taskContext: contextual invariant", chunk: true, absentWhen: /\b(?:unchanged|keeps?|keep|stays?|must (?:keep|continue)|still|pin)\b/i },
   { phrase: "the rest", variants: ["everything else"], shadows: "taskContext: negative requirement or non-goal", chunk: true, absentWhen: /\b(?:not|never|excluding|out of scope|except|must not)\b/i },
-  { phrase: "the existing code", variants: ["the current implementation"], shadows: "taskContext: current behaviour or existing parts", chunk: true, absentWhen: /\b(?:currently|today|existing|current|already|does|does not|returns?|shows?)\b/i },
+  { phrase: "the existing code", variants: ["the current implementation"], shadows: "taskContext: current behaviour or existing parts", chunk: true, absentWhen: /\b(?:currently|today|already|does|does not|returns?|shows?|behaves?)\b/i },
   { phrase: "obviously", shadows: "taskContext: stated assumption", absentWhen: /\b(?:assum|given that|suppose|because)\b/i },
   { phrase: "best practices", variants: ["the usual way", "the standard way"], shadows: "consequents: decision settled or delegated", chunk: true, absentWhen: /\b(?:convention|standard|style guide|pattern|naming|instead of|decide|choose)\b/i },
   { phrase: "use your judgement", variants: ["use your judgment"], shadows: "consequents: decision settled or delegated", chunk: true, absentWhen: /\b(?:convention|standard|style guide|pattern|instead of|decide|choose|option|prefer)\b/i },

@@ -4,8 +4,8 @@ import {
   IMPROVE_EXAMPLES,
   IMPROVE_PROMPT_VERSION,
   IMPROVE_REPLY_SCHEMA,
-  RUBRIC_TEXT,
   buildImprovedPromptRequest,
+  detailChecklists,
   improvePrompt,
   parseImprovedPrompt,
   type DeepReview,
@@ -64,7 +64,7 @@ describe("buildImprovedPromptRequest", () => {
     expect(req.system).toContain("Change:");
     expect(req.system).toContain("Success criterions:");
     expect(req.system).toContain(IMPROVE_REPLY_SCHEMA);
-    expect(req.system).not.toContain(RUBRIC_TEXT);
+    expect(req.system).not.toContain(detailChecklists());
     expect(req.user).toContain(`<prompt>\n${prompt}\n</prompt>`);
     expect(req.user).toContain("No expected result");
     expect(req.user).toContain("What should happen?");
