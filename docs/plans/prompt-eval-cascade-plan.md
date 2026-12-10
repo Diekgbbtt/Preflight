@@ -1,6 +1,6 @@
 # Prompt eval cascade - master plan
 
-Status: Step 0, Phase A and Phase A2 complete. Phase B in progress.
+Status: Step 0, Phases A, A2 and B complete. Phase C in progress.
 
 The mission: a cascade of change requirements for the prompt evaluation system (quick review, deep review, prompt rewriter), grounded in `docs/research/five-axis-literature-corpus.md`, ending in extensive measurement.
 This plan is the single source of workflow truth.
@@ -13,8 +13,8 @@ Update it at every phase exit.
 | Step 0: land research state | - | one commit with the full research state, gates green | DONE (commit `1eec3e8`) |
 | A: intake and routing | Step 0 | classification + routing decision in this plan | DONE |
 | A2: critical diagnosis (conditional) | A | diagnosed root cause with evidence in this plan | DONE (L1/L2/L3 confirmed) |
-| B: grounding and clarification (grill-with-docs) | A (and A2 if run) | persisted feature descriptions, operator macro directions | IN PROGRESS |
-| C: route by fix profile (spec policy) | B | spec or amendments, tickets, assertions | blocked |
+| B: grounding and clarification (grill-with-docs) | A (and A2 if run) | persisted feature descriptions, operator macro directions | DONE |
+| C: route by fix profile (spec policy) | B | spec or amendments, tickets, assertions | IN PROGRESS |
 | D: impact maps | C | one persisted impact map per change requirement | blocked |
 | E: attribute collection from literature | D | attribute enums + ambiguous-noun list persisted | blocked |
 | F: implementation (tdd) | E | every cascade ticket green | blocked |
@@ -48,6 +48,17 @@ Phase A2 runs only if A classifies the work as needing diagnosis.
 - D9 (quick rubric wording): where main and research reworded the same `QUICK_SYSTEM` opening lines, the research's v3h wording wins (`prompt specifications`, `lowers target`, `0-20` scale line), because the landed rubric body is the research's five-axis text.
 - D10 (harness signature fix): six research-harness call sites moved to the merged three-arg `buildReviewRequest(prompt, model, ctx)`.
   `scripts/` stays outside the main tsconfig (the repo's established pattern); its pre-existing type looseness (implicit any, async `fileExists` stubs, `contextGaps` reads in the older five-axis script) is recorded as a residual item, not refactored now, so new measurements stay comparable with the recorded baselines.
+- D11 (end-state reply shape, Q2): the product quick lane adopts the layered v3h reply (3 tops, 6 details, attribute labels); target and scope retire as top axes; the five-axis flat sum retires when the weighted formula lands.
+- D12 (grounds, Q1): the three grounds (functional, target grounding, footprint closure) are the confirmed starting middle structure; Phase E extends or edits them from the literature and the prompt-engineering packet.
+- D13 (quick notes tier, Q4): notes stay rule-side (free, instant, deterministic); the lexicon becomes the literature-derived ambiguous-noun list; model-side synonym detection is a separate requirement inside the enum judging.
+- D14 (rewriter scope, Q5 and Q8): one single responsibility - improve from the clarifications gathered so far plus prompt-engineering knowledge; light labeled sections (Context:, Change:, Success criterions:); [placeholders] fully ablated; omit, never invent; clarification stays the deep lane's job.
+- D15 (adopted concepts, Q7, Q12, Q13): rewriter C1-C4, quick K1-K3, deep D1-D4, each operator counterchecked; they enter the requests as short explicit lines.
+- D16 (display and gates, Q9): the panel shows the three tops with the weighted 0-100 total; level thresholds stay 80/55; `scoreThreshold` stays 65; the five-axis checklist display is replaced (this is the requirement-2 UI change; requirement 1 stays UI-free).
+- D17 (latency, Q10): the accepted budget is the measured 2.5x median; latency becomes a pre-registered Phase G guardrail metric.
+- D18 (test seams, Q11): five red/green seams confirmed: quickPrompt prompt seam, reply parser plus cross-check suite, gate weighted-formula seam, notes lexicon corpus, deep lane prompt and score-input seam.
+  Integration and e2e predicates stay out of the red/green loop.
+- D19 (Phase E sources, Q5): the prompt-engineering skill packet is a first-class attribute source beside the literature corpus; concepts for the quick and deep requests come from that packet and from critical-thinking-logical-reasoning.
+- D20 (glossary timing): `CONTEXT.md` vocabulary updates land with the implementation tickets in Phase F; until then the feature-description file is the single source of the new vocabulary.
 
 ## Step 0 record
 
@@ -93,5 +104,27 @@ Diagnosed root cause (Phase 3 evidence, from the persisted reports and the live 
 
 No contradiction with the captured root cause, so no re-route.
 Phases 5-6 of the skill (regression test at a seam) belong to Phase F, where seams are agreed with the operator.
+
+## Phase B record (grounding and clarification)
+
+Grounding:
+- Read `docs/ARCHITECTURE.md`, `docs/LLD.md`, `docs/USAGE.md`, `docs/observability.md`, `CONTEXT.md`, `CONTRIBUTING.md`, and the six `docs/adr/` records.
+- Read the mechanism in code: `review.ts` (`QUICK_SYSTEM`, `IMPROVE_SYSTEM`, both request builders), `schema.ts` (`parseDimensions`, `parseScore`, both parsers), `gate.ts` (freshness on `RUBRIC_VERSION`, `GatePolicy`, `SessionService`), `quick.ts`, the deep lane (`deepPrompt.ts`, `deepFeedback.ts`, `deepView.ts`), `patterns.ts`, `questions.ts`, `groundedOptions.ts`, `context.ts`, `observability.ts`, and the panel flow.
+- Read the research state: the v3h ontology, plan, frozen decisions, comparison results through fix cycle 2, the grader-pathology root-cause attribution, and the harness `v3h.ts` prompt with its middle-first contract.
+- Note: `docs/observability.md` describes an OpenTelemetry JSONL debug trace; the mission's langfuse wiring is reconciled in Phase F through the langfuse skill and the `LlmTrace` seam.
+
+Skills:
+- `grill-with-docs` ran `grilling` with `domain-modeling`; `ask-questions-if-underspecified` shaped the rounds.
+- `langgraph-docs` read: the review lanes are single-prompt elicited-reasoning calls, not graph orchestrations; adopting LangGraph would break the established pattern, so it is recorded, not adopted.
+- `writing-for-agents` disciplined the persisted feature descriptions.
+
+Interview (3 rounds, 13 questions, macro and workflow only):
+- Round 1: three grounds (Q1), end-state reply shape (Q2), quick notes tier (Q4), rewrite template (Q5), measurement budget (Q6).
+- Round 2: rewriter concepts C1-C4 (Q7), unknowns after ablation (Q8), display and gates (Q9), latency budget (Q10), test seams (Q11).
+- Round 3: quick concepts K1-K3 (Q12), deep concepts D1-D4 (Q13).
+- All grey points cleared; the operator confirmed the shared understanding.
+- No question was deferred silently: the grounds question and the display/gate and latency decisions the v3h report had left pending are now owner-confirmed.
+
+Exit artifact: `docs/plans/prompt-eval-cascade-features.md` (the four feature descriptions and the spec vocabulary).
 
 ## Decisions (append-only, continued)
