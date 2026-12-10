@@ -1,0 +1,461 @@
+[
+  {
+    "id": "catalog-vague",
+    "questions": [
+      {
+        "question": "Which tasks should the catalog list?",
+        "options": [
+          "All tasks of the workspace, newest first",
+          "Only tasks that are not yet sent",
+          "Tasks of the current draft only"
+        ]
+      },
+      {
+        "question": "What should picking a catalog row restore?",
+        "options": [
+          "Draft, Q&A, reviews and rewrite, as the docs describe",
+          "Only the draft text",
+          "Only the title, with the draft left as is"
+        ]
+      },
+      {
+        "question": "How should we prove the catalog works?",
+        "options": [
+          "A test that lists saved tasks in order",
+          "A manual check in the panel",
+          "An e2e test that resumes a task"
+        ]
+      }
+    ],
+    "issues": [
+      {
+        "quote": "Add a task catalog to the panel.",
+        "problem": "The draft names no list source, no resume behaviour and no proof of done, so the agent must guess what the catalog shows, what clicking a row does, and how to verify it works. The task-catalog idea already exists in the project docs, so without a pointer the agent may build a second one."
+      }
+    ],
+    "assumptions": [
+      "The panel is the Prompt Preflight webview in extension/src/panel.ts and extension/media/panel.js.",
+      "The task catalog described in docs/USAGE.md is the feature meant here, so the new work extends or matches it.",
+      "The task store already exists in the repository, as docs/ARCHITECTURE.md describes, so the agent should reuse it.",
+      "Project instructions in CLAUDE.md apply: rule logic stays in core/ without VS Code imports, and the webview script is plain JS with no build step.",
+      "The draft names no file, so the agent should find the panel code itself and the project instructions do not conflict on this point."
+    ],
+    "ready": false,
+    "promptVersion": "deep-v7",
+    "manifestSources": [
+      "draft",
+      "qa",
+      "prompt-files(omitted:empty)",
+      "file-names",
+      "docs:CONTEXT.md",
+      "docs:docs/ARCHITECTURE.md",
+      "docs:docs/USAGE.md",
+      "instructions:CLAUDE.md"
+    ],
+    "latencyMs": 6640,
+    "costUsd": 0.0019453250000000001
+  },
+  {
+    "id": "edit-vague",
+    "questions": [
+      {
+        "question": "What should happen to a deep review that is still running when the draft is edited?",
+        "options": [
+          "Let it finish and show its result, marked stale",
+          "Restart it on the latest draft",
+          "Keep it running but hide the result until the draft is unchanged"
+        ]
+      },
+      {
+        "question": "Which part of the panel must change?",
+        "options": [
+          "Host only: extension/src/panel.ts",
+          "Webview only: extension/media/panel.js",
+          "Both host and webview"
+        ]
+      }
+    ],
+    "issues": [
+      {
+        "quote": "Make the deep review survive draft edits.",
+        "problem": "The draft names no trigger for the survival. The docs say deep requests are cancelled when another deep request starts, but not on an edit, and the webview dims stale results by comparing returned text with current text. The draft does not say whether a deep review in flight should keep running, restart, or return its result, so the agent must guess the intended behaviour."
+      },
+      {
+        "quote": "Make the deep review survive draft edits.",
+        "problem": "The draft gives no success check. Without a test or observable result, the agent cannot tell when the change is done."
+      },
+      {
+        "quote": "Make the deep review survive draft edits.",
+        "problem": "The draft names no surface or code location. The material shows the deep path runs through PromptPanel in extension/src/panel.ts and the webview in extension/media/panel.js, but the draft does not say which one must change."
+      }
+    ],
+    "assumptions": [
+      "'Survive' means the deep review is not lost or cancelled when the user keeps typing.",
+      "The change applies to the active panel's deep review, not the hook or the Codex terminal path.",
+      "Quick reviews, which already cancel on edits, are out of scope.",
+      "Project instructions in CLAUDE.md apply: core must stay free of VS Code imports and webview JS is plain JS with no build step. No conflict was found; the draft names no path, so no file is preferred."
+    ],
+    "ready": false,
+    "promptVersion": "deep-v7",
+    "manifestSources": [
+      "draft",
+      "qa",
+      "prompt-files(omitted:empty)",
+      "file-names",
+      "docs:CONTEXT.md",
+      "docs:docs/ARCHITECTURE.md",
+      "docs:docs/USAGE.md",
+      "instructions:CLAUDE.md"
+    ],
+    "latencyMs": 5768,
+    "costUsd": 0.0020212
+  },
+  {
+    "id": "guessed-file",
+    "questions": [
+      {
+        "question": "Which tasks should the catalog list?",
+        "options": [
+          "All tasks of the workspace, newest first",
+          "Only tasks that have a recorded rewrite",
+          "Tasks of the current draft only"
+        ]
+      },
+      {
+        "question": "Is src/panel/catalogWidget.ts a new file, or does it already exist?",
+        "options": [
+          "New file; create it",
+          "Existing file; change it",
+          "Use extension/media/panel.js instead"
+        ]
+      },
+      {
+        "question": "What should the unit test prove about the drop-down?",
+        "options": [
+          "Selecting a row restores that task's draft and Q&A",
+          "The list shows tasks newest first",
+          "The list is empty for a new workspace"
+        ]
+      }
+    ],
+    "issues": [
+      {
+        "quote": "Add a task catalog to src/panel/catalogWidget.ts with a unit test for the drop-down.",
+        "problem": "The draft names a new file and a drop-down but does not say what the catalog lists, what picking a row does, or what the unit test asserts. The material describes a Tasks drop-down in the panel that lists past tasks, newest first, with resume behaviour, yet the draft does not connect to it. The agent cannot tell whether catalogWidget.ts is new or already exists, and the material does not confirm that path."
+      },
+      {
+        "quote": "Add a task catalog to src/panel/catalogWidget.ts",
+        "problem": "The path src/panel/catalogWidget.ts appears in no material. The docs place the panel in extension/src/panel.ts and extension/media/panel.js, so the agent cannot know where the catalog should sit in the existing code."
+      }
+    ],
+    "assumptions": [
+      "The catalog is the Tasks drop-down described in docs/USAGE.md, which lists the workspace's past tasks.",
+      "The unit test runs with the project's existing test setup (npm test), as CLAUDE.md requires.",
+      "The draft is about the VS Code extension panel, not the hook."
+    ],
+    "ready": false,
+    "promptVersion": "deep-v7",
+    "manifestSources": [
+      "draft",
+      "qa",
+      "prompt-files(omitted:empty)",
+      "file-names",
+      "docs:CONTEXT.md",
+      "docs:docs/ARCHITECTURE.md",
+      "docs:docs/USAGE.md",
+      "instructions:CLAUDE.md"
+    ],
+    "latencyMs": 5234,
+    "costUsd": 0.0020087
+  },
+  {
+    "id": "catalog-mid",
+    "questions": [
+      {
+        "question": "Is this a new control, or a change to the existing Tasks drop-down?",
+        "options": [
+          "Change the existing Tasks drop-down",
+          "Add a new control beside it",
+          "Replace it"
+        ]
+      },
+      {
+        "question": "What should resuming a task restore?",
+        "options": [
+          "Draft and Q&A only",
+          "Draft, Q&A, reviews and rewrite",
+          "Everything, including reusing a running terminal"
+        ]
+      },
+      {
+        "question": "How should success be shown?",
+        "options": [
+          "A unit test for resume restoring draft and Q&A",
+          "A manual check in the panel",
+          "Both"
+        ]
+      }
+    ],
+    "issues": [
+      {
+        "quote": "Add a drop-down task catalog to the panel that lists the workspace's tasks newest first",
+        "problem": "The draft names no surface change beyond 'the panel'. The material shows the existing Tasks drop-down in the panel already lists past tasks newest first, so it is unclear whether this is a new control or a change to that one."
+      },
+      {
+        "quote": "resumes the task the user picks, with draft and Q&A restored",
+        "problem": "The draft does not say what restores beyond draft and Q&A. The material says resuming also brings back reviews and the rewrite, and that a live terminal may be reused. Without this, the agent must guess the restore scope and the terminal behaviour."
+      },
+      {
+        "quote": null,
+        "problem": "No success check is stated. Nothing says how to prove the catalog works, such as a test, a manual step, or the expected result for an empty workspace."
+      }
+    ],
+    "assumptions": [
+      "The panel is the extension's webview panel in extension/src/panel.ts and extension/media/panel.js.",
+      "Tasks are stored through the task store described in docs/ARCHITECTURE.md.",
+      "Project instructions in CLAUDE.md apply: core must stay free of VS Code imports, and rule logic needs a corpus line only if rules change."
+    ],
+    "ready": false,
+    "promptVersion": "deep-v7",
+    "manifestSources": [
+      "draft",
+      "qa",
+      "prompt-files(omitted:empty)",
+      "file-names",
+      "docs:CONTEXT.md",
+      "docs:docs/ARCHITECTURE.md",
+      "docs:docs/USAGE.md",
+      "instructions:CLAUDE.md"
+    ],
+    "latencyMs": 5520,
+    "costUsd": 0.0020307
+  },
+  {
+    "id": "answers-vague",
+    "questions": [
+      {
+        "question": "Which answers should get the new controls?",
+        "options": [
+          "The Q&A so far list in the panel (Q&A history)",
+          "The answer prompt shown for an open question",
+          "Answers in the deep review output"
+        ]
+      },
+      {
+        "question": "What should each control do to a recorded answer?",
+        "options": [
+          "Amend: replace the answer with a new one, as the amend action already does",
+          "Delete: remove the answer from the history",
+          "Reorder or pin the answer so it stays in the context"
+        ]
+      },
+      {
+        "question": "How should the change be checked?",
+        "options": [
+          "A unit test on the answer history handler",
+          "A corpus line in core/test/corpus.jsonl (only if rules change)",
+          "A manual check in the webview panel"
+        ]
+      }
+    ],
+    "issues": [
+      {
+        "quote": "Add controls to the answers.",
+        "problem": "\"Controls\" does not say which answers or which actions. The material has Q&A history entries with an amend pen and a delete cross on hover, and the agent cannot tell whether the draft means those or new ones. Without a named surface, the agent must guess where to put the change."
+      },
+      {
+        "quote": "Add controls to the answers.",
+        "problem": "No expected result or check is stated, so the agent cannot tell when the change is done. The draft gives no test, no outcome and no condition."
+      }
+    ],
+    "assumptions": [
+      "The answers are the recorded answers of the Q&A history in the panel.",
+      "The change touches extension/media/panel.js and the panel, which the material names as the webview and host.",
+      "The project check is npm run typecheck && npm test && npm run build, as CLAUDE.md states.",
+      "The draft refers to the current panel, not the hook."
+    ],
+    "ready": false,
+    "promptVersion": "deep-v7",
+    "manifestSources": [
+      "draft",
+      "qa",
+      "prompt-files(omitted:empty)",
+      "file-names",
+      "docs:CONTEXT.md",
+      "docs:docs/ARCHITECTURE.md",
+      "docs:docs/USAGE.md",
+      "instructions:CLAUDE.md"
+    ],
+    "latencyMs": 5458,
+    "costUsd": 0.00195595
+  },
+  {
+    "id": "gaps-vague",
+    "questions": [
+      {
+        "question": "How will you know the removal is done?",
+        "options": [
+          "The deep review output shows no cut or left-out rows, and the used sources still appear",
+          "The whole Session context section is gone from the deep review output",
+          "A test asserts the section is absent from the deep review"
+        ]
+      },
+      {
+        "question": "What exactly should be removed from the deep review?",
+        "options": [
+          "Only the cut and left-out rows",
+          "The whole Session context section under the review",
+          "Keep the section and rename it"
+        ]
+      }
+    ],
+    "issues": [
+      {
+        "quote": "Remove the context gaps list from the deep review.",
+        "problem": "The draft gives no check that proves the removal is done, so the agent cannot tell when it has finished."
+      },
+      {
+        "quote": "Remove the context gaps list from the deep review.",
+        "problem": "\"Context gaps\" is an avoided term in the glossary. The current name is Session context, which lists the sources that were used, cut, or left out. The draft does not say whether to remove only the cut and left-out rows or the whole section, and those differ."
+      },
+      {
+        "quote": "Remove the context gaps list from the deep review.",
+        "problem": "The draft names no file or code construct for the list. The material does not show where the deep review renders it, so the agent would have to search for it."
+      }
+    ],
+    "assumptions": [
+      "\"Context gaps list\" means the Session context section under the deep review, as the glossary describes it.",
+      "The change touches the panel display only and not the rule logic in core/.",
+      "The material does not show ADR 0004, so this review does not rely on it.",
+      "CLAUDE.md applies; the draft names no path, and no other project instruction file conflicts with it."
+    ],
+    "ready": false,
+    "promptVersion": "deep-v7",
+    "manifestSources": [
+      "draft",
+      "qa",
+      "prompt-files(omitted:empty)",
+      "file-names",
+      "docs:CONTEXT.md",
+      "docs:docs/ARCHITECTURE.md",
+      "docs:docs/USAGE.md",
+      "instructions:CLAUDE.md"
+    ],
+    "latencyMs": 13702,
+    "costUsd": 0.002841575
+  },
+  {
+    "id": "rules-vague",
+    "questions": [
+      {
+        "question": "Which rule suggestions should change?",
+        "options": [
+          "Target dimension suggestions (Target, Action, Scope, Done)",
+          "Clarification questions the rules produce",
+          "One specific pattern named by you in free text"
+        ]
+      },
+      {
+        "question": "What makes a suggestion better for you?",
+        "options": [
+          "Plainer English with no jargon",
+          "More specific fix the user can act on",
+          "Fewer false alarms on passing prompts"
+        ]
+      },
+      {
+        "question": "How should the change be proven?",
+        "options": [
+          "Add corpus lines in core/test/corpus.jsonl for flagged and passing prompts, then run npm test",
+          "Only update the existing tests",
+          "Show before and after examples in the reply"
+        ]
+      }
+    ],
+    "issues": [
+      {
+        "quote": "Make the rule suggestions better.",
+        "problem": "The draft names no rule, no file and no current wording. The agent cannot tell which suggestions to change or what 'better' means, so it must guess the target, the change and the proof."
+      }
+    ],
+    "assumptions": [
+      "The rule suggestions are the text produced by the rule pre-check in core/src/analyze.ts and patterns.ts.",
+      "Changes to rule logic must stay in core/ with no VS Code imports, as CLAUDE.md requires.",
+      "Feedback text must stay short, plain English, per CLAUDE.md.",
+      "The draft does not say whether the change may alter which prompts are flagged, so the agent should assume it may not without a corpus line."
+    ],
+    "ready": false,
+    "promptVersion": "deep-v7",
+    "manifestSources": [
+      "draft",
+      "qa",
+      "prompt-files(omitted:empty)",
+      "file-names",
+      "docs:CONTEXT.md",
+      "docs:docs/ARCHITECTURE.md",
+      "docs:docs/USAGE.md",
+      "instructions:CLAUDE.md"
+    ],
+    "latencyMs": 4773,
+    "costUsd": 0.001915575
+  },
+  {
+    "id": "fewshot-vague",
+    "questions": [
+      {
+        "question": "What kind of examples should the improved prompt contain?",
+        "options": [
+          "A sample draft with its improved version",
+          "A sample of each labeled section (Context:, Change:, Success criterions:)",
+          "Worked examples taken from the task's own recorded answers"
+        ]
+      },
+      {
+        "question": "Where should the examples go in the improved prompt?",
+        "options": [
+          "Inside the Success criterions: section",
+          "A new labeled section after Success criterions:",
+          "Inside the Change: section"
+        ]
+      },
+      {
+        "question": "How will you know the examples work?",
+        "options": [
+          "A test that asserts the rewrite output contains an examples section",
+          "A corpus line in core/test/corpus.jsonl",
+          "A manual review of one generated rewrite"
+        ]
+      }
+    ],
+    "issues": [
+      {
+        "quote": "Add examples to the improved prompt.",
+        "problem": "The draft names no kind of example, no count, and no place in the improved prompt where they should go. It also does not say whether the examples are sample prompts, sample rewrites, or both. The agent cannot tell which of the three labeled sections (Context:, Change:, Success criterions:) should hold them, or whether examples should be fixed text or drawn from the user's own recorded answers."
+      },
+      {
+        "quote": "Add examples to the improved prompt.",
+        "problem": "The draft gives no proof that the change works. The agent has no check to run and no output to compare against, so it cannot tell when the task is done."
+      }
+    ],
+    "assumptions": [
+      "The improved prompt is the rewrite action described in the project docs, which builds light labeled sections from recorded answers.",
+      "Examples must not add facts the user did not supply, because the rewrite never invents facts.",
+      "Any rule change needs a corpus line in core/test/corpus.jsonl under the project instructions, and the agent will follow that requirement.",
+      "The draft names no path, so the project instructions in CLAUDE.md apply without a nearer file to override them."
+    ],
+    "ready": false,
+    "promptVersion": "deep-v7",
+    "manifestSources": [
+      "draft",
+      "qa",
+      "prompt-files(omitted:empty)",
+      "file-names",
+      "docs:CONTEXT.md",
+      "docs:docs/ARCHITECTURE.md",
+      "docs:docs/USAGE.md",
+      "instructions:CLAUDE.md"
+    ],
+    "latencyMs": 5665,
+    "costUsd": 0.002013825
+  }
+]

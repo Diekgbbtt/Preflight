@@ -322,7 +322,7 @@ async function main() {
       }
       rows.push({
         id: c.id, strength: STRENGTH[c.id] ?? "mid", median: s.median, total: s.total, level: s.level, errors: s.errors,
-        perRun: s.perRun.map((r) => ({ dims: r.dims, total: r.total, level: r.level, labelDiffs: r.labelDiffs })),
+        perRun: s.perRun.map((r) => ({ dims: r.dims, total: r.total, level: r.level, labelDiffs: r.labelDiffs, crossCheck: r.crossCheck })),
         truth: Object.fromEntries(AXES.map((a) => [a, t[a]])), perAxis,
       });
       for (const r of s.perRun) { latencies.push(r.latencyMs); costUsd += r.costUsd; }

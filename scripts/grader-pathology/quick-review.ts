@@ -24,6 +24,8 @@ export interface QuickScore {
   costUsd: number;
   /** Per-top absolute drift between the reported integer and the count-derived band; the attribute-accuracy proxy. */
   labelDiffs?: Record<TopAxis, number>;
+  /** The cross-check outcome of the accepted reply: ok or flag. */
+  crossCheck?: { status: "ok" | "flag"; top?: string; reported?: number; derived?: number };
 }
 export type QuickResult = QuickScore | { error: string };
 
@@ -111,6 +113,9 @@ export class QuickReviewService {
         changeReq: Math.abs(parsed.dimensions.changeReq - derived.changeReq),
         successCriterions: Math.abs(parsed.dimensions.successCriterions - derived.successCriterions),
       },
+      crossCheck: parsed.crossCheck.status === "ok"
+        ? { status: "ok" }
+        : { status: "flag", top: parsed.crossCheck.top, reported: parsed.crossCheck.reported, derived: parsed.crossCheck.derived },
     };
   }
 
