@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseLayeredScore } from "../src/schema";
+import { layeredRejection, parseLayeredScore } from "../src/schema";
 
 const meta = { provider: "p", model: "m", thinkingEffort: "low", scoredAt: "2026-01-01T00:00:00.000Z" };
 
@@ -62,6 +62,10 @@ describe("parseLayeredScore", () => {
       attributes: { systemContext: [], taskContext: [], functional: [], nonFunctional: [], target: [], consequents: [], successCriterions: [] },
     });
     expect(parseLayeredScore(reply, "p", meta)).toBeNull();
+    // The rejection diagnostic names the offending top and both integers, for the trace seam.
+    expect(layeredRejection(reply)).toEqual({ kind: "cross-check", top: "context", reported: 15, derived: 0 });
+    expect(layeredRejection("sorry, no")).toEqual({ kind: "malformed" });
+    expect(layeredRejection(CONSISTENT_REPLY)).toBeNull();
   });
 
   it.each([

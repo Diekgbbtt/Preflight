@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { Level, RubricDetailDimensions, RubricLabels, RubricTopDimensions } from "./types";
+import type { Level, RubricDetailDimensions, RubricLabels, RubricTop, RubricTopDimensions } from "./types";
 import type { ModelResponse, ReviewIssue } from "./review";
 import { crossCheckTops, weightedTotal, type CrossCheckOutcome } from "./rubric";
 
@@ -161,6 +161,23 @@ export interface LayeredScoreReport {
   crossCheck: CrossCheckOutcome;
   issues: ReviewIssue[];
   questions: string[];
+}
+
+/**
+ * The rejection a layered reply earned, for the trace seam; null when the reply parses.
+ * A malformed reply and a cross-check rejection are distinguishable events.
+ */
+export function layeredRejection(text: string):
+  | { kind: "malformed" }
+  | { kind: "cross-check"; top: RubricTop; reported: number; derived: number }
+  | null {
+  const raw = asObject(text);
+  if (!raw) return { kind: "malformed" };
+  const tops = parseStepedIntegers(raw.dimensions, TOP_KEYS);
+  const details = parseStepedIntegers(raw.detail, DETAIL_KEYS);
+  if (!tops || !details) return { kind: "malformed" };
+  const cc = crossCheckTops({ context: tops.context, changeReq: tops.changeReq, successCriterions: tops.successCriterions }, parseLabels(raw.attributes));
+  return cc.status === "reject" ? { kind: "cross-check", top: cc.top, reported: cc.reported, derived: cc.derived } : null;
 }
 
 const TOP_KEYS = ["context", "changeReq", "successCriterions"] as const;

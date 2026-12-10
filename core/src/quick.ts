@@ -1,5 +1,5 @@
 import { buildReviewRequest, type ModelRunner, type ReviewContext } from "./review";
-import { parseLayeredScore, type LayeredScoreReport, type ModelUsage, type ScoreMeta } from "./schema";
+import { layeredRejection, parseLayeredScore, type LayeredScoreReport, type ModelUsage, type ScoreMeta } from "./schema";
 import type { ReviewIssue } from "./review";
 import type { Clock } from "./repository";
 import { deepFeedback, type DeepFeedbackDeps, type DeepFeedbackInput, type DeepFeedbackResult } from "./deepFeedback";
@@ -7,6 +7,8 @@ import { deepFeedback, type DeepFeedbackDeps, type DeepFeedbackInput, type DeepF
 export interface QuickResult {
   /** Null when the reply was malformed or rejected by the count cross-check. */
   score: LayeredScoreReport | null;
+  /** Why the reply earned no score; null when the score parsed. */
+  rejection: { kind: "malformed" } | { kind: "cross-check"; top: string; reported: number; derived: number } | null;
   issues: ReviewIssue[];
   questions: string[];
   usage: ModelUsage;
@@ -22,6 +24,7 @@ export class FeedbackService {
     const parsed = parseLayeredScore(response.text, draft, { ...profile, scoredAt: new Date(this.clock.now()).toISOString() });
     return {
       score: parsed,
+      rejection: parsed ? null : layeredRejection(response.text),
       issues: parsed?.issues ?? [],
       questions: parsed?.questions ?? [],
       usage: { inputTokens: response.inputTokens, outputTokens: response.outputTokens, costUsd: response.costUsd },
