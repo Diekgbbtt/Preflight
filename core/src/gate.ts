@@ -1,14 +1,16 @@
 import type { RuleReport } from "./types";
-import { hashPrompt, RUBRIC_VERSION, type ScoreReport } from "./schema";
+import { hashPrompt, RUBRIC_VERSION } from "./schema";
 
 export interface GateSettings { gateSending: boolean; threshold: number; scoreRequired?: boolean }
 export type GateDecision = { action: "send" | "confirm"; reasons: string[] };
-export function isFreshScore(score: ScoreReport | null | undefined, draft: string): score is ScoreReport {
+/** The gating fields both score contracts carry; the layered report satisfies it structurally. */
+export interface FreshScore { promptHash: string; rubricVersion: string; score: number }
+export function isFreshScore(score: FreshScore | null | undefined, draft: string): score is FreshScore {
   return !!score && score.promptHash === hashPrompt(draft) && score.rubricVersion === RUBRIC_VERSION;
 }
 
 export const GatePolicy = {
-  decide(rules: RuleReport, score: ScoreReport | null, settings: GateSettings): GateDecision {
+  decide(rules: RuleReport, score: FreshScore | null, settings: GateSettings): GateDecision {
     if (!settings.gateSending) return { action: "send", reasons: [] };
     const reasons: string[] = [];
     if (!score && settings.scoreRequired !== false) reasons.push("A current specification score is unavailable.");
@@ -25,8 +27,8 @@ export const GatePolicy = {
 
 /** Send orchestration owns freshness and a hard deadline, including providers that ignore abort. */
 export class SessionService {
-  constructor(private readonly quick: (draft: string, signal: AbortSignal) => Promise<ScoreReport | null>, private readonly timeoutMs = 8000) {}
-  async prepare(draft: string, rules: RuleReport, score: ScoreReport | null, settings: GateSettings): Promise<{ score: ScoreReport | null; decision: GateDecision }> {
+  constructor(private readonly quick: (draft: string, signal: AbortSignal) => Promise<FreshScore | null>, private readonly timeoutMs = 8000) {}
+  async prepare(draft: string, rules: RuleReport, score: FreshScore | null, settings: GateSettings): Promise<{ score: FreshScore | null; decision: GateDecision }> {
     let current = isFreshScore(score, draft) ? score : null;
     if (settings.gateSending && !current) {
       const ctrl = new AbortController();

@@ -1,9 +1,10 @@
 import { createHash } from "node:crypto";
-import type { Level, RubricDimensions } from "./types";
+import type { Level, RubricDetailDimensions, RubricDimensions, RubricLabels, RubricTopDimensions } from "./types";
 import type { ModelResponse, ReviewIssue } from "./review";
+import { crossCheckTops, weightedTotal, type CrossCheckOutcome } from "./rubric";
 
 /** Version of the shared review rubric. Bump when the anchors change. */
-export const RUBRIC_VERSION = "v2";
+export const RUBRIC_VERSION = "v3";
 
 /** Version of the existing deep review prompt prose. */
 export const PROMPT_VERSION = "v1";
@@ -29,6 +30,9 @@ successCriterions (how done is proven) - count these: a named test or check comm
 
 /** Quick review reply shape. The rubric and this schema are the only scoring references in the system prompt. */
 export const QUICK_REPLY_SCHEMA = `{"dimensions":{"context":0-20,"changeReq":0-20,"target":0-20,"scope":0-20,"successCriterions":0-20},"confidence":0-1,"issues":[{"quote":"exact words from the prompt or empty","problem":"max 15 words","suggestion":"max 20 words"}],"questions":["max 20 short questions to the user"]}`;
+
+/** Layered quick review reply shape: three tops, six details, the judged attribute labels, then the shared fields. */
+export const LAYERED_REPLY_SCHEMA = `{"dimensions":{"context":0-20,"changeReq":0-20,"successCriterions":0-20},"detail":{"systemContext":0-20,"taskContext":0-20,"functional":0-20,"nonFunctional":0-20,"target":0-20,"consequents":0-20},"attributes":{"systemContext":["labels"],"taskContext":["labels"],"functional":["labels"],"nonFunctional":["labels"],"target":["labels"],"consequents":["labels"],"successCriterions":["labels"]},"confidence":0-1,"issues":[{"quote":"exact words from the prompt or empty","problem":"max 15 words","suggestion":"max 20 words"}],"questions":["max 20 short questions to the user"]}`;
 
 /** Deep review reply shape. Deep review never scores and never writes the improved prompt. */
 export const DEEP_REPLY_SCHEMA = `{"issues":[{"quote":"exact words from the prompt or empty","problem":"what is missing and why it matters","suggestion":"how to fix it"}],"questions":[{"question":"...","why":"why the agent needs it","options":["max 3 choices"]}],"assumptions":["..."],"ready":true|false}`;
@@ -188,11 +192,91 @@ export function parseScore(text: string, prompt: string, meta: ScoreMeta): Score
   return report;
 }
 
+/** The layered quick review report: three tops, six details, the judged labels, and the cross-check outcome. */
+export interface LayeredScoreReport {
+  dimensions: RubricTopDimensions;
+  details: RubricDetailDimensions;
+  labels: RubricLabels;
+  /** 0-100, the 25/50/25 weighted total of the tops. Never clamped. */
+  score: number;
+  level: Level;
+  provider: string;
+  model: string;
+  thinkingEffort: string;
+  rubricVersion: string;
+  promptHash: string;
+  scoredAt: string;
+  confidence?: number;
+  crossCheck: CrossCheckOutcome;
+}
+
+const TOP_KEYS = ["context", "changeReq", "successCriterions"] as const;
+const DETAIL_KEYS = ["systemContext", "taskContext", "functional", "nonFunctional", "target", "consequents"] as const;
+const LABEL_KEYS = [...DETAIL_KEYS, "successCriterions"] as const;
+
+function parseStepedIntegers(raw: unknown, keys: readonly string[]): Record<string, number> | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const obj = raw as Record<string, unknown>;
+  const out: Record<string, number> = {};
+  for (const key of keys) {
+    const v = obj[key];
+    if (typeof v !== "number" || !Number.isFinite(v) || !Number.isInteger(v) || v % 5 !== 0 || v < 0 || v > 20) return null;
+    out[key] = v;
+  }
+  return out;
+}
+
+function parseLabels(raw: unknown): RubricLabels {
+  const obj = raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
+  const out = {} as RubricLabels;
+  for (const key of LABEL_KEYS) {
+    const list = Array.isArray(obj[key]) ? obj[key] : [];
+    out[key] = list.filter((item): item is string => typeof item === "string").map((item) => item.trim());
+  }
+  return out;
+}
+
+/**
+ * Parses the layered quick review reply (rubric v3).
+ * A top or detail integer out of shape rejects the whole score.
+ * A reported top more than one step from its count-derived band rejects the
+ * whole score; exactly one step flags it and keeps the score.
+ */
+export function parseLayeredScore(text: string, prompt: string, meta: ScoreMeta): LayeredScoreReport | null {
+  const raw = asObject(text);
+  if (!raw) return null;
+  const tops = parseStepedIntegers(raw.dimensions, TOP_KEYS);
+  const details = parseStepedIntegers(raw.detail, DETAIL_KEYS);
+  if (!tops || !details) return null;
+  const labels = parseLabels(raw.attributes);
+  const dimensions: RubricTopDimensions = { context: tops.context, changeReq: tops.changeReq, successCriterions: tops.successCriterions };
+  const crossCheck = crossCheckTops(dimensions, labels);
+  if (crossCheck.status === "reject") return null;
+  const score = weightedTotal(dimensions);
+  const report: LayeredScoreReport = {
+    dimensions,
+    details: details as unknown as RubricDetailDimensions,
+    labels,
+    score,
+    level: levelForScore(score),
+    provider: meta.provider,
+    model: meta.model,
+    thinkingEffort: meta.thinkingEffort,
+    rubricVersion: RUBRIC_VERSION,
+    promptHash: hashPrompt(prompt),
+    scoredAt: meta.scoredAt,
+    crossCheck,
+  };
+  if (typeof raw!.confidence === "number" && Number.isFinite(raw!.confidence) && raw!.confidence >= 0 && raw!.confidence <= 1) {
+    report.confidence = raw!.confidence;
+  }
+  return report;
+}
+
 const MAX_ISSUES = 20;
 const MAX_DEEP_ISSUES = 3;
 const MAX_QUESTIONS = 20;
 const MAX_OPTIONS = 3;
-
 /** Keep at most max issues with a non-empty problem. A quote survives only when it occurs in the prompt. */
 function parseIssues(raw: unknown, prompt: string, max = MAX_ISSUES): ReviewIssue[] {
   const list = Array.isArray(raw) ? raw : [];

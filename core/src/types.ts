@@ -32,16 +32,48 @@ export interface Dimensions {
   done: number;
 }
 
-/** The five model-scored rubric axes, 0–20 each. */
+/** The five model-scored rubric axes, 0-20 each. Retired by the layered rubric (v3); kept until the flat contract retires. */
 export type RubricAxis = "context" | "changeReq" | "target" | "scope" | "successCriterions";
 
-/** Five parts of the model score, 0–20 each, summed to 0–100. */
+/** Five parts of the model score, 0-20 each, summed to 0-100. Retired by the layered rubric. */
 export interface RubricDimensions {
   context: number;
   changeReq: number;
   target: number;
   scope: number;
   successCriterions: number;
+}
+
+/** The six scored details of the layered rubric, 0-20 each. */
+export type RubricDetail = "systemContext" | "taskContext" | "functional" | "nonFunctional" | "target" | "consequents";
+
+export interface RubricDetailDimensions {
+  systemContext: number;
+  taskContext: number;
+  functional: number;
+  nonFunctional: number;
+  target: number;
+  consequents: number;
+}
+
+/** The three tops of the layered rubric, 0-20 each; the weighted total scales them 25/50/25. */
+export type RubricTop = "context" | "changeReq" | "successCriterions";
+
+export interface RubricTopDimensions {
+  context: number;
+  changeReq: number;
+  successCriterions: number;
+}
+
+/** The attribute labels the reviewer judged present, per detail and for the proof top. */
+export interface RubricLabels {
+  systemContext: string[];
+  taskContext: string[];
+  functional: string[];
+  nonFunctional: string[];
+  target: string[];
+  consequents: string[];
+  successCriterions: string[];
 }
 
 export type Level = "trivial" | "clear" | "needs-work" | "vague";

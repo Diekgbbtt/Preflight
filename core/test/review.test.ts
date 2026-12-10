@@ -41,7 +41,7 @@ describe("parseScore", () => {
     expect(s?.provider).toBe("stub");
     expect(s?.model).toBe("sonnet");
     expect(s?.thinkingEffort).toBe("low");
-    expect(s?.rubricVersion).toBe("v2");
+    expect(s?.rubricVersion).toBe("v3");
     expect(s?.scoredAt).toBe("2026-01-01T00:00:00.000Z");
     expect(s?.promptHash).toBe(hashPrompt(prompt));
   });

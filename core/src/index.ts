@@ -1,4 +1,5 @@
 export * from "./types";
+export * from "./rubric";
 export { analyze, analyzeRules, findPathRefs } from "./analyze";
 export * from "./review";
 export * from "./schema";

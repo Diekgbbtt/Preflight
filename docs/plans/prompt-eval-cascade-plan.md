@@ -17,7 +17,7 @@ Update it at every phase exit.
 | C: route by fix profile (spec policy) | B | spec or amendments, tickets, assertions | DONE |
 | D: impact maps | C | one persisted impact map per change requirement | DONE |
 | E: attribute collection from literature | D | attribute enums + ambiguous-noun list persisted | DONE |
-| F: implementation (tdd) | E | every cascade ticket green | IN PROGRESS |
+| F: implementation (tdd) | E | every cascade ticket green | IN PROGRESS (ticket 01 done) |
 | G: measurement | F | persisted reports, resolved falsification gate | blocked |
 | H: land, e2e, green light | G | operator green light | blocked |
 
