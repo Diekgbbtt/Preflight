@@ -63,7 +63,7 @@ async function replay() {
   const fx = fixtures.trajectories.find((f) => f.id === "edit-vague")!;
   const draft = fx.iterations[0].integration.integratedDraft;
   const analysis = analyze(draft, { fileExists });
-  const req = buildReviewRequest(draft, "quick", "haiku", { analysis, projectNotes: projectNotesSafe() });
+  const req = buildReviewRequest(draft, "haiku", { analysis, projectNotes: projectNotesSafe() });
   const embedded = req.user.includes(draft);
   console.log(`user message embeds the it1 draft verbatim: ${embedded}`);
   if (!embedded) failures.push("render: the it1 draft is NOT embedded verbatim in the user message (ASSEMBLY bug candidate)");
@@ -79,7 +79,7 @@ async function probe(args: string[]) {
   const noNotes = args.includes("--no-notes");
   const draft = TEXTS[textKey] ?? textKey;
   const analysis = analyze(draft, { fileExists });
-  const req0 = buildReviewRequest(draft, "quick", "haiku", { analysis, projectNotes: noNotes ? "" : projectNotesSafe() });
+  const req0 = buildReviewRequest(draft, "haiku", { analysis, projectNotes: noNotes ? "" : projectNotesSafe() });
   const req = which === "v3h" ? { ...req0, system: V3H_SYSTEM } : req0;
   const provider = createClaudeProvider({ provider: "claude", model: "haiku", thinkingEffort: "medium" }, { claudePath: "claude" });
   let zeroRuns = 0;

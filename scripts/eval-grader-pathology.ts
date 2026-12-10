@@ -267,7 +267,7 @@ async function main() {
   if (dry) {
     for (const f of fixtures.trajectories) {
       const analysis = analyze(f.initialDraft, { fileExists: (r, k) => fileExists(r, k) });
-      const req0 = buildReviewRequest(f.initialDraft, "quick", "haiku", { analysis, projectNotes: notes });
+      const req0 = buildReviewRequest(f.initialDraft, "haiku", { analysis, projectNotes: notes });
       const req = v3h ? { ...req0, system: V3H_SYSTEM } : req0;
       await writeFile(path.join(outDir, `quick-t0-${f.id}.txt`), `=== SYSTEM ===\n${req.system}\n\n=== USER ===\n${req.user}`);
     }

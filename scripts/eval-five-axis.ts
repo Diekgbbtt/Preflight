@@ -219,7 +219,7 @@ async function main() {
   if (dry) {
     for (const c of cases) {
       const analysis = analyze(c.draft, { fileExists: (r, k) => fileExists(r, k) });
-      const req = buildReviewRequest(c.draft, "quick", MODEL, { analysis, projectNotes: notes });
+      const req = buildReviewRequest(c.draft, MODEL, { analysis, projectNotes: notes });
       await writeFile(path.join(outDir, `quick-${c.id}.txt`), `=== SYSTEM ===\n${req.system}\n\n=== USER ===\n${req.user}`);
     }
     console.log(`dry: wrote ${cases.length} quick requests to ${outDir}`);
@@ -235,7 +235,7 @@ async function main() {
   const caseResults: Array<Record<string, unknown>> = [];
   for (const c of noQuick ? [] : cases) {
     const analysis = analyze(c.draft, { fileExists: (r, k) => fileExists(r, k) });
-    const req = buildReviewRequest(c.draft, "quick", MODEL, { analysis, projectNotes: notes });
+    const req = buildReviewRequest(c.draft, MODEL, { analysis, projectNotes: notes });
     const quickRuns: Array<Record<string, unknown>> = [];
     for (let i = 0; i < runs; i++) {
       const r = await runQuick(req, c.draft);
@@ -268,7 +268,7 @@ async function main() {
     const baselineResults: Array<Record<string, unknown>> = [];
     for (const c of cases) {
       const analysis = analyze(c.draft, { fileExists: (r, k) => fileExists(r, k) });
-      const req = buildReviewRequest(c.draft, "quick", MODEL, { analysis, projectNotes: notes });
+      const req = buildReviewRequest(c.draft, MODEL, { analysis, projectNotes: notes });
       const res = await runQuick({ ...req, system }, c.draft);
       baselineResults.push({ id: c.id, ...(res ?? { error: true }) });
       if (res && !res.error) console.log("baseline", c.id.padEnd(16), `${res.score} ${res.level}`);

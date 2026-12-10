@@ -1,6 +1,6 @@
 # Prompt eval cascade - master plan
 
-Status: Step 0 complete, Phase A in progress.
+Status: Step 0, Phase A and Phase A2 complete. Phase B in progress.
 
 The mission: a cascade of change requirements for the prompt evaluation system (quick review, deep review, prompt rewriter), grounded in `docs/research/five-axis-literature-corpus.md`, ending in extensive measurement.
 This plan is the single source of workflow truth.
@@ -11,9 +11,9 @@ Update it at every phase exit.
 | Phase | Depends on | Exit artifact | Status |
 |---|---|---|---|
 | Step 0: land research state | - | one commit with the full research state, gates green | DONE (commit `1eec3e8`) |
-| A: intake and routing | Step 0 | classification + routing decision in this plan | IN PROGRESS |
-| A2: critical diagnosis (conditional) | A | diagnosed root cause with evidence in this plan | pending routing |
-| B: grounding and clarification (grill-with-docs) | A (and A2 if run) | persisted feature descriptions, operator macro directions | blocked |
+| A: intake and routing | Step 0 | classification + routing decision in this plan | DONE |
+| A2: critical diagnosis (conditional) | A | diagnosed root cause with evidence in this plan | DONE (L1/L2/L3 confirmed) |
+| B: grounding and clarification (grill-with-docs) | A (and A2 if run) | persisted feature descriptions, operator macro directions | IN PROGRESS |
 | C: route by fix profile (spec policy) | B | spec or amendments, tickets, assertions | blocked |
 | D: impact maps | C | one persisted impact map per change requirement | blocked |
 | E: attribute collection from literature | D | attribute enums + ambiguous-noun list persisted | blocked |
@@ -46,6 +46,8 @@ Phase A2 runs only if A classifies the work as needing diagnosis.
 - D8 (panel test stub): the stub keys the deep branch on `no prose`, a marker unique to the deep system prompt.
   The old `assumptions` marker broke because the landed v3h quick rubric mentions assumptions in a few-shot example.
 - D9 (quick rubric wording): where main and research reworded the same `QUICK_SYSTEM` opening lines, the research's v3h wording wins (`prompt specifications`, `lowers target`, `0-20` scale line), because the landed rubric body is the research's five-axis text.
+- D10 (harness signature fix): six research-harness call sites moved to the merged three-arg `buildReviewRequest(prompt, model, ctx)`.
+  `scripts/` stays outside the main tsconfig (the repo's established pattern); its pre-existing type looseness (implicit any, async `fileExists` stubs, `contextGaps` reads in the older five-axis script) is recorded as a residual item, not refactored now, so new measurements stay comparable with the recorded baselines.
 
 ## Step 0 record
 
@@ -58,4 +60,38 @@ Phase A2 runs only if A classifies the work as needing diagnosis.
 
 ## Phase A record
 
-Pending: classification and routing decision.
+Classification (exit artifact):
+- Profile: global feature cascade, not a narrow local fix.
+  It spans `QUICK_SYSTEM`, the reply schema, `parseDimensions` cross-check, the gate weights, the deep lane, the rewriter template, the quick notes, `RUBRIC_VERSION` and the eval harness.
+- Routing: Phase A2 ran before Phase B.
+- Intake operator questions: none needed; no workflow or macro ambiguity blocks Phase B.
+
+## Phase A2 record (diagnosis)
+
+Method: `/Users/diekgbbtt/.agents/skills/diagnosing-bugs/SKILL.md`, applied to a model-behavior pathology, so the tight loop is the standing research harness, not a unit test.
+
+Loop (Phase 1-2 of the skill):
+- Deterministic red: `node <tmp>/debug-v3h-collapse.mjs replay` reproduces the recorded edit-vague it1 all-zero symptom from `docs/measurements/grader-pathology-2026-12-09/out-v3h.json` without an LLM.
+- Live red/green-capable: `probe --text it1 --runs 3` reports all-zero 0/3, `probe --text guessed --runs 2` reports successCriterions 20.
+  Both standing regression gates hold on the landed branch.
+- The probe first exposed a real landing incoherence: the research harness still called the pre-#113 four-arg `buildReviewRequest(prompt, mode, model, ctx)`.
+  The merged signature is `(prompt, model, ctx)`, and the guard rejected model "quick".
+  tsconfig does not include `scripts/`, so the unit gates could not catch it.
+  Fixed all six call sites in `scripts/grader-pathology/quick-review.ts`, `scripts/eval-five-axis.ts`, `scripts/debug-v3h-collapse.ts`, `scripts/eval-grader-pathology.ts`.
+  Recorded as D10 below.
+
+Diagnosed root cause (Phase 3 evidence, from the persisted reports and the live probes):
+1. L1 confirmed - the ticket's captured root cause stands.
+  The grader-side deficit decomposes onto countable anchors (scope -45, proof -25 of a -130 total; scope plus proof carry 54 percent), and the literature grounding re-attributes compression to anchor-truth under-determination, not to a documented judge pathology (grader-pathology-results.md lines 179-195, five-axis-literature-grounding.md lines 75-79).
+  REC-A4 independently documents systematic context under-scoring by LLMs.
+  The rubric already states a counting rule ("count the attributes named in its anchors") but nothing enforces it, and the recorded phantom proof credit is exactly a counting-rule violation.
+  The ticket's mechanism (emit attribute labels, cross-check the integer against the count) is the direct structural fix.
+2. L2 confirmed in code - `core/src/patterns.ts` yields quick notes from literal word classes (`VAGUE_VERBS` includes change, update, improve; `BROAD`, `SUBJECTIVE`).
+  This is the rigid-literal mechanism the quick notes requirement replaces.
+3. L3 confirmed in code - the deep prompt's process checks the five parts uniformly, has no relevance discrimination and no lowest-weighted-axis targeting.
+  The `ready` flag exists but nothing consumes the quick score.
+
+No contradiction with the captured root cause, so no re-route.
+Phases 5-6 of the skill (regression test at a seam) belong to Phase F, where seams are agreed with the operator.
+
+## Decisions (append-only, continued)

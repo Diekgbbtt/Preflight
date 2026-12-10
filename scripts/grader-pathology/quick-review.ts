@@ -58,7 +58,7 @@ export class QuickReviewService {
   async grade(draft: string): Promise<QuickResult> {
     const started = Date.now();
     const analysis = analyze(draft, { fileExists: this.deps.fileExists });
-    let req = buildReviewRequest(draft, "quick", this.deps.model, { analysis, projectNotes: this.deps.projectNotes });
+    let req = buildReviewRequest(draft, this.deps.model, { analysis, projectNotes: this.deps.projectNotes });
     if (this.deps.cfg?.system) req = { ...req, system: this.deps.cfg.system };
     const provider = createClaudeProvider({ provider: "claude", model: this.deps.model, thinkingEffort: "medium" }, { claudePath: "claude" });
     let text: string;
