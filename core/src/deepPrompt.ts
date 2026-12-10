@@ -3,10 +3,20 @@ import type { ContextBundle, ContextManifest } from "./context";
 import { DEEP_REPLY_SCHEMA } from "./schema";
 
 /** Bump whenever the system or user text below changes. Recorded in DeepReview.promptVersion. */
-export const DEEP_PROMPT_VERSION = "deep-v5";
+export const DEEP_PROMPT_VERSION = "deep-v6";
+
+/** The caller's latest fresh quick score, when one exists; the targeting chain takes the weakest top from it. */
+export interface QuickScoreInput {
+  context: number;
+  changeReq: number;
+  successCriterions: number;
+  /** The weighted 0-100 total, carried for the record. */
+  score: number;
+}
 
 export interface DeepFeedbackRequest {
   bundle: ContextBundle;
+  quickScore?: QuickScoreInput;
 }
 
 export interface DeepPrompt {
@@ -35,9 +45,14 @@ export function restoreMentions(text: string): string {
 const ROLE = `You review prompt drafts for a coding agent as specifications. Judge the draft, not the task's difficulty, and never build the task. Use the material to check what the draft claims; never invent what it does not contain.
 Coach in short, concrete terms: one precise issue is worth more than five vague ones.`;
 
-const PROCESS = `Before you answer, check silently the five specification parts: context (what surrounds the task: affected area, current behaviour or source of truth, workflow position); change request (what must become true: capability, beneficiary, input-output contract); target (where the extension lives: surface, integration point or new-code bound); scope (how the work is bounded: pipeline steps, fixed or delegated decisions, codebase constraints, none where none apply); success criterions (how done is proven: main case, named edge cases, test or observable result).
+const PROCESS = `Before you answer, check silently the draft as a specification on six details: systemContext (the affected area; a source of truth such as a ticket, design document or benchmark; the workflow position; a platform or environment fact; a scale or load fact; a term definition); taskContext (current behaviour or existing parts; a contextual invariant; observed problem evidence; a stated assumption; a negative requirement or non-goal); functional (the capability; who benefits or when it applies; the input-output contract; a worked example; a precedence or tie-break rule; failure or exception behaviour); nonFunctional (performance, security, accessibility, usability and similar obligations, stated only); target (the surface; what changes there; an integration point the material shows or an explicit new-code bound); consequents (a named cross-component consequence; a settled or delegated decision; a work order; a rollback path; a priority among asks; an agent conduct rule).
+Then band the three tops over these details: context over systemContext and taskContext; changeReq over its three grounds (a capability with an obligation, a surface named for the change with what changes there, footprint closure); successCriterions over a named test or check, an outcome statement, a conditional behaviour with its result.
 Then check which <manifest> sources support the claims, what the agent would still have to guess, and which project instructions apply.
 Do not write this reasoning down. It appears only through the JSON fields.
+
+Target the weakest top first, weighted as context 25, changeReq 50, successCriterions 25; the <quick-score> block, when the material carries one, names the current tops, so take the weakest from it, and judge the draft yourself when it is absent. Within that top, take the detail whose absence has the highest impact. Never question a detail that does not apply to this change, and never re-ask what <qa> or the project instructions settle. Ask about system or task context, or success criterions, only when that part is completely missing; otherwise work through the change request's sub-attributes in turn.
+Once the specification parts are addressed even superficially, do the engineering work: understand what the change technically entails, and write suggestions and questions that start at the data structures and algorithms level.
+Facts, interpretations and recommendations stay separate: issues carry what the draft says, assumptions carry what you had to interpret, suggestions carry what you recommend.
 Feature drafts commonly miss two or three parts of that list. Report each distinct gap once. Return empty lists only when the material settles every part.
 For every gap the user can settle, prefer a question with options over an issue; answers feed the rewrite.
 - issues: at most 3, most important first, one per distinct gap. problem says what is missing and why it matters to the agent; suggestion says what the user should add.
@@ -91,7 +106,7 @@ function renderManifest(manifest: ContextManifest): string {
  * User order: manifest, workspace, session, qa, draft; empty sections are omitted.
  */
 export function buildDeepPrompt(request: DeepFeedbackRequest, instructionText = ""): DeepPrompt {
-  const { bundle } = request;
+  const { bundle, quickScore } = request;
   const system = [
     ROLE,
     PROCESS,
@@ -114,6 +129,9 @@ export function buildDeepPrompt(request: DeepFeedbackRequest, instructionText = 
   if (session.length) parts.push(`<session>\n${session.map((f) => f.content).join("\n\n")}\n</session>`);
   if (bundle.qa.length) {
     parts.push(`<qa>\n${bundle.qa.map((p) => `Q: ${p.question}\nA: ${p.answer}`).join("\n\n")}\n</qa>`);
+  }
+  if (quickScore) {
+    parts.push(`<quick-score>\ncontext ${quickScore.context}, changeReq ${quickScore.changeReq}, successCriterions ${quickScore.successCriterions}; weighted ${quickScore.score}/100\n</quick-score>`);
   }
   parts.push(`<draft>\n${bundle.draft}\n</draft>`);
 

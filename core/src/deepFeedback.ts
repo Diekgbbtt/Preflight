@@ -105,6 +105,8 @@ export interface DeepFeedbackInput {
   /** Workspace folder URIs, in workspace order. */
   folders: string[];
   sessionId?: string;
+  /** The latest fresh quick score, when the caller holds one; feeds the targeting chain. */
+  quickScore?: { context: number; changeReq: number; successCriterions: number; score: number };
 }
 
 export type DeepFeedbackResult = { ok: true; reviewId: string; review: DeepReviewRecord } | { ok: false; error: FeedbackError };
@@ -268,7 +270,7 @@ export async function deepFeedback(input: DeepFeedbackInput, deps: DeepFeedbackD
       extraEntries: instructionEntries(block.files, instructionsSkipped, caps.supportsInstructionFiles),
       signal,
     });
-    const prompt = buildDeepPrompt({ bundle }, block.text);
+    const prompt = buildDeepPrompt({ bundle, ...(input.quickScore ? { quickScore: input.quickScore } : {}) }, block.text);
     const promptTokens = bundle.manifest.totalTokens + estimate(prompt.system);
     if (exceedsBudget(bundle.manifest.totalTokens, bundle.manifest.budget) || exceedsContext(promptTokens, caps.maxContextTokens)) {
       return { ok: false, error: tooLarge() };

@@ -713,7 +713,8 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       const includeCode = consentedIncludeCode(this.cfg().get<IncludeCode>("context.includeCode", "prompt-files"), this.store.consent());
       const folders = vscode.workspace.workspaceFolders ?? [];
       const sends = (await this.sends.list()).events;
-      const result = await this.feedback.deep({ draftId: draft.id, draft: text, folders: folders.map(f => f.uri.toString()) }, {
+      const result = await this.feedback.deep({ draftId: draft.id, draft: text, folders: folders.map(f => f.uri.toString()),
+        ...(this.score && isFreshScore(this.score, text) ? { quickScore: { context: this.score.dimensions.context, changeReq: this.score.dimensions.changeReq, successCriterions: this.score.dimensions.successCriterions, score: this.score.score } } : {}) }, {
         provider,
         model: profile.model,
         ids: randomUUID,
