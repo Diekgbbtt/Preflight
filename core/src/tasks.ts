@@ -83,6 +83,20 @@ export interface TaskServiceOptions {
 }
 
 /**
+ * The folder key the task store compares by: the folder URI or file path
+ * fully lowercased. macOS and Windows resolve paths case-insensitively, so
+ * one folder can open under different casings; the store treats them as one.
+ * New rows store this key; comparisons use it on both sides, so rows written
+ * before the normalization keep working.
+ */
+export function taskFolderKey(folderUri: string): string {
+  return folderUri.toLowerCase();
+}
+
+/** Two folders are the same workspace when their keys match. */
+const sameFolder = (a: string, b: string): boolean => taskFolderKey(a) === taskFolderKey(b);
+
+/**
  * The opening draft's title: the first characters of the draft, with
  * newlines and tabs collapsed to single spaces, then trimmed. A draft that
  * reaches the limit is cut after its last whole word and ends with "…", so the
@@ -194,16 +208,17 @@ export class TaskService {
     return this.enqueue(async () => {
       const existing = (await this.foldAll()).find(t => t.draftId === draftId);
       if (existing) return existing;
-      const folderTitles = (await this.foldAll()).filter(t => t.folderUri === folderUri).map(t => t.title);
+      const folder = taskFolderKey(folderUri);
+      const folderTitles = (await this.foldAll()).filter(t => sameFolder(t.folderUri, folder)).map(t => t.title);
       const title = dedupTitleAgainst(folderTitles, taskTitle(text));
       const taskId = this.ids();
       const ts = new Date(this.now()).toISOString();
-      const started: EventInput<TaskEventPayload> = { id: taskId, ts, kind: "started", title, folderUri, draftId };
+      const started: EventInput<TaskEventPayload> = { id: taskId, ts, kind: "started", title, folderUri: folder, draftId };
       const draft: EventInput<TaskEventPayload> = { id: taskId, ts, kind: "draft-updated", draftId, text };
       await this.store.append(started);
       const storedDraft = await this.store.append(draft);
       this.saved = { taskId, text };
-      return { taskId, title, folderUri, draftId, text, updatedAt: Date.parse(ts), orderSeq: storedDraft.seq };
+      return { taskId, title, folderUri: folder, draftId, text, updatedAt: Date.parse(ts), orderSeq: storedDraft.seq };
     });
   }
 
@@ -220,7 +235,7 @@ export class TaskService {
       if (!state) return null;
       const trimmed = title.trim().slice(0, TASK_TITLE_MAX_CHARS);
       if (!trimmed || trimmed === state.title) return state;
-      const otherTitles = all.filter(t => t.folderUri === state.folderUri && t.taskId !== taskId).map(t => t.title);
+      const otherTitles = all.filter(t => sameFolder(t.folderUri, state.folderUri) && t.taskId !== taskId).map(t => t.title);
       const finalTitle = dedupTitleAgainst(otherTitles, trimmed);
       const ts = new Date(this.now()).toISOString();
       await this.store.append({ id: taskId, ts, kind: "renamed", title: finalTitle });
@@ -232,7 +247,7 @@ export class TaskService {
   async catalog(folderUri: string): Promise<TaskSummary[]> {
     return this.enqueue(async () =>
       (await this.foldAll())
-        .filter(t => t.folderUri === folderUri)
+        .filter(t => sameFolder(t.folderUri, folderUri))
         .sort((a, b) => b.orderSeq - a.orderSeq)
         .map(({ taskId, title, draftId, updatedAt }) => ({ taskId, title, draftId, updatedAt })),
     );

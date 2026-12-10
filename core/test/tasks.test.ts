@@ -161,6 +161,42 @@ describe("task service", () => {
     expect(await service.rename("unknown", "Whatever")).toBeNull();
   });
 
+  it("stores the folder key fully lowercased and matches lookups case-insensitively", async () => {
+    const store = new FakeTaskStore();
+    const service = new TaskService(store, { ids, now: () => 1_000 });
+    const task = await service.initialize("FILE:///Users/X/Proj", "draft-1", "Improve the greeting");
+    // The stored key is the folder path fully lowercased.
+    expect(task.folderUri).toBe("file:///users/x/proj");
+    const { events } = await store.list();
+    expect(events[0]).toMatchObject({ folderUri: "file:///users/x/proj" });
+    // The same folder opened under any casing lists the task.
+    for (const folder of ["file:///users/x/proj", "FILE:///USERS/X/PROJ", "file:///Users/X/Proj"]) {
+      expect((await service.catalog(folder)).map(r => r.draftId)).toEqual(["draft-1"]);
+    }
+    // Title dedup groups the same folder across casings.
+    const second = await service.initialize("File:///Users/x/proj", "draft-2", "Improve the greeting");
+    expect(second.title).toBe("Improve the…#2");
+    // A rename dedups against the other casing's titles too: the first task
+    // holds the base title, so the rename keeps the "#2" instead of colliding.
+    expect((await service.rename(second.taskId, "Improve the…"))?.title).toBe("Improve the…#2");
+  });
+
+  it("matches folders case-insensitively even for keys stored with mixed case", async () => {
+    const store = new FakeTaskStore();
+    const service = new TaskService(store, { ids, now: () => 1_000 });
+    // A task written before the normalization keeps its mixed-case key.
+    await store.append({ id: "task-9", ts: new Date(1_000).toISOString(), kind: "started", title: "Fix the login…", folderUri: "file:///Users/X/Proj", draftId: "draft-9" } as EventInput<TaskEventPayload>);
+    // The mixed-case row still answers a lowercased query.
+    expect((await service.catalog("file:///users/x/proj")).map(r => r.taskId)).toEqual(["task-9"]);
+    // Initializing the same folder under another casing dedups against it,
+    // and stores the new row lowercased.
+    const second = await service.initialize("file:///USERS/x/proj", "draft-2", "Fix the login b");
+    expect(second.title).toBe("Fix the login…#2");
+    const { events } = await store.list();
+    expect(events.filter(e => e.kind === "started").at(-1)).toMatchObject({ folderUri: "file:///users/x/proj", draftId: "draft-2" });
+    expect((await service.catalog("FILE:///USERS/X/PROJ")).map(r => r.draftId)).toEqual(["draft-2", "draft-9"]);
+  });
+
   it("returns an empty catalog for an empty or foreign store", async () => {
     const store = new FakeTaskStore();
     const service = new TaskService(store, { ids, now: () => 1_000 });

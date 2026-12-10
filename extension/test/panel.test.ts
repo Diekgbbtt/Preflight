@@ -914,7 +914,7 @@ it("initializes a task when the draft reaches 15 characters and lands on a place
   await new Promise(resolve => setTimeout(resolve, 20));
   let events = await taskLines();
   expect(events.map(e => e.kind)).toEqual(["started", "draft-updated"]);
-  expect(events[0]).toMatchObject({ title: "Fix the login…", folderUri: `file://${dir}`, draftId: expect.any(String) });
+  expect(events[0]).toMatchObject({ title: "Fix the login…", folderUri: `file://${dir}`.toLowerCase(), draftId: expect.any(String) });
   panel.setText("Fix the login bug in src/auth");
   await new Promise(resolve => setTimeout(resolve, 320));
   events = await taskLines();
@@ -1014,6 +1014,22 @@ it("the catalog lists the workspace's tasks newest first", async () => {
   expect(catalog.tasks.map((t: { title: string }) => t.title)).toEqual(["Add greet to…", "Improve the…"]);
   expect(catalog.tasks[0].draftId).not.toBe(catalog.tasks[1].draftId);
   expect(catalog.current).toBe(catalog.tasks[0].taskId);
+});
+
+it("lists a task for the same folder opened under a different path casing", async () => {
+  panel.setText("Improve the greeting");
+  await new Promise(resolve => setTimeout(resolve, 20));
+  const questions = new JsonlRepository<Question>(path.join(dir, "questions.jsonl"));
+  const reviews = new JsonlRepository<DeepReviewRecord>(path.join(dir, "reviews.jsonl"));
+  // A window that opened the same folder with the other path casing.
+  const other = new PromptPanel(platform.Uri.file(dir) as vscode.Uri, { root: dir.toUpperCase(), context: () => ({}), notes: () => "", paths: () => paths } as unknown as WorkspaceIndex, log, sends, debug, usageRecovery,
+    { reviews, questions, consent: () => consent },
+    new TaskService(tasks, { deleteStores: { questions, reviews, sends } }));
+  messages = [];
+  other.resolveWebviewView(view());
+  await receive({ type: "ready", version: PROTOCOL_VERSION });
+  const catalog = messages.filter(m => m.type === "taskCatalog").at(-1);
+  expect(catalog.tasks.map((t: { title: string }) => t.title)).toEqual(["Improve the…"]);
 });
 
 it("resumes a task with its draft, Q&A and rewrite, and it accepts new work", async () => {
