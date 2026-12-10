@@ -1,6 +1,6 @@
 # Prompt eval cascade - master plan
 
-Status: Step 0, Phases A, A2 and B complete. Phase C in progress.
+Status: Step 0, Phases A, A2, B and C complete. Phase D in progress.
 
 The mission: a cascade of change requirements for the prompt evaluation system (quick review, deep review, prompt rewriter), grounded in `docs/research/five-axis-literature-corpus.md`, ending in extensive measurement.
 This plan is the single source of workflow truth.
@@ -14,8 +14,8 @@ Update it at every phase exit.
 | A: intake and routing | Step 0 | classification + routing decision in this plan | DONE |
 | A2: critical diagnosis (conditional) | A | diagnosed root cause with evidence in this plan | DONE (L1/L2/L3 confirmed) |
 | B: grounding and clarification (grill-with-docs) | A (and A2 if run) | persisted feature descriptions, operator macro directions | DONE |
-| C: route by fix profile (spec policy) | B | spec or amendments, tickets, assertions | IN PROGRESS |
-| D: impact maps | C | one persisted impact map per change requirement | blocked |
+| C: route by fix profile (spec policy) | B | spec or amendments, tickets, assertions | DONE |
+| D: impact maps | C | one persisted impact map per change requirement | IN PROGRESS |
 | E: attribute collection from literature | D | attribute enums + ambiguous-noun list persisted | blocked |
 | F: implementation (tdd) | E | every cascade ticket green | blocked |
 | G: measurement | F | persisted reports, resolved falsification gate | blocked |
@@ -59,6 +59,9 @@ Phase A2 runs only if A classifies the work as needing diagnosis.
   Integration and e2e predicates stay out of the red/green loop.
 - D19 (Phase E sources, Q5): the prompt-engineering skill packet is a first-class attribute source beside the literature corpus; concepts for the quick and deep requests come from that packet and from critical-thinking-logical-reasoning.
 - D20 (glossary timing): `CONTEXT.md` vocabulary updates land with the implementation tickets in Phase F; until then the feature-description file is the single source of the new vocabulary.
+- D21 (weighted-total arithmetic): total = round-half-up((context + 2 x changeReq + successCriterions) x 1.25), exactly 25/50/25 on 0-100; tops stay 0-20 step-of-5 so the cross-check compares step-granular integers; only the total carries the finer weighted granularity.
+  Level thresholds 80/55 and the send-gate `scoreThreshold` 65 apply to the total unchanged.
+- D22 (publishing location): the spec, tickets and assertions are published as repository files (the `.scratch/spec-92` local-tracker pattern), not as GitHub issues; the cascade worktree is the integration unit.
 
 ## Step 0 record
 
@@ -126,5 +129,18 @@ Interview (3 rounds, 13 questions, macro and workflow only):
 - No question was deferred silently: the grounds question and the display/gate and latency decisions the v3h report had left pending are now owner-confirmed.
 
 Exit artifact: `docs/plans/prompt-eval-cascade-features.md` (the four feature descriptions and the spec vocabulary).
+
+## Phase C record (spec policy)
+
+Routing: global feature cascade, so a full new spec per `to-spec` (no interview; it synthesizes Phase B).
+Published following the repository's established local pattern (as `.scratch/spec-92/` does): no GitHub issues were opened.
+
+- Spec: `docs/plans/prompt-eval-cascade-spec.md` (problem, solution, 25 user stories, implementation decisions, testing decisions, out of scope, falsification and sign-off notes).
+- Tickets: `.scratch/prompt-eval-cascade/issues/01-08`, tracer-bullet slices with blocking edges, approved by the operator (Q-breakdown round).
+  Ticket 01 is the expand half of an expand-contract pair; the flat contract retires in ticket 02.
+- Assertions: `.scratch/prompt-eval-cascade/assertions.md`, C1-C10 contract predicates and E1-E4 walkthrough predicates, approved by the operator.
+  The live edge in every walkthrough is the fake CLI standing in for the real claude CLI; no operator bootstrap data is needed.
+  Mechanisation happens at the integration and e2e tiers only (Phase F and H), never in the red/green loop.
+- Owner sign-off gate: recorded in the spec's Further Notes; the falsification measurement and the sign-off happen before the merge (Phase G and H).
 
 ## Decisions (append-only, continued)

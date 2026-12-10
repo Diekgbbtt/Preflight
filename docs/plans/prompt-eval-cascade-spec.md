@@ -1,0 +1,113 @@
+# Spec: the prompt evaluation cascade
+
+Source of the design: the Phase B grilling interview, recorded in `docs/plans/prompt-eval-cascade-plan.md` and described in `docs/plans/prompt-eval-cascade-features.md`.
+Vocabulary follows `CONTEXT.md` and the vocabulary section of the feature file.
+This spec supersedes the part of the earlier no-rationale decision recorded in `docs/reviews/five-axis-eval.md`: the model now emits attribute labels, not justifications (REC-E5 backs the per-axis emission).
+
+## Problem Statement
+
+The user drafts a prompt for a coding agent and reads Preflight's feedback.
+The quick review's score drifts from the rubric's own counting rule: it grants phantom credit on the success-criterions axis, stalls on the scope material, and punishes delegation, so the send gate stays unreachable for drafts that are already clear.
+The deep review asks about details that do not apply to the change and re-asks what the user already answered, and its coaching rarely reaches the data-structures and algorithms level where the real work lives.
+The improved prompt re-asks for unknown details through [placeholders], duplicating the deep review's clarification job in a lane that should only improve.
+The rule-tier notes fire on a rigid list of vague words, so a draft using a synonym of those words escapes a note it deserves, and a precise draft containing one of the words earns a note it does not.
+
+## Solution
+
+The quick review grades on a layered model: it counts leaf attributes per rubric detail, bands the details, bands the three tops over the subtree unions, and verifies its own integers against its counts before replying.
+The parser cross-checks every top against its count-derived band and rejects or flags a reply that is more than one step off.
+The collective score weights the tops 25/50/25 on a 0-100 scale, so change requirement material that gathers more attributes carries half the weight instead of dominating a flat sum.
+The deep review adopts the same model as its checklist, targets the lowest-weighted top, discriminates irrelevant details, never re-asks what answers and documents settle, and coaches from the data-structures and algorithms level down.
+The rewrite improves the prompt from the clarifications gathered so far and the model's prompt-engineering knowledge, in light labeled sections, with no [placeholders] and no invented facts.
+The rule-tier notes read an exhaustive, literature-derived ambiguous-noun lexicon instead of a hand-picked vague-word list.
+
+## User Stories
+
+1. As a user drafting a prompt, I want the quick score to count the attributes my draft states, so that a clear draft reaches the send gate instead of saturating below it.
+2. As a user drafting a prompt, I want each score to trace to countable attributes, so that I can see why a dimension moved and which detail to specify next.
+3. As a user drafting a prompt, I want the score to reward a settled or delegated decision, so that handing choices to the implementer is scored as closure rather than punished as vagueness.
+4. As a user whose draft names a test as part of the work, I want that named test to count as a success criterion, so that instruction-phrased tests earn their credit.
+5. As a user whose short mid-step draft reads like an instruction, I want the reviewer to grade it as a draft, so that it never collapses to zero while I iterate.
+6. As a user reading the panel, I want the three top scores and the weighted total, so that the display matches what the gate consumes.
+7. As a user reading the panel, I want the same level thresholds as today, so that my intuition about clear, needs-work and vague scores keeps working.
+8. As a user requesting a deep review, I want it to target the weakest top first, so that the coaching attacks the highest-impact gap instead of a random one.
+9. As a user requesting a deep review, I want it to skip what my recorded answers already settle, so that the review never re-asks an answered question.
+10. As a user requesting a deep review, I want it to skip details that do not apply to my change, so that a form-field behaviour change never earns a non-functional-requirement question.
+11. As a user requesting a deep review, I want questions and suggestions that copy relevant facts from my project documents, so that the feedback cites my own material instead of generic advice.
+12. As a user requesting a deep review, I want suggestions that start at the data-structures and algorithms level, so that the coaching describes the real engineering work.
+13. As a user requesting a deep review, I want issues, assumptions and suggestions separated, so that I can tell the draft's facts from the reviewer's interpretations and its recommendations.
+14. As a user requesting a rewrite, I want the improved prompt built from my recorded answers, so that answered details land in the rewrite instead of returning as questions.
+15. As a user requesting a rewrite, I want no [placeholders], so that the rewrite is a prompt I can send, and clarification stays with the deep review.
+16. As a user requesting a rewrite, I want the rewrite to omit what nobody can know, so that it never invents a file, a number or a behaviour.
+17. As a user requesting a rewrite, I want labeled sections for context, change and success criterions, so that the rewrite is structured and I can check each part.
+18. As a user with project documents configured for concatenation, I want the rewrite to carry relevant document data into the fitting sections, so that my own documentation strengthens the prompt.
+19. As a user typing, I want the instant rule notes to catch ambiguity expressed with any of many ambiguous nouns, not just a fixed word list, so that a draft using different wording still gets the note.
+20. As a user typing, I want the notes to stay instant and free, so that the fast tier stays a no-model-call tier.
+21. As a user sending a draft, I want the gate to consume a fresh weighted score keyed to the rubric version, so that a stale score from an older rubric never gates a send.
+22. As an evaluator, I want every grader call, rejection and cross-check outcome traced, so that I can audit the evaluation system's behaviour.
+23. As an evaluator, I want the cross-check reject rate measured on the existing test cases before shipping, so that a cross-check that rejects too many valid replies is caught before it reaches users.
+24. As an evaluator, I want the attribute-accuracy proxy metric available, so that I can measure how well the emitted labels agree with the model's own integers.
+25. As a maintainer, I want the rubric text, the attribute lists and the few-shot examples under prompt tests with version pins, so that any text change without a version bump fails the suite.
+
+## Implementation Decisions
+
+Layered reply contract (from the v3h harness prototype, decision-rich shape only):
+
+```
+{"dimensions":{"context":0-20,"changeReq":0-20,"successCriterions":0-20},
+ "detail":{"systemContext":0-20,"taskContext":0-20,"functional":0-20,"nonFunctional":0-20,"target":0-20,"consequents":0-20},
+ "attributes":{"systemContext":[...],"taskContext":[...],"functional":[...],"nonFunctional":[...],"target":[...],"consequents":[...]},
+ "confidence":0-1,
+ "issues":[...],"questions":[...]}
+```
+
+1. The quick system prompt is rewritten around the layered model: six detail checklists with their leaf attribute enums, the union banding rules, the three grounds of changeReq, the 25/50/25 weighted total, and the count-band-verify flow with the concepts K1, K2, K3.
+2. Each detail owns a static array of leaf attribute labels in code, rendered into the prompt; the lists start from the current countable kinds and are extended or edited by the attribute collection from the literature and the prompt-engineering packet.
+3. The reply adds one additive field: the per-detail attribute labels the reviewer judged present, synonyms included.
+4. The parser validates every top and detail integer (0-20, steps of 5, all present) and cross-checks each top against its count-derived band; more than one step off is rejected or flagged, and a rejected reply yields no score.
+5. The weighted collective score is computed in the score path from the tops: total = round-half-up((context + 2 x changeReq + successCriterions) x 1.25), which is exactly the 25/50/25 weighting on a 0-100 scale (each top contributes at most 25, 50 and 25 respectively).
+The tops themselves stay on the 0-20 step-of-5 scale so the cross-check compares integers at step granularity; only the total carries the finer weighted granularity.
+6. Level thresholds stay 80/55 on the weighted total; the send-gate threshold setting stays 65; freshness keys on the bumped `RUBRIC_VERSION`.
+7. The panel displays the three tops and the weighted total, replacing the five-axis checklist display; requirement 1 of the ticket ships without UI change, this display change belongs to the formula ticket.
+8. The deep system prompt adopts the detail checklists as a checklist, with the targeting chain (lowest weighted top, most impactful missing detail, settled ground first), the scope rules (context and success criterions only when completely missing, changeReq sub-attributes in turn, irrelevant details discriminated) and the concepts D1, D2, D3, D4.
+9. The deep request gains the latest fresh quick score as an optional input; the deep prompt renders it when present; absence degrades gracefully.
+10. The deep reply schema keeps its current fields, including the `ready` flag; the deep lane keeps its context assembly, persistence and grounding contracts.
+11. The deep prompt and the rewrite request copy relevant data from concatenated instruction documents into suggestions, questions and the fitting rewrite sections.
+12. The rewrite request is rewritten around one responsibility: improve from the recorded answers plus prompt-engineering knowledge, with the concepts C1, C2, C3, C4, the light labeled sections (Context:, Change:, Success criterions:), no [placeholders], and the omit-never-invent rule.
+13. The rewrite examples are regenerated without placeholders and label-balanced; both agent system prompts get regenerated, label-balanced few-shot examples from a disjoint domain.
+14. The rule-tier vague-word list is replaced by the ambiguous-noun lexicon: independently ambiguous nouns and contiguous ambiguous word chunks, derived by translating the collected concrete attribute nouns and by the ambiguous-prompt literature.
+15. `RUBRIC_VERSION` bumps once for the layered rubric and the attribute enums; the deep prompt version and the rewrite prompt version bump for their texts.
+16. Every grader call, cross-check rejection and cross-check flag lands on the trace seam, so the langfuse wiring in the extension records them.
+17. The eval harness gains the layered profile with the attribute-label emission, the cross-check reject-rate measurement on the existing test cases, and the dormant attribute-accuracy proxy metric.
+
+## Testing Decisions
+
+What makes a good test here: it asserts external behavior at the confirmed seams, never internal steps; an expected value comes from the spec, never recomputed the way the code computes it.
+
+Confirmed seams (operator-approved):
+1. The quick prompt seam: the regenerated system prompt, its attribute enums and its label-balanced examples, pinned like the existing prompt-version hash tests.
+2. The reply parser seam: valid layered replies, the one-step tolerance, rejection beyond one step, malformed and partial replies, and the additive label field.
+3. The gate seam: the weighted formula on known tops, the threshold mapping, and freshness against the bumped `RUBRIC_VERSION`.
+4. The notes corpus seam: prompts that should clarify and prompts that should pass under the ambiguous-noun lexicon, in the corpus format the rule tier already uses.
+5. The deep lane seam: the checklist adoption in the pinned deep prompt, the score-input contract, and the targeting chain's prompt text.
+
+Prior art: the existing prompt hash and snapshot tests for the agent prompts, the parser suites with malformed-input cases, the gate unit tests, and the rule corpus tests.
+Integration and e2e predicates live in their own tier and never enter the red/green loop; the walkthrough predicates run against the dev-built stack in Phase H.
+
+## Out of Scope
+
+- The four rule-tier scoring dimensions: they stay as they are; only the ambiguous-word matching changes.
+- The hook tier: unchanged.
+- The session context and manifest wiring: unchanged.
+- The study log schema: unchanged.
+- Outcome-label arbitration of the three risen changeReq truths (ticket #33 linkage): a separate follow-up.
+- Latency optimization beyond the pre-registered guardrail measurement.
+- Catalog and fixture redesign for the contamination carry-over items: measured as-is in Phase G, redesigned in a next cycle.
+- The nonFunctional detail: stays conditional, stated-only; absence neither helps nor hurts.
+
+## Further Notes
+
+- The falsification gate: if the cross-check rejects too many valid replies on the existing test cases, the cascade stops for adjustment before shipping; the reject-rate measurement runs in Phase G before the owner sign-off.
+- The owner sign-off on the superseded no-rationale decision and the bumped `RUBRIC_VERSION` happens before the merge.
+- The three grounds and the leaf enum lists are data, editable without prompt-structure changes; the spec treats their first content as the Phase E collection output.
+- The measurement plan pre-registers thresholds and refutation conditions before any run, per the standing discipline.
