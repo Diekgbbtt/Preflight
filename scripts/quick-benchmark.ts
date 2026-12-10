@@ -1,7 +1,7 @@
 /** Alternating old/new end-to-end CLI samples. No draft or model reply is printed. */
 import { execFileSync } from "node:child_process";
 import { writeFile } from "node:fs/promises";
-import { analyzeRules, buildReviewRequest, checkHealth, claudeCliRunner, createProvider, QUICK_REPLY_SCHEMA, RUBRIC_TEXT, parseQuickReview, type Config } from "../core/src";
+import { analyzeRules, buildReviewRequest, checkHealth, claudeCliRunner, createProvider, parseLayeredScore, type Config } from "../core/src";
 const config: Config = { provider: "claude", model: "haiku", quickModel: "haiku", deepModel: "sonnet", thinkingEffort: "medium", claudePath: process.env.PREFLIGHT_BENCH_CLI ?? "claude" };
 const profile = { provider: "claude" as const, model: "haiku", thinkingEffort: "medium" };
 const prompt = "In src/greet.ts rename greet to welcome, change its callers only, and ensure npm test passes.";
@@ -9,7 +9,11 @@ const baselineRef = process.env.PREFLIGHT_BENCH_BASE ?? "776dd9ad1571687af9cd555
 const baselineSource = execFileSync("git", ["show", `${baselineRef}:core/src/review.ts`], { encoding: "utf8" });
 const template = baselineSource.match(/(?:export )?const QUICK_SYSTEM = `([\s\S]*?)`;/)?.[1];
 if (!template) throw new Error("Baseline QUICK_SYSTEM not found");
-const baseline = template.replace("${RUBRIC_TEXT}", RUBRIC_TEXT).replace("${QUICK_REPLY_SCHEMA}", QUICK_REPLY_SCHEMA);
+// The baseline commit carries its own flat rubric and reply schema; interpolate from it, not from the current core.
+const baselineSchema = execFileSync("git", ["show", `${baselineRef}:core/src/schema.ts`], { encoding: "utf8" });
+const baselineRubric = baselineSchema.match(/export const RUBRIC_TEXT = `([\s\S]*?)`;/)?.[1] ?? "";
+const baselineReplySchema = baselineSchema.match(/export const QUICK_REPLY_SCHEMA = `([\s\S]*?)`;/)?.[1] ?? "";
+const baseline = template.replace("${RUBRIC_TEXT}", baselineRubric).replace("${QUICK_REPLY_SCHEMA}", baselineReplySchema);
 const samples: Array<{ variant: string; latencyMs: number; ok: boolean; scoreAvailable: boolean; inputTokens?: number; outputTokens?: number }> = [];
 for (let round = 0; round < 3; round++) {
   for (const variant of ["before", "after"]) {
@@ -24,8 +28,8 @@ for (let round = 0; round < 3; round++) {
       const request = buildReviewRequest(prompt, profile.model, { analysis: analyzeRules(prompt) });
       if (variant === "before") request.system = baseline;
       const response = await claudeCliRunner(config.claudePath, process.cwd(), profile.thinkingEffort)(request, ctrl.signal);
-      const quick = parseQuickReview(response.text, prompt, { ...profile, scoredAt: new Date().toISOString() });
-      samples.push({ variant, latencyMs: Math.round(performance.now() - start), ok: true, scoreAvailable: !!quick.score, inputTokens: response.inputTokens, outputTokens: response.outputTokens });
+      const quick = parseLayeredScore(response.text, prompt, { ...profile, scoredAt: new Date().toISOString() });
+      samples.push({ variant, latencyMs: Math.round(performance.now() - start), ok: true, scoreAvailable: !!quick, inputTokens: response.inputTokens, outputTokens: response.outputTokens });
     } catch {
       samples.push({ variant, latencyMs: Math.round(performance.now() - start), ok: false, scoreAvailable: false });
     } finally { clearTimeout(timer); }

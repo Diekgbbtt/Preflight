@@ -18,7 +18,7 @@ const el = id => document.getElementById(id);
 const message = data => window.dispatchEvent(new MessageEvent('message', { data }));
 const input = text => { el('prompt').value = text; el('prompt').dispatchEvent(new Event('input')); };
 const rules = {findings:[],questions:[]};
-const scored = text => message({type:'score',text,state:'scored',score:{score:90,level:'clear',dimensions:{target:25,action:25,scope:20,done:20}}});
+const scored = text => message({type:'score',text,state:'scored',score:{score:90,level:'clear',dimensions:{context:20,changeReq:15,successCriterions:20}}});
 try {
  assert(el('level').textContent.includes('Local checks'), 'initially unscored');
  assert(el('taskTitle').hidden, 'the placeholder shows no task label');

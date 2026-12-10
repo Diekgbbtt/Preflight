@@ -313,8 +313,11 @@ class ReviewTraceImpl implements ReviewTrace {
       verdict?: unknown;
       issues?: unknown[];
       questions?: unknown[];
-      score?: { score?: unknown };
+      score?: { score?: unknown; crossCheck?: { status?: string; top?: string; reported?: number; derived?: number } };
+      rejection?: { kind?: string; top?: string; reported?: number; derived?: number } | null;
     };
+    const crossCheck = value?.score?.crossCheck ?? undefined;
+    const rejection = value?.rejection ?? undefined;
     this.event(
       "review.parsed",
       {
@@ -322,6 +325,11 @@ class ReviewTraceImpl implements ReviewTrace {
         "review.issues": Array.isArray(value?.issues) ? value.issues.length : undefined,
         "review.questions": Array.isArray(value?.questions) ? value.questions.length : undefined,
         "review.score": value?.score?.score,
+        // The count cross-check outcome: accepted, flagged (with both integers) or rejected.
+        "review.cross_check": crossCheck?.status ?? (rejection ? `rejected:${rejection.kind}` : undefined),
+        "review.cross_check_top": crossCheck?.top ?? rejection?.top,
+        "review.cross_check_reported": crossCheck?.reported ?? rejection?.reported,
+        "review.cross_check_derived": crossCheck?.derived ?? rejection?.derived,
         "review.json": JSON.stringify(review),
       },
       "info",

@@ -1,0 +1,271 @@
+[
+  {
+    "id": "catalog-vague",
+    "questions": [
+      {
+        "question": "What should the catalog list?",
+        "options": [
+          "Saved drafts from the panel",
+          "Open GitHub issues for this repository",
+          "Recent drafts from the study log"
+        ]
+      },
+      {
+        "question": "What should happen when a user picks an item?",
+        "options": [
+          "Load the item into the draft editor",
+          "Send the item to the coding agent",
+          "Display only, with no action"
+        ]
+      },
+      {
+        "question": "How should the catalog be proven to work?",
+        "options": [
+          "A unit test in core",
+          "An E2E test through the panel facade",
+          "A manual check in the running panel"
+        ]
+      }
+    ],
+    "issues": [
+      {
+        "quote": "Add a task catalog to the panel",
+        "problem": "The draft does not say what a task is or what the catalog lists. The material has no panel task concept; the only tasks mentioned are GitHub issues for repo tracking in CLAUDE.md. The agent would have to invent a data source."
+      },
+      {
+        "quote": "Add a task catalog to the panel",
+        "problem": "The draft does not say what a row does when chosen, or whether the catalog must survive a window reload. Persistence exists in repository.ts, but the panel does not use it yet, so the agent cannot tell whether to wire it up."
+      },
+      {
+        "quote": null,
+        "problem": "The draft gives no success criteria or check. The agent cannot tell when the catalog is finished or how to prove it works."
+      }
+    ],
+    "assumptions": [
+      "The panel means the Prompt Preflight webview panel described in the docs.",
+      "A task catalog is a new feature, not an existing component."
+    ],
+    "contextGaps": [
+      "What a task is in this product and where task data would come from.",
+      "Whether the catalog must survive a window reload.",
+      "Cut to fit the context budget: docs/USAGE.md"
+    ],
+    "ready": false,
+    "promptVersion": "deep-v4",
+    "manifestSources": [
+      "draft",
+      "qa",
+      "prompt-files(omitted:empty)",
+      "file-names",
+      "docs:CONTEXT.md",
+      "docs:docs/ARCHITECTURE.md",
+      "docs:docs/USAGE.md",
+      "instructions:CLAUDE.md"
+    ],
+    "latencyMs": 11437,
+    "costUsd": 0.002052075
+  },
+  {
+    "id": "edit-vague",
+    "questions": [
+      {
+        "question": "What should happen to a deep review that is still running when the draft changes?",
+        "options": [
+          "Keep running and show the result marked stale",
+          "Cancel and restart on the new draft",
+          "Keep running and discard the result"
+        ]
+      },
+      {
+        "question": "Which result must survive the edit?",
+        "options": [
+          "The review issues and questions",
+          "The improved prompt",
+          "Both"
+        ]
+      },
+      {
+        "question": "How should the change be proven?",
+        "options": [
+          "An automated test run by npm test",
+          "A manual check in VS Code",
+          "Both"
+        ]
+      }
+    ],
+    "issues": [
+      {
+        "quote": "survive draft edits",
+        "problem": "The docs say deep requests are not cancelled on edits, and stale results are only dimmed. The draft does not say which behaviour changes, so the agent cannot tell what already works from what is broken."
+      },
+      {
+        "quote": "Make the deep review survive draft edits.",
+        "problem": "The draft gives no success criteria or test. The agent has no way to prove the change works and may stop after a partial fix."
+      },
+      {
+        "quote": "Make the deep review survive draft edits.",
+        "problem": "The draft names no surface or boundary. The docs split the host (extension/src/panel.ts) from the webview (extension/media/panel.js), and the improved-prompt result has no revision guard, so the agent may change the wrong layer or widen the scope."
+      }
+    ],
+    "assumptions": [
+      "\"Survive\" means the deep review result stays available after the draft is edited.",
+      "The deep review is the on-request review handled by the panel host in extension/src/panel.ts."
+    ],
+    "contextGaps": [
+      "The symptom seen today: is the result lost, applied to changed text, or only dimmed?",
+      "Whether the improved-prompt revision guard is in scope.",
+      "The GitHub issue number for this task, since open tasks are tracked there.",
+      "Cut to fit the context budget: docs/USAGE.md"
+    ],
+    "ready": false,
+    "promptVersion": "deep-v4",
+    "manifestSources": [
+      "draft",
+      "qa",
+      "prompt-files(omitted:empty)",
+      "file-names",
+      "docs:CONTEXT.md",
+      "docs:docs/ARCHITECTURE.md",
+      "docs:docs/USAGE.md",
+      "instructions:CLAUDE.md"
+    ],
+    "latencyMs": 14259,
+    "costUsd": 0.0026073249999999997
+  },
+  {
+    "id": "guessed-file",
+    "questions": [
+      {
+        "question": "Where should the task catalog live?",
+        "options": [
+          "Extend extension/src/panel.ts",
+          "Create a new file under extension/src/",
+          "Add it to the webview script extension/media/panel.js"
+        ]
+      },
+      {
+        "question": "What should the catalog list?",
+        "options": [
+          "Open GitHub issues, as CLAUDE.md tracks open tasks",
+          "Saved drafts, as USAGE describes local draft storage",
+          "Something else. Describe the source in your own words"
+        ]
+      },
+      {
+        "question": "What should the drop-down do, and what should the unit test check?",
+        "options": [
+          "Lists entries and selecting one fills the draft",
+          "Lists entries in a fixed order without any selection action",
+          "Something else. Describe the behaviour in your own words"
+        ]
+      }
+    ],
+    "issues": [
+      {
+        "quote": "src/panel/catalogWidget.ts",
+        "problem": "The material has no src/ folder. Top-level entries are core, extension, docs and scripts. The architecture doc places the panel in extension/src/panel.ts and the webview script in extension/media/panel.js. The agent cannot tell whether this path is new or mistyped."
+      },
+      {
+        "quote": "Add a task catalog",
+        "problem": "The draft does not say what the catalog lists, where its entries come from, or what one entry shows. Without that, the agent must invent the data source and the row contents."
+      },
+      {
+        "quote": "with a unit test for the drop-down",
+        "problem": "No drop-down behaviour is stated, and the test has no expected result. The agent cannot know what the test should assert, so it cannot tell when the work is done."
+      }
+    ],
+    "assumptions": [
+      "The task is for the VS Code extension, since the draft is about a panel.",
+      "\"Task\" refers to a work item the user tracks, not a build or CI task.",
+      "npm test is the test command for the change."
+    ],
+    "contextGaps": [
+      "Whether src/ exists in the repository. The manifest shows no such folder.",
+      "What the drop-down is: an existing control or a new one.",
+      "The shape of a task record and where task data is stored.",
+      "Where existing unit tests live and how they are named.",
+      "Cut to fit the context budget: docs/USAGE.md"
+    ],
+    "ready": false,
+    "promptVersion": "deep-v4",
+    "manifestSources": [
+      "draft",
+      "qa",
+      "prompt-files(omitted:empty)",
+      "file-names",
+      "docs:CONTEXT.md",
+      "docs:docs/ARCHITECTURE.md",
+      "docs:docs/USAGE.md",
+      "instructions:CLAUDE.md"
+    ],
+    "latencyMs": 12552,
+    "costUsd": 0.0024300750000000003
+  },
+  {
+    "id": "catalog-mid",
+    "questions": [
+      {
+        "question": "Where should the task list come from?",
+        "options": [
+          "Saved drafts in the JSONL repository",
+          "GitHub issues for this repository",
+          "A new task store to be created"
+        ]
+      },
+      {
+        "question": "What should resuming restore if Q&A history does not exist yet?",
+        "options": [
+          "Draft text only; Q&A is out of scope",
+          "Build Q&A persistence in this change",
+          "The latest improved prompt"
+        ]
+      },
+      {
+        "question": "What should 'newest first' sort by?",
+        "options": [
+          "Last edited time",
+          "Created time",
+          "Last sent time"
+        ]
+      }
+    ],
+    "issues": [
+      {
+        "quote": "lists the workspace's tasks newest first",
+        "problem": "The draft never says what a task is or where tasks are stored. The material has no task type. The closest saved data is drafts in repository.ts, which the panel does not yet persist to, and the GitHub issues in CLAUDE.md, which are repo work tracking. The agent would have to guess the data source and the newest-first sort key."
+      },
+      {
+        "quote": "with draft and Q&A restored",
+        "problem": "The architecture doc says there is no durable Q&A history, and the panel does not persist drafts or reviews yet. Restoring Q&A would need new storage, so the draft's scope is larger than it looks."
+      },
+      {
+        "quote": "resumes the task the user picks",
+        "problem": "No success check is given, so the agent cannot tell when the catalog and resume work is done. Nothing names the test or observable result."
+      }
+    ],
+    "assumptions": [
+      "'The panel' means the extension's webview panel in panel.ts and panel.js.",
+      "'Task' means a saved unit of work that the draft does not define."
+    ],
+    "contextGaps": [
+      "What a task is, what fields it has, and where its records are stored.",
+      "Whether the repository JSONL store should hold task records or only drafts and sends.",
+      "The test or observable result that proves the catalog and resume work.",
+      "Cut to fit the context budget: docs/USAGE.md"
+    ],
+    "ready": false,
+    "promptVersion": "deep-v4",
+    "manifestSources": [
+      "draft",
+      "qa",
+      "prompt-files(omitted:empty)",
+      "file-names",
+      "docs:CONTEXT.md",
+      "docs:docs/ARCHITECTURE.md",
+      "docs:docs/USAGE.md",
+      "instructions:CLAUDE.md"
+    ],
+    "latencyMs": 11784,
+    "costUsd": 0.0023677
+  }
+]

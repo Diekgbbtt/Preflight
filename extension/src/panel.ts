@@ -26,8 +26,8 @@ import {
   isFreshScore,
   GatePolicy,
   presentFeedback,
-  type ScoreReport,
-  type QuickReview,
+  type LayeredScoreReport,
+  type QuickResult,
   type SendRecord,
   type RuleReport,
   CODEX_TIMEOUT_MS,
@@ -94,13 +94,13 @@ export class PromptPanel implements vscode.WebviewViewProvider {
   private view?: vscode.WebviewView;
   private text = "";
   private analysis?: RuleReport;
-  private score: ScoreReport | null = null;
-  private quick?: QuickReview;
+  private score: LayeredScoreReport | null = null;
+  private quick?: QuickResult;
   private quickText = "";
   private sending = false;
   private enhancing = false;
   private revision = 0;
-  private quickPending?: { text: string; promise: Promise<ScoreReport | null> };
+  private quickPending?: { text: string; promise: Promise<LayeredScoreReport | null> };
   private readonly feedback = new FeedbackService({ now: Date.now });
   private improved?: string;
   private deep?: { text: string; review: DeepReview };
@@ -587,7 +587,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     } finally { this.submitting = false; }
   }
 
-  private runReview(mode: ReviewMode, attempt = 0, signal?: AbortSignal): Promise<ScoreReport | null> {
+  private runReview(mode: ReviewMode, attempt = 0, signal?: AbortSignal): Promise<LayeredScoreReport | null> {
     if (mode === "deep") return this.performDeepReview(attempt, signal);
     if (this.quickPending?.text === this.text && !this.running.quick?.signal.aborted) {
       const active = this.running.quick;
@@ -604,7 +604,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
   }
 
   // Execution reports provider failures on the explicit review path.
-  private async performReview(mode: ReviewMode, attempt = 0, signal?: AbortSignal): Promise<ScoreReport | null> {
+  private async performReview(mode: ReviewMode, attempt = 0, signal?: AbortSignal): Promise<LayeredScoreReport | null> {
     const text = this.text;
     const draft = this.draft;
     if (!text.trim() || signal?.aborted) return null;
@@ -713,7 +713,8 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       const includeCode = consentedIncludeCode(this.cfg().get<IncludeCode>("context.includeCode", "prompt-files"), this.store.consent());
       const folders = vscode.workspace.workspaceFolders ?? [];
       const sends = (await this.sends.list()).events;
-      const result = await this.feedback.deep({ draftId: draft.id, draft: text, folders: folders.map(f => f.uri.toString()) }, {
+      const result = await this.feedback.deep({ draftId: draft.id, draft: text, folders: folders.map(f => f.uri.toString()),
+        ...(this.score && isFreshScore(this.score, text) ? { quickScore: { score: this.score.score, context: this.score.dimensions.context, changeReq: this.score.dimensions.changeReq, successCriterions: this.score.dimensions.successCriterions } } : {}) }, {
         provider,
         model: profile.model,
         ids: randomUUID,
@@ -794,7 +795,12 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       if (!validation.ok) throw new Error(validation.message);
       const run = provider.complete;
       const qa = qaFrom((await loadDeepSession(draft.id, this.store)).questions);
-      const improved = await improvePrompt(text, deep.review, qa, run, profile.model, { now: Date.now }, ctrl.signal);
+      // The rewrite copies relevant facts from the project documents when the provider can carry them (#18).
+      const includeCode = consentedIncludeCode(this.cfg().get<IncludeCode>("context.includeCode", "prompt-files"), this.store.consent());
+      const block = provider.capabilities.supportsInstructionFiles && includeCode !== "off"
+        ? await createInstructionLoader().load((vscode.workspace.workspaceFolders ?? []).map(f => f.uri.fsPath), text, readInstructionConfig(true)).catch(() => ({ text: "", files: [] }))
+        : { text: "", files: [] };
+      const improved = await improvePrompt(text, deep.review, qa, run, profile.model, { now: Date.now }, ctrl.signal, block.text);
       if (ctrl.signal.aborted || draft !== this.draft) return;
       if (!improved) throw new SyntaxError("Invalid rewrite JSON");
       trace.parsed(improved);

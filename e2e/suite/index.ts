@@ -78,15 +78,16 @@ test("E1: explicit @ file context reaches the bundle without an active editor", 
 test("E2: deep review has no score or improved prompt, and the separate action rewrites", async () => {
   const cli = await createFakeCli();
   const quick = await quickReview("Fix the login bug", cli);
-  assert.equal(quick.score?.score, 90, "quick score");
-  assert.equal("source" in (quick.score ?? {}), false, "score has no source field");
+  assert.equal(quick?.score, 88, "quick score");
+  assert.equal("source" in (quick ?? {}), false, "score has no source field");
   const deep = await deepReview("Fix the login bug", cli);
   assert.equal(deep.questions.length, 1);
   assert.equal("score" in deep, false, "deep review must not score");
   assert.equal("improvedPrompt" in deep, false, "deep review must not carry the improved prompt");
   const improved = await improvedPrompt("Fix the login bug", deep, cli);
   assert.ok(improved, "improved prompt missing");
-  assert.match(improved.text, /\[expected result\]/);
+  assert.doesNotMatch(improved.text, /\[[^\]]+\]/, "the rewrite carries no placeholder");
+  assert.match(improved.text, /Success criterions:/);
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), "preflight-e2e-reviews-"));
   const reviews = repository<Record<string, unknown>>(path.join(dir, "reviews.jsonl"));
   await reviews.append({

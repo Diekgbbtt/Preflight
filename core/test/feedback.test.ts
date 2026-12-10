@@ -3,7 +3,7 @@ import { analyzeRules, presentFeedback } from "../src";
 it("shows one reference gap across notes and questions, preserving raw highlight ranges", () => {
   const rules = analyzeRules("Improve this and fix it");
   const before = JSON.stringify(rules);
-  const result = presentFeedback(rules, { score: null, issues: [{ problem: 'What does this refer to?', suggestion: 'Name the file' }], questions: ['What exactly do you mean by it or this?'] });
+  const result = presentFeedback(rules, { issues: [{ problem: 'What does this refer to?', suggestion: 'Name the file' }], questions: ['What exactly do you mean by it or this?'] });
   expect(result.findings.filter(f => f.rule === "unclear-reference")).toHaveLength(1);
   expect(result.questions.join(" ")).not.toMatch(/mean by|refer to/);
   expect(result.issues).toEqual([]);

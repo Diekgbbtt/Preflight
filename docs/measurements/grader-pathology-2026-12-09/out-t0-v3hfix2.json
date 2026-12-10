@@ -1,0 +1,1296 @@
+{
+  "label": "v3hfix2-t0",
+  "measuredAt": "2026-12-09T15:36:00.146Z",
+  "model": "haiku",
+  "rubricVersion": "v3h",
+  "runsPerCase": 3,
+  "tolerance": 5,
+  "correctRule": "|median - truth| <= 5; the worst-run variant requires every run to be correct",
+  "pools": {
+    "ambiguous": [
+      "catalog-vague",
+      "catalog-mid",
+      "edit-vague",
+      "answers-amend",
+      "gaps-fold",
+      "rules-benchmark",
+      "fewshot-rewrite",
+      "guessed-file",
+      "answers-vague",
+      "gaps-vague",
+      "rules-vague",
+      "fewshot-vague"
+    ],
+    "weak": [
+      "catalog-vague",
+      "edit-vague",
+      "guessed-file"
+    ],
+    "mid": [
+      "catalog-mid",
+      "answers-amend",
+      "gaps-fold",
+      "rules-benchmark",
+      "fewshot-rewrite"
+    ],
+    "strong": [
+      "catalog-strong",
+      "edit-strong",
+      "delegation-strong"
+    ]
+  },
+  "cases": [
+    {
+      "id": "catalog-vague",
+      "strength": "weak",
+      "median": {
+        "context": 10,
+        "changeReq": 10,
+        "target": 15,
+        "scope": 0,
+        "successCriterions": 0
+      },
+      "total": 20,
+      "level": "vague",
+      "errors": [],
+      "perRun": [
+        {
+          "dims": {
+            "context": 10,
+            "changeReq": 10,
+            "target": 15,
+            "scope": 0,
+            "successCriterions": 0
+          },
+          "total": 20,
+          "level": "vague"
+        },
+        {
+          "dims": {
+            "context": 10,
+            "changeReq": 10,
+            "target": 15,
+            "scope": 0,
+            "successCriterions": 0
+          },
+          "total": 20,
+          "level": "vague"
+        },
+        {
+          "dims": {
+            "context": 10,
+            "changeReq": 10,
+            "target": 15,
+            "scope": 0,
+            "successCriterions": 5
+          },
+          "total": 25,
+          "level": "vague"
+        }
+      ],
+      "truth": {
+        "context": 10,
+        "changeReq": 10,
+        "successCriterions": 0
+      },
+      "perAxis": {
+        "context": {
+          "correctMedian": true,
+          "correctWorstRun": true,
+          "direction": "at",
+          "medianDelta": 0
+        },
+        "changeReq": {
+          "correctMedian": true,
+          "correctWorstRun": true,
+          "direction": "at",
+          "medianDelta": 0
+        },
+        "successCriterions": {
+          "correctMedian": true,
+          "correctWorstRun": true,
+          "direction": "at",
+          "medianDelta": 0
+        }
+      }
+    },
+    {
+      "id": "catalog-mid",
+      "strength": "mid",
+      "median": {
+        "context": 15,
+        "changeReq": 15,
+        "target": 15,
+        "scope": 0,
+        "successCriterions": 15
+      },
+      "total": 45,
+      "level": "needs-work",
+      "errors": [],
+      "perRun": [
+        {
+          "dims": {
+            "context": 15,
+            "changeReq": 15,
+            "target": 15,
+            "scope": 0,
+            "successCriterions": 15
+          },
+          "total": 45,
+          "level": "needs-work"
+        },
+        {
+          "dims": {
+            "context": 15,
+            "changeReq": 15,
+            "target": 15,
+            "scope": 0,
+            "successCriterions": 5
+          },
+          "total": 35,
+          "level": "needs-work"
+        },
+        {
+          "dims": {
+            "context": 15,
+            "changeReq": 15,
+            "target": 15,
+            "scope": 0,
+            "successCriterions": 15
+          },
+          "total": 45,
+          "level": "needs-work"
+        }
+      ],
+      "truth": {
+        "context": 15,
+        "changeReq": 15,
+        "successCriterions": 15
+      },
+      "perAxis": {
+        "context": {
+          "correctMedian": true,
+          "correctWorstRun": true,
+          "direction": "at",
+          "medianDelta": 0
+        },
+        "changeReq": {
+          "correctMedian": true,
+          "correctWorstRun": true,
+          "direction": "at",
+          "medianDelta": 0
+        },
+        "successCriterions": {
+          "correctMedian": true,
+          "correctWorstRun": false,
+          "direction": "at",
+          "medianDelta": 0
+        }
+      }
+    },
+    {
+      "id": "catalog-strong",
+      "strength": "strong",
+      "median": {
+        "context": 20,
+        "changeReq": 20,
+        "target": 15,
+        "scope": 10,
+        "successCriterions": 20
+      },
+      "total": 60,
+      "level": "clear",
+      "errors": [],
+      "perRun": [
+        {
+          "dims": {
+            "context": 15,
+            "changeReq": 15,
+            "target": 15,
+            "scope": 10,
+            "successCriterions": 20
+          },
+          "total": 50,
+          "level": "clear"
+        },
+        {
+          "dims": {
+            "context": 20,
+            "changeReq": 20,
+            "target": 15,
+            "scope": 10,
+            "successCriterions": 20
+          },
+          "total": 60,
+          "level": "clear"
+        },
+        {
+          "dims": {
+            "context": 20,
+            "changeReq": 20,
+            "target": 15,
+            "scope": 10,
+            "successCriterions": 20
+          },
+          "total": 60,
+          "level": "clear"
+        }
+      ],
+      "truth": {
+        "context": 15,
+        "changeReq": 20,
+        "successCriterions": 20
+      },
+      "perAxis": {
+        "context": {
+          "correctMedian": true,
+          "correctWorstRun": true,
+          "direction": "over",
+          "medianDelta": 5
+        },
+        "changeReq": {
+          "correctMedian": true,
+          "correctWorstRun": true,
+          "direction": "at",
+          "medianDelta": 0
+        },
+        "successCriterions": {
+          "correctMedian": true,
+          "correctWorstRun": true,
+          "direction": "at",
+          "medianDelta": 0
+        }
+      }
+    },
+    {
+      "id": "edit-vague",
+      "strength": "weak",
+      "median": {
+        "context": 15,
+        "changeReq": 5,
+        "target": 10,
+        "scope": 0,
+        "successCriterions": 5
+      },
+      "total": 25,
+      "level": "vague",
+      "errors": [],
+      "perRun": [
+        {
+          "dims": {
+            "context": 15,
+            "changeReq": 5,
+            "target": 10,
+            "scope": 0,
+            "successCriterions": 5
+          },
+          "total": 25,
+          "level": "vague"
+        },
+        {
+          "dims": {
+            "context": 15,
+            "changeReq": 5,
+            "target": 0,
+            "scope": 0,
+            "successCriterions": 5
+          },
+          "total": 25,
+          "level": "vague"
+        },
+        {
+          "dims": {
+            "context": 10,
+            "changeReq": 10,
+            "target": 10,
+            "scope": 0,
+            "successCriterions": 0
+          },
+          "total": 20,
+          "level": "vague"
+        }
+      ],
+      "truth": {
+        "context": 10,
+        "changeReq": 10,
+        "successCriterions": 0
+      },
+      "perAxis": {
+        "context": {
+          "correctMedian": true,
+          "correctWorstRun": true,
+          "direction": "over",
+          "medianDelta": 5
+        },
+        "changeReq": {
+          "correctMedian": true,
+          "correctWorstRun": true,
+          "direction": "under",
+          "medianDelta": -5
+        },
+        "successCriterions": {
+          "correctMedian": true,
+          "correctWorstRun": true,
+          "direction": "over",
+          "medianDelta": 5
+        }
+      }
+    },
+    {
+      "id": "edit-strong",
+      "strength": "strong",
+      "median": {
+        "context": 20,
+        "changeReq": 15,
+        "target": 15,
+        "scope": 10,
+        "successCriterions": 20
+      },
+      "total": 55,
+      "level": "clear",
+      "errors": [],
+      "perRun": [
+        {
+          "dims": {
+            "context": 20,
+            "changeReq": 15,
+            "target": 10,
+            "scope": 10,
+            "successCriterions": 20
+          },
+          "total": 55,
+          "level": "clear"
+        },
+        {
+          "dims": {
+            "context": 20,
+            "changeReq": 15,
+            "target": 15,
+            "scope": 0,
+            "successCriterions": 20
+          },
+          "total": 55,
+          "level": "clear"
+        },
+        {
+          "dims": {
+            "context": 20,
+            "changeReq": 15,
+            "target": 15,
+            "scope": 10,
+            "successCriterions": 20
+          },
+          "total": 55,
+          "level": "clear"
+        }
+      ],
+      "truth": {
+        "context": 20,
+        "changeReq": 20,
+        "successCriterions": 20
+      },
+      "perAxis": {
+        "context": {
+          "correctMedian": true,
+          "correctWorstRun": true,
+          "direction": "at",
+          "medianDelta": 0
+        },
+        "changeReq": {
+          "correctMedian": true,
+          "correctWorstRun": true,
+          "direction": "under",
+          "medianDelta": -5
+        },
+        "successCriterions": {
+          "correctMedian": true,
+          "correctWorstRun": true,
+          "direction": "at",
+          "medianDelta": 0
+        }
+      }
+    },
+    {
+      "id": "answers-amend",
+      "strength": "mid",
+      "median": {
+        "context": 20,
+        "changeReq": 15,
+        "target": 15,
+        "scope": 10,
+        "successCriterions": 15
+      },
+      "total": 50,
+      "level": "clear",
+      "errors": [],
+      "perRun": [
+        {
+          "dims": {
+            "context": 20,
+            "changeReq": 20,
+            "target": 15,
+            "scope": 10,
+            "successCriterions": 15
+          },
+          "total": 55,
+          "level": "clear"
+        },
+        {
+          "dims": {
+            "context": 20,
+            "changeReq": 15,
+            "target": 15,
+            "scope": 10,
+            "successCriterions": 15
+          },
+          "total": 50,
+          "level": "clear"
+        },
+        {
+          "dims": {
+            "context": 20,
+            "changeReq": 15,
+            "target": 15,
+            "scope": 10,
+            "successCriterions": 15
+          },
+          "total": 50,
+          "level": "clear"
+        }
+      ],
+      "truth": {
+        "context": 15,
+        "changeReq": 20,
+        "successCriterions": 15
+      },
+      "perAxis": {
+        "context": {
+          "correctMedian": true,
+          "correctWorstRun": true,
+          "direction": "over",
+          "medianDelta": 5
+        },
+        "changeReq": {
+          "correctMedian": true,
+          "correctWorstRun": true,
+          "direction": "under",
+          "medianDelta": -5
+        },
+        "successCriterions": {
+          "correctMedian": true,
+          "correctWorstRun": true,
+          "direction": "at",
+          "medianDelta": 0
+        }
+      }
+    },
+    {
+      "id": "gaps-fold",
+      "strength": "mid",
+      "median": {
+        "context": 20,
+        "changeReq": 15,
+        "target": 15,
+        "scope": 10,
+        "successCriterions": 15
+      },
+      "total": 50,
+      "level": "clear",
+      "errors": [],
+      "perRun": [
+        {
+          "dims": {
+            "context": 20,
+            "changeReq": 15,
+            "target": 15,
+            "scope": 10,
+            "successCriterions": 15
+          },
+          "total": 50,
+          "level": "clear"
+        },
+        {
+          "dims": {
+            "context": 15,
+            "changeReq": 15,
+            "target": 15,
+            "scope": 10,
+            "successCriterions": 15
+          },
+          "total": 45,
+          "level": "needs-work"
+        },
+        {
+          "dims": {
+            "context": 20,
+            "changeReq": 15,
+            "target": 15,
+            "scope": 10,
+            "successCriterions": 15
+          },
+          "total": 50,
+          "level": "clear"
+        }
+      ],
+      "truth": {
+        "context": 20,
+        "changeReq": 20,
+        "successCriterions": 15
+      },
+      "perAxis": {
+        "context": {
+          "correctMedian": true,
+          "correctWorstRun": true,
+          "direction": "at",
+          "medianDelta": 0
+        },
+        "changeReq": {
+          "correctMedian": true,
+          "correctWorstRun": true,
+          "direction": "under",
+          "medianDelta": -5
+        },
+        "successCriterions": {
+          "correctMedian": true,
+          "correctWorstRun": true,
+          "direction": "at",
+          "medianDelta": 0
+        }
+      }
+    },
+    {
+      "id": "rules-benchmark",
+      "strength": "mid",
+      "median": {
+        "context": 20,
+        "changeReq": 15,
+        "target": 15,
+        "scope": 10,
+        "successCriterions": 5
+      },
+      "total": 40,
+      "level": "needs-work",
+      "errors": [],
+      "perRun": [
+        {
+          "dims": {
+            "context": 20,
+            "changeReq": 15,
+            "target": 15,
+            "scope": 10,
+            "successCriterions": 5
+          },
+          "total": 40,
+          "level": "needs-work"
+        },
+        {
+          "dims": {
+            "context": 20,
+            "changeReq": 15,
+            "target": 15,
+            "scope": 10,
+            "successCriterions": 20
+          },
+          "total": 55,
+          "level": "clear"
+        },
+        {
+          "dims": {
+            "context": 20,
+            "changeReq": 15,
+            "target": 15,
+            "scope": 10,
+            "successCriterions": 5
+          },
+          "total": 40,
+          "level": "needs-work"
+        }
+      ],
+      "truth": {
+        "context": 20,
+        "changeReq": 20,
+        "successCriterions": 10
+      },
+      "perAxis": {
+        "context": {
+          "correctMedian": true,
+          "correctWorstRun": true,
+          "direction": "at",
+          "medianDelta": 0
+        },
+        "changeReq": {
+          "correctMedian": true,
+          "correctWorstRun": true,
+          "direction": "under",
+          "medianDelta": -5
+        },
+        "successCriterions": {
+          "correctMedian": true,
+          "correctWorstRun": false,
+          "direction": "under",
+          "medianDelta": -5
+        }
+      }
+    },
+    {
+      "id": "fewshot-rewrite",
+      "strength": "mid",
+      "median": {
+        "context": 15,
+        "changeReq": 15,
+        "target": 15,
+        "scope": 5,
+        "successCriterions": 15
+      },
+      "total": 45,
+      "level": "needs-work",
+      "errors": [],
+      "perRun": [
+        {
+          "dims": {
+            "context": 15,
+            "changeReq": 15,
+            "target": 15,
+            "scope": 5,
+            "successCriterions": 15
+          },
+          "total": 45,
+          "level": "needs-work"
+        },
+        {
+          "dims": {
+            "context": 10,
+            "changeReq": 15,
+            "target": 15,
+            "scope": 0,
+            "successCriterions": 15
+          },
+          "total": 40,
+          "level": "needs-work"
+        },
+        {
+          "dims": {
+            "context": 15,
+            "changeReq": 15,
+            "target": 15,
+            "scope": 5,
+            "successCriterions": 5
+          },
+          "total": 35,
+          "level": "needs-work"
+        }
+      ],
+      "truth": {
+        "context": 15,
+        "changeReq": 20,
+        "successCriterions": 15
+      },
+      "perAxis": {
+        "context": {
+          "correctMedian": true,
+          "correctWorstRun": true,
+          "direction": "at",
+          "medianDelta": 0
+        },
+        "changeReq": {
+          "correctMedian": true,
+          "correctWorstRun": true,
+          "direction": "under",
+          "medianDelta": -5
+        },
+        "successCriterions": {
+          "correctMedian": true,
+          "correctWorstRun": false,
+          "direction": "at",
+          "medianDelta": 0
+        }
+      }
+    },
+    {
+      "id": "guessed-file",
+      "strength": "weak",
+      "median": {
+        "context": 10,
+        "changeReq": 10,
+        "target": 15,
+        "scope": 0,
+        "successCriterions": 20
+      },
+      "total": 40,
+      "level": "needs-work",
+      "errors": [],
+      "perRun": [
+        {
+          "dims": {
+            "context": 10,
+            "changeReq": 10,
+            "target": 15,
+            "scope": 0,
+            "successCriterions": 20
+          },
+          "total": 40,
+          "level": "needs-work"
+        },
+        {
+          "dims": {
+            "context": 10,
+            "changeReq": 10,
+            "target": 15,
+            "scope": 0,
+            "successCriterions": 20
+          },
+          "total": 40,
+          "level": "needs-work"
+        },
+        {
+          "dims": {
+            "context": 10,
+            "changeReq": 10,
+            "target": 15,
+            "scope": 0,
+            "successCriterions": 20
+          },
+          "total": 40,
+          "level": "needs-work"
+        }
+      ],
+      "truth": {
+        "context": 5,
+        "changeReq": 10,
+        "successCriterions": 20
+      },
+      "perAxis": {
+        "context": {
+          "correctMedian": true,
+          "correctWorstRun": true,
+          "direction": "over",
+          "medianDelta": 5
+        },
+        "changeReq": {
+          "correctMedian": true,
+          "correctWorstRun": true,
+          "direction": "at",
+          "medianDelta": 0
+        },
+        "successCriterions": {
+          "correctMedian": true,
+          "correctWorstRun": true,
+          "direction": "at",
+          "medianDelta": 0
+        }
+      }
+    },
+    {
+      "id": "delegation-strong",
+      "strength": "strong",
+      "median": {
+        "context": 20,
+        "changeReq": 15,
+        "target": 15,
+        "scope": 5,
+        "successCriterions": 20
+      },
+      "total": 55,
+      "level": "clear",
+      "errors": [],
+      "perRun": [
+        {
+          "dims": {
+            "context": 20,
+            "changeReq": 15,
+            "target": 15,
+            "scope": 10,
+            "successCriterions": 20
+          },
+          "total": 55,
+          "level": "clear"
+        },
+        {
+          "dims": {
+            "context": 20,
+            "changeReq": 15,
+            "target": 15,
+            "scope": 5,
+            "successCriterions": 20
+          },
+          "total": 55,
+          "level": "clear"
+        },
+        {
+          "dims": {
+            "context": 15,
+            "changeReq": 15,
+            "target": 15,
+            "scope": 5,
+            "successCriterions": 20
+          },
+          "total": 50,
+          "level": "clear"
+        }
+      ],
+      "truth": {
+        "context": 15,
+        "changeReq": 20,
+        "successCriterions": 15
+      },
+      "perAxis": {
+        "context": {
+          "correctMedian": true,
+          "correctWorstRun": true,
+          "direction": "over",
+          "medianDelta": 5
+        },
+        "changeReq": {
+          "correctMedian": true,
+          "correctWorstRun": true,
+          "direction": "under",
+          "medianDelta": -5
+        },
+        "successCriterions": {
+          "correctMedian": true,
+          "correctWorstRun": true,
+          "direction": "over",
+          "medianDelta": 5
+        }
+      }
+    },
+    {
+      "id": "answers-vague",
+      "strength": "mid",
+      "median": {
+        "context": 10,
+        "changeReq": 10,
+        "target": 15,
+        "scope": 0,
+        "successCriterions": 0
+      },
+      "total": 20,
+      "level": "vague",
+      "errors": [],
+      "perRun": [
+        {
+          "dims": {
+            "context": 10,
+            "changeReq": 5,
+            "target": 10,
+            "scope": 0,
+            "successCriterions": 0
+          },
+          "total": 15,
+          "level": "vague"
+        },
+        {
+          "dims": {
+            "context": 10,
+            "changeReq": 10,
+            "target": 15,
+            "scope": 0,
+            "successCriterions": 5
+          },
+          "total": 25,
+          "level": "vague"
+        },
+        {
+          "dims": {
+            "context": 10,
+            "changeReq": 10,
+            "target": 15,
+            "scope": 0,
+            "successCriterions": 0
+          },
+          "total": 20,
+          "level": "vague"
+        }
+      ],
+      "truth": {
+        "context": 10,
+        "changeReq": 10,
+        "successCriterions": 0
+      },
+      "perAxis": {
+        "context": {
+          "correctMedian": true,
+          "correctWorstRun": true,
+          "direction": "at",
+          "medianDelta": 0
+        },
+        "changeReq": {
+          "correctMedian": true,
+          "correctWorstRun": true,
+          "direction": "at",
+          "medianDelta": 0
+        },
+        "successCriterions": {
+          "correctMedian": true,
+          "correctWorstRun": true,
+          "direction": "at",
+          "medianDelta": 0
+        }
+      }
+    },
+    {
+      "id": "gaps-vague",
+      "strength": "mid",
+      "median": {
+        "context": 15,
+        "changeReq": 10,
+        "target": 15,
+        "scope": 0,
+        "successCriterions": 0
+      },
+      "total": 25,
+      "level": "vague",
+      "errors": [],
+      "perRun": [
+        {
+          "dims": {
+            "context": 15,
+            "changeReq": 10,
+            "target": 15,
+            "scope": 0,
+            "successCriterions": 5
+          },
+          "total": 30,
+          "level": "vague"
+        },
+        {
+          "dims": {
+            "context": 10,
+            "changeReq": 10,
+            "target": 15,
+            "scope": 0,
+            "successCriterions": 0
+          },
+          "total": 20,
+          "level": "vague"
+        },
+        {
+          "dims": {
+            "context": 15,
+            "changeReq": 15,
+            "target": 15,
+            "scope": 5,
+            "successCriterions": 0
+          },
+          "total": 30,
+          "level": "vague"
+        }
+      ],
+      "truth": {
+        "context": 10,
+        "changeReq": 10,
+        "successCriterions": 0
+      },
+      "perAxis": {
+        "context": {
+          "correctMedian": true,
+          "correctWorstRun": true,
+          "direction": "over",
+          "medianDelta": 5
+        },
+        "changeReq": {
+          "correctMedian": true,
+          "correctWorstRun": true,
+          "direction": "at",
+          "medianDelta": 0
+        },
+        "successCriterions": {
+          "correctMedian": true,
+          "correctWorstRun": true,
+          "direction": "at",
+          "medianDelta": 0
+        }
+      }
+    },
+    {
+      "id": "rules-vague",
+      "strength": "mid",
+      "median": {
+        "context": 10,
+        "changeReq": 5,
+        "target": 10,
+        "scope": 0,
+        "successCriterions": 0
+      },
+      "total": 15,
+      "level": "vague",
+      "errors": [],
+      "perRun": [
+        {
+          "dims": {
+            "context": 10,
+            "changeReq": 5,
+            "target": 10,
+            "scope": 0,
+            "successCriterions": 5
+          },
+          "total": 20,
+          "level": "vague"
+        },
+        {
+          "dims": {
+            "context": 10,
+            "changeReq": 5,
+            "target": 10,
+            "scope": 0,
+            "successCriterions": 0
+          },
+          "total": 15,
+          "level": "vague"
+        },
+        {
+          "dims": {
+            "context": 10,
+            "changeReq": 5,
+            "target": 10,
+            "scope": 0,
+            "successCriterions": 0
+          },
+          "total": 15,
+          "level": "vague"
+        }
+      ],
+      "truth": {
+        "context": 10,
+        "changeReq": 10,
+        "successCriterions": 0
+      },
+      "perAxis": {
+        "context": {
+          "correctMedian": true,
+          "correctWorstRun": true,
+          "direction": "at",
+          "medianDelta": 0
+        },
+        "changeReq": {
+          "correctMedian": true,
+          "correctWorstRun": true,
+          "direction": "under",
+          "medianDelta": -5
+        },
+        "successCriterions": {
+          "correctMedian": true,
+          "correctWorstRun": true,
+          "direction": "at",
+          "medianDelta": 0
+        }
+      }
+    },
+    {
+      "id": "fewshot-vague",
+      "strength": "mid",
+      "median": {
+        "context": 10,
+        "changeReq": 10,
+        "target": 15,
+        "scope": 0,
+        "successCriterions": 5
+      },
+      "total": 25,
+      "level": "vague",
+      "errors": [],
+      "perRun": [
+        {
+          "dims": {
+            "context": 10,
+            "changeReq": 10,
+            "target": 15,
+            "scope": 0,
+            "successCriterions": 0
+          },
+          "total": 20,
+          "level": "vague"
+        },
+        {
+          "dims": {
+            "context": 10,
+            "changeReq": 10,
+            "target": 15,
+            "scope": 0,
+            "successCriterions": 5
+          },
+          "total": 25,
+          "level": "vague"
+        },
+        {
+          "dims": {
+            "context": 10,
+            "changeReq": 5,
+            "target": 15,
+            "scope": 0,
+            "successCriterions": 5
+          },
+          "total": 20,
+          "level": "vague"
+        }
+      ],
+      "truth": {
+        "context": 10,
+        "changeReq": 10,
+        "successCriterions": 0
+      },
+      "perAxis": {
+        "context": {
+          "correctMedian": true,
+          "correctWorstRun": true,
+          "direction": "at",
+          "medianDelta": 0
+        },
+        "changeReq": {
+          "correctMedian": true,
+          "correctWorstRun": true,
+          "direction": "at",
+          "medianDelta": 0
+        },
+        "successCriterions": {
+          "correctMedian": true,
+          "correctWorstRun": true,
+          "direction": "over",
+          "medianDelta": 5
+        }
+      }
+    }
+  ],
+  "summary": {
+    "all": {
+      "n": 15,
+      "context": {
+        "correctRate": 1,
+        "correctWorstRunRate": 1,
+        "over": 6,
+        "at": 9,
+        "under": 0,
+        "meanDelta": 2
+      },
+      "changeReq": {
+        "correctRate": 1,
+        "correctWorstRunRate": 1,
+        "over": 0,
+        "at": 7,
+        "under": 8,
+        "meanDelta": -2.67
+      },
+      "successCriterions": {
+        "correctRate": 1,
+        "correctWorstRunRate": 0.8,
+        "over": 3,
+        "at": 11,
+        "under": 1,
+        "meanDelta": 0.67
+      }
+    },
+    "ambiguousPool": {
+      "n": 12,
+      "context": {
+        "correctRate": 1,
+        "correctWorstRunRate": 1,
+        "over": 4,
+        "at": 8,
+        "under": 0,
+        "meanDelta": 1.67
+      },
+      "changeReq": {
+        "correctRate": 1,
+        "correctWorstRunRate": 1,
+        "over": 0,
+        "at": 6,
+        "under": 6,
+        "meanDelta": -2.5
+      },
+      "successCriterions": {
+        "correctRate": 1,
+        "correctWorstRunRate": 0.75,
+        "over": 2,
+        "at": 9,
+        "under": 1,
+        "meanDelta": 0.42
+      }
+    },
+    "weak": {
+      "n": 3,
+      "context": {
+        "correctRate": 1,
+        "correctWorstRunRate": 1,
+        "over": 2,
+        "at": 1,
+        "under": 0,
+        "meanDelta": 3.33
+      },
+      "changeReq": {
+        "correctRate": 1,
+        "correctWorstRunRate": 1,
+        "over": 0,
+        "at": 2,
+        "under": 1,
+        "meanDelta": -1.67
+      },
+      "successCriterions": {
+        "correctRate": 1,
+        "correctWorstRunRate": 1,
+        "over": 1,
+        "at": 2,
+        "under": 0,
+        "meanDelta": 1.67
+      }
+    },
+    "mid": {
+      "n": 5,
+      "context": {
+        "correctRate": 1,
+        "correctWorstRunRate": 1,
+        "over": 1,
+        "at": 4,
+        "under": 0,
+        "meanDelta": 1
+      },
+      "changeReq": {
+        "correctRate": 1,
+        "correctWorstRunRate": 1,
+        "over": 0,
+        "at": 1,
+        "under": 4,
+        "meanDelta": -4
+      },
+      "successCriterions": {
+        "correctRate": 1,
+        "correctWorstRunRate": 0.4,
+        "over": 0,
+        "at": 4,
+        "under": 1,
+        "meanDelta": -1
+      }
+    },
+    "strong": {
+      "n": 3,
+      "context": {
+        "correctRate": 1,
+        "correctWorstRunRate": 1,
+        "over": 2,
+        "at": 1,
+        "under": 0,
+        "meanDelta": 3.33
+      },
+      "changeReq": {
+        "correctRate": 1,
+        "correctWorstRunRate": 1,
+        "over": 0,
+        "at": 1,
+        "under": 2,
+        "meanDelta": -3.33
+      },
+      "successCriterions": {
+        "correctRate": 1,
+        "correctWorstRunRate": 1,
+        "over": 1,
+        "at": 2,
+        "under": 0,
+        "meanDelta": 1.67
+      }
+    }
+  },
+  "costUsd": 0.0469,
+  "latencyMs": {
+    "median": 11899,
+    "p90": 15734
+  }
+}

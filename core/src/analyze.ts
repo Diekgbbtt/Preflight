@@ -1,4 +1,5 @@
 import * as P from "./patterns";
+import { AMBIGUOUS_NOUNS, shadowNote, type LexiconEntry } from "./lexicon";
 import { findPromptFileMentions } from "./promptFiles";
 import type { Analysis, Dimensions, Finding, Level, PathRefKind, Range, WorkspaceContext } from "./types";
 import { levelForScore } from "./schema";
@@ -129,17 +130,8 @@ export function analyze(prompt: string, ctx: WorkspaceContext = {}, legacyModes 
   else if (vague.length > 0 || strong.length > 0) action = 10;
   else action = 5;
 
-  const weakFix = action < 25 ? strong.filter((m) => m.text.toLowerCase() === "fix") : [];
-  for (const v of [...vague, ...weakFix.filter((f) => !vague.some((v) => overlaps(v, f)))]) {
-    findings.push({
-      rule: "vague-verb",
-      category: "action",
-      // with a concrete target and action, a vague verb is only a hint
-      severity: target === 25 && action === 25 ? "info" : "warning",
-      message: `"${v.text}" can mean many things. Say what exactly should change.`,
-      range: v,
-    });
-  }
+  // The ambiguous-noun lexicon replaces the vague-word notes: match plus absence (D27).
+  for (const note of ambiguousNounNotes(text)) findings.push(note);
 
   // --- scope: how much, and one task at a time?
   const broad = findAll(text, P.BROAD);
@@ -318,6 +310,40 @@ function buildQuestions(
 }
 
 /** Extension rules have no semantic score or skip/trivial bypass. Legacy analyze remains hook-only. */
+/** Word-bounded, case-insensitive match of one lexicon entry or its variants. */
+function matchEntry(text: string, entry: LexiconEntry): Range | undefined {
+  for (const phrase of [entry.phrase, ...(entry.variants ?? [])]) {
+    const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+    const re = new RegExp(`(?<![\\w-])${escaped}(?![\\w-])`, "i");
+    const m = re.exec(text);
+    if (m) return { start: m.index, end: m.index + m[0].length };
+  }
+  return undefined;
+}
+
+/**
+ * The ambiguous-noun notes: an entry yields a note only when the attribute it
+ * shadows is absent from the draft (the entry's own absence signal). Signals
+ * the rule tier already has: path and identifier matches, a nearby number, a
+ * to-phrase and outcome words.
+ */
+export function ambiguousNounNotes(text: string): Finding[] {
+  const notes: Finding[] = [];
+  const seen = new Set<string>();
+  for (const entry of AMBIGUOUS_NOUNS) {
+    const range = matchEntry(text, entry);
+    if (!range) continue;
+    if (entry.absentWhen.test(text)) continue; // the shadowed attribute is present
+    const note = shadowNote(entry.shadows, text.slice(range.start, range.end));
+    if (!note) continue;
+    const key = `${note.message}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    notes.push({ ...note, range });
+  }
+  return notes;
+}
+
 export function analyzeRules(prompt: string, ctx: WorkspaceContext = {}): import("./types").RuleReport {
   const report = analyze(prompt, ctx, false);
   return { findings: report.findings.map(f => ({ ...f, severity: f.rule === "secret" ? "warning" : f.severity })),

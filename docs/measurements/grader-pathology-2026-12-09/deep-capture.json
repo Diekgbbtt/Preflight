@@ -1,0 +1,513 @@
+[
+  {
+    "id": "catalog-vague",
+    "questions": [
+      {
+        "question": "What should the task catalog list?",
+        "options": [
+          "Saved drafts",
+          "Sent prompts from the study log",
+          "Tasks from an external source such as GitHub issues"
+        ]
+      },
+      {
+        "question": "What should happen when a user selects an item?",
+        "options": [
+          "Load it into the editor",
+          "Send it to the coding agent",
+          "View it only"
+        ]
+      },
+      {
+        "question": "How will you check that the catalog works?",
+        "options": [
+          "A unit test of the list logic",
+          "A manual check in the panel",
+          "Both a unit test and a manual check"
+        ]
+      }
+    ],
+    "issues": [
+      {
+        "quote": "Add a task catalog to the panel",
+        "problem": "The draft does not say what a task is in this product or where tasks come from, so the agent cannot know what the catalog should list."
+      },
+      {
+        "quote": "Add a task catalog to the panel",
+        "problem": "The draft names no action when a user picks an item and no way to prove the catalog works, so the agent must invent both."
+      },
+      {
+        "quote": "Add a task catalog to the panel",
+        "problem": "The draft sets no limits, persistence rules, or project constraints, so the agent may add storage or UI the project does not want."
+      }
+    ],
+    "assumptions": [
+      "The panel means the extension's webview panel described in the architecture doc.",
+      "No task list or task store exists yet in the repository."
+    ],
+    "contextGaps": [
+      "What a task means in this product and whether any task data already exists.",
+      "Cut to fit the context budget: docs/USAGE.md"
+    ],
+    "ready": false,
+    "promptVersion": "deep-v4",
+    "manifestSources": [
+      "draft",
+      "qa",
+      "prompt-files(omitted:empty)",
+      "file-names",
+      "docs:CONTEXT.md",
+      "docs:docs/ARCHITECTURE.md",
+      "docs:docs/USAGE.md",
+      "instructions:CLAUDE.md"
+    ],
+    "latencyMs": 13071,
+    "costUsd": 0.0022722000000000003
+  },
+  {
+    "id": "edit-vague",
+    "questions": [
+      {
+        "question": "What should happen to the deep review result when the draft is edited?",
+        "options": [
+          "The result stays visible and is marked stale",
+          "The result is replaced once a new deep review finishes",
+          "Use this prompt is blocked when the draft changed since the review"
+        ]
+      },
+      {
+        "question": "Which failure are you fixing?",
+        "options": [
+          "The result disappears after an edit",
+          "Use this prompt applies a result to text that has since changed",
+          "A stale result looks current"
+        ]
+      },
+      {
+        "question": "How will you know the fix works?",
+        "options": [
+          "A test that edits the draft during a deep review and checks the visible state",
+          "A manual check in the panel with a written expected result",
+          "An existing test is enough once the behaviour is clear"
+        ]
+      }
+    ],
+    "issues": [
+      {
+        "quote": "Make the deep review survive draft edits",
+        "problem": "\"Survive\" is undefined. The architecture notes say deep requests already keep running after an edit, so the agent cannot tell what currently breaks or what should change."
+      },
+      {
+        "quote": "Make the deep review survive draft edits",
+        "problem": "The draft names no surface and no way to prove the fix. The deep review path runs through extension/src/panel.ts and the webview, and the agent has no check to aim for."
+      },
+      {
+        "quote": "Make the deep review survive draft edits",
+        "problem": "No boundaries are set. The agent cannot tell whether to change cancellation, stale-result marking, or the Use this prompt path. If the webview changes, CLAUDE.md requires the textarea and .backdrop metrics to stay identical."
+      }
+    ],
+    "assumptions": [
+      "\"Deep review\" means the on-request review in the Prompt Preflight panel.",
+      "\"Draft edits\" means typing in the panel's text area while a deep review is running or showing.",
+      "The change belongs in the extension, not in core."
+    ],
+    "contextGaps": [
+      "What you saw happen after an edit, and in which step.",
+      "Whether the fix should cover the stored improved prompt as well as the displayed review.",
+      "Cut to fit the context budget: docs/USAGE.md"
+    ],
+    "ready": false,
+    "promptVersion": "deep-v4",
+    "manifestSources": [
+      "draft",
+      "qa",
+      "prompt-files(omitted:empty)",
+      "file-names",
+      "docs:CONTEXT.md",
+      "docs:docs/ARCHITECTURE.md",
+      "docs:docs/USAGE.md",
+      "instructions:CLAUDE.md"
+    ],
+    "latencyMs": 14555,
+    "costUsd": 0.0026168249999999997
+  },
+  {
+    "id": "guessed-file",
+    "questions": [
+      {
+        "question": "Which tasks should the catalog list?",
+        "options": [
+          "Open GitHub issues in Diekgbbtt/Preflight",
+          "Saved drafts",
+          "A fixed list in code"
+        ]
+      },
+      {
+        "question": "Does src/panel/catalogWidget.ts already exist?",
+        "options": [
+          "No, create it at that path",
+          "Yes, I will paste its real path and contents",
+          "It should live under extension/src instead"
+        ]
+      },
+      {
+        "question": "What should selecting an item in the drop-down do?",
+        "options": [
+          "Fill the draft textarea with the chosen task",
+          "Only show the task title",
+          "Filter the list by typed text"
+        ]
+      }
+    ],
+    "issues": [
+      {
+        "quote": "task catalog",
+        "problem": "The draft does not say which tasks the catalog lists or where they come from. The material shows no task store in the panel: open tasks are GitHub issues, and drafts are saved locally. The agent cannot build the data source without this."
+      },
+      {
+        "quote": "a unit test for the drop-down",
+        "problem": "The draft names a drop-down but not what it does. The test has no expected behaviour to assert, such as the options shown, what selecting one changes, or what happens with no tasks."
+      }
+    ],
+    "assumptions": [
+      "A task means a work item the user picks in the panel.",
+      "The drop-down is a UI control in the extension panel."
+    ],
+    "contextGaps": [
+      "Whether the drop-down is webview code, which is plain JavaScript in extension/media/panel.js, or host-side TypeScript.",
+      "Which test file or runner the new unit test should use.",
+      "Cut to fit the context budget: docs/USAGE.md"
+    ],
+    "ready": false,
+    "promptVersion": "deep-v4",
+    "manifestSources": [
+      "draft",
+      "qa",
+      "prompt-files(omitted:empty)",
+      "file-names",
+      "docs:CONTEXT.md",
+      "docs:docs/ARCHITECTURE.md",
+      "docs:docs/USAGE.md",
+      "instructions:CLAUDE.md"
+    ],
+    "latencyMs": 12496,
+    "costUsd": 0.00240095
+  },
+  {
+    "id": "catalog-mid",
+    "questions": [
+      {
+        "question": "What counts as a task in this list?",
+        "options": [
+          "Saved drafts with their Q&A, from the repository JSONL",
+          "Claude or Codex agent sessions found by the session readers",
+          "Open GitHub issues of the repository"
+        ]
+      },
+      {
+        "question": "What should newest first sort by?",
+        "options": [
+          "Created time",
+          "Last edited time",
+          "Last sent time"
+        ]
+      },
+      {
+        "question": "What happens to the current draft when the user picks a task?",
+        "options": [
+          "Replace it after a confirmation",
+          "Save the current draft as its own task first",
+          "Ignore the pick while the draft is not empty"
+        ]
+      }
+    ],
+    "issues": [
+      {
+        "quote": "lists the workspace's tasks newest first",
+        "problem": "The draft never defines a task. The material has no task store, and the glossary does not use the word. The agent cannot know what the list should read from."
+      },
+      {
+        "quote": "with draft and Q&A restored",
+        "problem": "The panel does not persist Q&A or drafts through the repository layer yet. Saved drafts come back only after a window reload, and there is no Q&A history. Restoring Q&A therefore needs new persistence, which the draft does not mention."
+      },
+      {
+        "quote": "newest first",
+        "problem": "The sort key is undefined. Newest could mean created, last edited, or last sent. The draft also gives no behaviour for an unsaved draft when the user picks a task, and no test or observable check that proves the feature works."
+      }
+    ],
+    "assumptions": [
+      "The panel means the existing PromptPanel webview.",
+      "The task list is read-only and is not edited from the dropdown.",
+      "Restore means loading the saved draft and Q&A into the editor."
+    ],
+    "contextGaps": [
+      "Where the workspace's tasks are stored and the shape of one task record.",
+      "Whether Q&A is already saved anywhere outside the panel.",
+      "Whether wiring repository persistence into the panel is part of this change or a separate one.",
+      "Cut to fit the context budget: docs/USAGE.md"
+    ],
+    "ready": false,
+    "promptVersion": "deep-v4",
+    "manifestSources": [
+      "draft",
+      "qa",
+      "prompt-files(omitted:empty)",
+      "file-names",
+      "docs:CONTEXT.md",
+      "docs:docs/ARCHITECTURE.md",
+      "docs:docs/USAGE.md",
+      "instructions:CLAUDE.md"
+    ],
+    "latencyMs": 16911,
+    "costUsd": 0.00249695
+  },
+  {
+    "id": "answers-vague",
+    "questions": [
+      {
+        "question": "Which answers should get controls?",
+        "options": [
+          "Deep review questions in the panel",
+          "Clarification questions from local rules",
+          "Improved prompt suggestions"
+        ]
+      },
+      {
+        "question": "What should the controls let the user do with an answer?",
+        "options": [
+          "Accept or dismiss each answer",
+          "Edit the answer text before use",
+          "Copy the answer"
+        ]
+      },
+      {
+        "question": "How will you check that the controls work?",
+        "options": [
+          "A unit test in core/test",
+          "A manual check in the panel",
+          "Both, with a corpus line if rules change"
+        ]
+      }
+    ],
+    "issues": [
+      {
+        "quote": "Add controls to the answers.",
+        "problem": "The draft names no surface, no kind of control, and no behaviour. The agent cannot tell whether 'answers' means deep-review questions, clarification questions, or the improved prompt, and cannot know what a control should do."
+      }
+    ],
+    "assumptions": [
+      "'Answers' refers to a feature of the Prompt Preflight panel, because the workspace is that extension.",
+      "The draft is a feature request, not a bug report."
+    ],
+    "contextGaps": [
+      "Which answer type is meant and where it appears in the panel.",
+      "What each control should do once clicked.",
+      "Whether the change touches the webview script, which must keep textarea and backdrop metrics identical per CLAUDE.md.",
+      "Cut to fit the context budget: docs/USAGE.md"
+    ],
+    "ready": false,
+    "promptVersion": "deep-v4",
+    "manifestSources": [
+      "draft",
+      "qa",
+      "prompt-files(omitted:empty)",
+      "file-names",
+      "docs:CONTEXT.md",
+      "docs:docs/ARCHITECTURE.md",
+      "docs:docs/USAGE.md",
+      "instructions:CLAUDE.md"
+    ],
+    "latencyMs": 9501,
+    "costUsd": 0.001595325
+  },
+  {
+    "id": "gaps-vague",
+    "questions": [
+      {
+        "question": "Which layer should stop showing or returning context gaps?",
+        "options": [
+          "Panel display only",
+          "Model output contract and parser, including the versioned schema",
+          "Both the model output contract and the panel display"
+        ]
+      },
+      {
+        "question": "How should the change be proven done?",
+        "options": [
+          "npm run typecheck && npm test && npm run build passes",
+          "A test asserts that a deep review result has no context gaps",
+          "A manual deep review in the panel shows no context gaps section"
+        ]
+      },
+      {
+        "question": "Why remove the list?",
+        "options": [
+          "It repeats the issues or assumptions",
+          "It is noisy for users",
+          "Other, described in free text"
+        ]
+      }
+    ],
+    "issues": [
+      {
+        "quote": "Remove the context gaps list from the deep review.",
+        "problem": "The draft does not say which layer loses the list. Per the docs, deep review output is defined in the model contract (core/src/schema.ts) and also reaches the panel through the legacy review path. The agent could remove one and leave the other inconsistent."
+      },
+      {
+        "quote": "Remove the context gaps list from the deep review.",
+        "problem": "The draft gives no success criteria. The agent cannot tell when the change is complete or which check proves it."
+      }
+    ],
+    "assumptions": [
+      "The deep review is the on-request review described in CONTEXT.md, which returns context gaps.",
+      "The change is to a feature output, not to rule logic in core/src/analyze.ts."
+    ],
+    "contextGaps": [
+      "Whether any existing test or corpus line depends on the context gaps field. The material does not include test files.",
+      "The code key or field name used for context gaps in the code. The material names only the concept.",
+      "Cut to fit the context budget: docs/USAGE.md"
+    ],
+    "ready": false,
+    "promptVersion": "deep-v4",
+    "manifestSources": [
+      "draft",
+      "qa",
+      "prompt-files(omitted:empty)",
+      "file-names",
+      "docs:CONTEXT.md",
+      "docs:docs/ARCHITECTURE.md",
+      "docs:docs/USAGE.md",
+      "instructions:CLAUDE.md"
+    ],
+    "latencyMs": 13489,
+    "costUsd": 0.0022825750000000002
+  },
+  {
+    "id": "rules-vague",
+    "questions": [
+      {
+        "question": "Which rule suggestions should change?",
+        "options": [
+          "The findings messages from analyze()",
+          "The clarification questions",
+          "The Target/Action/Scope/Success criteria checklist labels"
+        ]
+      },
+      {
+        "question": "What does \"better\" mean for the chosen suggestions?",
+        "options": [
+          "Plainer English that tells the user what to add",
+          "More specific fix wording",
+          "Fewer false alarms on good prompts"
+        ]
+      },
+      {
+        "question": "How should the agent prove the change works?",
+        "options": [
+          "Add flagged and passing lines to core/test/corpus.jsonl",
+          "Add a unit test for the new message text",
+          "Check the panel by hand with a sample draft"
+        ]
+      }
+    ],
+    "issues": [
+      {
+        "quote": "Make the rule suggestions better",
+        "problem": "\"Better\" has no measure, so the agent cannot tell what to change or when the work is finished. The draft also says nothing about what is wrong with the current suggestions."
+      },
+      {
+        "quote": "rule suggestions",
+        "problem": "The draft names no rule, file or surface. The material places rule logic in core/src/analyze.ts and patterns.ts, and the messages reach the user through the panel checklist and clarification questions, so the agent could edit any of them."
+      },
+      {
+        "quote": "Make the rule suggestions better",
+        "problem": "The draft sets no scope and no proof of done. CLAUDE.md requires a corpus line in core/test/corpus.jsonl for every rule change, covering both prompts that should be flagged and prompts that should pass, and it says false alarms matter as much as misses."
+      }
+    ],
+    "assumptions": [
+      "\"Rule suggestions\" means tier 1 rule feedback in core/, not model review output.",
+      "The draft means the feedback text users see, not the code behind it."
+    ],
+    "contextGaps": [
+      "Which current suggestions users find unhelpful, and an example draft with the text it currently produces.",
+      "Whether the change should keep the existing rule keys and checklist labels.",
+      "Cut to fit the context budget: docs/USAGE.md"
+    ],
+    "ready": false,
+    "promptVersion": "deep-v4",
+    "manifestSources": [
+      "draft",
+      "qa",
+      "prompt-files(omitted:empty)",
+      "file-names",
+      "docs:CONTEXT.md",
+      "docs:docs/ARCHITECTURE.md",
+      "docs:docs/USAGE.md",
+      "instructions:CLAUDE.md"
+    ],
+    "latencyMs": 12867,
+    "costUsd": 0.0024225749999999997
+  },
+  {
+    "id": "fewshot-vague",
+    "questions": [
+      {
+        "question": "Which improved prompt should get examples?",
+        "options": [
+          "The model rewrite instructions in core/src/review.ts",
+          "The Improved prompt output shown in the panel",
+          "Another prompt you name in free text"
+        ]
+      },
+      {
+        "question": "What should each example show?",
+        "options": [
+          "A before draft and an after draft with [placeholders] for unknown details",
+          "Short sample task descriptions only",
+          "Full sample prompts for one coding task"
+        ]
+      },
+      {
+        "question": "How should the change be proven?",
+        "options": [
+          "A test that asserts the examples are in the prompt text",
+          "A manual review of one rewrite in the panel",
+          "Both"
+        ]
+      }
+    ],
+    "issues": [
+      {
+        "quote": "Add examples to the improved prompt.",
+        "problem": "The draft does not say which improved prompt it means, or what kind of examples to add. The agent cannot tell whether to change the rewrite instruction in core/src/review.ts, the output of the Improved prompt action, or a test. It also does not say where the examples should appear or how many."
+      },
+      {
+        "quote": "Add examples to the improved prompt.",
+        "problem": "No success check is given, so the agent cannot prove the change is done. Preflight's rule that every rule change needs a corpus line in core/test/corpus.jsonl does not apply to prompt text, so the proof has to be something else."
+      }
+    ],
+    "assumptions": [
+      "The improved prompt is built by the review code in core/src/review.ts, as the glossary and architecture describe.",
+      "Examples are meant to be added to the text sent to the model, not to the user's draft."
+    ],
+    "contextGaps": [
+      "Which examples the user wants and how many.",
+      "Whether examples should be fixed text or chosen per draft.",
+      "Cut to fit the context budget: docs/USAGE.md"
+    ],
+    "ready": false,
+    "promptVersion": "deep-v4",
+    "manifestSources": [
+      "draft",
+      "qa",
+      "prompt-files(omitted:empty)",
+      "file-names",
+      "docs:CONTEXT.md",
+      "docs:docs/ARCHITECTURE.md",
+      "docs:docs/USAGE.md",
+      "instructions:CLAUDE.md"
+    ],
+    "latencyMs": 5905,
+    "costUsd": 0.0017062
+  }
+]

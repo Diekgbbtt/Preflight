@@ -39,6 +39,8 @@
   /** @type {any} */ let amendCard = null;
   /** @type {string | null} */ let amendHint = null;
   const DIMS = [["target", "Target"], ["action", "Action"], ["scope", "Scope"], ["done", "Success criteria"]];
+  /** The three tops the layered rubric displays with a model score (rubric v3). */
+  const TOPS = [["context", "Context"], ["changeReq", "Change"], ["successCriterions", "Criterions"]];
   const RANK = { error: 0, warning: 1, info: 2, ai: 3 };
   /** Local notes and highlights wait until the draft has this many words (#86). */
   const MIN_WORDS = 4;
@@ -144,9 +146,9 @@
     setHtml($("dims"), !score ? (a ? DIMS.map(([k, label]) => {
       const needsDetail = a.findings.some(f => f.category === k);
       return `<span class="dim ${needsDetail ? "mid" : "ok"}" title="Local heuristic: ${needsDetail ? "check the notes" : "no warning detected"}">${label}${needsDetail ? " · Check" : ""}</span>`;
-    }).join("") : "") : DIMS.map(([k, label]) => {
-      const v = score.dimensions[k];
-      return `<span class="dim ${v >= 25 ? "ok" : v >= 15 ? "mid" : "bad"}" title="${v}/25">${label}</span>`;
+    }).join("") : "") : TOPS.map(([k, label]) => {
+      const v = score.dimensions[k] ?? 0;
+      return `<span class="dim ${v >= 15 ? "ok" : v >= 10 ? "mid" : "bad"}" title="${label}: ${v}/20">${label} ${v}</span>`;
     }).join(""));
     const advice = feedback && ready ? feedback.feedback : null;
 

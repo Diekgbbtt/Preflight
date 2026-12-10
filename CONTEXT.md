@@ -10,10 +10,37 @@ The vocabulary below is used verbatim in code, tests, docs, and tickets.
 
 **Rule pre-check**:
 The free, instant tier 1 score that `analyze()` computes from the four dimensions.
+The rule tier keeps the four rule dimensions; the model rubric scores five axes.
 _Avoid_: pre-score, rule score
+
+**Rubric axes**:
+The three tops of the layered rubric (v3): context, change request (key `changeReq`), success criterions (key `successCriterions`).
+Each top is 0-20 in steps of 5, and the weighted collective score scales them 25/50/25 to 0-100.
+_Avoid_: action (the retired second axis), done (the retired fifth name), four dimensions, five axes (the model rubric is layered)
+
+**Rubric detail**:
+A middle-layer scored part of the layered rubric: systemContext, taskContext, functional, nonFunctional, target, consequents.
+Each detail is 0-20 in steps of 5, banded from its leaf count; target and scope retired as top axes into the details.
+_Avoid_: middle axis (the v3h research name), sub-axis
+
+**Leaf attribute**:
+A countable attribute label under one detail; the reviewer judges presence with synonyms included, and one sentence counts once by its dominant reading.
+The labels live as static enum arrays in the rubric module and render into the prompts.
+_Avoid_: anchor (reserved for the band numbers), enum value
+
+**Weighted collective score**:
+The 0-100 total of the layered rubric: round-half-up of (context + 2 x changeReq + successCriterions) x 1.25, exactly the 25/50/25 top weights.
+Levels stay clear at 80+, needs-work at 55-79, vague below.
+_Avoid_: weighted sum (it is one formula), collective score
+
+**Cross-check**:
+The structured verifier comparing each reported top with the band derived from the reply's own attribute labels.
+Exactly one step of drift is flagged; more than one step rejects the reply and yields no score.
+_Avoid_: rationale check (the model emits labels, not justifications)
 
 **Success criteria**:
 The fourth rule dimension (internal key `done`): the draft states the expected behaviour, an end state, or a check that proves the task is done. The checklist labels it "Success criteria".
+The rubric axis for the same idea is successCriterions and scores acceptance coverage on the five-axis rubric.
 _Avoid_: done when, done condition, end conditions
 
 **Quick review**:
@@ -37,8 +64,9 @@ The changes git reports for the workspace folder (`git diff HEAD`); one deep rev
 _Avoid_: uncommitted changes (the old name), diff
 
 **Improved prompt**:
-The separate rewrite action that leaves unknown details as `[placeholders]`.
-_Avoid_: rewrite, fixed prompt
+The separate rewrite action with one single responsibility: improve the prompt from the recorded answers and the model's prompt-engineering knowledge, in light labeled sections (Context:, Change:, Success criterions:).
+It omits what the answers and the project documents do not supply, and never invents a fact; clarification stays the deep review's job.
+_Avoid_: rewrite, fixed prompt, placeholder prompt (the rewrite carries no [placeholders])
 
 ### Context and privacy
 

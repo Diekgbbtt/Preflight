@@ -1,6 +1,6 @@
 // Deep feedback contract (#46): ContextBundle in, persisted DeepReview out.
 import { assemble, estimateTokens as defaultEstimate, type ContextManifest, type ContextSource, type ContextSourceEntry, type RedactResult } from "./context";
-import { buildDeepPrompt, DEEP_PROMPT_VERSION, restoreMentions } from "./deepPrompt";
+import { buildDeepPrompt, DEEP_PROMPT_VERSION, restoreMentions, type QuickScoreInput } from "./deepPrompt";
 import { exceedsBudget, exceedsContext, mapError, type FeedbackError } from "./errors";
 import type { ModelProvider } from "./model";
 import type { Clock, Event, IdGenerator, Repository } from "./repository";
@@ -105,6 +105,8 @@ export interface DeepFeedbackInput {
   /** Workspace folder URIs, in workspace order. */
   folders: string[];
   sessionId?: string;
+  /** The latest fresh quick score, when the caller holds one; feeds the targeting chain. */
+  quickScore?: QuickScoreInput;
 }
 
 export type DeepFeedbackResult = { ok: true; reviewId: string; review: DeepReviewRecord } | { ok: false; error: FeedbackError };
@@ -268,7 +270,7 @@ export async function deepFeedback(input: DeepFeedbackInput, deps: DeepFeedbackD
       extraEntries: instructionEntries(block.files, instructionsSkipped, caps.supportsInstructionFiles),
       signal,
     });
-    const prompt = buildDeepPrompt({ bundle }, block.text);
+    const prompt = buildDeepPrompt({ bundle, ...(input.quickScore ? { quickScore: input.quickScore } : {}) }, block.text);
     const promptTokens = bundle.manifest.totalTokens + estimate(prompt.system);
     if (exceedsBudget(bundle.manifest.totalTokens, bundle.manifest.budget) || exceedsContext(promptTokens, caps.maxContextTokens)) {
       return { ok: false, error: tooLarge() };
