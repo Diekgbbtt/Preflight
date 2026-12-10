@@ -1,6 +1,6 @@
 # Prompt eval cascade - master plan
 
-Status: Step 0, Phases A, A2, B and C complete. Phase D in progress.
+Status: Step 0 and Phases A, A2, B, C, D complete. Phase E in progress.
 
 The mission: a cascade of change requirements for the prompt evaluation system (quick review, deep review, prompt rewriter), grounded in `docs/research/five-axis-literature-corpus.md`, ending in extensive measurement.
 This plan is the single source of workflow truth.
@@ -15,8 +15,8 @@ Update it at every phase exit.
 | A2: critical diagnosis (conditional) | A | diagnosed root cause with evidence in this plan | DONE (L1/L2/L3 confirmed) |
 | B: grounding and clarification (grill-with-docs) | A (and A2 if run) | persisted feature descriptions, operator macro directions | DONE |
 | C: route by fix profile (spec policy) | B | spec or amendments, tickets, assertions | DONE |
-| D: impact maps | C | one persisted impact map per change requirement | IN PROGRESS |
-| E: attribute collection from literature | D | attribute enums + ambiguous-noun list persisted | blocked |
+| D: impact maps | C | one persisted impact map per change requirement | DONE |
+| E: attribute collection from literature | D | attribute enums + ambiguous-noun list persisted | IN PROGRESS |
 | F: implementation (tdd) | E | every cascade ticket green | blocked |
 | G: measurement | F | persisted reports, resolved falsification gate | blocked |
 | H: land, e2e, green light | G | operator green light | blocked |
@@ -62,6 +62,8 @@ Phase A2 runs only if A classifies the work as needing diagnosis.
 - D21 (weighted-total arithmetic): total = round-half-up((context + 2 x changeReq + successCriterions) x 1.25), exactly 25/50/25 on 0-100; tops stay 0-20 step-of-5 so the cross-check compares step-granular integers; only the total carries the finer weighted granularity.
   Level thresholds 80/55 and the send-gate `scoreThreshold` 65 apply to the total unchanged.
 - D22 (publishing location): the spec, tickets and assertions are published as repository files (the `.scratch/spec-92` local-tracker pattern), not as GitHub issues; the cascade worktree is the integration unit.
+- D23 (impact-map file layout): one file, five self-contained maps, ordered as the ticket lists the change requirements; the instruction-document data copying rides maps R4 and R5.
+- D24 (example-domain discipline): all regenerated few-shot examples come from a domain disjoint from this repository and from the evaluation fixtures; the contamination audit verifies no normalized-text match survives against the fixture set, the review corpus, the deep captures and the sibling example sets.
 
 ## Step 0 record
 
@@ -142,5 +144,12 @@ Published following the repository's established local pattern (as `.scratch/spe
   The live edge in every walkthrough is the fake CLI standing in for the real claude CLI; no operator bootstrap data is needed.
   Mechanisation happens at the integration and e2e tiers only (Phase F and H), never in the red/green loop.
 - Owner sign-off gate: recorded in the spec's Further Notes; the falsification measurement and the sign-off happen before the merge (Phase G and H).
+
+## Phase D record (impact maps)
+
+Five maps persisted in `docs/plans/prompt-eval-cascade-impact-maps.md`, one per change requirement, built sequentially with the map-dependencies method.
+The component list was re-verified against the tree first: every mission-listed component exists, and `analyze.ts` was added as the notes mechanism's real consumer of `patterns.ts`.
+Each map records edges with direction, strength and evidence, cycles, the critical path, independent branches, the stale legacy to retire, and the few-shot example regeneration.
+The contamination audit (audit-data-contamination) applies one matching key (normalized draft text) across the three regenerated example sets against the harness fixtures, the review corpus, the deep captures and each other; the known catalog-vague match and the deep prompt's task-catalog example are the matches to eliminate.
 
 ## Decisions (append-only, continued)
