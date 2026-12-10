@@ -1,6 +1,6 @@
 # Prompt eval cascade - master plan
 
-Status: Phases 0, A, A2, B, C, D and E complete. Phase F in progress.
+Status: Phases 0, A, A2, B, C, D, E and F complete. Phase G in progress.
 
 The mission: a cascade of change requirements for the prompt evaluation system (quick review, deep review, prompt rewriter), grounded in `docs/research/five-axis-literature-corpus.md`, ending in extensive measurement.
 This plan is the single source of workflow truth.
@@ -17,8 +17,8 @@ Update it at every phase exit.
 | C: route by fix profile (spec policy) | B | spec or amendments, tickets, assertions | DONE |
 | D: impact maps | C | one persisted impact map per change requirement | DONE |
 | E: attribute collection from literature | D | attribute enums + ambiguous-noun list persisted | DONE |
-| F: implementation (tdd) | E | every cascade ticket green | IN PROGRESS (ticket 01 done) |
-| G: measurement | F | persisted reports, resolved falsification gate | blocked |
+| F: implementation (tdd) | E | every cascade ticket green | DONE |
+| G: measurement | F | persisted reports, resolved falsification gate | IN PROGRESS |
 | H: land, e2e, green light | G | operator green light | blocked |
 
 Edges: B needs the A routing; E needs D's maps; F needs E's enums; G needs F; H needs G.
@@ -175,5 +175,18 @@ The collector's three cautions route to the measurement plan: the granularity ri
 The nine-pair coupling watch-list becomes a Phase G covariance check; no merges in this cascade.
 
 Exit artifact: the persisted enums and lexicon, and the amended spec.
+
+## Phase F record (implementation, tdd)
+
+All eight cascade tickets landed green in the worktree, one commit each, red before green at the five confirmed seams.
+The expand-contract pair: ticket 01 expanded the layered contract beside the flat one; ticket 02 migrated the product and retired the flat contract (parser, schema, types, the five-axis eval instrument).
+The integration and e2e predicates mechanised per tier: C1-C10 as unit-tier tests at the parser and gate seams (the contract tier), E1-E4 as the walkthroughs for the Phase H e2e run.
+Observability: the trace seam records accepted, flagged and rejected replies with the offending top and both integers; the langfuse destination is operator configuration on that seam.
+The review stage ran the two-axis code review in parallel subagents; both reports' findings were resolved in commit `d3d491c` and recorded as the spec's review-stage amendment.
+
+Gates at the close of Phase F: typecheck green, 1006 unit tests green across 49 files, build green.
+The rubric versions: RUBRIC_VERSION v3, QUICK_PROMPT_VERSION v4, deep-v7, IMPROVE_PROMPT_VERSION v3.
+
+Exit artifact: every cascade ticket green in the worktree.
 
 ## Decisions (append-only, continued)
