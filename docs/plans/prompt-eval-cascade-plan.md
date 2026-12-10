@@ -1,6 +1,6 @@
 # Prompt eval cascade - master plan
 
-Status: Step 0 and Phases A, A2, B, C, D complete. Phase E in progress.
+Status: Phases 0, A, A2, B, C, D and E complete. Phase F in progress.
 
 The mission: a cascade of change requirements for the prompt evaluation system (quick review, deep review, prompt rewriter), grounded in `docs/research/five-axis-literature-corpus.md`, ending in extensive measurement.
 This plan is the single source of workflow truth.
@@ -16,8 +16,8 @@ Update it at every phase exit.
 | B: grounding and clarification (grill-with-docs) | A (and A2 if run) | persisted feature descriptions, operator macro directions | DONE |
 | C: route by fix profile (spec policy) | B | spec or amendments, tickets, assertions | DONE |
 | D: impact maps | C | one persisted impact map per change requirement | DONE |
-| E: attribute collection from literature | D | attribute enums + ambiguous-noun list persisted | IN PROGRESS |
-| F: implementation (tdd) | E | every cascade ticket green | blocked |
+| E: attribute collection from literature | D | attribute enums + ambiguous-noun list persisted | DONE |
+| F: implementation (tdd) | E | every cascade ticket green | IN PROGRESS |
 | G: measurement | F | persisted reports, resolved falsification gate | blocked |
 | H: land, e2e, green light | G | operator green light | blocked |
 
@@ -64,6 +64,10 @@ Phase A2 runs only if A classifies the work as needing diagnosis.
 - D22 (publishing location): the spec, tickets and assertions are published as repository files (the `.scratch/spec-92` local-tracker pattern), not as GitHub issues; the cascade worktree is the integration unit.
 - D23 (impact-map file layout): one file, five self-contained maps, ordered as the ticket lists the change requirements; the instruction-document data copying rides maps R4 and R5.
 - D24 (example-domain discipline): all regenerated few-shot examples come from a domain disjoint from this repository and from the evaluation fixtures; the contamination audit verifies no normalized-text match survives against the fixture set, the review corpus, the deep captures and the sibling example sets.
+- D25 (proof-top enum): the cross-check enum for the successCriterions top is the three existing proof countables; the four candidate proof attributes are synonym expressions inside those three enums, not new leaves, so no validated proof truth changes.
+- D26 (band re-derivation): the count-to-band tables re-derive rule-first over the extended leaf classes; conditional attributes follow the stated-only rule; every leaf is a presence check and never counts per item.
+- D27 (notes mechanism): a lexicon entry yields a note only when the shadowed attribute is absent, judged with the rule tier's existing signals; the subjective-adjective list stays as its own number-guarded note kind beside the lexicon.
+- D28 (coupling watch-list): the nine collected pairs stay separate in this cascade and become a covariance check in the Phase G measurement plan.
 
 ## Step 0 record
 
@@ -151,5 +155,25 @@ Five maps persisted in `docs/plans/prompt-eval-cascade-impact-maps.md`, one per 
 The component list was re-verified against the tree first: every mission-listed component exists, and `analyze.ts` was added as the notes mechanism's real consumer of `patterns.ts`.
 Each map records edges with direction, strength and evidence, cycles, the critical path, independent branches, the stale legacy to retire, and the few-shot example regeneration.
 The contamination audit (audit-data-contamination) applies one matching key (normalized draft text) across the three regenerated example sets against the harness fixtures, the review corpus, the deep captures and each other; the known catalog-vague match and the deep prompt's task-catalog example are the matches to eliminate.
+
+## Phase E record (attribute collection from literature)
+
+Exactly one subagent ran the collection (session `ses_d9e4b0c70ffeYafUYEvcY1xgB3`).
+Two earlier dispatches failed on infrastructure: the default model was unavailable, and the second hit the opencode-go weekly usage limit; the third ran on the `opencode` free provider and completed.
+The subagent grepped 26 part identifiers across the gathered documents, read the ten mandatory source groups fully (corpus, ontologies, quality scale, grounding, harness v3h prompt, the cascade design files, `patterns.ts` and `analyze.ts`, the whole prompt-engineering packet, the critical-thinking skill, the frozen plans), fetched eight record URLs, and then stopped.
+
+Output: `docs/research/cascade-attribute-collection.md`.
+- 37 leaf attributes across the six details (6, 5, 6, 9, 5, 6), each grounded in a REC-id, a packet file, or an existing v3h leaf, each with its ambiguous counterpart.
+- Grounds verdict: functional EXTEND (five obligation labels satisfy it), target grounding KEEP (two added conditional attributes raise the detail band only), footprint closure EXTEND (five labels satisfy it).
+- nonFunctional stays stated-only with nine kinds.
+- 59 ambiguous-noun entries (35 contiguous chunks) in five groups, with full word-level subsumption of PRONOUNS and BROAD, noun-form subsumption of VAGUE_VERBS and the defect nouns, and the deliberately dropped entries with reasons.
+- KILL verdict: NOT FIRED.
+- Honest corrections recorded by the collector: the label emission is backed by REC-A9 and REC-B5, not REC-E5; the lexicon's ambiguity groups need a full-text check of REC-D3.
+
+Assessment of the consequent spec changes (confident, no operator question needed): four changes, amended into the spec's Amendment section.
+The collector's three cautions route to the measurement plan: the granularity risk makes the reject-rate measurement the deciding test; the count-distortion risk is handled by presence-only attributes and the conditional rule; the lexicon selectivity risk is handled by the match-plus-absence reading rule.
+The nine-pair coupling watch-list becomes a Phase G covariance check; no merges in this cascade.
+
+Exit artifact: the persisted enums and lexicon, and the amended spec.
 
 ## Decisions (append-only, continued)

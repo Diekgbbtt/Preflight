@@ -111,3 +111,18 @@ Integration and e2e predicates live in their own tier and never enter the red/gr
 - The owner sign-off on the superseded no-rationale decision and the bumped `RUBRIC_VERSION` happens before the merge.
 - The three grounds and the leaf enum lists are data, editable without prompt-structure changes; the spec treats their first content as the Phase E collection output.
 - The measurement plan pre-registers thresholds and refutation conditions before any run, per the standing discipline.
+
+## Amendment: the Phase E consequent changes
+
+The attribute collection (`docs/research/cascade-attribute-collection.md`) forces four changes to the decisions above, recorded per the amendment rule.
+The KILL check did not fire; the three collector cautions are routed to the measurement plan.
+
+1. The proof top's cross-check enum is the three existing proof countables (a named test or check command; an outcome-phrased statement; a conditional behaviour or boundary with its result).
+The four candidate proof attributes the collector names are synonym expressions of those three countables, enumerated in the proof enum's synonym lists; they add no new leaf and change no validated proof truth.
+2. The count-to-band tables re-derive rule-first over the extended leaf classes, because the v3h tables assumed two or three leaves per detail and the classes now hold five to nine.
+Attributes the collector marks conditional keep the nonFunctional rule: count them when the draft states them, and let absence neither help nor hurt.
+No attribute counts per item; every leaf is a presence check.
+3. The quick notes mechanism becomes match plus absence: a lexicon entry yields a note only when the attribute it shadows is absent, using the signals the rule tier already has (path and identifier matches, a nearby number, a to-phrase, and outcome words).
+The subjective-adjective list stays as its own number-guarded note kind beside the lexicon; the ticket replaces the ambiguous-word notes, not the other note kinds.
+4. The truth re-derivation duty: extending grounds 1 and 3 changes which drafts reach the changeReq bands, so the three risen mid-case truths, the delegation pair and the taskContext top band re-derive under the extended classes before the Phase G measurement.
+The coupling watch-list of nine pairs becomes a covariance check in the Phase G plan; no criterion merges in this cascade.
