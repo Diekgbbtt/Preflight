@@ -1,6 +1,6 @@
 # Prompt eval cascade - master plan
 
-Status: Phases 0, A, A2, B, C, D, E, F and G complete. Phase H is e2e-green; awaiting the operator's final green light.
+Status: Phases 0, A, A2, B, C, D, E, F, G and H complete. Operator green light obtained on 2026-12-11.
 
 The mission: a cascade of change requirements for the prompt evaluation system (quick review, deep review, prompt rewriter), grounded in `docs/research/five-axis-literature-corpus.md`, ending in extensive measurement.
 This plan is the single source of workflow truth.
@@ -19,7 +19,7 @@ Update it at every phase exit.
 | E: attribute collection from literature | D | attribute enums + ambiguous-noun list persisted | DONE |
 | F: implementation (tdd) | E | every cascade ticket green | DONE |
 | G: measurement | F | persisted reports, resolved falsification gate | DONE (commit `1cf566e`, ship zone) |
-| H: land, e2e, green light | G | operator green light | AWAITING GREEN LIGHT (e2e green at `b3d4050`) |
+| H: land, e2e, green light | G | operator green light | DONE (operator green light 2026-12-11; e2e green at `b3d4050`) |
 
 Edges: B needs the A routing; E needs D's maps; F needs E's enums; G needs F; H needs G.
 Phase A2 runs only if A classifies the work as needing diagnosis.
@@ -237,6 +237,7 @@ Residual items carried to the next cycle, as named in the results doc:
 - the benchmark's cross-prompt latency design;
 - the measurement plan's truth re-derivation under the extended grounds (disclosed).
 
-Exit artifact: the operator's final green light on this record.
+Operator final green light: obtained on 2026-12-11.
+Exit artifact: the green light closes Phase H and the cascade.
 
 ## Decisions (append-only, continued)
