@@ -91,7 +91,7 @@ export function buildReviewRequest(prompt: string, model: string, ctx: ReviewCon
 export { extractJson } from "./schema";
 
 /**
- * Few-shot pairs for the rewrite (#88): two vague drafts keep [placeholders], two good drafts come back complete.
+ * Few-shot pairs for the rewrite (#88): two vague drafts gain answers, two complete drafts stay as they are.
  * Generic on purpose: no facts about any real project.
  */
 export const IMPROVE_EXAMPLES: ReadonlyArray<{ draft: string; answers?: string[]; instructions?: string; improved: string }> = [
@@ -171,8 +171,8 @@ export function buildImprovedPromptRequest(
 }
 
 /**
- * Runs the separate improved-prompt action. Gating is part of the contract:
- * without a deep question the model is not called. The caller supplies the
+ * Runs the separate improved-prompt action. It is offered for every current
+ * deep review, with or without questions (#89). The caller supplies the
  * clock so latency stays deterministic in tests.
  */
 export async function improvePrompt(

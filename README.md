@@ -2,7 +2,7 @@
 
 Preflight (working name) gives feedback on coding-agent prompts before they're sent. We don't try to improve the agent's execution itself (Codex/Claude Code are far ahead there).
 
-Vague prompts make agents guess, loop and spend tokens. Preflight checks the prompt while the user writes it, asks for missing goals, context and success criteria, and only then hands it to Claude Code. Users write a prompt the agent can solve in one run, and learn what a complete prompt looks like.
+Vague prompts make agents guess, loop and spend tokens. Preflight checks the prompt while the user writes it, asks for missing goal details, context and success criteria, and only then hands it to Claude Code. Users write a prompt the agent can solve in one run, and learn what a complete prompt looks like.
 
 ## Documentation
 
@@ -13,28 +13,28 @@ Vague prompts make agents guess, loop and spend tokens. Preflight checks the pro
 
 The linked guides describe the current prototype separately from the planned architecture in [issue #28](https://github.com/Diekgbbtt/Preflight/issues/28).
 
-Write the prompt in the **Prompt Preflight** panel (activity bar, or `Cmd/Ctrl+Alt+P`). Local rules run while you type; **Deep review** requests model feedback, and answering its questions gives an improved prompt. Every session lives in a task: the panel labels it with the first 15 characters of the opening draft, a send leaves the task as it is, and a reload starts on an empty placeholder task. The **Tasks** drop-down lists past tasks, newest first, and resumes the one you pick with its draft, Q&A, reviews and rewrite; the pen on a row renames its key in place.
+Write the prompt in the **Prompt Preflight** panel (activity bar, or `Cmd/Ctrl+Alt+P`). Local rules run while you type; **Deep review** requests model feedback, and **Improve prompt** rewrites the draft from the answers so far. Every session lives in a task: the panel labels it with the first 15 characters of the opening draft, a send leaves the task as it is, and a reload starts on an empty placeholder task. The **Tasks** drop-down lists past tasks, newest first, and resumes the one you pick with its draft, Q&A, reviews and rewrite; the pen on a row renames its key in place.
 
 ## Cheap checks first
 
 | Tier | When | What | Cost |
 |---|---|---|---|
 | 1. Local rules | from four words on; highlights and notes settle after an 800 ms pause | Target, action, scope, completion, clarity, risk and privacy checks | free |
-| 2. Deep review | explicit button click | Model review with questions; **Submit answers** only saves them, and **Improve prompt** writes an improved prompt with every answer so far, with unknown details left as placeholders | CLI-reported usage, one call per review and one per rewrite |
-| 3. Send | button / Cmd+Enter | Starts Claude Code or copies the prompt; never starts a model review | agent tokens after handoff |
+| 2. Deep review | explicit button click | Model review with questions; **Submit answers** only saves them, and **Improve prompt** rewrites the prompt from every answer so far and omits unknown details | CLI-reported usage, one call per review and one per rewrite |
+| 3. Send | button / Cmd+Enter | Starts Claude Code or copies the prompt; with the send gate on, refreshes a stale score through the quick lane | agent tokens after handoff |
 
-Typing, pauses and Send do not call the LLM. Deep review uses `claude -p` with the user's Claude login. The old `quickReviewOnPause` setting is ignored, including existing opt-ins.
+Typing and pauses do not call the LLM. Deep review uses `claude -p` with the user's Claude login. The old `quickReviewOnPause` setting is ignored, including existing opt-ins. With `gateSending` on, Send refreshes a stale score through the quick lane within an 8-second deadline.
 
 
 ## Score
 
-Live feedback comes from local rules. The panel shows a local status and Target/Action/Scope/Done checklist, with detailed highlights, notes and questions. These are heuristic checks, not a model quality score. There is no automatic numeric model score.
+Live feedback comes from local rules. The panel shows a local status and Target/Action/Scope/Done checklist, with detailed highlights, notes and questions. These are heuristic checks, not a model quality score. No model score is produced while you type.
 
-**Deep review** explicitly requests a model review. Its questions appear as cards with options, an own answer and Skip. **Submit answers** only saves them; the next deep review sees them. **Improve prompt** writes an improved prompt with every answer so far and placeholders for the rest. Answering itself calls no model. The draft changes only when **Use this prompt** is clicked. The quick-scoring API remains available for experiments, but the panel does not schedule it automatically.
+**Deep review** explicitly requests a model review. Its questions appear as cards with options, an own answer and Skip. **Submit answers** only saves them; the next deep review sees them. **Improve prompt** rewrites the prompt from every answer so far and omits unknown details. It stays available for every current deep review, with or without questions. Answering itself calls no model. The draft changes only when **Use this prompt** is clicked. The quick-scoring API remains available through the optional send gate, but the panel does not schedule it on pause.
 
 A recorded answer is not final. The **Q&A so far** history shows an amend pen and a delete cross on each entry when you hover it. The pen reopens that question with the old answer prefilled and its own Submit; saving records the amended answer, and the model sees it with a note that it replaces the earlier one. The cross removes the decision, so the question is open again and the next review may re-ask it. Amend and delete call no model.
 
-Send is advisory by default. Enable `promptPreflight.gateSending` to confirm when local warnings remain; Send never calls a model. See [the current behavior](docs/USAGE.md#write-review-and-send).
+Send is advisory by default. Enable `promptPreflight.gateSending` to confirm when local warnings remain; with it on, a stale score refreshes through the quick lane inside an 8-second deadline, and a failed score never blocks the send. See [the current behavior](docs/USAGE.md#write-review-and-send).
 
 
 **Rules benchmark** (`npm run benchmark`, held-out 30%, 2026-11-28): the rules ask for clarification on **61 of 61 vague prompts (100%)** and wrongly on **30 of 64 good prompts (46.9%)**. Most false alarms come from the placeholder rule, which treats code like `[1, 2]` or `In [11]:` as an unfilled placeholder. The good prompts are SWE-bench Verified bug reports, not prompts written for an agent; see [the data and its limits](core/test/benchmark/README.md).
@@ -43,7 +43,7 @@ Rule ideas borrowed (MIT) from [akg268/prompt-preflight](https://github.com/akg2
 
 ## Privacy and data flow
 
-The control-plane foundation is merged, but the current panel still uses the legacy review path: it sends the draft, rule findings and short workspace filename notes. It does not yet attach code files, session slices or Q&A, or persist review records through the new repositories. Draft redaction is not applied on that legacy path. The policy below describes the new context consumers; panel integration remains follow-up work in #43, #46 and #47.
+The quick path and the deep path send different material. The quick path, used only by the optional send gate, sends the raw draft, rule findings and short workspace filename notes; it does not attach code files, session slices or Q&A, and it does not redact the draft. The deep path sends the draft plus the configured context sources, instruction files, prior Q&A and stored questions through the extension repositories. The policy below describes the deep context consumers.
 
 ### What is sent to the model provider
 
@@ -166,7 +166,7 @@ extension/  VS Code client: panel, workspace and language tools, sessions, send,
   src/debug/: OTel trace, JSONL exporters, rotation, output channel
   src/privacy.ts: consent and redaction
   src/repository.ts: storage composition
-hook/       Claude Code UserPromptSubmit hook (rules only)
+hook/       legacy Claude Code UserPromptSubmit hook, MVP only (rules only)
 e2e/        VS Code extension-host walkthroughs
 ```
 
@@ -187,9 +187,9 @@ Install the build: `code --install-extension extension/prompt-preflight-0.1.0.vs
 
 Found a wrong result? Add a rule case to `core/test/corpus.jsonl` or a review case to `core/test/review-corpus.jsonl`, then make the test pass.
 
-## Claude Code hook
+## Legacy Claude Code hook (MVP)
 
-Blocks vague prompts typed directly into Claude Code and shows the questions instead. Build it, then add to `~/.claude/settings.json` (or a project's `.claude/settings.json`):
+The hook is a legacy MVP and never passed that phase. It is not part of the current product, and the instructions below are kept for historical reference. The hook blocked vague prompts typed directly into Claude Code and showed the questions instead. Build it, then add to `~/.claude/settings.json` (or a project's `.claude/settings.json`):
 
 ```json
 {
@@ -201,7 +201,7 @@ Blocks vague prompts typed directly into Claude Code and shows the questions ins
 }
 ```
 
-The hook is a separate, opt-in rule-only policy. It cannot read VS Code settings, including `gateSending`. In the hook only, add `[preflight:skip]` to bypass ambiguity checks; detected secrets still require clarification. On any error the hook lets the prompt through.
+The legacy hook is a separate, opt-in rule-only policy. It cannot read VS Code settings, including `gateSending`. In the hook only, add `[preflight:skip]` to bypass ambiguity checks; detected secrets still require clarification. On any error the hook lets the prompt through.
 
 ## User study
 

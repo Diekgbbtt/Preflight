@@ -21,7 +21,7 @@ export const LAYERED_REPLY_SCHEMA = `{"dimensions":{"context":0-20,"changeReq":0
 /** Deep review reply shape. Deep review never scores and never writes the improved prompt. */
 export const DEEP_REPLY_SCHEMA = `{"issues":[{"quote":"exact words from the prompt or empty","problem":"what is missing and why it matters","suggestion":"how to fix it"}],"questions":[{"question":"...","why":"why the agent needs it","options":["max 3 choices"]}],"assumptions":["..."],"ready":true|false}`;
 
-/** Improved-prompt reply shape. Unknown details stay as [placeholders]. */
+/** Improved-prompt reply shape. Unknown details are omitted, never invented. */
 export const IMPROVE_REPLY_SCHEMA = `{"improvedPrompt":"..."}`;
 
 // CLI structured output follows the same fields as the textual reply contracts.
@@ -102,7 +102,7 @@ export interface DeepReview {
   promptVersion: string;
 }
 
-/** The separate rewrite the user requests after a deep review with questions. */
+/** The separate rewrite the user requests after a deep review. */
 export interface ImprovedPrompt {
   text: string;
   usage: ModelUsage;

@@ -411,7 +411,7 @@
     html += listHtml("Assumptions", v.assumptions);
     if (improved && !busy) {
       html += `<h4>Improved prompt</h4><pre class="improved">${esc(improved.improved)}</pre>
-        <p class="muted">Text in [brackets] is for you to fill in.${improved.text === ta.value ? "" : " Written before your latest edits."}</p>
+        <p class="muted">Unknown details are omitted.${improved.text === ta.value ? "" : " Written before your latest edits."}</p>
         <button id="useImproved" class="secondary">Use this prompt</button>`;
       // After edits, Improve can rewrite the new text (#99).
       if (improved.text !== ta.value && v.canImprove) html += improveButton;

@@ -1,6 +1,8 @@
 # Prompt Preflight
 
 Preflight gives feedback on coding-agent prompts before they are sent.
+Preflight assumes that the user has a clear intent and goal.
+It checks and improves the prompt; it does not discover the goal.
 This is the glossary for the whole repository.
 The vocabulary below is used verbatim in code, tests, docs, and tickets.
 
@@ -44,7 +46,7 @@ The rubric axis for the same idea is successCriterions and scores acceptance cov
 _Avoid_: done when, done condition, end conditions
 
 **Quick review**:
-The one model call after a typing pause; the only producer of a model score.
+The model call inside the optional send gate when no fresh score matches the draft; the only producer of a model score.
 _Avoid_: fast review, tier 2 score
 
 **Deep review**:

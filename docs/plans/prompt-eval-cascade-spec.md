@@ -97,7 +97,7 @@ Integration and e2e predicates live in their own tier and never enter the red/gr
 ## Out of Scope
 
 - The four rule-tier scoring dimensions: they stay as they are; only the ambiguous-word matching changes.
-- The hook tier: unchanged.
+- The legacy hook tier: unchanged.
 - The session context and manifest wiring: unchanged.
 - The study log schema: unchanged.
 - Outcome-label arbitration of the three risen changeReq truths (ticket #33 linkage): a separate follow-up.

@@ -4,9 +4,9 @@ Implementation prepared locally on 2026-11-18 against `776dd9ad1571687af9cd55564
 
 ## Current direction: local-first authoring
 
-The user's subsequent preference supersedes the automatic quick-review and score-refresh behavior described in the original delivery below. Typing uses local rules and a Target/Action/Scope/Done checklist; advice settles after `feedbackPauseMs` (default 300 ms). Existing `quickReviewOnPause` values are ignored. Activation does not probe or warn about the model CLI. **Enhance** explicitly runs deep review and a separate rewrite; applying the result remains a separate user action. Send never starts a model review. With the optional gate enabled, local warnings can ask for confirmation; an absent score does not.
+The user's subsequent preference supersedes the automatic quick-review and score-refresh behavior described in the original delivery below. Typing uses local rules and a Target/Action/Scope/Done checklist; advice settles after `feedbackPauseMs` (default 300 ms). Existing `quickReviewOnPause` values are ignored. Activation does not probe or warn about the model CLI. **Enhance** explicitly runs deep review and a separate rewrite; applying the result remains a separate user action. Send never starts a deep review. With the optional gate enabled, a stale score refreshes through the quick lane inside the 8-second deadline, local warnings can ask for confirmation, and an absent score does not block the send. See `docs/plans/prompt-eval-cascade-plan.md`.
 
-The shared quick-scoring/refresh APIs and historical latency data remain available for experiments, but are not on the active typing or send paths. The earlier policy table and automatic-review delivery notes below are historical where they conflict with this section.
+The shared quick-scoring/refresh APIs are not on the active typing path; the optional send gate uses the refresh API. The historical latency data remains available for experiments. The earlier policy table and automatic-review delivery notes below are historical where they conflict with this section.
 
 ## Delivery status
 
@@ -41,7 +41,7 @@ No lane-4 `protocol.ts` or `PromptService` exists on this base. Integration uses
 
 Fresh means `hashPrompt(draft)` and `RUBRIC_VERSION` match. The hash is the shared trimmed/CRLF-normalized SHA-256; there is no second hash implementation. A hard Promise deadline handles even a provider that ignores cancellation. The panel rechecks exact text after asynchronous work and confirmation. Repeated Send clicks are serialized. A concurrent quick review is reused.
 
-`analyzeRules` returns only `RuleReport` fields, never numeric scores. Existing `analyze` remains the compatibility path for the separately installed hook and its benchmark corpus. The hook is rule-only, opt-in by installation, retains its skip/trivial behavior, and cannot read VS Code settings. `hardBlock` in extension rule reports is false; warnings still inform an explicitly enabled gate.
+`analyzeRules` returns only `RuleReport` fields, never numeric scores. Existing `analyze` remains the compatibility path for the legacy Claude Code hook and its benchmark corpus. The hook is an MVP that is not part of the current product; it is rule-only, opt-in by installation, retains its skip/trivial behavior, and cannot read VS Code settings. `hardBlock` in extension rule reports is false; warnings still inform an explicitly enabled gate.
 
 ## Feedback and panel seams
 
@@ -69,7 +69,7 @@ Event types:
 | `agent-usage` | Exact send/session link, provider, observed input/output/cache counters, observed session cost or null, availability and completion |
 | `outcome` | Caller-supplied experiment result linked to the send; #7 owns outcome collection |
 
-Common metadata fields (`provider`, `model`, `thinkingEffort`, `rubricVersion`, `scoreSource`, `latencyMs`, `contextManifestHash`, `tokens`, `cost`) default to null when unknown. `contextManifestHash` is null while the panel's deep-context integration is pending; it is never fabricated from a different context source.
+Common metadata fields (`provider`, `model`, `thinkingEffort`, `rubricVersion`, `scoreSource`, `latencyMs`, `contextManifestHash`, `tokens`, `cost`) default to null when unknown. `contextManifestHash` is the hash of the deep review's context manifest; it is null for reviews without one, and it is never fabricated from a different context source.
 
 The exact sent draft is stored once in `sends.jsonl`, including the shared hash and session ID. Study events reference it. Score/review observations only exist if a model review actually completed; default advisory Send never forces an otherwise unwanted model request. `firstScore` is the first completed model score in the draft, and `finalScore` matches the sent text. Neither can contain the hook's symbolic score.
 
