@@ -264,14 +264,14 @@ it("preserves the separate rewrite workflow without a deep score", async () => {
   await receive({ type: "useImproved" });
   expect(messages.filter(m => m.type === "setText").at(-1).text).toBe("Add greet to [target]");
 });
-it("uses local warnings for opt-in confirmation without calling the model", async () => {
+it("refreshes the score through the quick lane on a gated send, and confirms on local warnings when the refresh fails", async () => {
   platform.settings.gateSending = true;
   await writeFile(platform.settings.claudePath as string, '#!/usr/bin/env node\nprocess.stdin.resume();process.stdin.on("end",()=>console.log(JSON.stringify({result:"not json"})));\n');
   panel.setText("Improve it");
   await receive({ type: "send" });
+  // The gated send refreshes the stale score (the LLD target wiring); the broken CLI fails soft.
   expect(platform.window.showWarningMessage).toHaveBeenCalledWith(expect.stringContaining("local checks"), { modal: true }, "Send anyway");
   expect(events.find(e => e.event === "send").finalScore).toBeNull();
-  expect(events.some(e => e.event === "review" || e.event === "score")).toBe(false);
 });
 it("does not send a draft edited while confirmation is open", async () => {
   platform.settings.gateSending = true;

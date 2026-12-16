@@ -182,17 +182,27 @@ The trajectory rates miss their bars marginally (inversion 0.056 against 0.045; 
 
 ### If shipping (Phase H)
 
-- [ ] The owner sign-off on the superseded no-rationale decision and RUBRIC_VERSION v3 (this document is the request).
-- [ ] Merge the cascade branch into main and rebuild the stack from it.
-- [ ] The e2e walkthrough predicates E1-E4 against the dev-built stack.
-- [ ] Carry to the next cycle: sentence-granular fixture integration; the bimodal collapse on imperative one-liners (the framing sentence's successor); outcome-label re-anchoring of the footprint-closure ground (ticket #33 linkage); the benchmark's cross-prompt latency design.
+- [x] The owner sign-off on the superseded no-rationale decision and RUBRIC_VERSION v3 (obtained before the merge).
+- [x] Merge the cascade branch into main and rebuild the stack from it (merge `f9a279d`; typecheck, 1006 unit tests and build green).
+- [x] The e2e walkthrough predicates E1-E4 against the dev-built stack (25 of 25 e2e tests pass on 2026-12-11, including the layered W-cascade walkthrough; commit `b3d4050`).
+- [x] Carry to the next cycle: sentence-granular fixture integration; the bimodal collapse on imperative one-liners (the framing sentence's successor); outcome-label re-anchoring of the footprint-closure ground (ticket #33 linkage); the benchmark's cross-prompt latency design.
+
+### Phase H verification (2026-12-11)
+
+The merged stack passes all 25 e2e tests.
+The new W-cascade walkthrough covers the cascade end to end: the gated send refreshes and displays the weighted score, the deep request targets on the fresh quick score and the Q&A, the settled question is not re-asked, and the rewrite carries no placeholder.
+The e2e fixes are test-side only: fake-CLI newline escaping, the placeholder-free rewrite assertion, and the deep-request classifier.
+The product change is the send-gate wiring to `SessionService.prepare`; the panel refresh uses `performReview("quick")`, and a failed refresh confirms on local warnings alone.
+Typecheck, the 1006-test unit suite and the build stay green on `main`.
+The operator green light closed Phase H on 2026-12-11.
 
 ## Next steps
 
 | Action | Owner | Due |
 |---|---|---|
-| Owner sign-off on RUBRIC_VERSION v3 and the label emission | Repository owner | before the merge |
-| e2e walkthroughs against the rebuilt stack | Evaluation agent | Phase H |
+| Owner sign-off on RUBRIC_VERSION v3 and the label emission | Repository owner | before the merge (obtained) |
+| e2e walkthroughs against the rebuilt stack | Evaluation agent | Phase H (25 of 25 pass) |
+| Operator final green light on the Phase H record | Repository owner | Phase H exit (obtained 2026-12-11) |
 | Sentence-granular fixture integration | Evaluation agent | next cycle |
 | Bimodal collapse diagnosis on the product prompt | Evaluation agent | next cycle |
 | Outcome-label arbitration of the footprint-closure ground | Repository owner + agent | ticket #33 linkage |
@@ -219,4 +229,4 @@ The trajectory rates miss their bars marginally (inversion 0.056 against 0.045; 
 - The quick benchmark's cross-prompt latency comparison is invalid this cycle (the baseline variant's reply shape); the suite latencies carry the guardrail.
 - catalog-vague's t0 draft remains verbatim the v2 prompt's Vague example in the fixture bank (the standing contamination carry-over; the product prompt's examples are disjoint).
 
-*Results documented on 2026-12-10. Falsification gate: ship zone.*
+*Results documented on 2026-12-10. Phase H verification and the operator green light on 2026-12-11. Falsification gate: ship zone.*
