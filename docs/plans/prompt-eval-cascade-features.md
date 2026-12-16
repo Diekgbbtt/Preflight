@@ -21,6 +21,7 @@ The packet sources: `/Users/diekgbbtt/.agents/skills/prompt-engineering/` with i
 The union rule bands each top over the leaves of its subtree.
 The weighted collective score is a 0-100 total: context 25, changeReq 50, successCriterions 25.
 Each top is proportionally scaled into its weight band, changeReq scaled by its 50/25 ratio.
+The explicit formula: `total = round-half-up((context + 2 x changeReq + successCriterions) x 1.25)`, implemented by `weightedTotal()` in `core/src/rubric.ts`.
 Level thresholds stay 80/55 on the total; the send-gate `scoreThreshold` setting stays 65.
 Every version bump of the rubric text or the attribute lists bumps `RUBRIC_VERSION`.
 
