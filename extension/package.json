@@ -6,13 +6,13 @@
   "publisher": "prompt-preflight",
   "license": "MIT",
   "repository": { "type": "git", "url": "https://github.com/Diekgbbtt/Preflight" },
-  "engines": { "vscode": "^1.90.0" },
+  "engines": { "vscode": "^1.106.0" },
   "categories": ["Other", "Machine Learning"],
   "main": "./dist/extension.js",
   "activationEvents": [],
   "contributes": {
     "viewsContainers": {
-      "activitybar": [{ "id": "promptPreflight", "title": "Prompt Preflight", "icon": "media/icon.svg" }]
+      "secondarySidebar": [{ "id": "promptPreflight", "title": "Prompt Preflight", "icon": "media/icon.svg" }]
     },
     "views": {
       "promptPreflight": [{ "type": "webview", "id": "promptPreflight.panel", "name": "Prompt" }]

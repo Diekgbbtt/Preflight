@@ -4,7 +4,7 @@ This guide describes the active panel after PRs #51 and #52. The [architecture g
 
 ## Install and open
 
-Use Node.js 20 or newer, npm, and VS Code 1.90 or newer. From the repository root:
+Use Node.js 20 or newer, npm, and VS Code 1.106 or newer (the panel opens in the right side bar, which extensions can use since 1.106). From the repository root:
 
 ```sh
 npm ci
