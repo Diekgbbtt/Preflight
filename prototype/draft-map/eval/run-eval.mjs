@@ -9,6 +9,8 @@ import {
   ALL_LEAVES, LABEL_KEYS, RUBRIC_VERSION,
 } from "../draft-map.mjs";
 import { createTriggerState, stepTrigger, isFresh, wordCount, DEFAULT_TRIGGER_POLICY } from "../trigger.mjs";
+import { loadCorpus, splitManifest, leakageCheck, trainAndCalibrate } from "./train-labeller.mjs";
+import { LEAF_SPECS, DETAIL_KEYS, TOP_KEYS } from "../heads.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "../../..");
@@ -22,6 +24,13 @@ const goldDoc = loadJson(join(FIX, "gold.json"));
 const baselineOutputs = loadJson(join(FIX, "baseline-outputs.json"));
 const recorded = loadJson(join(FIX, "baseline-recorded.json"));
 const snapshot = loadJson(resolve(HERE, "../rubric-snapshot.json"));
+const calibrationDoc = loadJson(join(FIX, "calibration.json"));
+const corpus = loadCorpus();
+const corpusManifest = splitManifest(corpus);
+const fiveAxisCases = readFileSync(resolve(ROOT, "scripts/five-axis-cases.jsonl"), "utf8")
+  .split("\n").filter((l) => l.trim() && !l.startsWith("#")).map((l) => JSON.parse(l));
+const v3hTruth = loadJson(resolve(ROOT, "scripts/grader-pathology-v3h-truth.json"));
+const baselineScoreFile = loadJson(resolve(ROOT, "docs/measurements/prompt-eval-cascade-2026-12-10/out-t0-product.json"));
 
 const CLAIMED_THRESHOLD = 0.20;
 const K = 3;
@@ -171,10 +180,29 @@ function dirSizeBytes(dir) {
   return total;
 }
 
+const embedder = createEmbedder();
+const leakage = leakageCheck(corpus, [
+  ...draftsDoc.drafts.map((d) => ({ id: `draft:${d.id}`, text: d.draft })),
+  ...fiveAxisCases.map((c) => ({ id: `case:${c.id}`, text: c.draft })),
+  ...calibrationDoc.examples.map((e) => ({ id: `quick:${e.id}`, text: e.draft })),
+  ...Object.entries(recorded.enhanced).map(([id, text]) => ({ id: `enhanced:${id}`, text })),
+  ...Object.entries(recorded.deep).flatMap(([id, v]) => (v.questions ?? []).map((q, i) => ({ id: `deep:${id}:${i}`, text: q.question }))),
+]);
+const training = await trainAndCalibrate({
+  embedder,
+  corpus,
+  l2Grid: [0.005, 0.01, 0.03],
+  iterations: 1200,
+  lr: 0.05,
+  positiveBoost: "balanced",
+});
+const stripPartEval = ({ perRow, ...rest }) => rest;
+
 const results = {
   meta: {
     generatedAt: new Date().toISOString(),
-    mode: "mock-only MVP evaluation; local pretrained embeddings; no live generative model calls",
+    mode: "mock-only shallow-head evaluation; local pretrained embeddings; locally trained shallow heads; no live generative model calls",
+    labeller: "two-phase: lazy local part embeddings plus 49 shallow heads (3 top, 6 detail, 40 leaf), soft gating, three-state leaf targets",
     rubricVersion: RUBRIC_VERSION,
     modelId: MODEL_ID,
     embeddingDim: EMBEDDING_DIM,
@@ -183,10 +211,35 @@ const results = {
     errorModes: ["detail_swap", "part_drop", "threshold_noise", "false_present"],
     degradationThreshold: CLAIMED_THRESHOLD,
   },
+  training: {
+    corpusPath: "prototype/draft-map/eval/fixtures/part-corpus.json",
+    manifest: corpusManifest,
+    leakageCheck: leakage,
+    selectedL2: training.selectedL2,
+    l2Grid: training.l2Grid,
+    modelHash: training.modelHash,
+    modelHeads: training.model.headKeys.length,
+    modelLeaves: training.model.leaves.length,
+    modelDimension: training.model.dimension,
+    timings: training.timings,
+    policies: training.policies,
+    calibrationSearch: training.calibrationSearch,
+    partLevel: {
+      calibration: {
+        hierarchical: stripPartEval(training.evaluation.calibration.hierarchical),
+        flat: stripPartEval(training.evaluation.calibration.flat),
+      },
+      test: {
+        hierarchical: stripPartEval(training.evaluation.test.hierarchical),
+        flat: stripPartEval(training.evaluation.test.flat),
+      },
+      testRowsHierarchical: training.evaluation.test.hierarchical.perRow,
+      testRowsFlat: training.evaluation.test.flat.perRow,
+    },
+  },
 };
 
-const embedder = createEmbedder();
-const engine = createDraftMapEngine({ embedder });
+const engine = createDraftMapEngine({ embedder, model: training.model, policy: training.policies.hierarchical });
 const bootstrapStarted = Date.now();
 await engine.bootstrap();
 results.meta.bootstrapMs = Date.now() - bootstrapStarted;
@@ -202,10 +255,6 @@ results.meta.cleanMapTotalMs = Date.now() - cleanMapStarted;
 results.meta.afterCleanMapsStats = engine.stats();
 
 // ---- Score suite: 15 cascade cases with existing v3h truth and recorded baseline ----
-const fiveAxisCases = readFileSync(resolve(ROOT, "scripts/five-axis-cases.jsonl"), "utf8")
-  .split("\n").filter((l) => l.trim() && !l.startsWith("#")).map((l) => JSON.parse(l));
-const v3hTruth = loadJson(resolve(ROOT, "scripts/grader-pathology-v3h-truth.json"));
-const baselineScoreFile = loadJson(resolve(ROOT, "docs/measurements/prompt-eval-cascade-2026-12-10/out-t0-product.json"));
 const baselineCaseById = new Map(baselineScoreFile.cases.map((c) => [c.id, c]));
 const scoreTruth = fiveAxisCases.map((c) => v3hTruth.cases[c.id].top);
 const scoreBaselinePreds = fiveAxisCases.map((c) => {
@@ -251,7 +300,6 @@ results.studyKitScoreAccuracy = {
 };
 
 // ---- Calibration examples from QUICK_SYSTEM (disjoint domain) ----
-const calibrationDoc = loadJson(join(FIX, "calibration.json"));
 const calibrationRows = [];
 let calExpected = 0, calHit = 0, calPred = 0, calPredHit = 0;
 for (const ex of calibrationDoc.examples) {
@@ -619,18 +667,50 @@ results.triggerSimulation = {
   staleEditsAfterDelivered: triggerScenarios.reduce((s, r) => s + (r.counters?.staleEditsAfterDelivered ?? 0), 0),
 };
 
+// ---- Flat 49-head ablation end-to-end: no parent priors, no fallback path ----
+const flatEngine = createDraftMapEngine({ embedder, model: training.model, mode: "flat", policy: training.policies.flat });
+await flatEngine.bootstrap();
+const flatCleanMaps = {};
+for (const d of draftsDoc.drafts) flatCleanMaps[d.id] = await flatEngine.analyzeDraft(d.draft);
+const flatScorePreds = [];
+for (const c of fiveAxisCases) flatScorePreds.push((await flatEngine.analyzeDraft(c.draft)).tops);
+const flatStudyPreds = draftsDoc.drafts.map((d) => flatCleanMaps[d.id].tops);
+const flatSuggestionRows = draftsDoc.drafts.map((d) => {
+  const gaps = goldGaps(d.id);
+  const targets = flatCleanMaps[d.id].missing.slice(0, K).map((m) => m.leaf);
+  return evalTargets(targets, gaps, goldDoc.drafts[d.id]?.forbiddenQuestionTargets ?? []);
+});
+const flatSuggestionAgg = {
+  meanPrecisionAt3: Number((flatSuggestionRows.reduce((s, r) => s + r.precisionAt3, 0) / flatSuggestionRows.length).toFixed(4)),
+  meanRecallAt3: Number((flatSuggestionRows.reduce((s, r) => s + r.recallAt3, 0) / flatSuggestionRows.length).toFixed(4)),
+  totalHits: flatSuggestionRows.reduce((s, r) => s + r.hits, 0),
+  totalSlots: flatSuggestionRows.length * K,
+};
+results.ablationFlat = {
+  note: "Same trained model with 49 flat heads: leaf heads applied at the flat threshold without parent priors or fallback path. End-to-end numbers use the same suites.",
+  policy: training.policies.flat,
+  quickScoreAccuracy: { treatment: scoreMetrics(flatScorePreds, scoreTruth) },
+  studyKitScoreAccuracy: { treatment: scoreMetrics(flatStudyPreds, studyKitTruthTops) },
+  quickSuggestionsRelevance: { treatment: flatSuggestionAgg, perDraft: flatSuggestionRows },
+};
+
 // ---- Lifecycle and complexity inventory ----
 const beforeDispose = engine.stats();
 engine.dispose();
 const afterDispose = engine.stats();
+const flatBeforeDispose = flatEngine.stats();
+flatEngine.dispose();
+const flatAfterDispose = flatEngine.stats();
+const modelParameterCount = training.model.weights.length + training.model.biases.length;
 results.lifecycle = {
   beforeDispose,
   afterDispose,
-  retainedLeafVectorsAfterDispose: afterDispose.retainedLeafPrototypeVectors,
+  flatAblation: { beforeDispose: flatBeforeDispose, afterDispose: flatAfterDispose },
+  retainedModelParametersAfterDispose: afterDispose.retainedModelParameters,
   retainedPartVectorsAfterDispose: afterDispose.retainedPartVectors,
-  approxLeafVectorBytes: (beforeDispose.retainedLeafPrototypeVectors || 0) * EMBEDDING_DIM * 4,
+  approxModelWeightBytes: modelParameterCount * 4,
   approxPartVectorBytes: beforeDispose.retainedPartVectors * EMBEDDING_DIM * 4,
-  vectorBytesAfterDispose: ((afterDispose.retainedLeafPrototypeVectors || 0) + afterDispose.retainedPartVectors) * EMBEDDING_DIM * 4,
+  vectorBytesAfterDispose: afterDispose.retainedPartVectors * EMBEDDING_DIM * 4 + afterDispose.retainedModelParameters * 4,
 };
 const protoPkg = loadJson(resolve(HERE, "../package.json"));
 results.complexity = {
@@ -639,7 +719,12 @@ results.complexity = {
   modelCacheBytes: dirSizeBytes(resolve(HERE, "../node_modules/@huggingface/transformers/.cache")),
   dependencyTreeBytes: dirSizeBytes(resolve(HERE, "../node_modules")),
   engineStats: beforeDispose,
+  modelHeads: training.model.headKeys.length,
+  modelParameters: modelParameterCount,
+  modelWeightBytes: modelParameterCount * 4,
   draftMapModuleBytes: statSync(resolve(HERE, "../draft-map.mjs")).size,
+  headsModuleBytes: statSync(resolve(HERE, "../heads.mjs")).size,
+  trainLabellerBytes: statSync(join(HERE, "train-labeller.mjs")).size,
   evalHarnessBytes: statSync(join(HERE, "run-eval.mjs")).size,
 };
 
@@ -675,6 +760,20 @@ writeFileSync(resultsFile, JSON.stringify(results, null, 2) + "\n");
 console.log(JSON.stringify({
   resultsFile,
   bootstrapMs: results.meta.bootstrapMs,
+  training: {
+    selectedL2: training.selectedL2,
+    modelHash: training.modelHash,
+    partLevel: {
+      calibrationHierarchicalLeaf: training.evaluation.calibration.hierarchical.leaf.micro,
+      testHierarchicalLeaf: training.evaluation.test.hierarchical.leaf.micro,
+      testHierarchicalLeafMacro: training.evaluation.test.hierarchical.leaf.macro,
+      testHierarchicalDetail: training.evaluation.test.hierarchical.detail.micro,
+      testHierarchicalTop: training.evaluation.test.hierarchical.top.micro,
+      testFlatLeaf: training.evaluation.test.flat.leaf.micro,
+      testCalibration: training.evaluation.test.hierarchical.calibration,
+      testHierarchy: training.evaluation.test.hierarchical.hierarchyConsistency,
+    },
+  },
   quickScoreAccuracy: {
     baseline: results.quickScoreAccuracy.baselineRecorded.perTop,
     treatment: results.quickScoreAccuracy.treatment.perTop,
@@ -685,5 +784,6 @@ console.log(JSON.stringify({
   deepQuestions: { baseline: baseDeep, treatment: treatDeep },
   specificity: { baseline: baseSpec, treatment: treatSpec },
   stress: stressSummary,
+  flatAblation: results.ablationFlat,
   gate: results.gate,
 }, null, 2));

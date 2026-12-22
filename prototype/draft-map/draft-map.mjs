@@ -4,6 +4,7 @@
 // lazily and cached only in memory; dispose() clears every vector and cached map.
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { DEFAULT_HEAD_POLICY, LEAF_SPECS, LEAF_SPEC_BY_LABEL, scorePartWithModel, scorePartFlat } from "./heads.mjs";
 
 const snapshot = JSON.parse(readFileSync(new URL("./rubric-snapshot.json", import.meta.url), "utf8"));
 
@@ -53,9 +54,8 @@ const LEAF_BY_BUCKET = new Map(LEAF_BUCKETS.map((b) => [b.bucket, b.leaves]));
 const LEAF_BY_KEY = new Map(ALL_LEAVES.map((l) => [`${l.detail}::${l.label}`, l]));
 
 export const DEFAULT_ENGINE_POLICY = {
-  minCategorySimilarity: 0.02,
-  leafPresentThreshold: 0.15,
   maxCachedPartVectors: 64,
+  ...DEFAULT_HEAD_POLICY,
 };
 
 const norm = (s) => s.trim().toLowerCase();
@@ -207,47 +207,45 @@ export function rankMissingLeaves({ labels, details, tops, assessedBuckets }) {
 
 /**
  * One in-memory draft-map engine. Lifecycle paired with the extension/process that owns it.
+ * Two phases: one lazy embedding pass per draft part, then shallow hierarchical heads.
+ * Model weights and part vectors stay in memory only; dispose clears both engine references.
  */
-export function createDraftMapEngine({ embedder, policy = {} } = {}) {
+export function createDraftMapEngine({ embedder, model, mode = "hierarchical", policy = {} } = {}) {
   if (!embedder) throw new Error("createDraftMapEngine needs an embedder");
+  if (!model) throw new Error("createDraftMapEngine needs a trained shallow-head model");
   const cfg = { ...DEFAULT_ENGINE_POLICY, ...policy };
-  const forever = new Map(); // leaf key -> vector; populated at bootstrap, disposed at dispose
-  const categoryPrototypes = new Map();
+  const scorePart = mode === "flat" ? scorePartFlat : scorePartWithModel;
   const partCache = new Map(); // content hash -> vector, bounded LRU, memory only
+  let activeModel = model;
+  const modelParameters = model.weights.length + model.biases.length;
+
+  // verify the model carries exactly the canonical 40 leaves and 49 heads
+  const modelLeafLabels = new Set(model.leaves.map((l) => l.label));
+  if (model.leaves.length !== ALL_LEAVES.length || !ALL_LEAVES.every((l) => modelLeafLabels.has(l.label))) {
+    throw new Error("shallow-head model leaves do not match the rubric snapshot");
+  }
+
   const stats = {
     bootstrapped: false,
-    leafVectors: 0,
+    modelHeads: model.headKeys.length,
+    modelParameters,
     partCacheHits: 0,
     partCacheMisses: 0,
     partEmbeddingsCreated: 0,
     partCacheEvictions: 0,
     draftRuns: 0,
+    partsScored: 0,
+    leafFires: 0,
+    fallbackFires: 0,
     disposed: false,
   };
 
   async function bootstrap() {
     if (stats.disposed) throw new Error("draft-map engine disposed");
-    if (stats.bootstrapped) return { leaves: stats.leafVectors };
-    const texts = [];
-    for (const leaf of ALL_LEAVES) for (const t of leaf.prototypeTexts) texts.push(t);
-    const detailTexts = LABEL_KEYS.map((bucket) => {
-      const leaves = LEAF_BY_BUCKET.get(bucket).map((l) => l.label).join("; ");
-      return `${bucket} (${detailGloss(bucket)}): ${leaves}`;
-    });
-    const vectors = await embedder.embed([...texts, ...detailTexts]);
-    const leafVectorCount = texts.length;
-    let cursor = 0;
-    for (const leaf of ALL_LEAVES) {
-      const key = `${leaf.detail}::${leaf.label}`;
-      forever.set(key, vectors.slice(cursor, cursor + leaf.prototypeTexts.length));
-      cursor += leaf.prototypeTexts.length;
-    }
-    stats.leafVectors = leafVectorCount;
-    for (let i = 0; i < LABEL_KEYS.length; i++) {
-      categoryPrototypes.set(LABEL_KEYS[i], vectors[leafVectorCount + i]);
-    }
+    if (stats.bootstrapped) return { heads: stats.modelHeads, parameters: modelParameters };
+    if (!activeModel) throw new Error("draft-map engine has no model");
     stats.bootstrapped = true;
-    return { leaves: stats.leafVectors };
+    return { heads: stats.modelHeads, parameters: modelParameters };
   }
 
   async function embedPart(part) {
@@ -273,77 +271,79 @@ export function createDraftMapEngine({ embedder, policy = {} } = {}) {
 
   async function analyzeDraft(draftText) {
     if (stats.disposed) throw new Error("draft-map engine disposed");
+    if (!activeModel) throw new Error("draft-map engine has no model");
     if (!stats.bootstrapped) await bootstrap();
     stats.draftRuns++;
     const text = String(draftText ?? "");
     const rawParts = splitDraftParts(text);
     const parts = [];
+    const labels = Object.fromEntries(LABEL_KEYS.map((k) => [k, []]));
+    const evidence = [];
+    const topHeadMax = { context: 0, changeReq: 0, successCriterions: 0 };
+    const detailHeadMax = Object.fromEntries(DETAIL_KEYS.map((k) => [k, 0]));
+
     for (const part of rawParts) {
       const vec = await embedPart(part);
+      const scored = scorePart(activeModel, vec, cfg);
+      stats.partsScored++;
+      const allDetailProbs = { ...scored.detailProb, successCriterions: scored.topProb.successCriterions };
+      for (const k of Object.keys(topHeadMax)) topHeadMax[k] = Math.max(topHeadMax[k], scored.topProb[k]);
+      for (const k of DETAIL_KEYS) detailHeadMax[k] = Math.max(detailHeadMax[k], scored.detailProb[k]);
+
       let bestBucket = null;
       let bestScore = -Infinity;
       for (const bucket of LABEL_KEYS) {
-        const s = cosine(vec, categoryPrototypes.get(bucket));
-        if (s > bestScore) {
-          bestScore = s;
-          bestBucket = bucket;
-        }
+        const s = allDetailProbs[bucket] ?? 0;
+        if (s > bestScore) { bestScore = s; bestBucket = bucket; }
       }
-      const assigned = bestScore >= cfg.minCategorySimilarity ? bestBucket : null;
-      let leafHit = null;
-      if (assigned) {
-        let leafBest = null;
-        let leafScore = -Infinity;
-        for (const leaf of LEAF_BY_BUCKET.get(assigned)) {
-          const protos = forever.get(`${assigned}::${leaf.label}`);
-          const s = Math.max(...protos.map((pv) => cosine(vec, pv)));
-          if (s > leafScore) {
-            leafScore = s;
-            leafBest = leaf.label;
-          }
-        }
-        if (leafScore >= cfg.leafPresentThreshold) {
-          leafHit = { leaf: leafBest, similarity: Number(leafScore.toFixed(4)) };
-        }
+
+      const fired = scored.fired.map((f) => ({
+        key: f.key,
+        detail: f.detail,
+        label: f.label,
+        conditional: f.conditional,
+        rawProb: Number(f.rawProb.toFixed(4)),
+        gatedProb: Number(f.gatedProb.toFixed(4)),
+        viaFallback: f.viaFallback,
+      }));
+      for (const hit of fired) {
+        const list = labels[hit.detail];
+        if (!list.includes(hit.label)) list.push(hit.label);
+        evidence.push({
+          leaf: hit.label,
+          detail: hit.detail,
+          key: hit.key,
+          partId: part.id,
+          span: { start: part.start, end: part.end },
+          rawProb: hit.rawProb,
+          gatedProb: hit.gatedProb,
+          viaFallback: hit.viaFallback,
+        });
+        stats.leafFires++;
+        if (hit.viaFallback) stats.fallbackFires++;
       }
       parts.push({
         ...part,
-        detail: assigned,
-        detailSimilarity: Number(bestScore.toFixed(4)),
-        leafHit,
+        detail: bestBucket,
+        detailScore: Number(bestScore.toFixed(4)),
+        topProb: Object.fromEntries(Object.entries(scored.topProb).map(([k, v]) => [k, Number(v.toFixed(4))])),
+        detailProb: Object.fromEntries(Object.entries(allDetailProbs).map(([k, v]) => [k, Number(v.toFixed(4))])),
+        firedLeaves: fired,
       });
     }
-    const labels = Object.fromEntries(LABEL_KEYS.map((k) => [k, []]));
-    const evidence = [];
-    const assessedBuckets = new Set();
-    for (const part of parts) {
-      if (!part.detail) continue;
-      assessedBuckets.add(part.detail);
-      if (!part.leafHit) continue;
-      const list = labels[part.detail];
-      if (!list.includes(part.leafHit.leaf)) list.push(part.leafHit.leaf);
-      evidence.push({
-        leaf: part.leafHit.leaf,
-        detail: part.detail,
-        partId: part.id,
-        span: { start: part.start, end: part.end },
-        similarity: part.leafHit.similarity,
-      });
-    }
+
     const counts = countLeaves(labels);
     const tops = deriveTops(labels);
     const score = weightedTotal(tops);
-    const missing = rankMissingLeaves({ labels, details: counts.details, tops, assessedBuckets: [...assessedBuckets] });
-    const unknownLeaves = [];
-    for (const bucket of LABEL_KEYS) {
-      if (assessedBuckets.has(bucket)) continue;
-      for (const leaf of LEAF_BY_BUCKET.get(bucket)) unknownLeaves.push({ detail: bucket, leaf: leaf.label });
-    }
+    // Every shallow head runs on every part, so all seven buckets are assessed.
+    const assessedBuckets = LABEL_KEYS;
+    const missing = rankMissingLeaves({ labels, details: counts.details, tops, assessedBuckets });
     return {
       promptHash: promptHash(text),
       rubricVersion: RUBRIC_VERSION,
       modelId: embedder.modelId,
       modelDtype: embedder.dtype,
+      labellerMode: mode,
       parts,
       labels,
       details: counts.details,
@@ -351,31 +351,32 @@ export function createDraftMapEngine({ embedder, policy = {} } = {}) {
       tops,
       score,
       level: levelForScore(score),
-      assessedBuckets: [...assessedBuckets],
+      assessedBuckets,
       missing,
-      unknownLeaves,
+      unknownLeaves: [],
       evidence,
+      headScores: {
+        top: Object.fromEntries(Object.entries(topHeadMax).map(([k, v]) => [k, Number(v.toFixed(4))])),
+        detail: Object.fromEntries(Object.entries(detailHeadMax).map(([k, v]) => [k, Number(v.toFixed(4))])),
+      },
     };
   }
 
   function dispose() {
     stats.disposed = true;
-    forever.clear();
-    categoryPrototypes.clear();
+    activeModel = null;
     partCache.clear();
-    stats.leafVectors = 0;
   }
 
   function snapshotStats() {
     return {
       ...stats,
-      retainedLeafAttributes: forever.size,
-      retainedLeafPrototypeVectors: stats.leafVectors,
+      retainedModelParameters: activeModel ? modelParameters : 0,
       retainedPartVectors: partCache.size,
     };
   }
 
-  return { bootstrap, analyzeDraft, dispose, stats: snapshotStats, policy: cfg };
+  return { bootstrap, analyzeDraft, dispose, stats: snapshotStats, policy: cfg, mode };
 }
 
 /** Apply a deterministic label perturbation to a clean map; used by the error-injection block. */
