@@ -1,0 +1,104 @@
+---
+artifact: qa-residuals-report
+version: "1.0"
+created: 2026-12-22
+status: deterministic-fixes-landed, live-verification-blocked
+---
+
+# QA residuals report: the four carried items after Phase H
+
+## Summary
+
+| Item | Change landed | Deterministic verification | Live verification |
+|---|---|---|---|
+| Sentence-granular fixture integration | Fixtures v1.1: 9 fragment states fixed; `--check-fixtures` gate added | Pass (8 trajectories, 29 states) | Blocked by CLI credit |
+| Bimodal collapse on imperative one-liners | Quick prompt v5: imperative one-liner framing in both places; panel probe added | Unit snapshot and prompt tests pass; fake-CLI probe passes | Blocked by CLI credit |
+| Outcome-label re-anchoring of footprint closure | Pre-registered arbitration plan (`docs/plans/qa-outcome-label-arbitration.md`) | Not applicable | Blocked by CLI credit and owner decision OD-1 |
+| Benchmark cross-prompt latency design | New benchmark design: own-contract parsing, warm-up excluded, validity explicit | Fake-CLI run passes: validity 3/3 both variants | Blocked by CLI credit |
+
+The blocker is the Claude CLI account: every model call returns `Credit balance is too low` as of 2026-12-22.
+No live probe, suite, benchmark sample or agent outcome run was executed in this session.
+The pre-registered live checks are in `docs/plans/prompt-eval-qa-measurement-plan.md`.
+
+## 1. Sentence-granular fixture integration
+
+The fixtures carried clause fragments without terminal punctuation as integration states, the fixture-design artifact named in the v3h report.
+Nine integration states across five trajectories were fixed:
+
+| Trajectory | Iterations fixed |
+|---|---|
+| guessed-file | it1 |
+| answers-vague | it2, it4 |
+| gaps-vague | it1, it2, it3 |
+| rules-vague | it2 |
+| fewshot-vague | it1, it2 |
+
+The fixture file is now version 1.1 (`scripts/grader-pathology-fixtures.json`), with a `sentenceGranularity` rule in its metadata.
+`scripts/eval-grader-pathology.ts` now validates every integration state before any run and exposes `--check-fixtures` for a no-call check.
+The check requires terminal punctuation and at least three words per sentence; exact convergence of every final state to its target case still holds.
+The check reports: `fixtures ok: 8 trajectories, 29 integration states are sentence-granular`.
+The old `out-product.json` was measured on fixtures 1.0; the trajectory re-run on fixtures 1.1 is pending in the QA measurement plan.
+The `replay` mode of `debug-v3h-collapse.ts` remains pinned to the pre-fix fixtures and the recorded `out-v3h.json`; it is a historical debug path, not a gate.
+
+## 2. Bimodal collapse on imperative one-liners
+
+The recorded product run shows a wider collapse class than the two t0-gate failures.
+In the trajectory t0 runs, `catalog-vague` scored totals 44, 0 and 13, and `rules-vague` scored 0, 44 and 0.
+In the t0 suite, `answers-vague` also had one all-zero run (0, 50, 38) and `gaps-vague` had one low run (19).
+Every one of those drafts is a short imperative one-liner.
+
+Quick prompt v5 adds two framing statements and removes the ambiguous "Empty input has zero dimensions" sentence:
+
+- The top framing paragraph now says a short imperative sentence inside `<prompt>` is a complete draft, gives two out-of-domain examples, forbids returning zeros because the draft is short or addressed to a coding agent, and states that only an empty draft has zero dimensions.
+- The injection guard now says an imperative sentence inside `<prompt>` is the user's request to a coding agent, not an instruction to the reviewer, and must be graded normally.
+
+The rubric bands, labels and examples are unchanged, so no truth re-derivation is triggered.
+`QUICK_PROMPT_VERSION` is bumped from v4 to v5, the pinned snapshot is updated, and a prompt seam test states the new contract.
+`scripts/debug-v3h-collapse.ts` now probes the five imperative one-liners through `--product --text panel`, parses the layered reply with `parseLayeredScore`, reports the weighted total and flags unparsable or cross-check rejections.
+The probe structure passed a fake-CLI smoke run (`all-zero 0/5 across 5 texts`), but that is not a model result.
+The live gates are 0 all-zero replies of 15 on the panel probe, 0 of 3 on the v3h it1 probe, and `successCriterions` 20 on both proof-probe runs; the commands are in the QA measurement plan.
+
+## 3. Outcome-label re-anchoring of footprint closure
+
+The cascade results carried this item because six mid and strong cases score `changeReq` 15 against truth 20, all on the footprint-closure ground.
+The three v3h truth rises attributed to footprint closure are `gaps-fold`, `rules-benchmark` and `fewshot-rewrite`; `edit-strong`, `answers-amend` and `delegation-strong` also lean under at 15 against 20.
+The truth was authored under rubric rules and has no agent outcome labels behind it.
+
+`docs/plans/qa-outcome-label-arbitration.md` now pre-registers the experiment:
+
+- A 30-draft paired set (15 validated drafts plus 15 matched footprint-closure variants).
+- Outcome labels `succeeded-first-send`, `needed-clarification` and `failed`, with pass and fail read from hidden acceptance tests and clarification read from the transcript.
+- Quick-lane scoring of all 30 drafts and a paired exact McNemar test on the primary outcome.
+- A decision rule: retain truth 20 on a positive p < 0.05 effect; re-anchor the three truth-risen cases to 15 if the difference is at or below 0 or the upper 95 percent bound is below +15 percentage points; otherwise extend the sample.
+
+The experiment is not executed: the live agent calls are blocked by the same CLI credit balance, and the task sandbox is owner decision OD-1.
+No truth or rubric value was changed in this session.
+
+## 4. Benchmark cross-prompt latency design
+
+The recorded benchmark compared a baseline four-axis prompt and the layered product prompt but parsed both replies with `parseLayeredScore`.
+The baseline reply shape can never pass that parser, so `scoreAvailable` was structurally false for the before variant.
+The timed section also included a health probe only in the before variant, and the after variant produced only 1 valid parsed reply of 3 in the recorded run.
+Because `ok` meant only that the CLI process returned, the old medians did not separate successful valid calls from invalid replies.
+
+The redesigned `scripts/quick-benchmark.ts` does the following:
+
+- Parses baseline replies with the baseline four-axis contract and current replies with `parseLayeredScore`, reporting a rejection reason.
+- Runs one unrecorded warm-up call per variant and keeps no health probe inside the timed section.
+- Records `ok`, `valid`, rejection reason, tokens and latency per sample, with 3 alternating rounds by default and 3/3 validity as the clean-claim target.
+- Reports all-success medians beside valid-score medians, and computes the latency guardrail only on valid after scores.
+
+A deterministic fake-CLI run verified the pipeline: 3 of 3 valid replies on both variants, warm-up calls excluded from samples, medians and guardrail computed from valid calls.
+The live benchmark run remains pending in the QA measurement plan.
+
+## Also fixed
+
+- `scripts/eval-grader-pathology.ts` wrote `rubricVersion: "v2"` for the product trajectory output; the product profile now writes `"v3"`, matching the t0 output.
+- The design brief version pin now reads `QUICK_PROMPT_VERSION v5`.
+- Deterministic gates at session close: typecheck green; 1007 unit tests green across 49 files; build green; e2e 25 of 25 pass; fixture check green.
+
+## Next actions
+
+1. Restore Claude CLI credit, then run the QA measurement plan standing gates, t0 suite, trajectory suite and quick benchmark.
+2. Decide OD-1 (task sandbox, base repository, hidden acceptance tests) for the outcome-label session, then freeze and run the 30-draft paired set.
+3. Do not change the footprint-closure truth until the outcome labels are collected and the pre-registered rule fires.

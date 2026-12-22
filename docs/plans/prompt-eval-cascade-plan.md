@@ -1,6 +1,6 @@
 # Prompt eval cascade - master plan
 
-Status: Phases 0, A, A2, B, C, D, E, F, G and H complete. Operator green light obtained on 2026-12-11.
+Status: Phases 0, A, A2, B, C, D, E, F, G and H complete (operator green light 2026-12-11). QA residuals session open (2026-12-22): deterministic fixes landed; live re-measurement blocked by Claude CLI credit.
 
 The mission: a cascade of change requirements for the prompt evaluation system (quick review, deep review, prompt rewriter), grounded in `docs/research/five-axis-literature-corpus.md`, ending in extensive measurement.
 This plan is the single source of workflow truth.
@@ -73,6 +73,12 @@ Phase A2 runs only if A classifies the work as needing diagnosis.
   The gate keeps its fail-soft rule: a failed or absent refresh confirms on local warnings and never blocks the send.
 - D30 (walkthrough fake identity): the e2e fake classifies a deep request by the `<manifest>` context block, not by prompt wording.
   The walkthrough counts distinct question ids because an answer appends an event to the question's stream.
+- D31 (fixtures v1.1): every integration state is a complete sentence with terminal punctuation; `--check-fixtures` enforces the rule before any suite.
+- D32 (prompt v5): the quick prompt frames short imperative one-liners as complete drafts at both the top framing paragraph and the injection guard.
+  The rubric bands, labels and examples are unchanged; the version bumps from v4 to v5; live verification is pending restored CLI credit.
+- D33 (benchmark design): each prompt variant is parsed with its own reply contract; warm-up and health probes stay outside the timed section; validity is explicit and valid-median latency drives the cross-prompt comparison and guardrail.
+- D34 (outcome-label protocol): footprint-closure arbitration uses a 30-draft paired set, the three outcome labels, paired McNemar testing and a pre-registered re-anchoring rule.
+  Task sandbox selection is owner decision OD-1; execution awaits OD-1 and restored CLI credit.
 
 ## Step 0 record
 
@@ -239,5 +245,25 @@ Residual items carried to the next cycle, as named in the results doc:
 
 Operator final green light: obtained on 2026-12-11.
 Exit artifact: the green light closes Phase H and the cascade.
+
+## QA residuals session (2026-12-22)
+
+Plan: `docs/plans/prompt-eval-qa-measurement-plan.md`.
+Outcome-label protocol: `docs/plans/qa-outcome-label-arbitration.md`.
+Report: `docs/reviews/prompt-eval-qa-residuals.md`.
+
+Completed deterministically:
+- Fixtures v1.1: 9 clause-fragment integration states fixed across 5 trajectories; `--check-fixtures` validates complete sentences and exact convergence (8 trajectories, 29 states).
+- Quick prompt v5: imperative one-liner framing in the top paragraph and injection guard; only an empty draft has zero dimensions; snapshot and seam test updated; probe panel covers five weak imperative drafts through the layered parser.
+- Quick benchmark redesigned: each prompt variant parsed with its own contract; warm-up and health probe outside the timed section; validity reported; valid-median latency drives the cross-prompt comparison and the guardrail; fake-CLI pipeline verified.
+- Outcome-label arbitration for footprint closure pre-registered: 30-draft paired set, labels, paired McNemar analysis and re-anchoring rule; no truth changed.
+- Eval script `rubricVersion` for the product trajectory output corrected to v3.
+
+Blocked live: the `claude` CLI returns `Credit balance is too low` on every call (2026-12-22).
+No live probe, suite, benchmark or agent run was executed.
+The pre-registered gates await restored credit.
+
+Deterministic gates at session close: typecheck green, 1007 unit tests green across 49 files, build green, e2e 25 of 25 pass, fixture check green.
+Live verification and the outcome-label session are carried as open items.
 
 ## Decisions (append-only, continued)
