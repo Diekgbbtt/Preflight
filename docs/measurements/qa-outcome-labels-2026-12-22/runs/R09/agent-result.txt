@@ -1,0 +1,17 @@
+I've reworked the account settings form in `src/components/ProfileForm.tsx` to do all of this. I added 4 component tests in `src/components/ProfileForm.test.tsx`; they pass along with the 2 existing ones, and the type check is clean. I didn't try it in the browser against the mock backend, and I haven't committed anything.
+
+- **Errors wait until the user leaves a field.** A field's red error (e.g. "Please enter a valid email address.") only appears when focus leaves it, or when the user presses Save. Typing never adds a new error, but an error that's already showing goes away as soon as the value becomes valid.
+- **Never submits an invalid form.** If anything is invalid when Save is pressed, no request is sent and every error is shown.
+- **Only changed fields are sent.** Save compares the form with the profile as loaded and calls the existing `updateProfile` in `src/api.ts` (PATCH `/api/profile`) with just the fields that differ. After a successful save, the server's response becomes the new starting point for the next comparison.
+- **Success:** "✓ Saved" appears next to the Save button and disappears after 3 seconds. The pop-up alerts are gone.
+- **Failure:** what the user typed stays in the form (before, it was reset to the loaded values). An inline "Couldn't save your changes." appears with a Retry button that runs the save again, including the validity check.
+- **Styling:** I added three small CSS rules to `src/styles.css` to place these messages inline next to Save.
+
+Choices I made that you didn't ask for:
+- **Save is greyed out when nothing has changed**, so there's no empty request.
+- **Edits made while a save is in progress are kept.** They aren't overwritten when the server's reply comes back.
+- **The red error fields now carry accessibility markers** (`aria-invalid` / `aria-describedby`) so screen readers announce the error.
+
+Two gaps remain:
+- **Loading the profile can still fail silently.** If that first request fails, the page stays on "Loading…", as it did before. This was outside what you asked for, but it's a small follow-up if you want it.
+- **The failure message can outlive the change.** If the user undoes all their edits after a failed save, "Couldn't save your changes." stays on screen, and Retry does nothing because there's nothing left to send.

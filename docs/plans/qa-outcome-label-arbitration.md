@@ -1,7 +1,7 @@
 # Outcome-label arbitration plan: footprint closure (ticket #33 linkage)
 
-Status: pre-registered 2026-12-22; amended 2026-12-22 for the study-kit sensitivity pilot.
-The pilot authoring and runner are ready; live pilot runs are executed on 2026-12-22.
+Status: pre-registered 2026-12-22; amended 2026-12-22 for the study-kit sensitivity pilot; pilot executed 2026-12-22 and inconclusive because of a ceiling effect.
+The pilot report is `docs/reviews/qa-outcome-label-pilot-results.md`.
 The original 15-case draft set is deferred because the study kit provides tasks A and B, not the Preflight feature cases.
 
 ## Question
@@ -103,7 +103,19 @@ The owner chose the defaults after analysis of the study kit (`nprecht/preflight
 - **Network caveat:** the cloud agent CLI needs network access for model calls. "No network" is enforced only for package setup by pre-installing dependencies with `new-session.sh` before the agent starts; no task dependency downloads are needed during a run.
 - **Kit features used:** `tasks/`, `hidden-tests/`, `reference-solutions/`, `scripts/new-session.sh`, `scripts/score.sh`, `scripts/summarise.mjs`, `scripts/verify-tasks.sh` only. The human-session, VS Code, questionnaire, blind-rating and condition-comparison scripts are not used.
 
+## Pilot result (2026-12-22)
+
+- All 16 agent runs scored 4 of 4 open details `MET`: full 8/8 and paired 8/8 `succeeded-first-send`.
+- No discordant pairs; exact two-sided McNemar p = 1.000; 95% Wilson CI 67.6% to 100% for each arm.
+- Decoys, guardrail `G1` and the package guardrail held in every run; no clarification, timeout, denial, scoring error or malformed reply occurred.
+- The quick-lane manipulation check raised `changeReq` from 15 to 20 in 6 of 8 pairs (`p1` to `p3`); the named-consequence clause (`p4`) did not register.
+- Agent cost was $3.1145; quick-lane cost was $0.0892; agent wall-clock median was 58.6 seconds.
+- The outcome oracle hit a ceiling and produced no variance; the pilot fails its sensitivity check and does not test H-FC1.
+- The re-anchoring rule does not fire; truth 20 for the three truth-risen cases stays unchanged.
+- Decision: iterate on a sensitive outcome oracle; do not scale the two-task study-kit hidden-test design.
+
 ## Blockers and next actions (2026-12-22)
 
-- The study-kit pilot uses the 8 matched pairs and the runner `scripts/qa-outcome-pilot.ts`; no truth values change.
-- After the pilot, inspect outcome variance and the paired table before deciding whether to scale the design or revise the outcome oracle.
+- The pilot is complete and its raw artifacts are in `docs/measurements/qa-outcome-labels-2026-12-22/`.
+- Next experiment: design tasks and hidden tests that respond to footprint closure, then rerun the paired design with a sensitivity gate and power analysis.
+- No truth values change from this pilot.

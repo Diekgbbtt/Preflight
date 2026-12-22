@@ -9,28 +9,18 @@ import {
 const KIT = process.env.STUDY_KIT ?? "/Users/diekgbbtt/Preflight/.worktrees/preflight-study-kit";
 const OUT = process.env.PILOT_OUT ?? path.resolve("docs/measurements/qa-outcome-labels-2026-12-22");
 const RUNS = Number(process.env.QUICK_RUNS ?? 3) || 3;
+const CONCURRENCY = Number(process.env.QUICK_CONCURRENCY ?? 4) || 4;
 
 interface Draft { id: string; pairId: string; task: "A" | "B"; condition: "full" | "paired"; draft: string }
 interface Sample {
-  run: number;
-  latencyMs: number;
-  costUsd: number;
-  inputTokens: number;
-  outputTokens: number;
-  parsed: boolean;
-  rejection?: string;
-  dimensions?: { context: number; changeReq: number; successCriterions: number };
-  details?: Record<string, number>;
-  score?: number;
-  level?: string;
-  labels?: Record<string, string[]>;
-  crossCheck?: unknown;
+  run: number; latencyMs: number; costUsd: number; inputTokens: number; outputTokens: number; parsed: boolean;
+  rejection?: string; dimensions?: { context: number; changeReq: number; successCriterions: number };
+  details?: Record<string, number>; score?: number; level?: string; labels?: Record<string, string[]>; crossCheck?: unknown;
 }
 interface DraftScores {
   draftId: string; task: "A" | "B"; condition: "full" | "paired"; validRuns: number;
   medians: { context: number; changeReq: number; successCriterions: number; score: number } | null;
-  meanLabelCounts?: Record<string, number>;
-  samples: Sample[];
+  meanLabelCounts?: Record<string, number>; samples: Sample[];
 }
 
 async function fileExistsFor(task: "A" | "B") {
@@ -71,14 +61,23 @@ async function main(): Promise<void> {
   if (QUICK_PROMPT_VERSION !== "v4") throw new Error(`expected shipped quick prompt v4, got ${QUICK_PROMPT_VERSION}`);
   const raw = JSON.parse(await readFile(path.join(OUT, "drafts.json"), "utf8")) as { drafts: Draft[] };
   const provider = createClaudeProvider({ provider: "claude", model: "haiku", thinkingEffort: "medium" }, { claudePath: "claude" });
-  const results: DraftScores[] = [];
   const existsCache = { A: await fileExistsFor("A"), B: await fileExistsFor("B") };
   const notesCache = { A: await notesFor("A"), B: await notesFor("B") };
-  for (const draft of raw.drafts) {
+  const requests = raw.drafts.map((draft) => {
     const analysis = analyze(draft.draft, { fileExists: existsCache[draft.task] });
-    const request = buildReviewRequest(draft.draft, "haiku", { analysis, projectNotes: notesCache[draft.task] });
-    const samples: Sample[] = [];
-    for (let i = 1; i <= RUNS; i++) {
+    return buildReviewRequest(draft.draft, "haiku", { analysis, projectNotes: notesCache[draft.task] });
+  });
+  const tasks: Array<{ draftIndex: number; run: number }> = [];
+  raw.drafts.forEach((_, draftIndex) => { for (let run = 1; run <= RUNS; run++) tasks.push({ draftIndex, run }); });
+  const samplesByIdx: Sample[][] = raw.drafts.map(() => []);
+  let next = 0;
+  async function worker(): Promise<void> {
+    while (true) {
+      const current = next++;
+      if (current >= tasks.length) return;
+      const { draftIndex, run } = tasks[current];
+      const draft = raw.drafts[draftIndex];
+      const request = requests[draftIndex];
       const started = Date.now();
       try {
         const res = await provider.complete(request);
@@ -91,25 +90,28 @@ async function main(): Promise<void> {
           const rejection = rej
             ? rej.kind === "malformed" ? "malformed" : `cross-check:${rej.top}:${rej.reported}:${rej.derived}`
             : "no-score";
-          samples.push({ run: i, latencyMs, costUsd: res.costUsd, inputTokens: res.inputTokens, outputTokens: res.outputTokens, parsed: false, rejection });
-          console.log(`${draft.id} run ${i}: rejected ${rejection}`);
+          samplesByIdx[draftIndex].push({ run, latencyMs, costUsd: res.costUsd, inputTokens: res.inputTokens, outputTokens: res.outputTokens, parsed: false, rejection });
+          console.log(`${draft.id} run ${run}: rejected ${rejection}`);
           continue;
         }
-        const sample: Sample = {
-          run: i, latencyMs, costUsd: res.costUsd, inputTokens: res.inputTokens, outputTokens: res.outputTokens,
+        samplesByIdx[draftIndex].push({
+          run, latencyMs, costUsd: res.costUsd, inputTokens: res.inputTokens, outputTokens: res.outputTokens,
           parsed: true, dimensions: parsed.dimensions, details: parsed.details, score: parsed.score,
           level: parsed.level, labels: parsed.labels, crossCheck: parsed.crossCheck,
-        };
-        samples.push(sample);
-        console.log(`${draft.id} run ${i}: score ${parsed.score} tops ${parsed.dimensions.context}/${parsed.dimensions.changeReq}/${parsed.dimensions.successCriterions}`);
+        });
+        console.log(`${draft.id} run ${run}: score ${parsed.score} tops ${parsed.dimensions.context}/${parsed.dimensions.changeReq}/${parsed.dimensions.successCriterions}`);
       } catch (e) {
-        samples.push({
-          run: i, latencyMs: Date.now() - started, costUsd: 0, inputTokens: 0, outputTokens: 0, parsed: false,
+        samplesByIdx[draftIndex].push({
+          run, latencyMs: Date.now() - started, costUsd: 0, inputTokens: 0, outputTokens: 0, parsed: false,
           rejection: `cli-error:${(e as Error).message.split("\n")[0].slice(0, 80)}`,
         });
-        console.log(`${draft.id} run ${i}: cli error`);
+        console.log(`${draft.id} run ${run}: cli error`);
       }
     }
+  }
+  await Promise.all(Array.from({ length: Math.min(CONCURRENCY, tasks.length) }, () => worker()));
+  const results: DraftScores[] = raw.drafts.map((draft, idx) => {
+    const samples = samplesByIdx[idx].sort((a, b) => a.run - b.run);
     const valid = samples.filter((s) => s.parsed);
     let medians: DraftScores["medians"] = null;
     let meanLabelCounts: Record<string, number> | undefined;
@@ -125,14 +127,14 @@ async function main(): Promise<void> {
         meanLabelCounts[key] = Number((valid.reduce((sum, s) => sum + (s.labels?.[key]?.length ?? 0), 0) / valid.length).toFixed(2));
       }
     }
-    results.push({
+    return {
       draftId: draft.id, task: draft.task, condition: draft.condition, validRuns: valid.length, medians, meanLabelCounts, samples,
-    });
-  }
+    };
+  });
   const out = {
     meta: {
       measuredAt: new Date().toISOString(), quickPromptVersion: QUICK_PROMPT_VERSION, model: "haiku", thinkingEffort: "medium",
-      rubricVersion: "v3", runsPerDraft: RUNS, source: "shipped v4 prompt from e7d3867 core",
+      rubricVersion: "v3", runsPerDraft: RUNS, concurrency: CONCURRENCY, source: "shipped v4 prompt from e7d3867 core",
     },
     drafts: results,
   };

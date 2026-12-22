@@ -13,7 +13,7 @@ status: deterministic-fixes-landed, live-verification-blocked
 |---|---|---|---|
 | Sentence-granular fixture integration | Fixtures v1.1: 9 fragment states fixed; `--check-fixtures` gate added | Pass (8 trajectories, 29 states) | Blocked by CLI credit |
 | Bimodal collapse on imperative one-liners | Quick prompt v5: imperative one-liner framing in both places; panel probe added | Unit snapshot and prompt tests pass; fake-CLI probe passes | Blocked by CLI credit |
-| Outcome-label re-anchoring of footprint closure | Pre-registered arbitration plan (`docs/plans/qa-outcome-label-arbitration.md`) | Not applicable | Blocked by CLI credit and owner decision OD-1 |
+| Outcome-label re-anchoring of footprint closure | Pre-registered arbitration plan (`docs/plans/qa-outcome-label-arbitration.md`); study-kit sensitivity pilot executed | Pilot ran 16 agent runs and 48 quick-lane calls; all valid; 16/16 succeeded, ceiling | Inconclusive; no truth change; results in `docs/reviews/qa-outcome-label-pilot-results.md` |
 | Benchmark cross-prompt latency design | New benchmark design: own-contract parsing, warm-up excluded, validity explicit | Fake-CLI run passes: validity 3/3 both variants | Blocked by CLI credit |
 
 The blocker is the Claude CLI account: every model call returns `Credit balance is too low` as of 2026-12-22.
@@ -71,8 +71,11 @@ The truth was authored under rubric rules and has no agent outcome labels behind
 - Quick-lane scoring of all 30 drafts and a paired exact McNemar test on the primary outcome.
 - A decision rule: retain truth 20 on a positive p < 0.05 effect; re-anchor the three truth-risen cases to 15 if the difference is at or below 0 or the upper 95 percent bound is below +15 percentage points; otherwise extend the sample.
 
-The experiment is not executed: the live agent calls are blocked by the same CLI credit balance, and the task sandbox is owner decision OD-1.
-No truth or rubric value was changed in this session.
+The experiment is now executed as the 2026-12-22 study-kit sensitivity pilot: 8 matched pairs across kit tasks A and B, 16 agent runs and 48 quick-lane calls.
+Every run succeeded (full 8/8, paired 8/8; exact McNemar p = 1.000), so the oracle hit a ceiling and the pilot is inconclusive for footprint closure.
+The quick lane raised `changeReq` from 15 to 20 in 6 of 8 pairs; the named-consequence clause did not register.
+The re-anchoring rule does not fire, truth 20 stays unchanged, and the design must iterate on a sensitive outcome oracle before scaling.
+The full report is `docs/reviews/qa-outcome-label-pilot-results.md`.
 
 ## 4. Benchmark cross-prompt latency design
 
@@ -100,5 +103,5 @@ The live benchmark run remains pending in the QA measurement plan.
 ## Next actions
 
 1. Restore Claude CLI credit, then run the QA measurement plan standing gates, t0 suite, trajectory suite and quick benchmark.
-2. Decide OD-1 (task sandbox, base repository, hidden acceptance tests) for the outcome-label session, then freeze and run the 30-draft paired set.
-3. Do not change the footprint-closure truth until the outcome labels are collected and the pre-registered rule fires.
+2. Design a sensitive outcome oracle for footprint closure (oracle tasks with open decisions, rollback consequences or work-order trade-offs; partial drafts to avoid the ceiling); do not re-anchor the truth until that oracle passes a sensitivity check.
+3. Compute the next paired sample size and re-run the pre-registered design against the new oracle.

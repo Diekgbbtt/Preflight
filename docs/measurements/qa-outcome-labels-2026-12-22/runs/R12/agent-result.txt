@@ -1,0 +1,14 @@
+The search on the shop page now works the way you described. I added 8 new tests and all 9 tests pass, and the TypeScript type check is clean. I have not opened it in the browser or committed anything.
+
+**What changed**
+- **`src/search.ts`**: `filterProducts` keeps its signature. It trims the query and returns the full list when fewer than 2 characters are left. Otherwise it matches against the product name or SKU only, so the description is never searched. Case and accents are ignored on both sides, so "cafe" finds Café Crème Beans and "creme" or "crème" finds both Crème products. A small `normalize` helper and a `MIN_QUERY_LENGTH = 2` constant are exported. `sortByPopularity` is unchanged and still applied after filtering.
+- **`src/components/ProductList.tsx`**: the old "No results" text is replaced. It now shows `No products match '<query>'` and a **Clear search** button. The component takes two new optional props, `query` and `onClearSearch`.
+- **`src/App.tsx`**: passes `query` to the list and clears it with `setQuery('')`. That empties the search box and brings back all products.
+
+**Choices I made**
+- Spaces at the start and end of the query are ignored. A query of " c " counts as 1 character and doesn't filter, and the no-matches message shows the query without those spaces.
+- The Clear search button only appears when the list is given an `onClearSearch` handler. App always passes one.
+
+**Tests added**
+- **`src/search.test.ts`**: checks the 2-character threshold, SKU matching, that description words like "bergamot" don't match, accent handling, and sort order.
+- **`src/App.test.tsx`**: checks the page with typing, the no-matches message, and the Clear search button.

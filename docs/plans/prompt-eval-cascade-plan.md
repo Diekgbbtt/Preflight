@@ -1,6 +1,6 @@
 # Prompt eval cascade - master plan
 
-Status: Phases 0, A, A2, B, C, D, E, F, G and H complete (operator green light 2026-12-11). QA residuals session open (2026-12-22): deterministic fixes landed; live re-measurement blocked by Claude CLI credit.
+Status: Phases 0, A, A2, B, C, D, E, F, G and H complete (operator green light 2026-12-11). QA residuals session open (2026-12-22): deterministic fixes landed; outcome-label sensitivity pilot executed and inconclusive (ceiling); prompt v5 live checks pending.
 
 The mission: a cascade of change requirements for the prompt evaluation system (quick review, deep review, prompt rewriter), grounded in `docs/research/five-axis-literature-corpus.md`, ending in extensive measurement.
 This plan is the single source of workflow truth.
@@ -259,11 +259,14 @@ Completed deterministically:
 - Outcome-label arbitration for footprint closure pre-registered: 30-draft paired set, labels, paired McNemar analysis and re-anchoring rule; no truth changed.
 - Eval script `rubricVersion` for the product trajectory output corrected to v3.
 
-Blocked live: the `claude` CLI returns `Credit balance is too low` on every call (2026-12-22).
-No live probe, suite, benchmark or agent run was executed.
-The pre-registered gates await restored credit.
+Outcome-label sensitivity pilot (2026-12-22):
+- The amended study-kit pilot ran 8 matched pairs (16 drafts, tasks A and B), one run per draft, and 48 quick-lane calls.
+- All 16 agent runs scored 4 of 4 open details `MET`; full 8/8 and paired 8/8 `succeeded-first-send`; no discordant pairs; exact McNemar p = 1.000.
+- The oracle hit a ceiling, so the pilot is inconclusive for footprint closure; the quick lane raised `changeReq` from 15 to 20 in 6 of 8 pairs, but not for the named-consequence clause.
+- The re-anchoring rule does not fire; truth 20 stays unchanged; the design must iterate on a sensitive outcome oracle before scaling.
+- Report: `docs/reviews/qa-outcome-label-pilot-results.md`.
 
 Deterministic gates at session close: typecheck green, 1007 unit tests green across 49 files, build green, e2e 25 of 25 pass, fixture check green.
-Live verification and the outcome-label session are carried as open items.
+Prompt v5 live verification remains pending.
 
 ## Decisions (append-only, continued)

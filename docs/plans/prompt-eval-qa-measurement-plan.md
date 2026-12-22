@@ -84,6 +84,7 @@ node /private/var/folders/gs/p9fl4f1s1yqfl8801x50nhjc0000gn/T/opencode/eval-grad
 
 ## Blocker record (2026-12-22)
 
-- The live Claude CLI returns `Credit balance is too low` for any model call.
-- No live probes, t0 suite, trajectory suite, benchmark samples or agent outcome runs were executed in this session.
+- The live Claude CLI returned `Credit balance is too low` earlier on 2026-12-22; credit was restored before the outcome-label pilot ran.
+- The outcome-label sensitivity pilot executed 16 agent runs and 48 quick-lane calls; results are in `docs/reviews/qa-outcome-label-pilot-results.md`.
+- The prompt v5 probes, t0 suite, trajectory suite and quick benchmark in this plan have not been executed yet.
 - Deterministic verification completed: fixture check, 1007 unit tests, typecheck, build, e2e 25 of 25, fake-CLI validation of the probe panel mode, and fake-CLI validation of the benchmark pipeline.

@@ -1,0 +1,153 @@
+diff --git a/src/App.test.tsx b/src/App.test.tsx
+new file mode 100644
+index 0000000..a9cf437
+--- /dev/null
++++ b/src/App.test.tsx
+@@ -0,0 +1,22 @@
++import { render, screen } from '@testing-library/react';
++import userEvent from '@testing-library/user-event';
++import App from './App';
++import { products } from './data/products';
++
++test('no-match message names the query and Clear search restores the list', async () => {
++  const user = userEvent.setup();
++  render(<App />);
++  const input = screen.getByLabelText('Search products');
++  await user.type(input, 'zzz');
++  expect(screen.getByText("No products match 'zzz'")).toBeInTheDocument();
++  await user.click(screen.getByRole('button', { name: 'Clear search' }));
++  expect(input).toHaveValue('');
++  expect(screen.getAllByRole('listitem')).toHaveLength(products.length);
++});
++
++test('single character does not filter', async () => {
++  const user = userEvent.setup();
++  render(<App />);
++  await user.type(screen.getByLabelText('Search products'), 'z');
++  expect(screen.getAllByRole('listitem')).toHaveLength(products.length);
++});
+diff --git a/src/App.tsx b/src/App.tsx
+index 93d715d..68bcd88 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -13,7 +13,7 @@ export default function App() {
+       <h1>Bean &amp; Leaf</h1>
+       <SearchBar value={query} onChange={setQuery} />
+       <p className="sort-note">Sorted by popularity</p>
+-      <ProductList items={visible} />
++      <ProductList items={visible} query={query} onClear={() => setQuery('')} />
+     </main>
+   );
+ }
+diff --git a/src/components/ProductList.tsx b/src/components/ProductList.tsx
+index 68081fc..5abe2f8 100644
+--- a/src/components/ProductList.tsx
++++ b/src/components/ProductList.tsx
+@@ -3,11 +3,20 @@ import { formatPrice } from '../format';
+ 
+ interface Props {
+   items: Product[];
++  query: string;
++  onClear: () => void;
+ }
+ 
+-export function ProductList({ items }: Props) {
++export function ProductList({ items, query, onClear }: Props) {
+   if (items.length === 0) {
+-    return <p className="empty">No results</p>;
++    return (
++      <div className="empty" role="status">
++        <p>{`No products match '${query.trim()}'`}</p>
++        <button type="button" className="clear-search" onClick={onClear}>
++          Clear search
++        </button>
++      </div>
++    );
+   }
+   return (
+     <ul className="products" aria-label="Products">
+diff --git a/src/search.test.ts b/src/search.test.ts
+new file mode 100644
+index 0000000..aa0f57e
+--- /dev/null
++++ b/src/search.test.ts
+@@ -0,0 +1,29 @@
++import { products } from './data/products';
++import { filterProducts, sortByPopularity } from './search';
++
++const names = (q: string) => sortByPopularity(filterProducts(products, q)).map((p) => p.name);
++
++test('0 or 1 characters show the full list', () => {
++  expect(filterProducts(products, '')).toHaveLength(products.length);
++  expect(filterProducts(products, 'c')).toHaveLength(products.length);
++  expect(filterProducts(products, ' x ')).toHaveLength(products.length);
++});
++
++test('matches name or SKU, not description', () => {
++  expect(names('SKU-4471')).toEqual(['Café Crème Beans']);
++  expect(names('sku-44')).toEqual(['Café Crème Beans']);
++  expect(names('bergamot')).toEqual([]);
++  expect(names('organic')).toEqual([]);
++});
++
++test('ignores accents and case', () => {
++  expect(names('cafe')).toEqual(['Café Crème Beans']);
++  expect(names('creme')).toEqual(['Café Crème Beans', 'Crème Brûlée Syrup']);
++  expect(names('CRÈME')).toEqual(['Café Crème Beans', 'Crème Brûlée Syrup']);
++  expect(names('brulee')).toEqual(['Crème Brûlée Syrup']);
++});
++
++test('keeps popularity order', () => {
++  const pops = sortByPopularity(filterProducts(products, 'tea')).map((p) => p.popularity);
++  expect(pops).toEqual([...pops].sort((a, b) => b - a));
++});
+diff --git a/src/search.ts b/src/search.ts
+index 361ecaf..714c8b7 100644
+--- a/src/search.ts
++++ b/src/search.ts
+@@ -1,10 +1,31 @@
+ import type { Product } from './types';
+ 
+-/** Returns the products whose name contains the query (case-insensitive). */
++/** Queries shorter than this (after trimming) do not filter the list. */
++export const MIN_QUERY_LENGTH = 2;
++
++/** Lower-cases and strips diacritics so "Crème" and "creme" compare equal. */
++export function normalize(text: string): string {
++  return text
++    .normalize('NFD')
++    .replace(/[̀-ͯ]/g, '')
++    .toLowerCase();
++}
++
++/** Whether the query is long enough to filter the list. */
++export function isActiveQuery(query: string): boolean {
++  return query.trim().length >= MIN_QUERY_LENGTH;
++}
++
++/**
++ * Returns the products whose name or SKU contains the query, ignoring case
++ * and accents. Queries shorter than MIN_QUERY_LENGTH return all items.
++ */
+ export function filterProducts(items: Product[], query: string): Product[] {
+-  const q = query.trim().toLowerCase();
+-  if (q === '') return items;
+-  return items.filter((p) => p.name.toLowerCase().includes(q));
++  if (!isActiveQuery(query)) return items;
++  const q = normalize(query.trim());
++  return items.filter(
++    (p) => normalize(p.name).includes(q) || normalize(p.sku).includes(q),
++  );
+ }
+ 
+ /** Most sold first. */
+diff --git a/src/styles.css b/src/styles.css
+index 2dcc7c6..17f65c3 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -6,3 +6,5 @@ body { font-family: system-ui, sans-serif; margin: 0; background: #faf8f5; color
+ .product { display: grid; grid-template-columns: 1fr auto auto; gap: 1rem; padding: 0.6rem 0; border-bottom: 1px solid #e5e1da; }
+ .sku { color: #888; font-size: 0.85rem; }
+ .empty { color: #777; padding: 1rem 0; }
++.empty p { margin: 0 0 0.6rem; }
++.clear-search { padding: 0.4rem 0.8rem; font-size: 0.9rem; border: 1px solid #bbb; border-radius: 4px; background: #fff; cursor: pointer; }

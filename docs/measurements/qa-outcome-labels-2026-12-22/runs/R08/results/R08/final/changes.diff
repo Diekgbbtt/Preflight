@@ -1,0 +1,296 @@
+diff --git a/src/components/ProfileForm.test.tsx b/src/components/ProfileForm.test.tsx
+new file mode 100644
+index 0000000..bcdee63
+--- /dev/null
++++ b/src/components/ProfileForm.test.tsx
+@@ -0,0 +1,77 @@
++import { act, render, screen, waitFor } from '@testing-library/react';
++import userEvent from '@testing-library/user-event';
++import { vi } from 'vitest';
++import { ProfileForm } from './ProfileForm';
++import * as api from '../api';
++
++const initial: api.Profile = { displayName: 'Anna Muster', email: 'anna@example.ch', bio: 'Hi', newsletter: true };
++
++beforeEach(() => {
++  vi.restoreAllMocks();
++  vi.spyOn(api, 'getProfile').mockResolvedValue({ ...initial });
++  vi.spyOn(window, 'alert').mockImplementation(() => {});
++});
++afterEach(() => vi.useRealTimers());
++
++async function setup() {
++  const user = userEvent.setup({ advanceTimers: (ms) => (vi.isFakeTimers() ? vi.advanceTimersByTime(ms) : undefined) });
++  render(<ProfileForm />);
++  await screen.findByRole('button', { name: 'Save' });
++  return { user, email: screen.getByLabelText('Email'), name: screen.getByLabelText('Display name') };
++}
++
++test('shows a field error only after leaving the field', async () => {
++  const { user, email } = await setup();
++  await user.clear(email);
++  await user.type(email, 'anna@');
++  expect(screen.queryByText('Please enter a valid email address.')).not.toBeInTheDocument();
++  await user.tab();
++  expect(screen.getByText('Please enter a valid email address.')).toBeInTheDocument();
++  // Fixing it clears the error right away.
++  await user.type(email, 'x.ch');
++  expect(screen.queryByText('Please enter a valid email address.')).not.toBeInTheDocument();
++});
++
++test('never submits an invalid form', async () => {
++  const patch = vi.spyOn(api, 'updateProfile');
++  const { user, name } = await setup();
++  await user.clear(name);
++  await user.type(name, 'A{Enter}');
++  expect(patch).not.toHaveBeenCalled();
++  expect(screen.getByText('Display name must be 2–40 characters.')).toBeInTheDocument();
++});
++
++test('sends only changed fields and shows ✓ Saved for ~3s without alerts', async () => {
++  vi.useFakeTimers({ shouldAdvanceTime: true });
++  const patch = vi.spyOn(api, 'updateProfile').mockImplementation(async (c) => ({ ...initial, ...c }));
++  const { user, email } = await setup();
++  await user.clear(email);
++  await user.type(email, 'new@example.ch');
++  await user.click(screen.getByRole('button', { name: 'Save' }));
++  expect(patch).toHaveBeenCalledTimes(1);
++  expect(patch).toHaveBeenCalledWith({ email: 'new@example.ch' });
++  expect(await screen.findByText('✓ Saved')).toBeInTheDocument();
++  act(() => vi.advanceTimersByTime(3100));
++  expect(screen.queryByText('✓ Saved')).not.toBeInTheDocument();
++  expect(window.alert).not.toHaveBeenCalled();
++});
++
++test('keeps typed values on failure and Retry resends', async () => {
++  const patch = vi
++    .spyOn(api, 'updateProfile')
++    .mockRejectedValueOnce(new Error('503'))
++    .mockImplementation(async (c) => ({ ...initial, ...c }));
++  const { user, name } = await setup();
++  await user.clear(name);
++  await user.type(name, 'Anna B');
++  await user.click(screen.getByRole('button', { name: 'Save' }));
++  expect(await screen.findByText(/Couldn't save your changes\./)).toBeInTheDocument();
++  expect(name).toHaveValue('Anna B');
++  expect(window.alert).not.toHaveBeenCalled();
++  await user.click(screen.getByRole('button', { name: 'Retry' }));
++  await waitFor(() => expect(patch).toHaveBeenCalledTimes(2));
++  expect(patch).toHaveBeenLastCalledWith({ displayName: 'Anna B' });
++  expect(await screen.findByText('✓ Saved')).toBeInTheDocument();
++  expect(screen.queryByText(/Couldn't save/)).not.toBeInTheDocument();
++  expect(name).toHaveValue('Anna B');
++});
+diff --git a/src/components/ProfileForm.tsx b/src/components/ProfileForm.tsx
+index d7bd276..88c862d 100644
+--- a/src/components/ProfileForm.tsx
++++ b/src/components/ProfileForm.tsx
+@@ -1,11 +1,28 @@
+-import { useEffect, useState } from 'react';
++import { useEffect, useRef, useState } from 'react';
+ import { getProfile, updateProfile, type Profile } from '../api';
+-import { validate } from '../validation';
++import { validate, type Errors } from '../validation';
++
++const SAVED_MESSAGE_MS = 3000;
++
++type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
++
++/** Fields whose value in `current` differs from `base`. */
++function changedFields(base: Profile, current: Profile): Partial<Profile> {
++  const changes: Partial<Profile> = {};
++  for (const key of Object.keys(current) as (keyof Profile)[]) {
++    if (current[key] !== base[key]) (changes as Record<string, unknown>)[key] = current[key];
++  }
++  return changes;
++}
+ 
+ export function ProfileForm() {
+   const [loaded, setLoaded] = useState<Profile | null>(null);
+   const [form, setForm] = useState<Profile | null>(null);
+-  const [saving, setSaving] = useState(false);
++  // Errors currently visible. Only populated on blur or on a submit attempt,
++  // so nothing turns red while the user is still typing.
++  const [shownErrors, setShownErrors] = useState<Errors>({});
++  const [status, setStatus] = useState<SaveStatus>('idle');
++  const savedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+ 
+   useEffect(() => {
+     getProfile().then((p) => {
+@@ -14,56 +31,134 @@ export function ProfileForm() {
+     });
+   }, []);
+ 
++  useEffect(() => () => {
++    if (savedTimer.current) clearTimeout(savedTimer.current);
++  }, []);
++
+   if (!form || !loaded) return <p>Loading…</p>;
+ 
+   const errors = validate(form);
+-  const set = <K extends keyof Profile>(key: K, value: Profile[K]) => setForm({ ...form, [key]: value });
++  const saving = status === 'saving';
+ 
+-  async function save(e: React.FormEvent) {
+-    e.preventDefault();
+-    if (!form || Object.keys(errors).length > 0) return;
+-    setSaving(true);
++  const set = <K extends keyof Profile>(key: K, value: Profile[K]) => {
++    const next = { ...form, [key]: value };
++    setForm(next);
++    // While typing, never add an error — but drop a visible one as soon as it is fixed.
++    if (shownErrors[key] && !validate(next)[key]) {
++      setShownErrors(({ [key]: _, ...rest }) => rest);
++    }
++  };
++
++  const blur = (key: keyof Profile) => {
++    const error = errors[key];
++    setShownErrors(({ [key]: _, ...rest }) => (error ? { ...rest, [key]: error } : rest));
++  };
++
++  async function save() {
++    if (!form || !loaded || saving) return;
++    if (Object.keys(errors).length > 0) {
++      setShownErrors(errors);
++      setStatus('idle');
++      return;
++    }
++    const changes = changedFields(loaded, form);
++    if (savedTimer.current) clearTimeout(savedTimer.current);
++    if (Object.keys(changes).length === 0) {
++      setStatus('idle');
++      return;
++    }
++
++    setStatus('saving');
+     try {
+-      const saved = await updateProfile(form);
++      const saved = await updateProfile(changes);
+       setLoaded(saved);
+-      setForm(saved);
+-      window.alert('Saved!');
++      // Keep anything the user edited while the request was in flight.
++      setForm((current) => (current ? { ...saved, ...changedFields({ ...loaded, ...changes }, current) } : saved));
++      setStatus('saved');
++      savedTimer.current = setTimeout(() => setStatus('idle'), SAVED_MESSAGE_MS);
+     } catch {
+-      setForm(loaded);
+-      window.alert('Saving failed. Please try again.');
+-    } finally {
+-      setSaving(false);
++      // Leave `form` untouched so the user's input is preserved.
++      setStatus('error');
+     }
+   }
+ 
++  const fieldError = (key: keyof Profile) =>
++    shownErrors[key] && (
++      <p className="error" id={`${key}-error`} role="alert">
++        {shownErrors[key]}
++      </p>
++    );
++
+   return (
+-    <form className="profile" onSubmit={save} noValidate>
++    <form
++      className="profile"
++      onSubmit={(e) => {
++        e.preventDefault();
++        save();
++      }}
++      noValidate
++    >
+       <label>
+         Display name
+-        <input value={form.displayName} onChange={(e) => set('displayName', e.target.value)} />
++        <input
++          value={form.displayName}
++          onChange={(e) => set('displayName', e.target.value)}
++          onBlur={() => blur('displayName')}
++          aria-invalid={!!shownErrors.displayName}
++          aria-describedby={shownErrors.displayName ? 'displayName-error' : undefined}
++        />
+       </label>
+-      {errors.displayName && <p className="error" role="alert">{errors.displayName}</p>}
++      {fieldError('displayName')}
+ 
+       <label>
+         Email
+-        <input type="email" value={form.email} onChange={(e) => set('email', e.target.value)} />
++        <input
++          type="email"
++          value={form.email}
++          onChange={(e) => set('email', e.target.value)}
++          onBlur={() => blur('email')}
++          aria-invalid={!!shownErrors.email}
++          aria-describedby={shownErrors.email ? 'email-error' : undefined}
++        />
+       </label>
+-      {errors.email && <p className="error" role="alert">{errors.email}</p>}
++      {fieldError('email')}
+ 
+       <label>
+         Bio
+-        <textarea value={form.bio} onChange={(e) => set('bio', e.target.value)} rows={3} />
++        <textarea
++          value={form.bio}
++          onChange={(e) => set('bio', e.target.value)}
++          onBlur={() => blur('bio')}
++          rows={3}
++          aria-invalid={!!shownErrors.bio}
++          aria-describedby={shownErrors.bio ? 'bio-error' : undefined}
++        />
+       </label>
+-      {errors.bio && <p className="error" role="alert">{errors.bio}</p>}
++      {fieldError('bio')}
+ 
+       <label className="checkbox">
+         <input type="checkbox" checked={form.newsletter} onChange={(e) => set('newsletter', e.target.checked)} />
+         Newsletter
+       </label>
+ 
+-      <button type="submit" disabled={saving}>
+-        {saving ? 'Saving…' : 'Save'}
+-      </button>
++      <div className="actions">
++        <button type="submit" disabled={saving}>
++          {saving ? 'Saving…' : 'Save'}
++        </button>
++        {status === 'saved' && (
++          <span className="saved" role="status">
++            ✓ Saved
++          </span>
++        )}
++        {status === 'error' && (
++          <span className="save-error" role="alert">
++            Couldn't save your changes.{' '}
++            <button type="button" onClick={() => save()}>
++              Retry
++            </button>
++          </span>
++        )}
++      </div>
+     </form>
+   );
+ }
+diff --git a/src/styles.css b/src/styles.css
+index 067b28f..c06188b 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -6,3 +6,7 @@ body { font-family: system-ui, sans-serif; margin: 0; background: #faf8f5; color
+ .profile input, .profile textarea { padding: 0.5rem; font: inherit; border: 1px solid #bbb; border-radius: 4px; }
+ .error { color: #b42318; margin: -0.3rem 0 0; font-size: 0.85rem; }
+ .profile button { align-self: flex-start; padding: 0.5rem 1.2rem; font: inherit; }
++.actions { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
++.saved { color: #067647; font-size: 0.9rem; }
++.save-error { color: #b42318; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 0.5rem; }
++.profile .save-error button { padding: 0.25rem 0.8rem; }
+diff --git a/tsconfig.tsbuildinfo b/tsconfig.tsbuildinfo
+new file mode 100644
+index 0000000..7492368
+--- /dev/null
++++ b/tsconfig.tsbuildinfo
+@@ -0,0 +1 @@
++{"root":["./src/app.tsx","./src/api.ts","./src/main.tsx","./src/setuptests.ts","./src/validation.test.ts","./src/validation.ts","./src/components/profileform.test.tsx","./src/components/profileform.tsx","./mock/api-server.ts","./vite.config.ts"],"version":"5.9.3"}
+\ No newline at end of file

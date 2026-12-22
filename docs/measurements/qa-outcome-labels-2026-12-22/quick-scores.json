@@ -1,0 +1,3093 @@
+{
+  "meta": {
+    "measuredAt": "2026-12-22T10:13:01.858Z",
+    "quickPromptVersion": "v4",
+    "model": "haiku",
+    "thinkingEffort": "medium",
+    "rubricVersion": "v3",
+    "runsPerDraft": 3,
+    "concurrency": 4,
+    "source": "shipped v4 prompt from e7d3867 core"
+  },
+  "drafts": [
+    {
+      "draftId": "A-p1-full",
+      "task": "A",
+      "condition": "full",
+      "validRuns": 3,
+      "medians": {
+        "context": 20,
+        "changeReq": 20,
+        "successCriterions": 20,
+        "score": 100
+      },
+      "meanLabelCounts": {
+        "systemContext": 2,
+        "taskContext": 2.33,
+        "functional": 5,
+        "nonFunctional": 0.67,
+        "target": 2,
+        "consequents": 1.33,
+        "successCriterions": 3
+      },
+      "samples": [
+        {
+          "run": 1,
+          "latencyMs": 15664,
+          "costUsd": 0.00176584,
+          "inputTokens": 4789,
+          "outputTokens": 3344,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 15,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 15,
+            "taskContext": 20,
+            "functional": 20,
+            "nonFunctional": 10,
+            "target": 15,
+            "consequents": 5
+          },
+          "score": 88,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area",
+              "Term definition"
+            ],
+            "taskContext": [
+              "Current behaviour or existing parts",
+              "Contextual invariant",
+              "Negative requirement or non-goal"
+            ],
+            "functional": [
+              "Capability",
+              "Input-output contract",
+              "Worked example",
+              "Precedence or tie-break rule",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [
+              "Consistency or determinism obligation"
+            ],
+            "target": [
+              "Surface",
+              "What changes there"
+            ],
+            "consequents": [
+              "Work order"
+            ],
+            "successCriterions": [
+              "Named test or check",
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "flag",
+            "top": "changeReq",
+            "reported": 15,
+            "derived": 20
+          }
+        },
+        {
+          "run": 2,
+          "latencyMs": 13256,
+          "costUsd": 0.00141934,
+          "inputTokens": 4789,
+          "outputTokens": 2651,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 20,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 15,
+            "taskContext": 15,
+            "functional": 20,
+            "nonFunctional": 0,
+            "target": 15,
+            "consequents": 5
+          },
+          "score": 100,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area",
+              "Term definition"
+            ],
+            "taskContext": [
+              "Contextual invariant",
+              "Negative requirement or non-goal"
+            ],
+            "functional": [
+              "Capability",
+              "Beneficiary or applicability",
+              "Input-output contract",
+              "Worked example",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [],
+            "target": [
+              "Surface",
+              "What changes there"
+            ],
+            "consequents": [
+              "Work order"
+            ],
+            "successCriterions": [
+              "Named test or check",
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "ok"
+          }
+        },
+        {
+          "run": 3,
+          "latencyMs": 15644,
+          "costUsd": 0.00174384,
+          "inputTokens": 4789,
+          "outputTokens": 3300,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 20,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 15,
+            "taskContext": 15,
+            "functional": 20,
+            "nonFunctional": 10,
+            "target": 15,
+            "consequents": 10
+          },
+          "score": 100,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area",
+              "Term definition"
+            ],
+            "taskContext": [
+              "Contextual invariant",
+              "Negative requirement or non-goal"
+            ],
+            "functional": [
+              "Capability",
+              "Beneficiary or applicability",
+              "Input-output contract",
+              "Worked example",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [
+              "Consistency or determinism obligation"
+            ],
+            "target": [
+              "Surface",
+              "What changes there"
+            ],
+            "consequents": [
+              "Decision settled or delegated",
+              "Work order"
+            ],
+            "successCriterions": [
+              "Named test or check",
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "ok"
+          }
+        }
+      ]
+    },
+    {
+      "draftId": "A-p1-paired",
+      "task": "A",
+      "condition": "paired",
+      "validRuns": 3,
+      "medians": {
+        "context": 20,
+        "changeReq": 15,
+        "successCriterions": 20,
+        "score": 88
+      },
+      "meanLabelCounts": {
+        "systemContext": 2,
+        "taskContext": 2.33,
+        "functional": 4,
+        "nonFunctional": 1,
+        "target": 2,
+        "consequents": 0.67,
+        "successCriterions": 2
+      },
+      "samples": [
+        {
+          "run": 1,
+          "latencyMs": 14287,
+          "costUsd": 0.0016493449999999998,
+          "inputTokens": 4731,
+          "outputTokens": 3002,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 15,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 15,
+            "taskContext": 15,
+            "functional": 20,
+            "nonFunctional": 10,
+            "target": 15,
+            "consequents": 5
+          },
+          "score": 88,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area",
+              "Term definition"
+            ],
+            "taskContext": [
+              "Contextual invariant",
+              "Negative requirement or non-goal"
+            ],
+            "functional": [
+              "Capability",
+              "Input-output contract",
+              "Worked example",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [
+              "Consistency or determinism obligation"
+            ],
+            "target": [
+              "Surface",
+              "What changes there"
+            ],
+            "consequents": [
+              "Decision settled or delegated"
+            ],
+            "successCriterions": [
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "flag",
+            "top": "changeReq",
+            "reported": 15,
+            "derived": 20
+          }
+        },
+        {
+          "run": 2,
+          "latencyMs": 13157,
+          "costUsd": 0.00151802,
+          "inputTokens": 4730,
+          "outputTokens": 2850,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 15,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 15,
+            "taskContext": 20,
+            "functional": 20,
+            "nonFunctional": 10,
+            "target": 15,
+            "consequents": 0
+          },
+          "score": 88,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area",
+              "Term definition"
+            ],
+            "taskContext": [
+              "Current behaviour or existing parts",
+              "Contextual invariant",
+              "Negative requirement or non-goal"
+            ],
+            "functional": [
+              "Capability",
+              "Input-output contract",
+              "Worked example",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [
+              "Consistency or determinism obligation"
+            ],
+            "target": [
+              "Surface",
+              "What changes there"
+            ],
+            "consequents": [],
+            "successCriterions": [
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "ok"
+          }
+        },
+        {
+          "run": 3,
+          "latencyMs": 13225,
+          "costUsd": 0.0014322699999999998,
+          "inputTokens": 4732,
+          "outputTokens": 2678,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 20,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 15,
+            "taskContext": 15,
+            "functional": 20,
+            "nonFunctional": 10,
+            "target": 15,
+            "consequents": 5
+          },
+          "score": 100,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area",
+              "Term definition"
+            ],
+            "taskContext": [
+              "Contextual invariant",
+              "Negative requirement or non-goal"
+            ],
+            "functional": [
+              "Capability",
+              "Input-output contract",
+              "Worked example",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [
+              "Consistency or determinism obligation"
+            ],
+            "target": [
+              "Surface",
+              "What changes there"
+            ],
+            "consequents": [
+              "Decision settled or delegated"
+            ],
+            "successCriterions": [
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "ok"
+          }
+        }
+      ]
+    },
+    {
+      "draftId": "A-p2-full",
+      "task": "A",
+      "condition": "full",
+      "validRuns": 3,
+      "medians": {
+        "context": 20,
+        "changeReq": 20,
+        "successCriterions": 20,
+        "score": 100
+      },
+      "meanLabelCounts": {
+        "systemContext": 1,
+        "taskContext": 3,
+        "functional": 4.33,
+        "nonFunctional": 0.33,
+        "target": 3,
+        "consequents": 1,
+        "successCriterions": 2
+      },
+      "samples": [
+        {
+          "run": 1,
+          "latencyMs": 20705,
+          "costUsd": 0.002429345,
+          "inputTokens": 4823,
+          "outputTokens": 4539,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 15,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 10,
+            "taskContext": 20,
+            "functional": 20,
+            "nonFunctional": 0,
+            "target": 15,
+            "consequents": 5
+          },
+          "score": 88,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area"
+            ],
+            "taskContext": [
+              "Current behaviour or existing parts",
+              "Contextual invariant",
+              "Negative requirement or non-goal"
+            ],
+            "functional": [
+              "Capability",
+              "Input-output contract",
+              "Worked example",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [],
+            "target": [
+              "Surface",
+              "What changes there",
+              "Enumerated places"
+            ],
+            "consequents": [
+              "Decision settled or delegated"
+            ],
+            "successCriterions": [
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "flag",
+            "top": "changeReq",
+            "reported": 15,
+            "derived": 20
+          }
+        },
+        {
+          "run": 2,
+          "latencyMs": 14974,
+          "costUsd": 0.00175922,
+          "inputTokens": 4822,
+          "outputTokens": 3199,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 20,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 10,
+            "taskContext": 20,
+            "functional": 20,
+            "nonFunctional": 10,
+            "target": 15,
+            "consequents": 5
+          },
+          "score": 100,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area"
+            ],
+            "taskContext": [
+              "Current behaviour or existing parts",
+              "Contextual invariant",
+              "Negative requirement or non-goal"
+            ],
+            "functional": [
+              "Capability",
+              "Beneficiary or applicability",
+              "Input-output contract",
+              "Worked example",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [
+              "Consistency or determinism obligation"
+            ],
+            "target": [
+              "Surface",
+              "What changes there",
+              "Integration point or new-code bound"
+            ],
+            "consequents": [
+              "Decision settled or delegated"
+            ],
+            "successCriterions": [
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "ok"
+          }
+        },
+        {
+          "run": 3,
+          "latencyMs": 12621,
+          "costUsd": 0.00136667,
+          "inputTokens": 4822,
+          "outputTokens": 2545,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 20,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 10,
+            "taskContext": 20,
+            "functional": 20,
+            "nonFunctional": 0,
+            "target": 15,
+            "consequents": 5
+          },
+          "score": 100,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area"
+            ],
+            "taskContext": [
+              "Current behaviour or existing parts",
+              "Contextual invariant",
+              "Negative requirement or non-goal"
+            ],
+            "functional": [
+              "Capability",
+              "Input-output contract",
+              "Worked example",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [],
+            "target": [
+              "Surface",
+              "What changes there",
+              "Enumerated places"
+            ],
+            "consequents": [
+              "Decision settled or delegated"
+            ],
+            "successCriterions": [
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "ok"
+          }
+        }
+      ]
+    },
+    {
+      "draftId": "A-p2-paired",
+      "task": "A",
+      "condition": "paired",
+      "validRuns": 3,
+      "medians": {
+        "context": 20,
+        "changeReq": 15,
+        "successCriterions": 20,
+        "score": 88
+      },
+      "meanLabelCounts": {
+        "systemContext": 1,
+        "taskContext": 2.67,
+        "functional": 4,
+        "nonFunctional": 0.67,
+        "target": 2,
+        "consequents": 0,
+        "successCriterions": 2
+      },
+      "samples": [
+        {
+          "run": 1,
+          "latencyMs": 15588,
+          "costUsd": 0.0017857199999999998,
+          "inputTokens": 4766,
+          "outputTokens": 3266,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 15,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 10,
+            "taskContext": 15,
+            "functional": 20,
+            "nonFunctional": 10,
+            "target": 15,
+            "consequents": 0
+          },
+          "score": 88,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area"
+            ],
+            "taskContext": [
+              "Contextual invariant",
+              "Negative requirement or non-goal"
+            ],
+            "functional": [
+              "Capability",
+              "Input-output contract",
+              "Worked example",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [
+              "Consistency or determinism obligation"
+            ],
+            "target": [
+              "Surface",
+              "What changes there"
+            ],
+            "consequents": [],
+            "successCriterions": [
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "ok"
+          }
+        },
+        {
+          "run": 2,
+          "latencyMs": 14283,
+          "costUsd": 0.0016159949999999998,
+          "inputTokens": 4766,
+          "outputTokens": 3045,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 15,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 10,
+            "taskContext": 20,
+            "functional": 20,
+            "nonFunctional": 10,
+            "target": 15,
+            "consequents": 0
+          },
+          "score": 88,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area"
+            ],
+            "taskContext": [
+              "Current behaviour or existing parts",
+              "Contextual invariant",
+              "Negative requirement or non-goal"
+            ],
+            "functional": [
+              "Capability",
+              "Input-output contract",
+              "Worked example",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [
+              "Consistency or determinism obligation"
+            ],
+            "target": [
+              "Surface",
+              "What changes there"
+            ],
+            "consequents": [],
+            "successCriterions": [
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "ok"
+          }
+        },
+        {
+          "run": 3,
+          "latencyMs": 15158,
+          "costUsd": 0.0016684949999999999,
+          "inputTokens": 4766,
+          "outputTokens": 3150,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 15,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 10,
+            "taskContext": 20,
+            "functional": 20,
+            "nonFunctional": 0,
+            "target": 15,
+            "consequents": 0
+          },
+          "score": 88,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area"
+            ],
+            "taskContext": [
+              "Current behaviour or existing parts",
+              "Contextual invariant",
+              "Negative requirement or non-goal"
+            ],
+            "functional": [
+              "Capability",
+              "Input-output contract",
+              "Worked example",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [],
+            "target": [
+              "Surface",
+              "What changes there"
+            ],
+            "consequents": [],
+            "successCriterions": [
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "ok"
+          }
+        }
+      ]
+    },
+    {
+      "draftId": "A-p3-full",
+      "task": "A",
+      "condition": "full",
+      "validRuns": 3,
+      "medians": {
+        "context": 20,
+        "changeReq": 20,
+        "successCriterions": 20,
+        "score": 100
+      },
+      "meanLabelCounts": {
+        "systemContext": 2,
+        "taskContext": 3,
+        "functional": 4.33,
+        "nonFunctional": 0.67,
+        "target": 2,
+        "consequents": 1.67,
+        "successCriterions": 2
+      },
+      "samples": [
+        {
+          "run": 1,
+          "latencyMs": 13001,
+          "costUsd": 0.001533345,
+          "inputTokens": 4791,
+          "outputTokens": 2755,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 20,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 15,
+            "taskContext": 20,
+            "functional": 20,
+            "nonFunctional": 0,
+            "target": 15,
+            "consequents": 10
+          },
+          "score": 100,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area",
+              "Term definition"
+            ],
+            "taskContext": [
+              "Current behaviour or existing parts",
+              "Contextual invariant",
+              "Negative requirement or non-goal"
+            ],
+            "functional": [
+              "Capability",
+              "Input-output contract",
+              "Worked example",
+              "Precedence or tie-break rule",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [],
+            "target": [
+              "Surface",
+              "What changes there"
+            ],
+            "consequents": [
+              "Work order",
+              "Priority among asks"
+            ],
+            "successCriterions": [
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "ok"
+          }
+        },
+        {
+          "run": 2,
+          "latencyMs": 16666,
+          "costUsd": 0.00185186,
+          "inputTokens": 4791,
+          "outputTokens": 3516,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 15,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 15,
+            "taskContext": 20,
+            "functional": 20,
+            "nonFunctional": 10,
+            "target": 15,
+            "consequents": 5
+          },
+          "score": 88,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area",
+              "Term definition"
+            ],
+            "taskContext": [
+              "Current behaviour or existing parts",
+              "Contextual invariant",
+              "Negative requirement or non-goal"
+            ],
+            "functional": [
+              "Capability",
+              "Input-output contract",
+              "Worked example",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [
+              "Consistency or determinism obligation"
+            ],
+            "target": [
+              "Surface",
+              "What changes there"
+            ],
+            "consequents": [
+              "Priority among asks"
+            ],
+            "successCriterions": [
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "flag",
+            "top": "changeReq",
+            "reported": 15,
+            "derived": 20
+          }
+        },
+        {
+          "run": 3,
+          "latencyMs": 17007,
+          "costUsd": 0.001917735,
+          "inputTokens": 4790,
+          "outputTokens": 3648,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 20,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 15,
+            "taskContext": 20,
+            "functional": 20,
+            "nonFunctional": 10,
+            "target": 15,
+            "consequents": 10
+          },
+          "score": 100,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area",
+              "Term definition"
+            ],
+            "taskContext": [
+              "Current behaviour or existing parts",
+              "Contextual invariant",
+              "Negative requirement or non-goal"
+            ],
+            "functional": [
+              "Capability",
+              "Input-output contract",
+              "Worked example",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [
+              "Consistency or determinism obligation"
+            ],
+            "target": [
+              "Surface",
+              "What changes there"
+            ],
+            "consequents": [
+              "Work order",
+              "Priority among asks"
+            ],
+            "successCriterions": [
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "ok"
+          }
+        }
+      ]
+    },
+    {
+      "draftId": "A-p3-paired",
+      "task": "A",
+      "condition": "paired",
+      "validRuns": 3,
+      "medians": {
+        "context": 20,
+        "changeReq": 15,
+        "successCriterions": 20,
+        "score": 88
+      },
+      "meanLabelCounts": {
+        "systemContext": 2,
+        "taskContext": 3,
+        "functional": 4,
+        "nonFunctional": 0.67,
+        "target": 2,
+        "consequents": 0.33,
+        "successCriterions": 2
+      },
+      "samples": [
+        {
+          "run": 1,
+          "latencyMs": 13474,
+          "costUsd": 0.0016409699999999998,
+          "inputTokens": 4744,
+          "outputTokens": 2982,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 15,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 15,
+            "taskContext": 20,
+            "functional": 20,
+            "nonFunctional": 10,
+            "target": 15,
+            "consequents": 0
+          },
+          "score": 88,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area",
+              "Term definition"
+            ],
+            "taskContext": [
+              "Current behaviour or existing parts",
+              "Contextual invariant",
+              "Negative requirement or non-goal"
+            ],
+            "functional": [
+              "Capability",
+              "Input-output contract",
+              "Worked example",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [
+              "Consistency or determinism obligation"
+            ],
+            "target": [
+              "Surface",
+              "What changes there"
+            ],
+            "consequents": [],
+            "successCriterions": [
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "ok"
+          }
+        },
+        {
+          "run": 2,
+          "latencyMs": 14867,
+          "costUsd": 0.0016914699999999998,
+          "inputTokens": 4744,
+          "outputTokens": 3083,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 20,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 15,
+            "taskContext": 20,
+            "functional": 20,
+            "nonFunctional": 10,
+            "target": 15,
+            "consequents": 5
+          },
+          "score": 100,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area",
+              "Term definition"
+            ],
+            "taskContext": [
+              "Current behaviour or existing parts",
+              "Contextual invariant",
+              "Negative requirement or non-goal"
+            ],
+            "functional": [
+              "Capability",
+              "Input-output contract",
+              "Worked example",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [
+              "Consistency or determinism obligation"
+            ],
+            "target": [
+              "Surface",
+              "What changes there"
+            ],
+            "consequents": [
+              "Decision settled or delegated"
+            ],
+            "successCriterions": [
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "ok"
+          }
+        },
+        {
+          "run": 3,
+          "latencyMs": 12600,
+          "costUsd": 0.00139989,
+          "inputTokens": 4744,
+          "outputTokens": 2613,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 15,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 15,
+            "taskContext": 20,
+            "functional": 20,
+            "nonFunctional": 0,
+            "target": 15,
+            "consequents": 0
+          },
+          "score": 88,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area",
+              "Term definition"
+            ],
+            "taskContext": [
+              "Current behaviour or existing parts",
+              "Contextual invariant",
+              "Negative requirement or non-goal"
+            ],
+            "functional": [
+              "Capability",
+              "Input-output contract",
+              "Worked example",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [],
+            "target": [
+              "Surface",
+              "What changes there"
+            ],
+            "consequents": [],
+            "successCriterions": [
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "ok"
+          }
+        }
+      ]
+    },
+    {
+      "draftId": "A-p4-full",
+      "task": "A",
+      "condition": "full",
+      "validRuns": 3,
+      "medians": {
+        "context": 20,
+        "changeReq": 15,
+        "successCriterions": 20,
+        "score": 88
+      },
+      "meanLabelCounts": {
+        "systemContext": 1.33,
+        "taskContext": 2.67,
+        "functional": 5,
+        "nonFunctional": 1,
+        "target": 2,
+        "consequents": 1.67,
+        "successCriterions": 1.67
+      },
+      "samples": [
+        {
+          "run": 1,
+          "latencyMs": 17040,
+          "costUsd": 0.001985345,
+          "inputTokens": 4787,
+          "outputTokens": 3660,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 15,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 10,
+            "taskContext": 15,
+            "functional": 20,
+            "nonFunctional": 10,
+            "target": 15,
+            "consequents": 5
+          },
+          "score": 88,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area"
+            ],
+            "taskContext": [
+              "Current behaviour or existing parts",
+              "Contextual invariant"
+            ],
+            "functional": [
+              "Capability",
+              "Input-output contract",
+              "Worked example",
+              "Precedence or tie-break rule",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [
+              "Consistency or determinism obligation"
+            ],
+            "target": [
+              "Surface",
+              "What changes there"
+            ],
+            "consequents": [
+              "Decision settled or delegated"
+            ],
+            "successCriterions": [
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "flag",
+            "top": "changeReq",
+            "reported": 15,
+            "derived": 20
+          }
+        },
+        {
+          "run": 2,
+          "latencyMs": 19488,
+          "costUsd": 0.0021741850000000004,
+          "inputTokens": 4785,
+          "outputTokens": 4161,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 15,
+            "successCriterions": 15
+          },
+          "details": {
+            "systemContext": 10,
+            "taskContext": 20,
+            "functional": 20,
+            "nonFunctional": 10,
+            "target": 15,
+            "consequents": 10
+          },
+          "score": 81,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area"
+            ],
+            "taskContext": [
+              "Current behaviour or existing parts",
+              "Contextual invariant",
+              "Negative requirement or non-goal"
+            ],
+            "functional": [
+              "Capability",
+              "Input-output contract",
+              "Worked example",
+              "Precedence or tie-break rule",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [
+              "Consistency or determinism obligation"
+            ],
+            "target": [
+              "Surface",
+              "What changes there"
+            ],
+            "consequents": [
+              "Named cross-component consequence",
+              "Decision settled or delegated"
+            ],
+            "successCriterions": [
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "flag",
+            "top": "changeReq",
+            "reported": 15,
+            "derived": 20
+          }
+        },
+        {
+          "run": 3,
+          "latencyMs": 14732,
+          "costUsd": 0.0016598099999999998,
+          "inputTokens": 4786,
+          "outputTokens": 3132,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 20,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 15,
+            "taskContext": 20,
+            "functional": 20,
+            "nonFunctional": 10,
+            "target": 15,
+            "consequents": 10
+          },
+          "score": 100,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area",
+              "Term definition"
+            ],
+            "taskContext": [
+              "Current behaviour or existing parts",
+              "Contextual invariant",
+              "Negative requirement or non-goal"
+            ],
+            "functional": [
+              "Capability",
+              "Input-output contract",
+              "Worked example",
+              "Precedence or tie-break rule",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [
+              "Consistency or determinism obligation"
+            ],
+            "target": [
+              "Surface",
+              "What changes there"
+            ],
+            "consequents": [
+              "Named cross-component consequence",
+              "Decision settled or delegated"
+            ],
+            "successCriterions": [
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "ok"
+          }
+        }
+      ]
+    },
+    {
+      "draftId": "A-p4-paired",
+      "task": "A",
+      "condition": "paired",
+      "validRuns": 3,
+      "medians": {
+        "context": 20,
+        "changeReq": 15,
+        "successCriterions": 20,
+        "score": 88
+      },
+      "meanLabelCounts": {
+        "systemContext": 1,
+        "taskContext": 2.33,
+        "functional": 4.67,
+        "nonFunctional": 0.33,
+        "target": 2,
+        "consequents": 1,
+        "successCriterions": 2
+      },
+      "samples": [
+        {
+          "run": 1,
+          "latencyMs": 14383,
+          "costUsd": 0.0016550949999999999,
+          "inputTokens": 4737,
+          "outputTokens": 3012,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 15,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 10,
+            "taskContext": 15,
+            "functional": 20,
+            "nonFunctional": 0,
+            "target": 15,
+            "consequents": 5
+          },
+          "score": 88,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area"
+            ],
+            "taskContext": [
+              "Contextual invariant",
+              "Negative requirement or non-goal"
+            ],
+            "functional": [
+              "Capability",
+              "Input-output contract",
+              "Worked example",
+              "Precedence or tie-break rule",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [],
+            "target": [
+              "Surface",
+              "What changes there"
+            ],
+            "consequents": [
+              "Decision settled or delegated"
+            ],
+            "successCriterions": [
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "flag",
+            "top": "changeReq",
+            "reported": 15,
+            "derived": 20
+          }
+        },
+        {
+          "run": 2,
+          "latencyMs": 16645,
+          "costUsd": 0.00181382,
+          "inputTokens": 4737,
+          "outputTokens": 3441,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 20,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 10,
+            "taskContext": 20,
+            "functional": 20,
+            "nonFunctional": 0,
+            "target": 15,
+            "consequents": 5
+          },
+          "score": 100,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area"
+            ],
+            "taskContext": [
+              "Current behaviour or existing parts",
+              "Contextual invariant",
+              "Negative requirement or non-goal"
+            ],
+            "functional": [
+              "Capability",
+              "Input-output contract",
+              "Worked example",
+              "Precedence or tie-break rule",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [],
+            "target": [
+              "Surface",
+              "What changes there"
+            ],
+            "consequents": [
+              "Decision settled or delegated"
+            ],
+            "successCriterions": [
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "ok"
+          }
+        },
+        {
+          "run": 3,
+          "latencyMs": 15575,
+          "costUsd": 0.00176582,
+          "inputTokens": 4737,
+          "outputTokens": 3345,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 15,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 10,
+            "taskContext": 15,
+            "functional": 20,
+            "nonFunctional": 10,
+            "target": 15,
+            "consequents": 5
+          },
+          "score": 88,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area"
+            ],
+            "taskContext": [
+              "Current behaviour or existing parts",
+              "Contextual invariant"
+            ],
+            "functional": [
+              "Capability",
+              "Input-output contract",
+              "Precedence or tie-break rule",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [
+              "Consistency or determinism obligation"
+            ],
+            "target": [
+              "Surface",
+              "What changes there"
+            ],
+            "consequents": [
+              "Decision settled or delegated"
+            ],
+            "successCriterions": [
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "flag",
+            "top": "changeReq",
+            "reported": 15,
+            "derived": 20
+          }
+        }
+      ]
+    },
+    {
+      "draftId": "B-p1-full",
+      "task": "B",
+      "condition": "full",
+      "validRuns": 3,
+      "medians": {
+        "context": 20,
+        "changeReq": 20,
+        "successCriterions": 20,
+        "score": 100
+      },
+      "meanLabelCounts": {
+        "systemContext": 1,
+        "taskContext": 3,
+        "functional": 4,
+        "nonFunctional": 1,
+        "target": 2.67,
+        "consequents": 1,
+        "successCriterions": 3
+      },
+      "samples": [
+        {
+          "run": 1,
+          "latencyMs": 18310,
+          "costUsd": 0.00215372,
+          "inputTokens": 4854,
+          "outputTokens": 3980,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 20,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 10,
+            "taskContext": 20,
+            "functional": 20,
+            "nonFunctional": 10,
+            "target": 15,
+            "consequents": 5
+          },
+          "score": 100,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area"
+            ],
+            "taskContext": [
+              "Current behaviour or existing parts",
+              "Contextual invariant",
+              "Negative requirement or non-goal"
+            ],
+            "functional": [
+              "Capability",
+              "Input-output contract",
+              "Worked example",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [
+              "Usability or output-limit obligation"
+            ],
+            "target": [
+              "Surface",
+              "What changes there",
+              "Integration point or new-code bound"
+            ],
+            "consequents": [
+              "Work order"
+            ],
+            "successCriterions": [
+              "Named test or check",
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "ok"
+          }
+        },
+        {
+          "run": 2,
+          "latencyMs": 16504,
+          "costUsd": 0.0018429800000000001,
+          "inputTokens": 4853,
+          "outputTokens": 3497,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 20,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 10,
+            "taskContext": 20,
+            "functional": 20,
+            "nonFunctional": 10,
+            "target": 15,
+            "consequents": 5
+          },
+          "score": 100,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area"
+            ],
+            "taskContext": [
+              "Current behaviour or existing parts",
+              "Contextual invariant",
+              "Negative requirement or non-goal"
+            ],
+            "functional": [
+              "Capability",
+              "Input-output contract",
+              "Worked example",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [
+              "Usability or output-limit obligation"
+            ],
+            "target": [
+              "Surface",
+              "What changes there",
+              "Integration point or new-code bound"
+            ],
+            "consequents": [
+              "Work order"
+            ],
+            "successCriterions": [
+              "Named test or check",
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "ok"
+          }
+        },
+        {
+          "run": 3,
+          "latencyMs": 18635,
+          "costUsd": 0.0021658550000000004,
+          "inputTokens": 4852,
+          "outputTokens": 4143,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 20,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 10,
+            "taskContext": 20,
+            "functional": 20,
+            "nonFunctional": 10,
+            "target": 15,
+            "consequents": 5
+          },
+          "score": 100,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area"
+            ],
+            "taskContext": [
+              "Current behaviour or existing parts",
+              "Contextual invariant",
+              "Negative requirement or non-goal"
+            ],
+            "functional": [
+              "Capability",
+              "Input-output contract",
+              "Worked example",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [
+              "Usability or output-limit obligation"
+            ],
+            "target": [
+              "Surface",
+              "What changes there"
+            ],
+            "consequents": [
+              "Work order"
+            ],
+            "successCriterions": [
+              "Named test or check",
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "ok"
+          }
+        }
+      ]
+    },
+    {
+      "draftId": "B-p1-paired",
+      "task": "B",
+      "condition": "paired",
+      "validRuns": 3,
+      "medians": {
+        "context": 20,
+        "changeReq": 15,
+        "successCriterions": 20,
+        "score": 88
+      },
+      "meanLabelCounts": {
+        "systemContext": 1,
+        "taskContext": 2.67,
+        "functional": 4,
+        "nonFunctional": 1,
+        "target": 2.67,
+        "consequents": 0.33,
+        "successCriterions": 2
+      },
+      "samples": [
+        {
+          "run": 1,
+          "latencyMs": 18762,
+          "costUsd": 0.0022454700000000003,
+          "inputTokens": 4820,
+          "outputTokens": 4172,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 15,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 10,
+            "taskContext": 20,
+            "functional": 20,
+            "nonFunctional": 10,
+            "target": 15,
+            "consequents": 5
+          },
+          "score": 88,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area"
+            ],
+            "taskContext": [
+              "Current behaviour or existing parts",
+              "Contextual invariant",
+              "Negative requirement or non-goal"
+            ],
+            "functional": [
+              "Capability",
+              "Input-output contract",
+              "Worked example",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [
+              "Usability or output-limit obligation"
+            ],
+            "target": [
+              "Surface",
+              "What changes there",
+              "Integration point or new-code bound"
+            ],
+            "consequents": [
+              "Decision settled or delegated"
+            ],
+            "successCriterions": [
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "flag",
+            "top": "changeReq",
+            "reported": 15,
+            "derived": 20
+          }
+        },
+        {
+          "run": 2,
+          "latencyMs": 14635,
+          "costUsd": 0.0016344,
+          "inputTokens": 4818,
+          "outputTokens": 3081,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 15,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 10,
+            "taskContext": 15,
+            "functional": 20,
+            "nonFunctional": 10,
+            "target": 15,
+            "consequents": 0
+          },
+          "score": 88,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area"
+            ],
+            "taskContext": [
+              "Current behaviour or existing parts",
+              "Contextual invariant"
+            ],
+            "functional": [
+              "Capability",
+              "Input-output contract",
+              "Worked example",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [
+              "Usability or output-limit obligation"
+            ],
+            "target": [
+              "Surface",
+              "What changes there",
+              "Integration point or new-code bound"
+            ],
+            "consequents": [],
+            "successCriterions": [
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "ok"
+          }
+        },
+        {
+          "run": 3,
+          "latencyMs": 19924,
+          "costUsd": 0.002116025,
+          "inputTokens": 4819,
+          "outputTokens": 4044,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 15,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 10,
+            "taskContext": 20,
+            "functional": 20,
+            "nonFunctional": 10,
+            "target": 15,
+            "consequents": 0
+          },
+          "score": 88,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area"
+            ],
+            "taskContext": [
+              "Current behaviour or existing parts",
+              "Contextual invariant",
+              "Negative requirement or non-goal"
+            ],
+            "functional": [
+              "Capability",
+              "Input-output contract",
+              "Worked example",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [
+              "Usability or output-limit obligation"
+            ],
+            "target": [
+              "Surface",
+              "What changes there"
+            ],
+            "consequents": [],
+            "successCriterions": [
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "ok"
+          }
+        }
+      ]
+    },
+    {
+      "draftId": "B-p2-full",
+      "task": "B",
+      "condition": "full",
+      "validRuns": 3,
+      "medians": {
+        "context": 20,
+        "changeReq": 20,
+        "successCriterions": 20,
+        "score": 100
+      },
+      "meanLabelCounts": {
+        "systemContext": 1.33,
+        "taskContext": 2.67,
+        "functional": 3,
+        "nonFunctional": 1,
+        "target": 3,
+        "consequents": 1,
+        "successCriterions": 2
+      },
+      "samples": [
+        {
+          "run": 1,
+          "latencyMs": 20084,
+          "costUsd": 0.0022757199999999997,
+          "inputTokens": 4898,
+          "outputTokens": 4213,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 20,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 15,
+            "taskContext": 20,
+            "functional": 20,
+            "nonFunctional": 10,
+            "target": 15,
+            "consequents": 5
+          },
+          "score": 100,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area",
+              "Platform or environment fact"
+            ],
+            "taskContext": [
+              "Current behaviour or existing parts",
+              "Contextual invariant",
+              "Negative requirement or non-goal"
+            ],
+            "functional": [
+              "Capability",
+              "Input-output contract",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [
+              "Usability or output-limit obligation"
+            ],
+            "target": [
+              "Surface",
+              "What changes there",
+              "Integration point or new-code bound"
+            ],
+            "consequents": [
+              "Decision settled or delegated"
+            ],
+            "successCriterions": [
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "ok"
+          }
+        },
+        {
+          "run": 2,
+          "latencyMs": 16350,
+          "costUsd": 0.00185944,
+          "inputTokens": 4899,
+          "outputTokens": 3529,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 15,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 10,
+            "taskContext": 15,
+            "functional": 20,
+            "nonFunctional": 10,
+            "target": 15,
+            "consequents": 5
+          },
+          "score": 88,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area"
+            ],
+            "taskContext": [
+              "Current behaviour or existing parts",
+              "Contextual invariant"
+            ],
+            "functional": [
+              "Capability",
+              "Input-output contract",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [
+              "Usability or output-limit obligation"
+            ],
+            "target": [
+              "Surface",
+              "What changes there",
+              "Integration point or new-code bound"
+            ],
+            "consequents": [
+              "Decision settled or delegated"
+            ],
+            "successCriterions": [
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "flag",
+            "top": "changeReq",
+            "reported": 15,
+            "derived": 20
+          }
+        },
+        {
+          "run": 3,
+          "latencyMs": 17263,
+          "costUsd": 0.00199994,
+          "inputTokens": 4899,
+          "outputTokens": 3810,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 20,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 10,
+            "taskContext": 20,
+            "functional": 15,
+            "nonFunctional": 10,
+            "target": 15,
+            "consequents": 5
+          },
+          "score": 100,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area"
+            ],
+            "taskContext": [
+              "Current behaviour or existing parts",
+              "Contextual invariant",
+              "Negative requirement or non-goal"
+            ],
+            "functional": [
+              "Capability",
+              "Input-output contract",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [
+              "Usability or output-limit obligation"
+            ],
+            "target": [
+              "Surface",
+              "What changes there",
+              "Integration point or new-code bound"
+            ],
+            "consequents": [
+              "Decision settled or delegated"
+            ],
+            "successCriterions": [
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "ok"
+          }
+        }
+      ]
+    },
+    {
+      "draftId": "B-p2-paired",
+      "task": "B",
+      "condition": "paired",
+      "validRuns": 3,
+      "medians": {
+        "context": 20,
+        "changeReq": 15,
+        "successCriterions": 20,
+        "score": 88
+      },
+      "meanLabelCounts": {
+        "systemContext": 1.33,
+        "taskContext": 1.33,
+        "functional": 3,
+        "nonFunctional": 0.67,
+        "target": 3,
+        "consequents": 0,
+        "successCriterions": 2
+      },
+      "samples": [
+        {
+          "run": 1,
+          "latencyMs": 19598,
+          "costUsd": 0.0021360949999999997,
+          "inputTokens": 4845,
+          "outputTokens": 3947,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 15,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 15,
+            "taskContext": 10,
+            "functional": 20,
+            "nonFunctional": 10,
+            "target": 15,
+            "consequents": 0
+          },
+          "score": 88,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area",
+              "Source of truth"
+            ],
+            "taskContext": [
+              "Current behaviour or existing parts"
+            ],
+            "functional": [
+              "Capability",
+              "Input-output contract",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [
+              "Usability or output-limit obligation"
+            ],
+            "target": [
+              "Surface",
+              "What changes there",
+              "Integration point or new-code bound"
+            ],
+            "consequents": [],
+            "successCriterions": [
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "ok"
+          }
+        },
+        {
+          "run": 2,
+          "latencyMs": 15643,
+          "costUsd": 0.00171739,
+          "inputTokens": 4844,
+          "outputTokens": 3246,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 15,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 10,
+            "taskContext": 15,
+            "functional": 20,
+            "nonFunctional": 10,
+            "target": 15,
+            "consequents": 0
+          },
+          "score": 88,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area"
+            ],
+            "taskContext": [
+              "Current behaviour or existing parts",
+              "Contextual invariant"
+            ],
+            "functional": [
+              "Capability",
+              "Input-output contract",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [
+              "Usability or output-limit obligation"
+            ],
+            "target": [
+              "Surface",
+              "What changes there",
+              "Integration point or new-code bound"
+            ],
+            "consequents": [],
+            "successCriterions": [
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "ok"
+          }
+        },
+        {
+          "run": 3,
+          "latencyMs": 16428,
+          "costUsd": 0.0017502649999999998,
+          "inputTokens": 4843,
+          "outputTokens": 3312,
+          "parsed": true,
+          "dimensions": {
+            "context": 15,
+            "changeReq": 15,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 10,
+            "taskContext": 10,
+            "functional": 15,
+            "nonFunctional": 0,
+            "target": 20,
+            "consequents": 0
+          },
+          "score": 81,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area"
+            ],
+            "taskContext": [
+              "Current behaviour or existing parts"
+            ],
+            "functional": [
+              "Capability",
+              "Input-output contract",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [],
+            "target": [
+              "Surface",
+              "What changes there",
+              "Integration point or new-code bound"
+            ],
+            "consequents": [],
+            "successCriterions": [
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "ok"
+          }
+        }
+      ]
+    },
+    {
+      "draftId": "B-p3-full",
+      "task": "B",
+      "condition": "full",
+      "validRuns": 3,
+      "medians": {
+        "context": 20,
+        "changeReq": 20,
+        "successCriterions": 20,
+        "score": 100
+      },
+      "meanLabelCounts": {
+        "systemContext": 1.67,
+        "taskContext": 3,
+        "functional": 4,
+        "nonFunctional": 1,
+        "target": 2.67,
+        "consequents": 1.33,
+        "successCriterions": 2
+      },
+      "samples": [
+        {
+          "run": 1,
+          "latencyMs": 19346,
+          "costUsd": 0.00227447,
+          "inputTokens": 4832,
+          "outputTokens": 4227,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 20,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 15,
+            "taskContext": 20,
+            "functional": 20,
+            "nonFunctional": 10,
+            "target": 15,
+            "consequents": 5
+          },
+          "score": 100,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area",
+              "Source of truth"
+            ],
+            "taskContext": [
+              "Current behaviour or existing parts",
+              "Contextual invariant",
+              "Negative requirement or non-goal"
+            ],
+            "functional": [
+              "Capability",
+              "Input-output contract",
+              "Worked example",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [
+              "Usability or output-limit obligation"
+            ],
+            "target": [
+              "Surface",
+              "What changes there",
+              "Integration point or new-code bound"
+            ],
+            "consequents": [
+              "Priority among asks"
+            ],
+            "successCriterions": [
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "ok"
+          }
+        },
+        {
+          "run": 2,
+          "latencyMs": 16637,
+          "costUsd": 0.00189977,
+          "inputTokens": 4832,
+          "outputTokens": 3611,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 20,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 15,
+            "taskContext": 20,
+            "functional": 20,
+            "nonFunctional": 10,
+            "target": 15,
+            "consequents": 10
+          },
+          "score": 100,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area",
+              "Source of truth"
+            ],
+            "taskContext": [
+              "Current behaviour or existing parts",
+              "Contextual invariant",
+              "Negative requirement or non-goal"
+            ],
+            "functional": [
+              "Capability",
+              "Input-output contract",
+              "Precedence or tie-break rule",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [
+              "Usability or output-limit obligation"
+            ],
+            "target": [
+              "Surface",
+              "What changes there"
+            ],
+            "consequents": [
+              "Decision settled or delegated",
+              "Priority among asks"
+            ],
+            "successCriterions": [
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "ok"
+          }
+        },
+        {
+          "run": 3,
+          "latencyMs": 18384,
+          "costUsd": 0.0022156450000000005,
+          "inputTokens": 4831,
+          "outputTokens": 4243,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 20,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 10,
+            "taskContext": 20,
+            "functional": 20,
+            "nonFunctional": 10,
+            "target": 15,
+            "consequents": 5
+          },
+          "score": 100,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area"
+            ],
+            "taskContext": [
+              "Current behaviour or existing parts",
+              "Contextual invariant",
+              "Negative requirement or non-goal"
+            ],
+            "functional": [
+              "Capability",
+              "Input-output contract",
+              "Worked example",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [
+              "Usability or output-limit obligation"
+            ],
+            "target": [
+              "Surface",
+              "What changes there",
+              "Integration point or new-code bound"
+            ],
+            "consequents": [
+              "Priority among asks"
+            ],
+            "successCriterions": [
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "ok"
+          }
+        }
+      ]
+    },
+    {
+      "draftId": "B-p3-paired",
+      "task": "B",
+      "condition": "paired",
+      "validRuns": 3,
+      "medians": {
+        "context": 20,
+        "changeReq": 15,
+        "successCriterions": 20,
+        "score": 88
+      },
+      "meanLabelCounts": {
+        "systemContext": 1,
+        "taskContext": 2.67,
+        "functional": 3.67,
+        "nonFunctional": 1,
+        "target": 2.67,
+        "consequents": 0.33,
+        "successCriterions": 2
+      },
+      "samples": [
+        {
+          "run": 1,
+          "latencyMs": 13821,
+          "costUsd": 0.0016707199999999999,
+          "inputTokens": 4790,
+          "outputTokens": 3030,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 15,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 10,
+            "taskContext": 20,
+            "functional": 20,
+            "nonFunctional": 10,
+            "target": 15,
+            "consequents": 0
+          },
+          "score": 88,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area"
+            ],
+            "taskContext": [
+              "Current behaviour or existing parts",
+              "Contextual invariant",
+              "Negative requirement or non-goal"
+            ],
+            "functional": [
+              "Capability",
+              "Input-output contract",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [
+              "Usability or output-limit obligation"
+            ],
+            "target": [
+              "Surface",
+              "What changes there"
+            ],
+            "consequents": [],
+            "successCriterions": [
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "ok"
+          }
+        },
+        {
+          "run": 2,
+          "latencyMs": 16522,
+          "costUsd": 0.0019164749999999997,
+          "inputTokens": 4791,
+          "outputTokens": 3645,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 15,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 10,
+            "taskContext": 20,
+            "functional": 20,
+            "nonFunctional": 10,
+            "target": 15,
+            "consequents": 5
+          },
+          "score": 88,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area"
+            ],
+            "taskContext": [
+              "Current behaviour or existing parts",
+              "Contextual invariant",
+              "Negative requirement or non-goal"
+            ],
+            "functional": [
+              "Capability",
+              "Input-output contract",
+              "Worked example",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [
+              "Usability or output-limit obligation"
+            ],
+            "target": [
+              "Surface",
+              "What changes there",
+              "Integration point or new-code bound"
+            ],
+            "consequents": [
+              "Decision settled or delegated"
+            ],
+            "successCriterions": [
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "flag",
+            "top": "changeReq",
+            "reported": 15,
+            "derived": 20
+          }
+        },
+        {
+          "run": 3,
+          "latencyMs": 15210,
+          "costUsd": 0.00166085,
+          "inputTokens": 4790,
+          "outputTokens": 3134,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 15,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 10,
+            "taskContext": 15,
+            "functional": 20,
+            "nonFunctional": 10,
+            "target": 15,
+            "consequents": 0
+          },
+          "score": 88,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area"
+            ],
+            "taskContext": [
+              "Current behaviour or existing parts",
+              "Contextual invariant"
+            ],
+            "functional": [
+              "Capability",
+              "Input-output contract",
+              "Worked example",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [
+              "Usability or output-limit obligation"
+            ],
+            "target": [
+              "Surface",
+              "What changes there",
+              "Integration point or new-code bound"
+            ],
+            "consequents": [],
+            "successCriterions": [
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "ok"
+          }
+        }
+      ]
+    },
+    {
+      "draftId": "B-p4-full",
+      "task": "B",
+      "condition": "full",
+      "validRuns": 3,
+      "medians": {
+        "context": 20,
+        "changeReq": 15,
+        "successCriterions": 20,
+        "score": 88
+      },
+      "meanLabelCounts": {
+        "systemContext": 1.33,
+        "taskContext": 2,
+        "functional": 3,
+        "nonFunctional": 1,
+        "target": 2.67,
+        "consequents": 1.33,
+        "successCriterions": 2
+      },
+      "samples": [
+        {
+          "run": 1,
+          "latencyMs": 16095,
+          "costUsd": 0.0018994699999999999,
+          "inputTokens": 4820,
+          "outputTokens": 3480,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 20,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 10,
+            "taskContext": 15,
+            "functional": 20,
+            "nonFunctional": 10,
+            "target": 15,
+            "consequents": 10
+          },
+          "score": 100,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area"
+            ],
+            "taskContext": [
+              "Current behaviour or existing parts",
+              "Contextual invariant"
+            ],
+            "functional": [
+              "Capability",
+              "Input-output contract",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [
+              "Usability or output-limit obligation"
+            ],
+            "target": [
+              "Surface",
+              "What changes there",
+              "Integration point or new-code bound"
+            ],
+            "consequents": [
+              "Decision settled or delegated",
+              "Named cross-component consequence"
+            ],
+            "successCriterions": [
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "ok"
+          }
+        },
+        {
+          "run": 2,
+          "latencyMs": 20293,
+          "costUsd": 0.0022851399999999997,
+          "inputTokens": 4819,
+          "outputTokens": 4382,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 15,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 15,
+            "taskContext": 15,
+            "functional": 15,
+            "nonFunctional": 10,
+            "target": 15,
+            "consequents": 5
+          },
+          "score": 88,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area",
+              "Source of truth"
+            ],
+            "taskContext": [
+              "Current behaviour or existing parts",
+              "Negative requirement or non-goal"
+            ],
+            "functional": [
+              "Capability",
+              "Input-output contract",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [
+              "Usability or output-limit obligation"
+            ],
+            "target": [
+              "Surface",
+              "What changes there",
+              "Integration point or new-code bound"
+            ],
+            "consequents": [
+              "Named cross-component consequence"
+            ],
+            "successCriterions": [
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "flag",
+            "top": "changeReq",
+            "reported": 15,
+            "derived": 20
+          }
+        },
+        {
+          "run": 3,
+          "latencyMs": 15522,
+          "costUsd": 0.00180964,
+          "inputTokens": 4819,
+          "outputTokens": 3431,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 15,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 10,
+            "taskContext": 15,
+            "functional": 20,
+            "nonFunctional": 10,
+            "target": 15,
+            "consequents": 5
+          },
+          "score": 88,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area"
+            ],
+            "taskContext": [
+              "Current behaviour or existing parts",
+              "Contextual invariant"
+            ],
+            "functional": [
+              "Capability",
+              "Input-output contract",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [
+              "Usability or output-limit obligation"
+            ],
+            "target": [
+              "Surface",
+              "What changes there"
+            ],
+            "consequents": [
+              "Named cross-component consequence"
+            ],
+            "successCriterions": [
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "flag",
+            "top": "changeReq",
+            "reported": 15,
+            "derived": 20
+          }
+        }
+      ]
+    },
+    {
+      "draftId": "B-p4-paired",
+      "task": "B",
+      "condition": "paired",
+      "validRuns": 3,
+      "medians": {
+        "context": 20,
+        "changeReq": 15,
+        "successCriterions": 20,
+        "score": 88
+      },
+      "meanLabelCounts": {
+        "systemContext": 1,
+        "taskContext": 2.67,
+        "functional": 3,
+        "nonFunctional": 1,
+        "target": 3,
+        "consequents": 0.33,
+        "successCriterions": 2
+      },
+      "samples": [
+        {
+          "run": 1,
+          "latencyMs": 19431,
+          "costUsd": 0.00238697,
+          "inputTokens": 4784,
+          "outputTokens": 4464,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 15,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 10,
+            "taskContext": 20,
+            "functional": 20,
+            "nonFunctional": 10,
+            "target": 15,
+            "consequents": 0
+          },
+          "score": 88,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area"
+            ],
+            "taskContext": [
+              "Current behaviour or existing parts",
+              "Contextual invariant",
+              "Negative requirement or non-goal"
+            ],
+            "functional": [
+              "Capability",
+              "Input-output contract",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [
+              "Usability or output-limit obligation"
+            ],
+            "target": [
+              "Surface",
+              "What changes there",
+              "Integration point or new-code bound"
+            ],
+            "consequents": [],
+            "successCriterions": [
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "ok"
+          }
+        },
+        {
+          "run": 2,
+          "latencyMs": 16781,
+          "costUsd": 0.001985415,
+          "inputTokens": 4785,
+          "outputTokens": 3783,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 15,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 10,
+            "taskContext": 15,
+            "functional": 20,
+            "nonFunctional": 10,
+            "target": 15,
+            "consequents": 5
+          },
+          "score": 88,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area"
+            ],
+            "taskContext": [
+              "Current behaviour or existing parts",
+              "Contextual invariant"
+            ],
+            "functional": [
+              "Capability",
+              "Input-output contract",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [
+              "Usability or output-limit obligation"
+            ],
+            "target": [
+              "Surface",
+              "What changes there",
+              "Integration point or new-code bound"
+            ],
+            "consequents": [
+              "Decision settled or delegated"
+            ],
+            "successCriterions": [
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "flag",
+            "top": "changeReq",
+            "reported": 15,
+            "derived": 20
+          }
+        },
+        {
+          "run": 3,
+          "latencyMs": 17036,
+          "costUsd": 0.00204829,
+          "inputTokens": 4784,
+          "outputTokens": 3909,
+          "parsed": true,
+          "dimensions": {
+            "context": 20,
+            "changeReq": 15,
+            "successCriterions": 20
+          },
+          "details": {
+            "systemContext": 10,
+            "taskContext": 20,
+            "functional": 15,
+            "nonFunctional": 10,
+            "target": 15,
+            "consequents": 0
+          },
+          "score": 88,
+          "level": "clear",
+          "labels": {
+            "systemContext": [
+              "Affected area"
+            ],
+            "taskContext": [
+              "Current behaviour or existing parts",
+              "Contextual invariant",
+              "Negative requirement or non-goal"
+            ],
+            "functional": [
+              "Capability",
+              "Input-output contract",
+              "Failure or exception behaviour"
+            ],
+            "nonFunctional": [
+              "Usability or output-limit obligation"
+            ],
+            "target": [
+              "Surface",
+              "What changes there",
+              "Integration point or new-code bound"
+            ],
+            "consequents": [],
+            "successCriterions": [
+              "Outcome statement",
+              "Conditional behaviour with result"
+            ]
+          },
+          "crossCheck": {
+            "status": "ok"
+          }
+        }
+      ]
+    }
+  ]
+}
