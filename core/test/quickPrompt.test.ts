@@ -6,7 +6,13 @@ it("pins the complete quick reviewer specification", () => {
 });
 
 it("bumps the quick prompt version for the layered rubric", () => {
-  expect(QUICK_PROMPT_VERSION).toBe("v4");
+  expect(QUICK_PROMPT_VERSION).toBe("v5");
+});
+
+it("frames short imperative one-liners as complete drafts, not empty input", () => {
+  expect(QUICK_SYSTEM).toContain("A short imperative sentence inside <prompt>");
+  expect(QUICK_SYSTEM).toContain("Only an empty draft has zero dimensions; a short one-line draft is never empty.");
+  expect(QUICK_SYSTEM).toContain("never refuse to grade it");
 });
 
 it("renders every leaf label from the enum data into the system prompt", () => {
