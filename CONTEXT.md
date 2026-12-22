@@ -11,14 +11,14 @@ The vocabulary below is used verbatim in code, tests, docs, and tickets.
 ### Rules and review
 
 **Rule pre-check**:
-The free, instant tier 1 score that `analyze()` computes from the four dimensions.
-The rule tier keeps the four rule dimensions; the model rubric scores five axes.
+The free, instant tier 1 score that `analyze()` computes from the layered rubric.
+The rule tier shares the rubric tops, details, leaf attributes and weighted collective score with the model rubric and makes no model call.
 _Avoid_: pre-score, rule score
 
 **Rubric axes**:
 The three tops of the layered rubric (v3): context, change request (key `changeReq`), success criterions (key `successCriterions`).
 Each top is 0-20 in steps of 5, and the weighted collective score scales them 25/50/25 to 0-100.
-_Avoid_: action (the retired second axis), done (the retired fifth name), four dimensions, five axes (the model rubric is layered)
+_Avoid_: action (the retired second axis), done (the retired fifth name), four dimensions, five axes (the rubric is layered)
 
 **Rubric detail**:
 A middle-layer scored part of the layered rubric: systemContext, taskContext, functional, nonFunctional, target, consequents.
@@ -41,9 +41,9 @@ Exactly one step of drift is flagged; more than one step rejects the reply and y
 _Avoid_: rationale check (the model emits labels, not justifications)
 
 **Success criteria**:
-The fourth rule dimension (internal key `done`): the draft states the expected behaviour, an end state, or a check that proves the task is done. The checklist labels it "Success criteria".
-The rubric axis for the same idea is successCriterions and scores acceptance coverage on the five-axis rubric.
-_Avoid_: done when, done condition, end conditions
+The draft states the expected behaviour, an end state, or a check that proves the task is done.
+The rule tier and the model rubric score it as the `successCriterions` top on the layered rubric.
+_Avoid_: done when, done condition, end conditions, fourth rule dimension
 
 **Quick review**:
 The model call inside the optional send gate when no fresh score matches the draft; the only producer of a model score.

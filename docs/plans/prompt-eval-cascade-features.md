@@ -105,20 +105,24 @@ Completion criteria:
 - The deep lane's tests pin the prompt and the score-input contract.
 - The reply schema is unchanged: issues, questions, assumptions, ready.
 
-## Feature 3: the quick notes
+## Feature 3: the quick notes and the layered rule tier
 
-Purpose: the free, instant rule-tier notes stay rule-side; their ambiguity lexicon becomes literature-derived.
+Purpose: the free, instant rule tier aligns to the layered rubric and stays rule-side; its notes keep their no-model-call contract and their ambiguity lexicon becomes literature-derived.
 The rule tier keeps its no-model-call contract and its latency.
 
 Change:
+- The rule tier adopts the layered rubric: three tops, six details, leaf attributes, count-derived bands and the 25/50/25 weighted collective score.
+- The four-dimension rule tier (Target, Action, Scope, Done) retires.
 - The hand-picked vague-word matching (the rigid literal verification over words such as change or update) is replaced.
 - The replacement is an exhaustive list of independently ambiguous nouns and contiguous ambiguous word chunks.
 - The list comes from translating the collected concrete attribute nouns to their ambiguous counterparts and from the literature on ambiguous prompts.
-- The rule side keeps the rest of its checks unchanged.
+- The quick notes align to the layered rubric: each note names the leaf attribute it shadows.
 
 Completion criteria:
 - The lexicon lives in one module beside the existing word lists.
 - The notes corpus test pins prompts that should clarify and prompts that should pass under the new lexicon.
+- The rule-tier score and the quick notes align to the layered rubric.
+- The rule-tier alignment is measured on the rules benchmark before production wiring.
 - No model call is added to the rule tier.
 
 ## Feature 4: the prompt enhancement
