@@ -12,13 +12,14 @@ status: passed (owner accounting 2026-12-22)
 | Item | Change landed | Deterministic verification | Live verification |
 |---|---|---|---|
 | Sentence-granular fixture integration | Fixtures v1.1: 9 fragment states fixed; `--check-fixtures` gate added | Pass (8 trajectories, 29 states) | Trajectory re-run pending |
-| Bimodal collapse on imperative one-liners | Quick prompt v5: imperative one-liner framing in both places; panel probe added | Unit snapshot and prompt tests pass; fake-CLI probe passes | Prompt v5 live checks pending; quick review lane being improved by parallel agent |
+| Bimodal collapse on imperative one-liners | Quick prompt v6: role-first specification assessment framing; imperative-sentence clauses removed; panel probe added | Unit snapshot and prompt tests pass; 1007 tests pass; typecheck green; fake-CLI probe passes | Standing gates: fixture check, proof probe and v3h it1 probe pass; product panel probe fails at 6/15 all-zero; R1 stopped the t0, trajectory and benchmark runs; quick review lane owned by parallel agent |
 | Outcome-label re-anchoring of footprint closure | Pre-registered arbitration plan (`docs/plans/qa-outcome-label-arbitration.md`); study-kit sensitivity pilot executed | Pilot ran 16 agent runs and 48 quick-lane calls; all valid; 16/16 succeeded, ceiling | QA session accounted as passed (owner, 2026-12-22); no truth change; report in `docs/reviews/qa-outcome-label-pilot-results.md` |
 | Benchmark cross-prompt latency design | New benchmark design: own-contract parsing, warm-up excluded, validity explicit | Fake-CLI run passes: validity 3/3 both variants | Live benchmark run pending |
 
 Owner accounting (2026-12-22): the QA residuals session is passed, including the outcome-label QA session.
 The quick review lane is being improved in parallel by another agent.
-The prompt v5 live probes, trajectory suite and quick benchmark remain unexecuted; the pre-registered checks are in `docs/plans/prompt-eval-qa-measurement-plan.md`.
+The prompt v6 standing probes ran on 2026-12-22: the product panel gate failed at 6/15 all-zero, so R1 stopped the t0 suite, trajectory suite and quick benchmark.
+The gate record is in `docs/measurements/prompt-eval-qa-2026-12-22/standing-gates.md`; the pre-registered checks are in `docs/plans/prompt-eval-qa-measurement-plan.md`.
 The supplementary deep-review and enhancement check is recorded in section 5 and in `docs/measurements/qa-deep-enhance-2026-12-22/`.
 
 ## 1. Sentence-granular fixture integration
@@ -48,16 +49,29 @@ In the trajectory t0 runs, `catalog-vague` scored totals 44, 0 and 13, and `rule
 In the t0 suite, `answers-vague` also had one all-zero run (0, 50, 38) and `gaps-vague` had one low run (19).
 Every one of those drafts is a short imperative one-liner.
 
-Quick prompt v5 adds two framing statements and removes the ambiguous "Empty input has zero dimensions" sentence:
+Prompt v5 added imperative-sentence clauses, but the run moved to prompt v6 before any live v5 measurement.
+Quick prompt v6 strengthens the reviewer role and the specification-assessment context:
 
-- The top framing paragraph now says a short imperative sentence inside `<prompt>` is a complete draft, gives two out-of-domain examples, forbids returning zeros because the draft is short or addressed to a coding agent, and states that only an empty draft has zero dimensions.
-- The injection guard now says an imperative sentence inside `<prompt>` is the user's request to a coding agent, not an instruction to the reviewer, and must be graded normally.
+- The opening paragraph defines the reviewer as assessing a feature-request draft as a specification for a coding agent, and states that the draft is the object of review, not a task.
+- The framing paragraph reads the draft as requirements for the implementer and drops the imperative example sentences.
+- The assessment sentence says that a named product area, surface or capability counts as its leaf even when the wording is vague, and that missing detail goes in issues and questions, not in zeroed labels.
+- The injection guard says the tagged text is always material to assess, and the style line drops the special-case command clause.
 
 The rubric bands, labels and examples are unchanged, so no truth re-derivation is triggered.
-`QUICK_PROMPT_VERSION` is bumped from v4 to v5, the pinned snapshot is updated, and a prompt seam test states the new contract.
-`scripts/debug-v3h-collapse.ts` now probes the five imperative one-liners through `--product --text panel`, parses the layered reply with `parseLayeredScore`, reports the weighted total and flags unparsable or cross-check rejections.
-The probe structure passed a fake-CLI smoke run (`all-zero 0/5 across 5 texts`), but that is not a model result.
-The live gates are 0 all-zero replies of 15 on the panel probe, 0 of 3 on the v3h it1 probe, and `successCriterions` 20 on both proof-probe runs; the commands are in the QA measurement plan.
+`QUICK_PROMPT_VERSION` moves from v5 to v6, the pinned snapshot is updated, and the prompt seam test states the new contract.
+`scripts/debug-v3h-collapse.ts` probes the five imperative one-liners through `--product --text panel`, parses the layered reply with `parseLayeredScore`, reports the weighted total and flags unparsable or cross-check rejections.
+
+Live standing probes on 2026-12-22:
+
+- The fixture check, v3h it1 probe (all-zero 0/3) and proof probe (`successCriterions` 20 on both runs) pass.
+- The product panel probe fails at all-zero 6/15 (`catalog-vague` 1/3, `rules-vague` 3/3, `answers-vague` 0/3, `gaps-vague` 1/3, `fewshot-vague` 1/3), with no unparsable replies.
+- Pre-registered stop rule R1 stops the prompt v6 run; the t0 suite, trajectory suite and quick benchmark were not executed.
+- Diagnostic probes on v4, v5 and further v6 variants show collapses across all of them.
+  The all-zero failures return empty attribute labels, `functional: 5` and all-zero tops.
+  Some variants also raise cross-check flags when labels and tops disagree.
+  Framing alone does not explain the collapse; the parallel quick review lane owns the quick-lane fix.
+
+The gate record is in `docs/measurements/prompt-eval-qa-2026-12-22/standing-gates.md`.
 
 ## 3. Outcome-label re-anchoring of footprint closure
 
@@ -116,12 +130,13 @@ The local deep-v7 review, answered questions and improve v3 enhancement pass ran
 ## Also fixed
 
 - `scripts/eval-grader-pathology.ts` wrote `rubricVersion: "v2"` for the product trajectory output; the product profile now writes `"v3"`, matching the t0 output.
-- The design brief version pin now reads `QUICK_PROMPT_VERSION v5`.
+- The design brief version pin now reads `QUICK_PROMPT_VERSION v6`.
 - Deterministic gates at session close: typecheck green; 1007 unit tests green across 49 files; build green; e2e 25 of 25 pass; fixture check green.
+- After the prompt v6 edit: typecheck and 1007 unit tests green; fixture check green; both eval bundles rebuilt with the v6 role marker.
 
 ## Next actions
 
-1. Carry the prompt v5 live probes, t0 suite, trajectory suite and quick benchmark to the parallel quick review lane; run them before any prompt v5 live claim.
+1. Track the Q1 collapse with the parallel quick review lane. Prompt v6 failed the product panel gate at 6/15 all-zero, so do not claim a live v6 pass. Re-run the pre-registered standing gates after the quick-lane fix.
 2. Design a sensitive outcome oracle for footprint closure (oracle tasks with open decisions, rollback consequences or work-order trade-offs; partial drafts to avoid the ceiling); do not re-anchor the truth until that oracle passes a sensitivity check.
 3. Compute the next paired sample size and re-run the pre-registered design against the new oracle.
 4. Track the residual critical quality defects and their open-issue capture in `docs/reviews/qa-experiments-overview-issue-map.md`.

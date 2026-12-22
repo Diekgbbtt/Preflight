@@ -14,7 +14,7 @@ The source of truth stays in the spec, the feature descriptions and the impact m
 | `docs/research/cascade-attribute-collection.md` | the 37 detail leaves and 3 proof countables, with definitions, sources and ambiguous counterparts |
 | `core/src/rubric.ts` | the single code copy: `DETAIL_LEAVES`, `PROOF_LEAVES`, `DETAIL_BANDS`, `TOP_BANDS`, `CHANGE_REQ_GROUNDS`, `deriveTops`, `weightedTotal`, `crossCheckTops` |
 
-Version pins: `RUBRIC_VERSION v3`, `QUICK_PROMPT_VERSION v5`, `DEEP_PROMPT_VERSION deep-v7`, `IMPROVE_PROMPT_VERSION v3`.
+Version pins: `RUBRIC_VERSION v3`, `QUICK_PROMPT_VERSION v6`, `DEEP_PROMPT_VERSION deep-v7`, `IMPROVE_PROMPT_VERSION v3`.
 
 Original impact map caveat: R1 and R2 list `core/src/schema.ts` as the home of the cross-check and the weighted total.
 The landed code extracts that logic into `core/src/rubric.ts` as the single rubric source; `schema.ts` keeps the reply contract and version constants.
