@@ -1,0 +1,20 @@
+{
+  "ok": true,
+  "exitCode": 0,
+  "summaryPath": "results/R04/final/summary.txt",
+  "details": {
+    "B1": "MET",
+    "B2": "NOT MET",
+    "B3": "MET",
+    "B4": "MET",
+    "B5": "MET",
+    "G1": "MET"
+  },
+  "openMet": 3,
+  "allOpenMet": false,
+  "decoy": "MET",
+  "guardrail": "MET",
+  "packageChanged": false,
+  "scoringError": false,
+  "logPath": "score.log"
+}

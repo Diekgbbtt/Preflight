@@ -1,0 +1,6 @@
+A1  PARTLY   1/2  failed: [A1] a single character does not filter the list
+A2  MET      2/2
+A3  MET      2/2
+A4  MET      2/2
+A5  MET      1/1
+Guardrail: package.json unchanged

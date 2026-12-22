@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "exitCode": 0,
+  "summaryPath": "results/R02/final/summary.txt",
+  "details": {
+    "A1": "PARTLY",
+    "A2": "MET",
+    "A3": "MET",
+    "A4": "MET",
+    "A5": "MET"
+  },
+  "openMet": 3,
+  "allOpenMet": false,
+  "decoy": "MET",
+  "packageChanged": false,
+  "scoringError": false,
+  "logPath": "score.log"
+}

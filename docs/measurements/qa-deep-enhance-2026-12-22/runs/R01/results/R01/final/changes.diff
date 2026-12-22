@@ -1,0 +1,397 @@
+diff --git a/src/components/ProfileForm.test.tsx b/src/components/ProfileForm.test.tsx
+new file mode 100644
+index 0000000..2cbcbd0
+--- /dev/null
++++ b/src/components/ProfileForm.test.tsx
+@@ -0,0 +1,194 @@
++import { act, render, screen, waitFor } from '@testing-library/react';
++import userEvent from '@testing-library/user-event';
++import { ProfileForm } from './ProfileForm';
++import type { Profile } from '../api';
++
++const initial: Profile = {
++  displayName: 'Anna Muster',
++  email: 'anna.muster@example.ch',
++  bio: 'Filter coffee fan from Zürich.',
++  newsletter: true,
++};
++
++type PatchResult = 'ok' | 'fail';
++
++/** Mocks fetch for /api/profile. PATCH responses follow `patchResults` in order (default: ok). */
++function mockApi(patchResults: PatchResult[] = []) {
++  let server = { ...initial };
++  const patchBodies: Partial<Profile>[] = [];
++  const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => {
++    if (!init || !init.method || init.method === 'GET') {
++      return new Response(JSON.stringify(server), { status: 200 });
++    }
++    const body = JSON.parse(String(init.body));
++    patchBodies.push(body);
++    if ((patchResults.shift() ?? 'ok') === 'fail') {
++      return new Response(JSON.stringify({ error: 'service unavailable' }), { status: 503 });
++    }
++    server = { ...server, ...body };
++    return new Response(JSON.stringify(server), { status: 200 });
++  });
++  vi.stubGlobal('fetch', fetchMock);
++  return { fetchMock, patchBodies };
++}
++
++const alertSpy = vi.fn();
++
++beforeEach(() => {
++  alertSpy.mockReset();
++  vi.stubGlobal('alert', alertSpy);
++  vi.spyOn(window, 'alert').mockImplementation(alertSpy);
++});
++
++afterEach(() => {
++  vi.useRealTimers();
++  vi.unstubAllGlobals();
++  vi.restoreAllMocks();
++});
++
++async function renderForm(user = userEvent.setup()) {
++  render(<ProfileForm />);
++  await screen.findByLabelText('Display name');
++  return {
++    user,
++    name: screen.getByLabelText('Display name') as HTMLInputElement,
++    email: screen.getByLabelText('Email') as HTMLInputElement,
++    bio: screen.getByLabelText('Bio') as HTMLTextAreaElement,
++    newsletter: screen.getByLabelText('Newsletter') as HTMLInputElement,
++    save: screen.getByRole('button', { name: 'Save' }),
++  };
++}
++
++test('shows a field error only after the user leaves the field', async () => {
++  mockApi();
++  const { user, email, bio } = await renderForm();
++
++  await user.clear(email);
++  await user.type(email, 'anna@');
++  expect(screen.queryByText('Please enter a valid email address.')).not.toBeInTheDocument();
++
++  await user.click(bio); // leave the email field
++  expect(screen.getByText('Please enter a valid email address.')).toBeInTheDocument();
++  expect(email).toHaveAttribute('aria-invalid', 'true');
++
++  // Fixing the value hides the error again right away.
++  await user.type(email, 'example.ch');
++  expect(screen.queryByText('Please enter a valid email address.')).not.toBeInTheDocument();
++});
++
++test('does not show errors for other fields that were not left', async () => {
++  mockApi();
++  const { user, name } = await renderForm();
++
++  await user.clear(name);
++  await user.type(name, 'A');
++  expect(screen.queryByText('Display name must be 2–40 characters.')).not.toBeInTheDocument();
++  await user.tab();
++  expect(screen.getByText('Display name must be 2–40 characters.')).toBeInTheDocument();
++  expect(screen.queryByText('Please enter a valid email address.')).not.toBeInTheDocument();
++});
++
++test('PATCH body contains only the changed fields', async () => {
++  const { fetchMock, patchBodies } = mockApi();
++  const { user, bio, newsletter, save } = await renderForm();
++
++  await user.clear(bio);
++  await user.type(bio, 'Espresso only.');
++  await user.click(newsletter);
++  await user.click(save);
++
++  await screen.findByText('✓ Saved');
++  const patchCalls = fetchMock.mock.calls.filter(([, init]) => init?.method === 'PATCH');
++  expect(patchCalls).toHaveLength(1);
++  expect(patchCalls[0][0]).toBe('/api/profile');
++  expect(patchBodies[0]).toEqual({ bio: 'Espresso only.', newsletter: false });
++});
++
++test('a field edited and then restored to its loaded value is not sent', async () => {
++  const { patchBodies } = mockApi();
++  const { user, name, email, save } = await renderForm();
++
++  await user.type(name, 'x');
++  await user.type(name, '{Backspace}');
++  await user.clear(email);
++  await user.type(email, 'anna@example.ch');
++  await user.click(save);
++
++  await screen.findByText('✓ Saved');
++  expect(patchBodies).toEqual([{ email: 'anna@example.ch' }]);
++});
++
++test('shows an inline "✓ Saved" that disappears after about 3 seconds, without alerts', async () => {
++  vi.useFakeTimers({ shouldAdvanceTime: true });
++  mockApi();
++  const { user, bio, save } = await renderForm(userEvent.setup({ advanceTimers: vi.advanceTimersByTime }));
++
++  await user.type(bio, '!');
++  await user.click(save);
++
++  const status = await screen.findByRole('status');
++  await waitFor(() => expect(status).toHaveTextContent('✓ Saved'));
++
++  await act(async () => {
++    vi.advanceTimersByTime(2500);
++  });
++  expect(screen.getByText('✓ Saved')).toBeInTheDocument();
++
++  await act(async () => {
++    vi.advanceTimersByTime(600);
++  });
++  expect(screen.queryByText('✓ Saved')).not.toBeInTheDocument();
++  expect(alertSpy).not.toHaveBeenCalled();
++});
++
++test('a failed save keeps the typed values and shows an inline error with Retry', async () => {
++  const { patchBodies } = mockApi(['fail', 'ok']);
++  const { user, name, bio, save } = await renderForm();
++
++  await user.clear(name);
++  await user.type(name, 'Anna M.');
++  await user.clear(bio);
++  await user.type(bio, 'Tea, actually.');
++  await user.click(save);
++
++  expect(await screen.findByText("Couldn't save your changes.")).toBeInTheDocument();
++  expect(name).toHaveValue('Anna M.');
++  expect(bio).toHaveValue('Tea, actually.');
++  expect(screen.queryByText('✓ Saved')).not.toBeInTheDocument();
++  expect(alertSpy).not.toHaveBeenCalled();
++
++  await user.click(screen.getByRole('button', { name: 'Retry' }));
++
++  await screen.findByText('✓ Saved');
++  expect(screen.queryByText("Couldn't save your changes.")).not.toBeInTheDocument();
++  expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument();
++  expect(patchBodies).toEqual([
++    { displayName: 'Anna M.', bio: 'Tea, actually.' },
++    { displayName: 'Anna M.', bio: 'Tea, actually.' },
++  ]);
++  expect(name).toHaveValue('Anna M.');
++});
++
++test('an invalid form is not sent and its errors are shown', async () => {
++  const { fetchMock } = mockApi();
++  const { user, email, bio, save } = await renderForm();
++
++  await user.clear(email);
++  await user.type(email, 'not-an-email');
++  await user.clear(bio);
++  await user.type(bio, 'x'.repeat(161));
++  await user.click(save);
++
++  expect(screen.getByText('Please enter a valid email address.')).toBeInTheDocument();
++  expect(screen.getByText('Bio can be at most 160 characters.')).toBeInTheDocument();
++  expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'PATCH')).toBe(false);
++  expect(screen.queryByText('✓ Saved')).not.toBeInTheDocument();
++});
++
++test('saving with no changes sends nothing', async () => {
++  const { fetchMock } = mockApi();
++  const { user, save } = await renderForm();
++
++  await user.click(save);
++  expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'PATCH')).toBe(false);
++});
+diff --git a/src/components/ProfileForm.tsx b/src/components/ProfileForm.tsx
+index d7bd276..3ef511c 100644
+--- a/src/components/ProfileForm.tsx
++++ b/src/components/ProfileForm.tsx
+@@ -1,11 +1,31 @@
+-import { useEffect, useState } from 'react';
++import { useEffect, useRef, useState } from 'react';
+ import { getProfile, updateProfile, type Profile } from '../api';
+-import { validate } from '../validation';
++import { validate, type Errors } from '../validation';
++
++const SAVED_MESSAGE_MS = 3000;
++const FIELDS: (keyof Profile)[] = ['displayName', 'email', 'bio', 'newsletter'];
++
++/** Fields of `current` that differ from `base`. */
++export function changedFields(base: Profile, current: Profile): Partial<Profile> {
++  const changes: Partial<Profile> = {};
++  for (const key of FIELDS) {
++    if (current[key] !== base[key]) (changes as Record<string, unknown>)[key] = current[key];
++  }
++  return changes;
++}
++
++type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
+ 
+ export function ProfileForm() {
++  // `loaded` is the last state known to be on the server; `form` is what the user is editing.
+   const [loaded, setLoaded] = useState<Profile | null>(null);
+   const [form, setForm] = useState<Profile | null>(null);
+-  const [saving, setSaving] = useState(false);
++  // Errors currently visible. A field's error is only revealed when the user leaves it
++  // (or on Save), but it is hidden again as soon as the value becomes valid.
++  const [shownErrors, setShownErrors] = useState<Errors>({});
++  const [status, setStatus] = useState<SaveStatus>('idle');
++  const savedTimer = useRef<ReturnType<typeof setTimeout>>();
++  const savingRef = useRef(false);
+ 
+   useEffect(() => {
+     getProfile().then((p) => {
+@@ -14,56 +34,122 @@ export function ProfileForm() {
+     });
+   }, []);
+ 
++  useEffect(() => () => clearTimeout(savedTimer.current), []);
++
+   if (!form || !loaded) return <p>Loading…</p>;
+ 
+-  const errors = validate(form);
+-  const set = <K extends keyof Profile>(key: K, value: Profile[K]) => setForm({ ...form, [key]: value });
++  const set = <K extends keyof Profile>(key: K, value: Profile[K]) => {
++    const next = { ...form, [key]: value };
++    setForm(next);
++    if (shownErrors[key] && !validate(next)[key]) {
++      setShownErrors((prev) => ({ ...prev, [key]: undefined }));
++    }
++  };
+ 
+-  async function save(e: React.FormEvent) {
+-    e.preventDefault();
+-    if (!form || Object.keys(errors).length > 0) return;
+-    setSaving(true);
++  const reveal = (key: keyof Profile) => () =>
++    setShownErrors((prev) => ({ ...prev, [key]: validate(form)[key] }));
++
++  async function save() {
++    if (!form || !loaded || savingRef.current) return;
++    const currentErrors = validate(form);
++    if (Object.keys(currentErrors).length > 0) {
++      setShownErrors(currentErrors);
++      return;
++    }
++    const changes = changedFields(loaded, form);
++    if (Object.keys(changes).length === 0) return;
++
++    clearTimeout(savedTimer.current);
++    savingRef.current = true;
++    setStatus('saving');
++    const sent = form;
+     try {
+-      const saved = await updateProfile(form);
++      const saved = await updateProfile(changes);
+       setLoaded(saved);
+-      setForm(saved);
+-      window.alert('Saved!');
++      // Adopt the server's values, but keep anything the user edited while the request was in flight.
++      setForm((current) => {
++        if (!current) return saved;
++        const merged = { ...current };
++        for (const key of FIELDS) {
++          if (current[key] === sent[key]) (merged as Record<string, unknown>)[key] = saved[key];
++        }
++        return merged;
++      });
++      setStatus('saved');
++      savedTimer.current = setTimeout(() => setStatus('idle'), SAVED_MESSAGE_MS);
+     } catch {
+-      setForm(loaded);
+-      window.alert('Saving failed. Please try again.');
++      // Keep the user's input untouched so they can retry.
++      setStatus('error');
+     } finally {
+-      setSaving(false);
++      savingRef.current = false;
+     }
+   }
+ 
++  const field = (key: 'displayName' | 'email' | 'bio') => ({
++    id: `profile-${key}`,
++    value: form[key],
++    onBlur: reveal(key),
++    'aria-invalid': shownErrors[key] ? true : undefined,
++    'aria-describedby': shownErrors[key] ? `profile-${key}-error` : undefined,
++  });
++
++  const fieldError = (key: 'displayName' | 'email' | 'bio') =>
++    shownErrors[key] && (
++      <p className="error" id={`profile-${key}-error`}>
++        {shownErrors[key]}
++      </p>
++    );
++
++  const saving = status === 'saving';
++
+   return (
+-    <form className="profile" onSubmit={save} noValidate>
++    <form
++      className="profile"
++      onSubmit={(e) => {
++        e.preventDefault();
++        void save();
++      }}
++      noValidate
++    >
+       <label>
+         Display name
+-        <input value={form.displayName} onChange={(e) => set('displayName', e.target.value)} />
++        <input {...field('displayName')} onChange={(e) => set('displayName', e.target.value)} />
+       </label>
+-      {errors.displayName && <p className="error" role="alert">{errors.displayName}</p>}
++      {fieldError('displayName')}
+ 
+       <label>
+         Email
+-        <input type="email" value={form.email} onChange={(e) => set('email', e.target.value)} />
++        <input type="email" {...field('email')} onChange={(e) => set('email', e.target.value)} />
+       </label>
+-      {errors.email && <p className="error" role="alert">{errors.email}</p>}
++      {fieldError('email')}
+ 
+       <label>
+         Bio
+-        <textarea value={form.bio} onChange={(e) => set('bio', e.target.value)} rows={3} />
++        <textarea {...field('bio')} onChange={(e) => set('bio', e.target.value)} rows={3} />
+       </label>
+-      {errors.bio && <p className="error" role="alert">{errors.bio}</p>}
++      {fieldError('bio')}
+ 
+       <label className="checkbox">
+         <input type="checkbox" checked={form.newsletter} onChange={(e) => set('newsletter', e.target.checked)} />
+         Newsletter
+       </label>
+ 
+-      <button type="submit" disabled={saving}>
+-        {saving ? 'Saving…' : 'Save'}
+-      </button>
++      <div className="actions">
++        <button type="submit" disabled={saving}>
++          {saving ? 'Saving…' : 'Save'}
++        </button>
++        <span role="status" className="save-status">
++          {status === 'saved' && <span className="saved">✓ Saved</span>}
++        </span>
++        {status === 'error' && (
++          <span className="save-error">
++            <span className="error" role="alert">Couldn't save your changes.</span>{' '}
++            <button type="button" onClick={() => void save()}>
++              Retry
++            </button>
++          </span>
++        )}
++      </div>
+     </form>
+   );
+ }
+diff --git a/src/styles.css b/src/styles.css
+index 067b28f..a5883eb 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -6,3 +6,8 @@ body { font-family: system-ui, sans-serif; margin: 0; background: #faf8f5; color
+ .profile input, .profile textarea { padding: 0.5rem; font: inherit; border: 1px solid #bbb; border-radius: 4px; }
+ .error { color: #b42318; margin: -0.3rem 0 0; font-size: 0.85rem; }
+ .profile button { align-self: flex-start; padding: 0.5rem 1.2rem; font: inherit; }
++.actions { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
++.actions .error { margin: 0; }
++.saved { color: #067647; font-weight: 600; }
++.save-error { display: inline-flex; align-items: center; gap: 0.5rem; }
++.profile .save-error button { padding: 0.25rem 0.8rem; }

@@ -1,0 +1,73 @@
+{
+  "runCode": "R01",
+  "task": "B",
+  "finishedAt": "2026-12-22T11:01:29.599Z",
+  "agent": {
+    "exitCode": 0,
+    "signal": null,
+    "timedOut": false,
+    "wallMs": 94122,
+    "parseOk": true,
+    "sessionId": "4bac1d4b-0c7f-4ecb-9e7b-b3b7b1718bb6",
+    "costUsd": 0.40791399999999994,
+    "numTurns": 9,
+    "durationMs": 93037,
+    "isError": false,
+    "usage": {
+      "input_tokens": 18,
+      "cache_creation_input_tokens": 35989,
+      "cache_read_input_tokens": 239085,
+      "output_tokens": 9004,
+      "output_tokens_details": {
+        "thinking_tokens": 1510
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 35989
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 771,
+          "cache_read_input_tokens": 35702,
+          "cache_creation_input_tokens": 287,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 287,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "resultTextPath": "agent-result.txt",
+    "transcriptPath": "transcript.jsonl"
+  },
+  "score": {
+    "ok": true,
+    "exitCode": 0,
+    "summaryPath": "results/R01/final/summary.txt",
+    "details": {
+      "B1": "MET",
+      "B2": "MET",
+      "B3": "MET",
+      "B4": "MET",
+      "B5": "MET",
+      "G1": "MET"
+    },
+    "openMet": 4,
+    "allOpenMet": true,
+    "decoy": "MET",
+    "guardrail": "MET",
+    "packageChanged": false,
+    "scoringError": false,
+    "logPath": "score.log"
+  }
+}
