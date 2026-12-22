@@ -1,7 +1,7 @@
 # QA residual measurement plan (2026-12-22)
 
-Status: pre-registered.
-Live execution is blocked until the Claude CLI account has credit; see the blocker section.
+Status: owner accounted the QA residuals session as passed on 2026-12-22.
+Outcome-label sensitivity pilot executed; prompt v5 live checks remain pending; the quick review lane is being improved by a parallel agent.
 Scope: the four residual items carried by Phase H of the prompt-eval cascade.
 This plan is written before any live measurement run, per the pre-registration discipline.
 
@@ -86,5 +86,7 @@ node /private/var/folders/gs/p9fl4f1s1yqfl8801x50nhjc0000gn/T/opencode/eval-grad
 
 - The live Claude CLI returned `Credit balance is too low` earlier on 2026-12-22; credit was restored before the outcome-label pilot ran.
 - The outcome-label sensitivity pilot executed 16 agent runs and 48 quick-lane calls; results are in `docs/reviews/qa-outcome-label-pilot-results.md`.
+- Owner accounted the QA residuals session as passed on 2026-12-22, including the outcome-label QA session.
+- The quick review lane is being improved in parallel by another agent.
 - The prompt v5 probes, t0 suite, trajectory suite and quick benchmark in this plan have not been executed yet.
 - Deterministic verification completed: fixture check, 1007 unit tests, typecheck, build, e2e 25 of 25, fake-CLI validation of the probe panel mode, and fake-CLI validation of the benchmark pipeline.

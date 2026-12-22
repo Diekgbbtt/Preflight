@@ -13,7 +13,7 @@ status: completed
 |---|---|
 | **Experiment ID** | qa-outcome-labels-2026-12-22 |
 | **Experiment Name** | Footprint-closure outcome-label sensitivity pilot on study-kit tasks A and B |
-| **Status** | Completed; inconclusive for footprint closure because of a ceiling effect |
+| **Status** | Completed; inconclusive for footprint closure because of a ceiling effect; owner accounted the outcome-label QA session as passed on 2026-12-22 |
 | **Duration** | 2026-12-22 (single day) |
 | **Traffic Allocation** | Paired within task: 8 pairs (4 task A, 4 task B); shuffled run order with opaque codes |
 | **Total Sample Size** | 16 agent runs (8 pairs) and 48 quick-lane calls |
@@ -170,6 +170,12 @@ Scaling the same two-task hidden-test design would waste budget without answerin
 | Run the scaled paired experiment after the new oracle passes a sensitivity check | Repository owner + agent | next cycle |
 
 ## Appendix
+
+### Owner accounting
+
+The owner accounted the outcome-label QA session as passed on 2026-12-22.
+The ceiling is a sensitivity result of this pilot oracle, not evidence against footprint closure.
+Truth 20 for the three truth-risen cases stays unchanged.
 
 ### Raw data
 

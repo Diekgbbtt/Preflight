@@ -1,6 +1,6 @@
 # Prompt eval cascade - master plan
 
-Status: Phases 0, A, A2, B, C, D, E, F, G and H complete (operator green light 2026-12-11). QA residuals session open (2026-12-22): deterministic fixes landed; outcome-label sensitivity pilot executed and inconclusive (ceiling); prompt v5 live checks pending.
+Status: Phases 0, A, A2, B, C, D, E, F, G and H complete (operator green light 2026-12-11). QA residuals session closed as passed (owner accounting 2026-12-22): deterministic fixes landed; outcome-label QA session passed (pilot ceiling, no truth change); quick review lane being improved by a parallel agent; prompt v5 live checks pending.
 
 The mission: a cascade of change requirements for the prompt evaluation system (quick review, deep review, prompt rewriter), grounded in `docs/research/five-axis-literature-corpus.md`, ending in extensive measurement.
 This plan is the single source of workflow truth.
@@ -79,6 +79,11 @@ Phase A2 runs only if A classifies the work as needing diagnosis.
 - D33 (benchmark design): each prompt variant is parsed with its own reply contract; warm-up and health probes stay outside the timed section; validity is explicit and valid-median latency drives the cross-prompt comparison and guardrail.
 - D34 (outcome-label protocol): footprint-closure arbitration uses a 30-draft paired set, the three outcome labels, paired McNemar testing and a pre-registered re-anchoring rule.
   Task sandbox selection is owner decision OD-1; execution awaits OD-1 and restored CLI credit.
+- D35 (QA session accounting, owner 2026-12-22): the QA residuals session and its outcome-label arbitration are accounted as passed.
+  The deep reviewer asks technical implementation details; requirements it cannot know from the material are out of scope and would be fabricated.
+  The deep-enhance hidden-test recovery came from ticket facts supplied in the answers, effectively a workspace artifact, not from question targeting.
+  The quick review lane is being improved in parallel by another agent.
+  Residual defects and open-issue capture are mapped in `docs/reviews/qa-experiments-overview-issue-map.md`.
 
 ## Step 0 record
 
@@ -259,14 +264,23 @@ Completed deterministically:
 - Outcome-label arbitration for footprint closure pre-registered: 30-draft paired set, labels, paired McNemar analysis and re-anchoring rule; no truth changed.
 - Eval script `rubricVersion` for the product trajectory output corrected to v3.
 
-Outcome-label sensitivity pilot (2026-12-22):
-- The amended study-kit pilot ran 8 matched pairs (16 drafts, tasks A and B), one run per draft, and 48 quick-lane calls.
-- All 16 agent runs scored 4 of 4 open details `MET`; full 8/8 and paired 8/8 `succeeded-first-send`; no discordant pairs; exact McNemar p = 1.000.
-- The oracle hit a ceiling, so the pilot is inconclusive for footprint closure; the quick lane raised `changeReq` from 15 to 20 in 6 of 8 pairs, but not for the named-consequence clause.
-- The re-anchoring rule does not fire; truth 20 stays unchanged; the design must iterate on a sensitive outcome oracle before scaling.
-- Report: `docs/reviews/qa-outcome-label-pilot-results.md`.
+- Outcome-label sensitivity pilot (2026-12-22):
+  - The amended study-kit pilot ran 8 matched pairs (16 drafts, tasks A and B), one run per draft, and 48 quick-lane calls.
+  - All 16 agent runs scored 4 of 4 open details `MET`; full 8/8 and paired 8/8 `succeeded-first-send`; no discordant pairs; exact McNemar p = 1.000.
+  - The oracle hit a ceiling, so the pilot is inconclusive for footprint closure; the quick lane raised `changeReq` from 15 to 20 in 6 of 8 pairs, but not for the named-consequence clause.
+  - The re-anchoring rule does not fire; truth 20 stays unchanged; the design must iterate on a sensitive outcome oracle before scaling.
+  - Report: `docs/reviews/qa-outcome-label-pilot-results.md`.
+  - Owner accounting: the outcome-label QA session is passed.
+
+Deep-review and enhancement check (2026-12-22):
+- Local deep-v7 review, recorded answers and improve v3 ran on two less specific study-kit starting drafts (A1 two-character threshold omitted from task A; B2 changed-fields-only omitted from task B).
+- The deep review asked 3 technical implementation questions per draft and did not ask about the omitted requirements; this is expected and in scope, because the deep reviewer cannot know unknowable requirements and would fabricate them.
+- The answers supplied the ticket facts, effectively a workspace artifact; the enhanced prompts recovered the missing requirements and passed all hidden tests (starting drafts 3/4 each).
+- The shipped quick lane returned the same median score 88 on all four drafts; quick review is being improved in parallel by another agent.
+- Artifacts: `docs/measurements/qa-deep-enhance-2026-12-22/`.
 
 Deterministic gates at session close: typecheck green, 1007 unit tests green across 49 files, build green, e2e 25 of 25 pass, fixture check green.
-Prompt v5 live verification remains pending.
+QA residuals session accounted as passed by the owner on 2026-12-22; prompt v5 live verification remains pending.
+Residual defects and open-issue capture: `docs/reviews/qa-experiments-overview-issue-map.md`.
 
 ## Decisions (append-only, continued)

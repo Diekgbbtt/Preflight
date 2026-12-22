@@ -1,6 +1,6 @@
 # Outcome-label arbitration plan: footprint closure (ticket #33 linkage)
 
-Status: pre-registered 2026-12-22; amended 2026-12-22 for the study-kit sensitivity pilot; pilot executed 2026-12-22 and inconclusive because of a ceiling effect.
+Status: pre-registered 2026-12-22; amended 2026-12-22 for the study-kit sensitivity pilot; pilot executed 2026-12-22 and inconclusive because of a ceiling effect; owner accounted the outcome-label QA session as passed on 2026-12-22.
 The pilot report is `docs/reviews/qa-outcome-label-pilot-results.md`.
 The original 15-case draft set is deferred because the study kit provides tasks A and B, not the Preflight feature cases.
 
@@ -113,6 +113,8 @@ The owner chose the defaults after analysis of the study kit (`nprecht/preflight
 - The outcome oracle hit a ceiling and produced no variance; the pilot fails its sensitivity check and does not test H-FC1.
 - The re-anchoring rule does not fire; truth 20 for the three truth-risen cases stays unchanged.
 - Decision: iterate on a sensitive outcome oracle; do not scale the two-task study-kit hidden-test design.
+- Owner accounting (2026-12-22): the outcome-label QA session is passed.
+  The pilot measured a ceiling, not a footprint-closure effect; truth 20 stays unchanged and the oracle iteration is carried forward.
 
 ## Blockers and next actions (2026-12-22)
 

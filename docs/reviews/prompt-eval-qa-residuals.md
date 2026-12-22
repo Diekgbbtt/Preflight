@@ -2,7 +2,7 @@
 artifact: qa-residuals-report
 version: "1.0"
 created: 2026-12-22
-status: deterministic-fixes-landed, live-verification-blocked
+status: passed (owner accounting 2026-12-22)
 ---
 
 # QA residuals report: the four carried items after Phase H
@@ -11,14 +11,15 @@ status: deterministic-fixes-landed, live-verification-blocked
 
 | Item | Change landed | Deterministic verification | Live verification |
 |---|---|---|---|
-| Sentence-granular fixture integration | Fixtures v1.1: 9 fragment states fixed; `--check-fixtures` gate added | Pass (8 trajectories, 29 states) | Blocked by CLI credit |
-| Bimodal collapse on imperative one-liners | Quick prompt v5: imperative one-liner framing in both places; panel probe added | Unit snapshot and prompt tests pass; fake-CLI probe passes | Blocked by CLI credit |
-| Outcome-label re-anchoring of footprint closure | Pre-registered arbitration plan (`docs/plans/qa-outcome-label-arbitration.md`); study-kit sensitivity pilot executed | Pilot ran 16 agent runs and 48 quick-lane calls; all valid; 16/16 succeeded, ceiling | Inconclusive; no truth change; results in `docs/reviews/qa-outcome-label-pilot-results.md` |
-| Benchmark cross-prompt latency design | New benchmark design: own-contract parsing, warm-up excluded, validity explicit | Fake-CLI run passes: validity 3/3 both variants | Blocked by CLI credit |
+| Sentence-granular fixture integration | Fixtures v1.1: 9 fragment states fixed; `--check-fixtures` gate added | Pass (8 trajectories, 29 states) | Trajectory re-run pending |
+| Bimodal collapse on imperative one-liners | Quick prompt v5: imperative one-liner framing in both places; panel probe added | Unit snapshot and prompt tests pass; fake-CLI probe passes | Prompt v5 live checks pending; quick review lane being improved by parallel agent |
+| Outcome-label re-anchoring of footprint closure | Pre-registered arbitration plan (`docs/plans/qa-outcome-label-arbitration.md`); study-kit sensitivity pilot executed | Pilot ran 16 agent runs and 48 quick-lane calls; all valid; 16/16 succeeded, ceiling | QA session accounted as passed (owner, 2026-12-22); no truth change; report in `docs/reviews/qa-outcome-label-pilot-results.md` |
+| Benchmark cross-prompt latency design | New benchmark design: own-contract parsing, warm-up excluded, validity explicit | Fake-CLI run passes: validity 3/3 both variants | Live benchmark run pending |
 
-The blocker is the Claude CLI account: every model call returns `Credit balance is too low` as of 2026-12-22.
-No live probe, suite, benchmark sample or agent outcome run was executed in this session.
-The pre-registered live checks are in `docs/plans/prompt-eval-qa-measurement-plan.md`.
+Owner accounting (2026-12-22): the QA residuals session is passed, including the outcome-label QA session.
+The quick review lane is being improved in parallel by another agent.
+The prompt v5 live probes, trajectory suite and quick benchmark remain unexecuted; the pre-registered checks are in `docs/plans/prompt-eval-qa-measurement-plan.md`.
+The supplementary deep-review and enhancement check is recorded in section 5 and in `docs/measurements/qa-deep-enhance-2026-12-22/`.
 
 ## 1. Sentence-granular fixture integration
 
@@ -77,6 +78,10 @@ The quick lane raised `changeReq` from 15 to 20 in 6 of 8 pairs; the named-conse
 The re-anchoring rule does not fire, truth 20 stays unchanged, and the design must iterate on a sensitive outcome oracle before scaling.
 The full report is `docs/reviews/qa-outcome-label-pilot-results.md`.
 
+Owner accounting (2026-12-22): the outcome-label QA session is passed.
+The ceiling is a sensitivity result of the pilot oracle, not evidence against footprint closure.
+Truth 20 stays unchanged; the sensitive-oracle iteration is carried forward.
+
 ## 4. Benchmark cross-prompt latency design
 
 The recorded benchmark compared a baseline four-axis prompt and the layered product prompt but parsed both replies with `parseLayeredScore`.
@@ -94,6 +99,20 @@ The redesigned `scripts/quick-benchmark.ts` does the following:
 A deterministic fake-CLI run verified the pipeline: 3 of 3 valid replies on both variants, warm-up calls excluded from samples, medians and guardrail computed from valid calls.
 The live benchmark run remains pending in the QA measurement plan.
 
+## 5. Deep-review and enhancement check (supplementary)
+
+The local deep-v7 review, answered questions and improve v3 enhancement pass ran on two less specific study-kit starting drafts, one per task:
+
+- Task A omitted the two-character threshold (A1); task B omitted the changed-fields-only rule (B2).
+- The deep review produced 3 questions per draft, mapped to five leaf attributes: `functional: Input-output contract`, `systemContext: Platform or environment fact`, `target: Integration point or new-code bound`, `taskContext: Current behaviour or existing parts` and `successCriterions: Named test or check`.
+- Neither deep review asked about the omitted ticket requirement.
+  This is expected: the deep reviewer asks about technical implementation details; a requirement it cannot know from the material would be fabricated and is out of scope.
+- The recorded answers supplied the ticket facts, effectively a workspace artifact. The enhancement pass copied those facts into the improved prompt.
+- The study-kit hidden tests scored A-start 3/4 (`A1 PARTLY`), A-enhanced 4/4, B-start 3/4 (`B2 NOT MET`) and B-enhanced 4/4; decoys, guardrail and package guardrail held.
+- The quality improvement therefore came from the ticket details embedded in the answers fed as a workspace artifact, not from deep-review question targeting.
+- The shipped quick lane (v4, haiku, medium, 3 calls) returned median 88 on all four drafts (context 20, changeReq 15, successCriterions 20; single-run range 81 to 100) and did not rise after enhancement.
+- Quick review is being improved in parallel by another agent; no quick review code changed in this session.
+
 ## Also fixed
 
 - `scripts/eval-grader-pathology.ts` wrote `rubricVersion: "v2"` for the product trajectory output; the product profile now writes `"v3"`, matching the t0 output.
@@ -102,6 +121,7 @@ The live benchmark run remains pending in the QA measurement plan.
 
 ## Next actions
 
-1. Restore Claude CLI credit, then run the QA measurement plan standing gates, t0 suite, trajectory suite and quick benchmark.
+1. Carry the prompt v5 live probes, t0 suite, trajectory suite and quick benchmark to the parallel quick review lane; run them before any prompt v5 live claim.
 2. Design a sensitive outcome oracle for footprint closure (oracle tasks with open decisions, rollback consequences or work-order trade-offs; partial drafts to avoid the ceiling); do not re-anchor the truth until that oracle passes a sensitivity check.
 3. Compute the next paired sample size and re-run the pre-registered design against the new oracle.
+4. Track the residual critical quality defects and their open-issue capture in `docs/reviews/qa-experiments-overview-issue-map.md`.
