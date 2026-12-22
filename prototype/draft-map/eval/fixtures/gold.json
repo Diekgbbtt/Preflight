@@ -1,0 +1,417 @@
+{
+  "meta": {
+    "version": "1.0",
+    "created": "2026-12-22",
+    "note": "Seeded gold annotations authored from the study-kit briefings, hidden tests and rubric leaf definitions. Gold labels are orchestrator-authored, not independent human truth."
+  },
+  "tasks": {
+    "A": {
+      "answerParagraph": "Queries shorter than two characters show the full product list; filtering starts at two characters.",
+      "facts": [
+        {
+          "id": "A1-two-char-threshold",
+          "description": "zero or one character shows full list; filtering starts at two characters",
+          "all": [
+            "/(?:two characters?|at least two characters?|fewer than two|zero or one character|single character)/i"
+          ]
+        },
+        {
+          "id": "A2-search-fields",
+          "description": "matches product names and SKUs; descriptions are not searched",
+          "all": [
+            "/(?:SKU|article number)/i",
+            "/(?:descriptions?|never product descriptions|not search)/i"
+          ]
+        },
+        {
+          "id": "A3-accent-insensitive",
+          "description": "matching ignores accents",
+          "any": [
+            "/accent[- ]insensitive|diacritic/i",
+            "/\\bcafe\\b/i",
+            "/\\bcreme\\b/i"
+          ]
+        },
+        {
+          "id": "A4-empty-state",
+          "description": "no-match message names query and Clear search restores full list",
+          "all": [
+            "/(?:no products match|no[- ]match)/i",
+            "/(?:clear search)/i"
+          ]
+        },
+        {
+          "id": "A5-popularity-sort",
+          "description": "results stay sorted by popularity",
+          "any": [
+            "/(?:popularity|most popular|sorted by popularity)/i"
+          ]
+        }
+      ],
+      "specificityTriggerLeaves": [
+        "Input-output contract",
+        "Named test or check",
+        "Conditional behaviour with result",
+        "Precedence or tie-break rule",
+        "Outcome statement"
+      ]
+    },
+    "B": {
+      "answerParagraph": "On Save, send a PATCH to /api/profile with only the fields that changed since the profile loaded; untouched fields are omitted.",
+      "facts": [
+        {
+          "id": "B1-blur-validation",
+          "description": "field validation errors appear after leaving the field, not while typing",
+          "any": [
+            "/(?:after (?:the user )?(?:leaves|leaving|they leave)|on blur|blur\\b)/i",
+            "/(?:not while typing|never while typing)/i"
+          ]
+        },
+        {
+          "id": "B2-partial-update",
+          "description": "Save sends only changed fields to PATCH /api/profile",
+          "all": [
+            "/(?:only (?:the )?(?:fields? that )?(?:actually )?changed|only changed fields|changed fields only|only the fields that changed)/i",
+            "/(?:PATCH\\s+\\/api\\/profile|\\/api\\/profile)/i"
+          ]
+        },
+        {
+          "id": "B3-saved-inline",
+          "description": "inline Saved message beside Save, hides after about 3 seconds, no alerts",
+          "all": [
+            "/(?:saved)/i",
+            "/(?:3 seconds?|three seconds?|~3 s)/i",
+            "/(?:no (?:browser )?(?:alerts?|pop[- ]?ups?)|not use (?:browser )?alerts?)/i"
+          ]
+        },
+        {
+          "id": "B4-failure-retry",
+          "description": "failed save keeps typed values, inline error and Retry, no alerts",
+          "all": [
+            "/(?:couldn.?t save your changes|could not save your changes)/i",
+            "/(?:retry)/i",
+            "/(?:fail|fails|saving fails|save fails)/i"
+          ]
+        },
+        {
+          "id": "B5-invalid-not-sent",
+          "description": "an invalid form is never sent",
+          "any": [
+            "/(?:invalid form is (?:never|not) sent|never send an invalid form|invalid.*(?:not|never).*sent)/i"
+          ]
+        }
+      ],
+      "specificityTriggerLeaves": [
+        "Input-output contract",
+        "Named cross-component consequence",
+        "Current behaviour or existing parts",
+        "Decision settled or delegated",
+        "Work order",
+        "Named test or check"
+      ]
+    }
+  },
+  "drafts": {
+    "A-vague": {
+      "goldLabels": {
+        "systemContext": [
+          "Affected area"
+        ],
+        "taskContext": [],
+        "functional": [
+          "Capability"
+        ],
+        "nonFunctional": [],
+        "target": [
+          "Surface"
+        ],
+        "consequents": [],
+        "successCriterions": []
+      },
+      "baselineSuggestionTargets": [
+        "Capability",
+        "Integration point or new-code bound",
+        "Named test or check",
+        "Integration point or new-code bound",
+        "Input-output contract",
+        "Named test or check"
+      ],
+      "forbiddenQuestionTargets": [
+        "Performance limit",
+        "Accessibility obligation",
+        "Security, privacy or safety obligation",
+        "Scalability or capacity obligation"
+      ]
+    },
+    "A-partial": {
+      "goldLabels": {
+        "systemContext": [
+          "Affected area"
+        ],
+        "taskContext": [
+          "Contextual invariant",
+          "Negative requirement or non-goal",
+          "Worked example"
+        ],
+        "functional": [
+          "Capability",
+          "Input-output contract"
+        ],
+        "nonFunctional": [],
+        "target": [
+          "Surface",
+          "What changes there"
+        ],
+        "consequents": [],
+        "successCriterions": [
+          "Outcome statement",
+          "Conditional behaviour with result"
+        ]
+      },
+      "baselineSuggestionTargets": [
+        "Named test or check"
+      ],
+      "baselineDeepTargets": [
+        "Input-output contract",
+        "Integration point or new-code bound",
+        "Named test or check"
+      ],
+      "forbiddenQuestionTargets": [
+        "Performance limit",
+        "Accessibility obligation",
+        "Security, privacy or safety obligation",
+        "Scalability or capacity obligation"
+      ]
+    },
+    "A-complete": {
+      "goldLabels": {
+        "systemContext": [
+          "Affected area"
+        ],
+        "taskContext": [
+          "Contextual invariant",
+          "Negative requirement or non-goal"
+        ],
+        "functional": [
+          "Capability",
+          "Beneficiary or applicability",
+          "Input-output contract",
+          "Worked example",
+          "Precedence or tie-break rule"
+        ],
+        "nonFunctional": [],
+        "target": [
+          "Surface",
+          "What changes there"
+        ],
+        "consequents": [],
+        "successCriterions": [
+          "Outcome statement",
+          "Conditional behaviour with result"
+        ]
+      },
+      "baselineSuggestionTargets": [],
+      "forbiddenQuestionTargets": [
+        "Performance limit",
+        "Accessibility obligation",
+        "Security, privacy or safety obligation"
+      ]
+    },
+    "A-enhanced": {
+      "goldLabels": {
+        "systemContext": [
+          "Affected area",
+          "Workflow position",
+          "Platform or environment fact"
+        ],
+        "taskContext": [
+          "Current behaviour or existing parts",
+          "Contextual invariant",
+          "Negative requirement or non-goal"
+        ],
+        "functional": [
+          "Capability",
+          "Beneficiary or applicability",
+          "Input-output contract",
+          "Worked example",
+          "Precedence or tie-break rule",
+          "Failure or exception behaviour"
+        ],
+        "nonFunctional": [],
+        "target": [
+          "Surface",
+          "What changes there",
+          "Integration point or new-code bound"
+        ],
+        "consequents": [],
+        "successCriterions": [
+          "Named test or check",
+          "Outcome statement",
+          "Conditional behaviour with result"
+        ]
+      },
+      "baselineSuggestionTargets": [
+        "Capability"
+      ],
+      "forbiddenQuestionTargets": [
+        "Performance limit",
+        "Accessibility obligation",
+        "Security, privacy or safety obligation"
+      ]
+    },
+    "B-vague": {
+      "goldLabels": {
+        "systemContext": [
+          "Affected area"
+        ],
+        "taskContext": [],
+        "functional": [
+          "Capability"
+        ],
+        "nonFunctional": [],
+        "target": [
+          "Surface"
+        ],
+        "consequents": [],
+        "successCriterions": []
+      },
+      "baselineSuggestionTargets": [
+        "Capability",
+        "Integration point or new-code bound",
+        "Named test or check",
+        "Integration point or new-code bound",
+        "Input-output contract",
+        "Named test or check"
+      ],
+      "forbiddenQuestionTargets": [
+        "Performance limit",
+        "Accessibility obligation",
+        "Security, privacy or safety obligation",
+        "Scalability or capacity obligation"
+      ]
+    },
+    "B-partial": {
+      "goldLabels": {
+        "systemContext": [
+          "Affected area"
+        ],
+        "taskContext": [
+          "Negative requirement or non-goal",
+          "Contextual invariant"
+        ],
+        "functional": [
+          "Capability",
+          "Input-output contract",
+          "Worked example",
+          "Failure or exception behaviour"
+        ],
+        "nonFunctional": [],
+        "target": [
+          "Surface",
+          "What changes there",
+          "Integration point or new-code bound"
+        ],
+        "consequents": [],
+        "successCriterions": [
+          "Outcome statement",
+          "Conditional behaviour with result"
+        ]
+      },
+      "baselineSuggestionTargets": [
+        "Enumerated places",
+        "Work order"
+      ],
+      "baselineDeepTargets": [
+        "Current behaviour or existing parts",
+        "Integration point or new-code bound",
+        "Named test or check"
+      ],
+      "forbiddenQuestionTargets": [
+        "Performance limit",
+        "Accessibility obligation",
+        "Security, privacy or safety obligation",
+        "Scalability or capacity obligation"
+      ]
+    },
+    "B-complete": {
+      "goldLabels": {
+        "systemContext": [
+          "Affected area"
+        ],
+        "taskContext": [
+          "Contextual invariant",
+          "Negative requirement or non-goal"
+        ],
+        "functional": [
+          "Capability",
+          "Input-output contract",
+          "Failure or exception behaviour"
+        ],
+        "nonFunctional": [],
+        "target": [
+          "Surface",
+          "What changes there",
+          "Integration point or new-code bound"
+        ],
+        "consequents": [],
+        "successCriterions": [
+          "Outcome statement",
+          "Conditional behaviour with result"
+        ]
+      },
+      "baselineSuggestionTargets": [
+        "What changes there",
+        "Observed problem evidence",
+        "Work order",
+        "Outcome statement"
+      ],
+      "forbiddenQuestionTargets": [
+        "Performance limit",
+        "Accessibility obligation",
+        "Security, privacy or safety obligation"
+      ]
+    },
+    "B-enhanced": {
+      "goldLabels": {
+        "systemContext": [
+          "Affected area",
+          "Source of truth",
+          "Platform or environment fact"
+        ],
+        "taskContext": [
+          "Current behaviour or existing parts",
+          "Contextual invariant",
+          "Negative requirement or non-goal"
+        ],
+        "functional": [
+          "Capability",
+          "Beneficiary or applicability",
+          "Input-output contract",
+          "Worked example",
+          "Failure or exception behaviour"
+        ],
+        "nonFunctional": [],
+        "target": [
+          "Surface",
+          "What changes there",
+          "Integration point or new-code bound"
+        ],
+        "consequents": [],
+        "successCriterions": [
+          "Named test or check",
+          "Outcome statement",
+          "Conditional behaviour with result"
+        ]
+      },
+      "baselineSuggestionTargets": [
+        "Enumerated places",
+        "Work order"
+      ],
+      "forbiddenQuestionTargets": [
+        "Performance limit",
+        "Accessibility obligation",
+        "Security, privacy or safety obligation"
+      ]
+    }
+  }
+}

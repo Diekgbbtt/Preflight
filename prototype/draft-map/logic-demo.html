@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Draft-map trigger logic prototype (throwaway)</title>
+<style>
+  :root { --ink:#17202a; --muted:#5b6770; --line:#d9dee3; --bg:#f7f8fa; --accent:#225ea8; --ok:#1f6f43; --warn:#8a5a00; --bad:#a12828; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); line-height:1.45; }
+  main { max-width: 980px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font-size: 24px; margin: 0 0 6px; }
+  h2 { font-size: 16px; margin: 0 0 10px; }
+  h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px; }
+  p { margin: 0 0 10px; }
+  .banner { background:#fff7e6; border:1px solid #ecd29b; color:#5c4300; padding:8px 12px; border-radius:6px; font-size:13px; margin-bottom:16px; }
+  .grid { display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  section.card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:16px; margin-bottom:16px; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+  button { font: inherit; font-size:13px; padding:7px 11px; border:1px solid var(--line); border-radius:6px; background:#fff; cursor:pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color:#fff; }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  textarea { width:100%; min-height:110px; font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; padding:10px; border:1px solid var(--line); border-radius:6px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  td, th { text-align:left; padding:5px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; white-space:nowrap; }
+  .pill { display:inline-block; padding:2px 7px; border-radius:999px; font-size:12px; border:1px solid var(--line); background:#f2f4f7; margin:2px 4px 2px 0; }
+  .fresh { color: var(--ok); }
+  .stale { color: var(--warn); }
+  .bad { color: var(--bad); }
+  .muted { color: var(--muted); font-size:12px; }
+  .tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+  .tabs button.active { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .scenario { border:1px solid var(--line); border-radius:6px; padding:12px; background:#fafbfc; }
+  .step { margin-top:10px; }
+  .state-line { display:grid; grid-template-columns: 160px 1fr; gap:6px 12px; font-size:13px; }
+  .state-line dt { color:var(--muted); }
+  .state-line dd { margin:0; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12px; }
+  .bar { height:8px; background:#e8edf3; border-radius:999px; overflow:hidden; margin-top:6px; }
+  .bar > div { height:100%; background:var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Draft-map trigger logic prototype</h1>
+  <p class="muted">Throwaway logic prototype for the shared draft-map MVP. The repo copy of the engine and eval harness is under <span class="mono">prototype/draft-map/</span>.</p>
+  <div class="banner"><b>Prototype question:</b> does the minimum-word-delta plus fixed-delay trigger state model handle edits, in-flight runs, stale results and disposal predictably? The draft maps shown are frozen outputs from the real local encoder for eight seeded study-kit drafts; the page does not run the encoder after an edit.</div>
+
+  <section class="card">
+    <h2>Choose a seeded draft</h2>
+    <div class="row" id="draftButtons"></div>
+    <textarea id="draftText" spellcheck="false" aria-label="Draft text"></textarea>
+    <p class="muted" id="draftSource"></p>
+  </section>
+
+  <section class="card">
+    <h2>Current state</h2>
+    <div id="freshness" class="muted"></div>
+    <dl class="state-line" id="stateLine"></dl>
+    <div class="bar"><div id="scoreBar"></div></div>
+  </section>
+
+  <section class="card">
+    <h2>Free play</h2>
+    <div class="row">
+      <button data-act="small">Edit: add two words (below delta)</button>
+      <button data-act="negate">Edit: insert "not" (meaning change, 1 word)</button>
+      <button data-act="large">Edit: add a requirement (3+ words)</button>
+      <button data-act="wait400">Wait 400 ms</button>
+      <button data-act="wait800">Wait 800 ms</button>
+      <button data-act="finish" class="primary">Finish in-flight run</button>
+      <button data-act="dispose">Dispose lifecycle</button>
+      <button data-act="reset">Reset state</button>
+    </div>
+    <p class="muted">Wait advances the simulated clock and starts a run when the pending delay has elapsed. Finish delivers the map only when the draft still matches the run snapshot; otherwise it counts as a stale discard.</p>
+  </section>
+
+  <section class="card">
+    <h2>Guided walkthroughs</h2>
+    <div class="tabs" id="tabs"></div>
+    <div class="scenario" id="scenario"></div>
+  </section>
+
+  <section class="grid">
+    <div class="card">
+      <h3>Delivered draft map</h3>
+      <div id="mapSummary" class="muted">No map delivered yet. Apply a qualifying edit and wait for the run to finish.</div>
+    </div>
+    <div class="card">
+      <h3>Trigger counters</h3>
+      <table id="counters"></table>
+    </div>
+  </section>
+</main>
+<script>
+const SNAPSHOT = {"A-vague": {"task": "A", "state": "vague", "text": "Fix the product search on the Bean & Leaf shop page.", "tops": {"context": 0, "changeReq": 0, "successCriterions": 0}, "score": 0, "level": "vague", "labels": {"systemContext": [], "taskContext": [], "functional": [], "nonFunctional": [], "target": [], "consequents": [], "successCriterions": []}, "missingTop": [{"leaf": "Capability", "detail": "functional", "rank": 1}, {"leaf": "Beneficiary or applicability", "detail": "functional", "rank": 2}, {"leaf": "Input-output contract", "detail": "functional", "rank": 3}], "parts": [{"text": "Fix the product search on the Bean & Leaf shop page.", "detail": "functional", "similarity": 0.0684, "leafHit": null}], "assessedBuckets": ["functional"]}, "A-partial": {"task": "A", "state": "partial", "text": "Fix the product search on the Bean & Leaf shop page. Search product names and SKUs (article numbers such as SKU-4471), never product descriptions. Make matching accent-insensitive so \"cafe\" finds Café Crème Beans and \"creme\" finds both Crème products. Keep results sorted by popularity. When nothing matches, show \"No products match '<query>'\" with the query the user typed, and a \"Clear search\" button that clears the input and restores the full list.", "tops": {"context": 0, "changeReq": 0, "successCriterions": 15}, "score": 19, "level": "vague", "labels": {"systemContext": [], "taskContext": [], "functional": [], "nonFunctional": [], "target": ["Enumerated places"], "consequents": [], "successCriterions": ["Conditional behaviour with result"]}, "missingTop": [{"leaf": "Capability", "detail": "functional", "rank": 1}, {"leaf": "Beneficiary or applicability", "detail": "functional", "rank": 2}, {"leaf": "Input-output contract", "detail": "functional", "rank": 3}, {"leaf": "Surface", "detail": "target", "rank": 4}, {"leaf": "What changes there", "detail": "target", "rank": 5}], "parts": [{"text": "Fix the product search on the Bean & Leaf shop page.", "detail": "functional", "similarity": 0.0684, "leafHit": null}, {"text": "Search product names and SKUs (article numbers such as SKU-4471), never product descriptions.", "detail": "target", "similarity": 0.1917, "leafHit": {"leaf": "Enumerated places", "similarity": 0.1778}}, {"text": "Make matching accent-insensitive so \"cafe\" finds Café Crème Beans and \"creme\" finds both Crème products.", "detail": "functional", "similarity": 0.0887, "leafHit": null}, {"text": "Keep results sorted by popularity.", "detail": "successCriterions", "similarity": 0.0805, "leafHit": {"leaf": "Conditional behaviour with result", "similarity": 0.1519}}, {"text": "When nothing matches, show \"No products match '<query>'\" with the query the user typed, and a \"Clear search\" button that clears the input and restores the full list.", "detail": "successCriterions", "similarity": 0.1025, "leafHit": null}], "assessedBuckets": ["functional", "target", "successCriterions"]}, "A-complete": {"task": "A", "state": "complete", "text": "Fix the product search on the Bean & Leaf shop page. Until the user has typed at least two characters, keep showing the full product list; a single character must not filter the list. Search product names and SKUs (article numbers such as SKU-4471), never product descriptions. Make matching accent-insensitive so \"cafe\" finds Café Crème Beans and \"creme\" finds both Crème products. Keep results sorted by popularity. When nothing matches, show \"No products match '<query>'\" with the query the user typed, and a \"Clear search\" button that clears the input and restores the full list.", "tops": {"context": 0, "changeReq": 0, "successCriterions": 15}, "score": 19, "level": "vague", "labels": {"systemContext": [], "taskContext": [], "functional": ["Worked example"], "nonFunctional": [], "target": ["Enumerated places"], "consequents": [], "successCriterions": ["Conditional behaviour with result"]}, "missingTop": [{"leaf": "Capability", "detail": "functional", "rank": 1}, {"leaf": "Beneficiary or applicability", "detail": "functional", "rank": 2}, {"leaf": "Input-output contract", "detail": "functional", "rank": 3}, {"leaf": "Surface", "detail": "target", "rank": 4}, {"leaf": "What changes there", "detail": "target", "rank": 5}], "parts": [{"text": "Fix the product search on the Bean & Leaf shop page.", "detail": "functional", "similarity": 0.0684, "leafHit": null}, {"text": "Until the user has typed at least two characters, keep showing the full product list;", "detail": "functional", "similarity": 0.093, "leafHit": {"leaf": "Worked example", "similarity": 0.1695}}, {"text": "a single character must not filter the list.", "detail": "functional", "similarity": 0.0919, "leafHit": {"leaf": "Worked example", "similarity": 0.1706}}, {"text": "Search product names and SKUs (article numbers such as SKU-4471), never product descriptions.", "detail": "target", "similarity": 0.1917, "leafHit": {"leaf": "Enumerated places", "similarity": 0.1778}}, {"text": "Make matching accent-insensitive so \"cafe\" finds Café Crème Beans and \"creme\" finds both Crème products.", "detail": "functional", "similarity": 0.0887, "leafHit": null}, {"text": "Keep results sorted by popularity.", "detail": "successCriterions", "similarity": 0.0805, "leafHit": {"leaf": "Conditional behaviour with result", "similarity": 0.1519}}, {"text": "When nothing matches, show \"No products match '<query>'\" with the query the user typed, and a \"Clear search\" button that clears the input and restores the full list.", "detail": "successCriterions", "similarity": 0.1025, "leafHit": null}], "assessedBuckets": ["functional", "target", "successCriterions"]}, "A-enhanced": {"task": "A", "state": "enhanced", "text": "Context: The Bean & Leaf shop page is part of the Vite web app. The page is src/App.tsx and the search helpers live in src/search.ts. Search runs in the browser over the loaded product list, whose records have name, SKU and popularity fields.\nChange: Fix the product search so that it:\n- matches product names and the full SKU (for example SKU-4471); partial SKU matching is not required. Product descriptions are never searched.\n- is accent-insensitive (and case-insensitive): \"cafe\" finds Café Crème Beans and \"creme\" finds both Crème products.\n- shows the full list for a query of zero or one character and starts filtering at two characters.\n- keeps results sorted by popularity.\n- when nothing matches, shows \"No products match '<query>'\" with the query the user typed, plus a \"Clear search\" button that clears the input and restores the full list.\nSuccess criterions: Unit tests for the search function in src/search.ts cover the two-character threshold (zero or one character shows the full list; filtering starts at two characters), accent-insensitive matching (\"cafe\" finds Café Crème Beans, \"creme\" finds both Crème products) and SKU lookup (SKU-4471). The tests pass. Descriptions are not searched, and results stay sorted by popularity.", "tops": {"context": 10, "changeReq": 10, "successCriterions": 20}, "score": 63, "level": "needs-work", "labels": {"systemContext": ["Affected area"], "taskContext": [], "functional": ["Precedence or tie-break rule"], "nonFunctional": ["Compatibility or portability obligation", "Security, privacy or safety obligation"], "target": ["Disambiguated reference", "Enumerated places", "What changes there"], "consequents": ["Priority among asks"], "successCriterions": ["Named test or check"]}, "missingTop": [{"leaf": "Capability", "detail": "functional", "rank": 1}, {"leaf": "Beneficiary or applicability", "detail": "functional", "rank": 2}, {"leaf": "Input-output contract", "detail": "functional", "rank": 3}, {"leaf": "Named cross-component consequence", "detail": "consequents", "rank": 4}, {"leaf": "Decision settled or delegated", "detail": "consequents", "rank": 5}], "parts": [{"text": "Context: The Bean & Leaf shop page is part of the Vite web app.", "detail": "systemContext", "similarity": 0.1787, "leafHit": {"leaf": "Affected area", "similarity": 0.2244}}, {"text": "The page is src/App.tsx and the search helpers live in src/search.ts.", "detail": "target", "similarity": 0.176, "leafHit": {"leaf": "Disambiguated reference", "similarity": 0.2299}}, {"text": "Search runs in the browser over the loaded product list, whose records have name, SKU and popularity fields.", "detail": "target", "similarity": 0.1603, "leafHit": {"leaf": "Enumerated places", "similarity": 0.2146}}, {"text": "Change: Fix the product search so that it:", "detail": "target", "similarity": 0.1514, "leafHit": {"leaf": "What changes there", "similarity": 0.2088}}, {"text": "- matches product names and the full SKU (for example SKU-4471);", "detail": "functional", "similarity": 0.1372, "leafHit": {"leaf": "Precedence or tie-break rule", "similarity": 0.1571}}, {"text": "partial SKU matching is not required.", "detail": "nonFunctional", "similarity": 0.1148, "leafHit": {"leaf": "Compatibility or portability obligation", "similarity": 0.2198}}, {"text": "Product descriptions are never searched.", "detail": "nonFunctional", "similarity": 0.2865, "leafHit": {"leaf": "Security, privacy or safety obligation", "similarity": 0.2247}}, {"text": "- is accent-insensitive (and case-insensitive): \"cafe\" finds Café Crème Beans and \"creme\" finds both Crème products.", "detail": "functional", "similarity": 0.1393, "leafHit": null}, {"text": "- shows the full list for a query of zero or one character and starts filtering at two characters.", "detail": "successCriterions", "similarity": 0.0733, "leafHit": null}, {"text": "- keeps results sorted by popularity.", "detail": "consequents", "similarity": 0.1657, "leafHit": {"leaf": "Priority among asks", "similarity": 0.2553}}, {"text": "- when nothing matches, shows \"No products match '<query>'\" with the query the user typed, plus a \"Clear search\" button that clears the input and restores the full list.", "detail": "successCriterions", "similarity": 0.1198, "leafHit": null}, {"text": "Success criterions: Unit tests for the search function in src/search.ts cover the two-character threshold (zero or one character shows the full list;", "detail": "successCriterions", "similarity": 0.3274, "leafHit": {"leaf": "Named test or check", "similarity": 0.3429}}, {"text": "filtering starts at two characters), accent-insensitive matching (\"cafe\" finds Café Crème Beans, \"creme\" finds both Crème products) and SKU lookup (SKU-4471).", "detail": "functional", "similarity": 0.109, "leafHit": null}, {"text": "The tests pass.", "detail": "successCriterions", "similarity": 0.2948, "leafHit": {"leaf": "Named test or check", "similarity": 0.3324}}, {"text": "Descriptions are not searched, and results stay sorted by popularity.", "detail": "target", "similarity": 0.1989, "leafHit": {"leaf": "What changes there", "similarity": 0.231}}], "assessedBuckets": ["systemContext", "target", "functional", "nonFunctional", "successCriterions", "consequents"]}, "B-vague": {"task": "B", "state": "vague", "text": "Fix the account settings form in the Bean & Leaf shop.", "tops": {"context": 0, "changeReq": 0, "successCriterions": 0}, "score": 0, "level": "vague", "labels": {"systemContext": [], "taskContext": [], "functional": [], "nonFunctional": [], "target": [], "consequents": [], "successCriterions": []}, "missingTop": [{"leaf": "Capability", "detail": "functional", "rank": 1}, {"leaf": "Beneficiary or applicability", "detail": "functional", "rank": 2}, {"leaf": "Input-output contract", "detail": "functional", "rank": 3}], "parts": [{"text": "Fix the account settings form in the Bean & Leaf shop.", "detail": "functional", "similarity": 0.0389, "leafHit": null}], "assessedBuckets": ["functional"]}, "B-partial": {"task": "B", "state": "partial", "text": "Fix the account settings form in the Bean & Leaf shop. Show validation errors only after the user leaves a field, not while they are typing; for example, the email error appears after leaving an invalid email field. On Save, send a PATCH to /api/profile through the existing API helper in src/api.ts. After a successful save, show an inline \"✓ Saved\" message next to the Save button and remove it after about 3 seconds; do not use browser alerts or pop-ups. If saving fails, keep everything the user typed, show an inline error \"Couldn't save your changes.\" with a Retry button that retries the save, and do not use alerts. Never send an invalid form.", "tops": {"context": 0, "changeReq": 10, "successCriterions": 20}, "score": 50, "level": "vague", "labels": {"systemContext": [], "taskContext": [], "functional": [], "nonFunctional": ["Security, privacy or safety obligation"], "target": [], "consequents": ["Rollback or migration path"], "successCriterions": ["Named test or check"]}, "missingTop": [{"leaf": "Capability", "detail": "functional", "rank": 1}, {"leaf": "Beneficiary or applicability", "detail": "functional", "rank": 2}, {"leaf": "Input-output contract", "detail": "functional", "rank": 3}, {"leaf": "Named cross-component consequence", "detail": "consequents", "rank": 4}, {"leaf": "Decision settled or delegated", "detail": "consequents", "rank": 5}], "parts": [{"text": "Fix the account settings form in the Bean & Leaf shop.", "detail": "functional", "similarity": 0.0389, "leafHit": null}, {"text": "Show validation errors only after the user leaves a field, not while they are typing;", "detail": "successCriterions", "similarity": 0.1474, "leafHit": {"leaf": "Named test or check", "similarity": 0.2379}}, {"text": "for example, the email error appears after leaving an invalid email field.", "detail": "successCriterions", "similarity": 0.1624, "leafHit": {"leaf": "Named test or check", "similarity": 0.2922}}, {"text": "On Save, send a PATCH to /api/profile through the existing API helper in src/api.ts.", "detail": "consequents", "similarity": 0.1187, "leafHit": {"leaf": "Rollback or migration path", "similarity": 0.2727}}, {"text": "After a successful save, show an inline \"✓ Saved\" message next to the Save button and remove it after about 3 seconds;", "detail": "consequents", "similarity": 0.0688, "leafHit": null}, {"text": "do not use browser alerts or pop-ups.", "detail": "nonFunctional", "similarity": 0.1383, "leafHit": {"leaf": "Security, privacy or safety obligation", "similarity": 0.2296}}, {"text": "If saving fails, keep everything the user typed, show an inline error \"Couldn't save your changes.\" with a Retry button that retries the save, and do not use alerts.", "detail": "successCriterions", "similarity": 0.1789, "leafHit": {"leaf": "Named test or check", "similarity": 0.3378}}, {"text": "Never send an invalid form.", "detail": "nonFunctional", "similarity": 0.168, "leafHit": {"leaf": "Security, privacy or safety obligation", "similarity": 0.3245}}], "assessedBuckets": ["functional", "successCriterions", "consequents", "nonFunctional"]}, "B-complete": {"task": "B", "state": "complete", "text": "Update the Bean & Leaf account settings form:\n- Field errors appear only after leaving the field (blur), never while typing.\n- Save sends only changed fields to the existing PATCH /api/profile endpoint in src/api.ts; untouched fields are omitted from the request body.\n- On success, display \"✓ Saved\" inline beside the Save button and hide it after roughly 3 seconds; no browser alerts.\n- On failure, keep the typed values, show the inline error \"Couldn't save your changes.\" and a Retry button that tries again; no alerts.\n- An invalid form is never sent.", "tops": {"context": 0, "changeReq": 10, "successCriterions": 20}, "score": 50, "level": "vague", "labels": {"systemContext": [], "taskContext": [], "functional": ["Failure or exception behaviour"], "nonFunctional": ["Accessibility obligation", "Compatibility or portability obligation", "Consistency or determinism obligation", "Monitoring or observability obligation"], "target": [], "consequents": ["Rollback or migration path"], "successCriterions": ["Named test or check"]}, "missingTop": [{"leaf": "Capability", "detail": "functional", "rank": 1}, {"leaf": "Beneficiary or applicability", "detail": "functional", "rank": 2}, {"leaf": "Input-output contract", "detail": "functional", "rank": 3}, {"leaf": "Named cross-component consequence", "detail": "consequents", "rank": 4}, {"leaf": "Decision settled or delegated", "detail": "consequents", "rank": 5}], "parts": [{"text": "Update the Bean & Leaf account settings form:", "detail": "consequents", "similarity": 0.135, "leafHit": {"leaf": "Rollback or migration path", "similarity": 0.2031}}, {"text": "- Field errors appear only after leaving the field (blur), never while typing.", "detail": "nonFunctional", "similarity": 0.1119, "leafHit": {"leaf": "Accessibility obligation", "similarity": 0.2027}}, {"text": "- Save sends only changed fields to the existing PATCH /api/profile endpoint in src/api.ts;", "detail": "consequents", "similarity": 0.1695, "leafHit": {"leaf": "Rollback or migration path", "similarity": 0.3743}}, {"text": "untouched fields are omitted from the request body.", "detail": "nonFunctional", "similarity": 0.1385, "leafHit": {"leaf": "Compatibility or portability obligation", "similarity": 0.2264}}, {"text": "- On success, display \"✓ Saved\" inline beside the Save button and hide it after roughly 3 seconds;", "detail": "successCriterions", "similarity": 0.1791, "leafHit": {"leaf": "Named test or check", "similarity": 0.2828}}, {"text": "no browser alerts.", "detail": "nonFunctional", "similarity": 0.1494, "leafHit": {"leaf": "Compatibility or portability obligation", "similarity": 0.2454}}, {"text": "- On failure, keep the typed values, show the inline error \"Couldn't save your changes.\" and a Retry button that tries again;", "detail": "nonFunctional", "similarity": 0.2, "leafHit": {"leaf": "Consistency or determinism obligation", "similarity": 0.306}}, {"text": "no alerts.", "detail": "nonFunctional", "similarity": 0.1603, "leafHit": {"leaf": "Monitoring or observability obligation", "similarity": 0.2642}}, {"text": "- An invalid form is never sent.", "detail": "functional", "similarity": 0.2166, "leafHit": {"leaf": "Failure or exception behaviour", "similarity": 0.4247}}], "assessedBuckets": ["consequents", "nonFunctional", "successCriterions", "functional"]}, "B-enhanced": {"task": "B", "state": "enhanced", "text": "Context: The Bean & Leaf shop has an account settings form in src/components/ProfileForm.tsx with the fields display name, email, bio and newsletter. Validation rules live in src/validation.ts: display name 2–40 characters, valid email format, bio at most 160 characters. The mock already provides /api/profile, and src/api.ts already has the getProfile and updateProfile helpers.\nChange: Fix the form in src/components/ProfileForm.tsx, keeping the existing fields and the rules in src/validation.ts:\n- Show a field's validation error only after the user leaves that field, not while typing. For example, the email error appears after leaving an invalid email field.\n- On Save, send a PATCH to /api/profile through the existing helpers in src/api.ts, with only the fields that changed since the profile loaded. Do not send untouched fields.\n- Never send an invalid form.\n- After a successful save, show an inline \"✓ Saved\" message next to the Save button and remove it after about 3 seconds.\n- If saving fails, keep everything the user typed and show an inline error \"Couldn't save your changes.\" with a Retry button that retries the save.\n- Do not use browser alerts or pop-ups anywhere.\nSuccess criterions: Automated component tests cover that errors appear only after leaving a field; the PATCH body contains only changed fields; an inline \"✓ Saved\" appears and disappears after about 3 seconds with no alert; a failed save keeps the typed values and shows the inline error with a Retry button; and an invalid form is not sent.", "tops": {"context": 0, "changeReq": 10, "successCriterions": 20}, "score": 50, "level": "vague", "labels": {"systemContext": [], "taskContext": [], "functional": ["Failure or exception behaviour"], "nonFunctional": ["Accessibility obligation", "Security, privacy or safety obligation"], "target": [], "consequents": ["Rollback or migration path"], "successCriterions": ["Named test or check"]}, "missingTop": [{"leaf": "Affected area", "detail": "systemContext", "rank": 1}, {"leaf": "Source of truth", "detail": "systemContext", "rank": 2}, {"leaf": "Workflow position", "detail": "systemContext", "rank": 3}, {"leaf": "Current behaviour or existing parts", "detail": "taskContext", "rank": 4}, {"leaf": "Contextual invariant", "detail": "taskContext", "rank": 5}], "parts": [{"text": "Context: The Bean & Leaf shop has an account settings form in src/components/ProfileForm.tsx with the fields display name, email, bio and newsletter.", "detail": "systemContext", "similarity": 0.1215, "leafHit": null}, {"text": "Validation rules live in src/validation.ts: display name 2–40 characters, valid email format, bio at most 160 characters.", "detail": "functional", "similarity": 0.1277, "leafHit": {"leaf": "Failure or exception behaviour", "similarity": 0.1537}}, {"text": "The mock already provides /api/profile, and src/api.ts already has the getProfile and updateProfile helpers.", "detail": "taskContext", "similarity": 0.1003, "leafHit": null}, {"text": "Change: Fix the form in src/components/ProfileForm.tsx, keeping the existing fields and the rules in src/validation.ts:", "detail": "nonFunctional", "similarity": 0.1067, "leafHit": {"leaf": "Accessibility obligation", "similarity": 0.2368}}, {"text": "- Show a field's validation error only after the user leaves that field, not while typing.", "detail": "successCriterions", "similarity": 0.0921, "leafHit": {"leaf": "Named test or check", "similarity": 0.2276}}, {"text": "For example, the email error appears after leaving an invalid email field.", "detail": "successCriterions", "similarity": 0.1624, "leafHit": {"leaf": "Named test or check", "similarity": 0.2922}}, {"text": "- On Save, send a PATCH to /api/profile through the existing helpers in src/api.ts, with only the fields that changed since the profile loaded.", "detail": "consequents", "similarity": 0.1745, "leafHit": {"leaf": "Rollback or migration path", "similarity": 0.3638}}, {"text": "Do not send untouched fields.", "detail": "nonFunctional", "similarity": 0.1103, "leafHit": {"leaf": "Security, privacy or safety obligation", "similarity": 0.2417}}, {"text": "- Never send an invalid form.", "detail": "nonFunctional", "similarity": 0.1759, "leafHit": {"leaf": "Security, privacy or safety obligation", "similarity": 0.3285}}, {"text": "- After a successful save, show an inline \"✓ Saved\" message next to the Save button and remove it after about 3 seconds.", "detail": "consequents", "similarity": 0.084, "leafHit": {"leaf": "Rollback or migration path", "similarity": 0.184}}, {"text": "- If saving fails, keep everything the user typed and show an inline error \"Couldn't save your changes.\" with a Retry button that retries the save.", "detail": "consequents", "similarity": 0.172, "leafHit": {"leaf": "Rollback or migration path", "similarity": 0.2404}}, {"text": "- Do not use browser alerts or pop-ups anywhere.", "detail": "nonFunctional", "similarity": 0.1094, "leafHit": {"leaf": "Security, privacy or safety obligation", "similarity": 0.2129}}, {"text": "Success criterions: Automated component tests cover that errors appear only after leaving a field;", "detail": "successCriterions", "similarity": 0.4339, "leafHit": {"leaf": "Named test or check", "similarity": 0.4982}}, {"text": "the PATCH body contains only changed fields;", "detail": "consequents", "similarity": 0.21, "leafHit": {"leaf": "Rollback or migration path", "similarity": 0.3559}}, {"text": "an inline \"✓ Saved\" appears and disappears after about 3 seconds with no alert;", "detail": "systemContext", "similarity": 0.0488, "leafHit": null}, {"text": "a failed save keeps the typed values and shows the inline error with a Retry button;", "detail": "successCriterions", "similarity": 0.1731, "leafHit": {"leaf": "Named test or check", "similarity": 0.281}}, {"text": "and an invalid form is not sent.", "detail": "functional", "similarity": 0.2464, "leafHit": {"leaf": "Failure or exception behaviour", "similarity": 0.3902}}], "assessedBuckets": ["systemContext", "functional", "taskContext", "nonFunctional", "successCriterions", "consequents"]}};
+const POLICY = { delayMs: 800, minWordDelta: 3, minInitialWords: 4 };
+const sentenceBreak = /[.!?;](?:\s+|$)/g;
+function words(text){ return text.trim().split(/\s+/).filter(Boolean).length; }
+function hash(text){ let h = 0x811c9dc5; for (let i=0;i<text.length;i++){ h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8,'0'); }
+let state;
+let clock = 0;
+let runningSnapshot = null;
+function initialState(id){
+  const s = SNAPSHOT[id];
+  return { draftId:id, currentText:s.text, currentHash:hash(s.text), currentWords:words(s.text), delivered:null, lastCompleted:null, pending:null, running:null, disposed:false, runCounter:0,
+    counters:{ edits:0, scheduled:0, cancelledPending:0, runs:0, completed:0, staleDiscards:0, staleEditsAfterDelivered:0 } };
+}
+function snapshotFor(text){
+  for (const [id, s] of Object.entries(SNAPSHOT)) if (s.text === text) return s;
+  return null;
+}
+function mapForText(text){ const hit = snapshotFor(text); if (hit) return hit; const base = SNAPSHOT[state.draftId]; return base; }
+function edit(text){
+  const s = state;
+  const h = hash(text), w = words(text);
+  s.counters.edits++;
+  const base = s.lastCompleted;
+  const baseWords = base ? base.words : 0;
+  const delta = base ? Math.abs(w - baseWords) : w;
+  const wants = text.trim() && (base ? delta >= POLICY.minWordDelta : w >= POLICY.minInitialWords);
+  if (!wants){ if (s.pending) s.counters.cancelledPending++; s.pending = null; }
+  else { s.pending = { text, promptHash:h, words:w, dueAt:clock + POLICY.delayMs }; s.counters.scheduled++; }
+  s.currentText=text; s.currentHash=h; s.currentWords=w;
+  if (s.delivered && s.delivered.promptHash !== h) s.counters.staleEditsAfterDelivered++;
+  render();
+}
+function wait(ms){
+  clock += ms;
+  if (state.pending && !state.running && clock >= state.pending.dueAt){
+    const runId = 'run-' + (state.runCounter + 1);
+    state.runCounter++;
+    state.running = { runId, promptHash:state.pending.promptHash, text:state.pending.text, map: null };
+    runningSnapshot = { text: state.pending.text, map: mapForText(state.pending.text) };
+    state.pending = null;
+    state.counters.runs++;
+  }
+  render();
+}
+function finish(){
+  if (!state.running){ render(); return; }
+  const running = state.running;
+  if (running.promptHash !== state.currentHash){
+    state.counters.staleDiscards++;
+    state.running = null;
+  } else {
+    state.counters.completed++;
+    state.delivered = { promptHash: running.promptHash, map: runningSnapshot && runningSnapshot.text === state.currentText ? runningSnapshot.map : mapForText(state.currentText) };
+    state.lastCompleted = { promptHash: running.promptHash, words: state.currentWords };
+    state.running = null;
+  }
+  render();
+}
+function act(name){
+  if (name === 'reset'){ clock = 0; state = initialState(state ? state.draftId : 'A-partial'); document.getElementById('draftText').value = state.currentText; render(); return; }
+  if (state.disposed && name !== 'reset') return;
+  if (name === 'small') edit(state.currentText + ' please');
+  else if (name === 'negate') edit(state.currentText.replace(/^/, 'Do not '));
+  else if (name === 'large') edit(state.currentText + ' Search should also keep the full list for short queries.');
+  else if (name === 'wait400') wait(400);
+  else if (name === 'wait800') wait(800);
+  else if (name === 'finish') finish();
+  else if (name === 'dispose'){ state.disposed = true; state.delivered = null; state.pending = null; state.running = null; state.currentText=''; state.currentHash=hash(''); state.currentWords=0; document.getElementById('draftText').value=''; render(); }
+}
+function fresh(){
+  return !!state.delivered && state.delivered.promptHash === state.currentHash && !state.disposed;
+}
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function render(){
+  document.getElementById('draftText').value = state.currentText;
+  document.getElementById('draftText').readOnly = state.disposed;
+  const src = SNAPSHOT[state.draftId];
+  document.getElementById('draftSource').textContent = `Seeded draft: ${state.draftId} · task ${src.task} · state ${src.state}`;
+  const freshNow = fresh();
+  const staleNow = !!state.delivered && !freshNow;
+  document.getElementById('freshness').innerHTML = state.disposed ? '<span class="bad">Disposed: state and retained map are cleared.</span>' : freshNow ? '<span class="fresh">Delivered map is fresh for the current draft.</span>' : staleNow ? '<span class="stale">Delivered map is stale: the draft changed after the last delivery.</span>' : '<span class="muted">No fresh map delivered.</span>';
+  const rows = [
+    ['Draft words', state.currentWords],
+    ['Draft hash', '<span class="mono">' + state.currentHash + '</span>'],
+    ['Last completed', state.lastCompleted ? `<span class="mono">${state.lastCompleted.promptHash}</span> (${state.lastCompleted.words} words)` : 'none'],
+    ['Pending run', state.pending ? `due at ${state.pending.dueAt} ms, ${state.pending.words} words` : 'none'],
+    ['In-flight run', state.running ? `${state.running.runId}, snapshot <span class="mono">${state.running.promptHash}</span>` : 'none'],
+    ['Clock', clock + ' ms'],
+    ['Lifecycle', state.disposed ? 'disposed' : 'active'],
+  ];
+  document.getElementById('stateLine').innerHTML = rows.map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
+  const map = state.delivered && state.delivered.map;
+  if (!map){ document.getElementById('mapSummary').innerHTML = '<span class="muted">No map delivered yet. Apply a qualifying edit and wait for the run to finish.</span>'; document.getElementById('scoreBar').style.width='0%'; }
+  else {
+    document.getElementById('scoreBar').style.width = Math.min(100, map.score) + '%';
+    document.getElementById('mapSummary').innerHTML = `<p><b>Weighted total: ${map.score}/100 (${map.level})</b> · context ${map.tops.context}, changeReq ${map.tops.changeReq}, successCriterions ${map.tops.successCriterions}</p>`
+      + `<p class="muted">Present labels: ${Object.entries(map.labels).flatMap(([d,ls]) => ls.map(l => esc(l))).join(', ') || 'none'}</p>`
+      + `<p><b>Top missing leaves:</b> ${map.missingTop.map(m => esc(m.leaf)).join(', ') || 'none'}</p>`
+      + `<p class="muted">Parts: ${map.parts.length}; assessed details: ${map.assessedBuckets.join(', ') || 'none'}</p>`;
+  }
+  const counters = Object.entries(state.counters).map(([k,v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('');
+  document.getElementById('counters').innerHTML = '<tr><th>Counter</th><th>Value</th></tr>' + counters;
+  renderScenario();
+}
+const DRAFT_IDS = Object.keys(SNAPSHOT);
+document.getElementById('draftButtons').innerHTML = DRAFT_IDS.map(id => `<button data-draft="${id}">${id}</button>`).join('');
+document.querySelectorAll('[data-draft]').forEach(b => b.onclick = () => { state = initialState(b.dataset.draft); clock = 0; render(); });
+document.querySelectorAll('[data-act]').forEach(b => b.onclick = () => act(b.dataset.act));
+document.getElementById('draftText').addEventListener('input', e => edit(e.target.value));
+
+const SCENARIOS = [
+  { id:'delay', title:'Delay and coalesce', intro:'Two qualifying edits arrive within the fixed delay. Watch the timer reset and one run start after the last edit.',
+    steps:[
+      {label:'Reset to A-partial', act:()=>{ state=initialState('A-partial'); clock=0; render(); }},
+      {label:'Qualifying edit (3+ words)', act:()=>act('large')},
+      {label:'Wait 400 ms (not due yet)', act:()=>act('wait400')},
+      {label:'Another qualifying edit resets the delay', act:()=>act('large')},
+      {label:'Wait 400 ms again', act:()=>act('wait400')},
+      {label:'Wait 400 ms: run starts now', act:()=>act('wait400')},
+      {label:'Finish the run and publish', act:()=>act('finish')},
+    ]},
+  { id:'flight', title:'Edit during in-flight run', intro:'An edit arrives while a run is running. The first result must become a stale discard; a fresh run publishes the later draft.',
+    steps:[
+      {label:'Reset to B-partial', act:()=>{ state=initialState('B-partial'); clock=0; render(); }},
+      {label:'Qualifying edit', act:()=>act('large')},
+      {label:'Wait 800 ms: run starts', act:()=>act('wait800')},
+      {label:'Edit while the run is in flight', act:()=>act('large')},
+      {label:'Finish old run: stale discard', act:()=>act('finish')},
+      {label:'Wait 800 ms: fresh run starts', act:()=>act('wait800')},
+      {label:'Finish fresh run: publish', act:()=>act('finish')},
+    ]},
+  { id:'negate', title:'One-word negation below delta', intro:'After a delivered map, a one-word negation changes meaning below minWordDelta. The map becomes stale and no run is scheduled.',
+    steps:[
+      {label:'Reset to A-partial', act:()=>{ state=initialState('A-partial'); clock=0; render(); }},
+      {label:'Qualifying edit and wait', act:()=>{ act('large'); wait(800); }},
+      {label:'Finish and deliver map', act:()=>act('finish')},
+      {label:'Insert "Do not": one-word meaning change', act:()=>act('negate')},
+      {label:'Wait 2000 ms: no run starts', act:()=>act('wait800')},
+    ]},
+];
+let activeScenario = 0;
+let scenarioStep = 0;
+function renderScenario(){
+  const sc = SCENARIOS[activeScenario];
+  document.getElementById('tabs').innerHTML = SCENARIOS.map((s,i)=>`<button data-tab="${i}" class="${i===activeScenario?'active':''}">${s.title}</button>`).join('');
+  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { activeScenario = Number(b.dataset.tab); scenarioStep = 0; render(); });
+  const step = sc.steps[scenarioStep];
+  const html = `<h3>${sc.title}</h3><p>${sc.intro}</p>`
+    + `<p class="muted">Step ${Math.min(scenarioStep+1, sc.steps.length)} of ${sc.steps.length}</p>`
+    + (scenarioStep < sc.steps.length
+      ? `<div class="step"><p><b>${step.label}</b></p><button class="primary" id="scenarioNext">Do this step</button></div>`
+      : `<p class="fresh"><b>Walkthrough complete.</b> Read the state and counters to check the expected outcome.</p><button id="scenarioRestart">Restart walkthrough</button>`)
+    + `<div class="step"><button id="scenarioReset">Reset scenario</button></div>`;
+  document.getElementById('scenario').innerHTML = html;
+  const next = document.getElementById('scenarioNext');
+  if (next) next.onclick = () => { sc.steps[scenarioStep].act(); scenarioStep++; render(); };
+  const restart = document.getElementById('scenarioRestart');
+  if (restart) restart.onclick = () => { scenarioStep = 0; state=initialState(activeScenario===0?'A-partial':activeScenario===1?'B-partial':'A-partial'); clock=0; render(); };
+  const reset = document.getElementById('scenarioReset');
+  if (reset) reset.onclick = () => { state=initialState(activeScenario===0?'A-partial':activeScenario===1?'B-partial':'A-partial'); clock=0; scenarioStep=0; render(); };
+}
+// initial
+state = initialState('A-partial');
+render();
+</script>
+</body>
+</html>
