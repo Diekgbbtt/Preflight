@@ -1,7 +1,8 @@
 # Outcome-label arbitration plan: footprint closure (ticket #33 linkage)
 
-Status: pre-registered 2026-12-22; not executed.
-Execution is blocked by the Claude CLI credit balance and by one owner decision (the task sandbox).
+Status: pre-registered 2026-12-22; amended 2026-12-22 for the study-kit sensitivity pilot.
+The pilot authoring and runner are ready; live pilot runs are executed on 2026-12-22.
+The original 15-case draft set is deferred because the study kit provides tasks A and B, not the Preflight feature cases.
 
 ## Question
 
@@ -88,8 +89,21 @@ A truth change requires its own rubric version bump and a re-run of the affected
 - Single agent model, single day, one sandbox; no cross-model replication, disclosed.
 - Task sandbox, draft set and decision rule are frozen before the first live call.
 
+## Amendment 2026-12-22: study-kit sensitivity pilot (owner defaults)
+
+The owner chose the defaults after analysis of the study kit (`nprecht/preflight-study-kit`, commit `f1c1740`):
+
+- **OD-1 resolved:** use study-kit tasks A (`task-a-search`) and B (`task-b-settings`). The original 30-draft plan based on the 15 Preflight cases is not executable on this kit and is deferred. Pilot results validate the footprint-closure construct on the kit tasks; they do not directly re-anchor the 15 Preflight-case truths.
+- **Draft set:** 8 matched pairs, 4 per task, 16 drafts total, in `docs/measurements/qa-outcome-labels-2026-12-22/drafts.json`. Each pair has a `full` draft with one footprint-closure clause and a `paired` draft with the identical base draft minus that clause. The four pairs use four footprint leaves: work order, settled decision, priority, named cross-component consequence.
+- **Input:** the coding agent receives only the draft prompt. The briefing packet is not given to the agent. Drafts are authored from the kit briefings and include the kit open details; in the draft authoring the decoys and guardrail are kept in both conditions so the pair differs only by the footprint-closure clause.
+- **Outcome labels:** `succeeded-first-send` means all four open details (`A1-A4` or `B1-B4`) are `MET`; `PARTLY` and `NOT MET` are not success. Decoy (`A5`/`B5`), guardrail (`G1`), package change and scoring errors are recorded separately. Clarification detected in the transcript takes precedence over a test outcome.
+- **Agent environment:** `claude-opus-5-5`, effort `medium`, permission mode Auto, `CLAUDE_CODE_SAFE_MODE=1`, `CLAUDE_CODE_DISABLE_BUNDLED_SKILLS=1`, `ENABLE_CLAUDEAI_MCP_SERVERS=false`, `DISABLE_AUTOUPDATER=1`, 15-minute timeout per run, headless single prompt (`claude -p --permission-mode auto --output-format json`).
+- **Sensitivity pilot:** run one run per draft on the 16 drafts, in the shuffled order stored in `pilot-key.json` with opaque run codes. Check outcome variance and whether footprint variants move hidden-test results before scaling.
+- **Default measurements:** one run per draft; shipped quick prompt v4 (main/`e7d3867`), model `haiku`, effort `medium`, three quick calls per draft; pre-seeded npm cache for workspace setup; all workspaces and results outside the kit; manual review of every `NOT MET`, `PARTLY` and scoring error; artefacts under `docs/measurements/qa-outcome-labels-2026-12-22/`.
+- **Network caveat:** the cloud agent CLI needs network access for model calls. "No network" is enforced only for package setup by pre-installing dependencies with `new-session.sh` before the agent starts; no task dependency downloads are needed during a run.
+- **Kit features used:** `tasks/`, `hidden-tests/`, `reference-solutions/`, `scripts/new-session.sh`, `scripts/score.sh`, `scripts/summarise.mjs`, `scripts/verify-tasks.sh` only. The human-session, VS Code, questionnaire, blind-rating and condition-comparison scripts are not used.
+
 ## Blockers and next actions (2026-12-22)
 
-- The Claude CLI account currently fails model calls with `Credit balance is too low`; no agent or quick-lane calls were made.
-- Owner decision OD-1 (sandbox, base repository, hidden acceptance tests) is open.
-- After OD-1 and restored credits, freeze the 30-draft set, run the quick scoring and the agent session, and apply the decision rule above.
+- The study-kit pilot uses the 8 matched pairs and the runner `scripts/qa-outcome-pilot.ts`; no truth values change.
+- After the pilot, inspect outcome variance and the paired table before deciding whether to scale the design or revise the outcome oracle.

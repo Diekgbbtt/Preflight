@@ -1,0 +1,118 @@
+{
+  "seed": 20261222,
+  "createdAt": "2026-12-22T10:07:05.968Z",
+  "entries": [
+    {
+      "runCode": "R01",
+      "draftId": "B-p2-paired",
+      "task": "B",
+      "pairId": "B-p2",
+      "condition": "paired"
+    },
+    {
+      "runCode": "R02",
+      "draftId": "A-p4-paired",
+      "task": "A",
+      "pairId": "A-p4",
+      "condition": "paired"
+    },
+    {
+      "runCode": "R03",
+      "draftId": "B-p1-paired",
+      "task": "B",
+      "pairId": "B-p1",
+      "condition": "paired"
+    },
+    {
+      "runCode": "R04",
+      "draftId": "A-p3-full",
+      "task": "A",
+      "pairId": "A-p3",
+      "condition": "full"
+    },
+    {
+      "runCode": "R05",
+      "draftId": "A-p1-full",
+      "task": "A",
+      "pairId": "A-p1",
+      "condition": "full"
+    },
+    {
+      "runCode": "R06",
+      "draftId": "B-p2-full",
+      "task": "B",
+      "pairId": "B-p2",
+      "condition": "full"
+    },
+    {
+      "runCode": "R07",
+      "draftId": "B-p4-paired",
+      "task": "B",
+      "pairId": "B-p4",
+      "condition": "paired"
+    },
+    {
+      "runCode": "R08",
+      "draftId": "B-p3-full",
+      "task": "B",
+      "pairId": "B-p3",
+      "condition": "full"
+    },
+    {
+      "runCode": "R09",
+      "draftId": "B-p3-paired",
+      "task": "B",
+      "pairId": "B-p3",
+      "condition": "paired"
+    },
+    {
+      "runCode": "R10",
+      "draftId": "A-p2-paired",
+      "task": "A",
+      "pairId": "A-p2",
+      "condition": "paired"
+    },
+    {
+      "runCode": "R11",
+      "draftId": "A-p3-paired",
+      "task": "A",
+      "pairId": "A-p3",
+      "condition": "paired"
+    },
+    {
+      "runCode": "R12",
+      "draftId": "A-p2-full",
+      "task": "A",
+      "pairId": "A-p2",
+      "condition": "full"
+    },
+    {
+      "runCode": "R13",
+      "draftId": "B-p4-full",
+      "task": "B",
+      "pairId": "B-p4",
+      "condition": "full"
+    },
+    {
+      "runCode": "R14",
+      "draftId": "A-p1-paired",
+      "task": "A",
+      "pairId": "A-p1",
+      "condition": "paired"
+    },
+    {
+      "runCode": "R15",
+      "draftId": "A-p4-full",
+      "task": "A",
+      "pairId": "A-p4",
+      "condition": "full"
+    },
+    {
+      "runCode": "R16",
+      "draftId": "B-p1-full",
+      "task": "B",
+      "pairId": "B-p1",
+      "condition": "full"
+    }
+  ]
+}
