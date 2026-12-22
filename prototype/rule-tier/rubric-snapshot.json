@@ -1,0 +1,258 @@
+{
+  "DETAIL_LEAVES": {
+    "systemContext": [
+      {
+        "label": "Affected area",
+        "definition": "The draft names the product area, view, or feature that the change touches"
+      },
+      {
+        "label": "Source of truth",
+        "definition": "The draft names a ticket, design document, or benchmark that settles the requirement"
+      },
+      {
+        "label": "Workflow position",
+        "definition": "The draft states where the task sits in the workflow, such as its trigger or the step before it"
+      },
+      {
+        "label": "Platform or environment fact",
+        "conditional": true,
+        "definition": "The draft states a runtime, framework, language version, device, or deployment setting that the change assumes"
+      },
+      {
+        "label": "Scale or load fact",
+        "conditional": true,
+        "definition": "The draft states the volume, frequency, or size of the data that the system handles today"
+      },
+      {
+        "label": "Term definition",
+        "conditional": true,
+        "definition": "The draft defines a project-specific word that it uses"
+      }
+    ],
+    "taskContext": [
+      {
+        "label": "Current behaviour or existing parts",
+        "definition": "The draft states what the affected parts do today or which existing parts the task builds on"
+      },
+      {
+        "label": "Contextual invariant",
+        "definition": "The draft pins an existing behaviour, flow, or record as unchanged or as something that must keep working"
+      },
+      {
+        "label": "Observed problem evidence",
+        "conditional": true,
+        "definition": "The draft gives a stack trace, an error message, a wrong result, or steps that reproduce the problem"
+      },
+      {
+        "label": "Stated assumption",
+        "conditional": true,
+        "definition": "The draft marks a condition as true without proof, for example with the word assume"
+      },
+      {
+        "label": "Negative requirement or non-goal",
+        "conditional": true,
+        "definition": "The draft states a behaviour the change must not produce, an input it must reject, or a change that is out of scope"
+      }
+    ],
+    "functional": [
+      {
+        "label": "Capability",
+        "definition": "The draft states what the change lets the user or the system do"
+      },
+      {
+        "label": "Beneficiary or applicability",
+        "definition": "The draft states who benefits or when the behaviour applies"
+      },
+      {
+        "label": "Input-output contract",
+        "definition": "The draft states what goes in, what comes out, and what must hold"
+      },
+      {
+        "label": "Worked example",
+        "conditional": true,
+        "definition": "The draft shows one sample input with the output or result that it must produce"
+      },
+      {
+        "label": "Precedence or tie-break rule",
+        "conditional": true,
+        "definition": "The draft states which rule, record, or order applies when two could apply"
+      },
+      {
+        "label": "Failure or exception behaviour",
+        "conditional": true,
+        "definition": "The draft states what the change does on invalid input or when a dependency fails"
+      }
+    ],
+    "nonFunctional": [
+      {
+        "label": "Performance limit",
+        "conditional": true,
+        "definition": "The draft bounds latency, speed, memory, or size with a number or a comparison"
+      },
+      {
+        "label": "Security, privacy or safety obligation",
+        "conditional": true,
+        "definition": "The draft requires authentication, data protection, injection safety, or harm prevention for the change"
+      },
+      {
+        "label": "Accessibility obligation",
+        "conditional": true,
+        "definition": "The draft requires keyboard, screen-reader, contrast, or similar access to the change"
+      },
+      {
+        "label": "Usability or output-limit obligation",
+        "conditional": true,
+        "definition": "The draft bounds the wording, length, format, or language of what the change produces"
+      },
+      {
+        "label": "Compatibility or portability obligation",
+        "conditional": true,
+        "definition": "The draft requires the change to work across named browsers, devices, runtime versions, or stored data formats"
+      },
+      {
+        "label": "Consistency or determinism obligation",
+        "conditional": true,
+        "definition": "The draft requires the same input to give the same output, or a stable order across runs"
+      },
+      {
+        "label": "Scalability or capacity obligation",
+        "conditional": true,
+        "definition": "The draft states how far the change must grow in users, data, or load"
+      },
+      {
+        "label": "Resource or cost limit",
+        "conditional": true,
+        "definition": "The draft bounds the tokens, memory, calls, or money that the change may consume"
+      },
+      {
+        "label": "Monitoring or observability obligation",
+        "conditional": true,
+        "definition": "The draft requires logs, metrics, traces, or alerts for the change"
+      }
+    ],
+    "target": [
+      {
+        "label": "Surface",
+        "definition": "The draft names the surface where the change lives"
+      },
+      {
+        "label": "What changes there",
+        "definition": "The draft names the surface and states what changes on it"
+      },
+      {
+        "label": "Integration point or new-code bound",
+        "definition": "The draft names an integration point that the material shows, or states an explicit bound for new code"
+      },
+      {
+        "label": "Enumerated places",
+        "conditional": true,
+        "definition": "Where several places change, the draft names each of them"
+      },
+      {
+        "label": "Disambiguated reference",
+        "conditional": true,
+        "definition": "The draft separates the intended target from a near neighbour that carries a similar name"
+      }
+    ],
+    "consequents": [
+      {
+        "label": "Named cross-component consequence",
+        "definition": "The draft names an upstream or downstream component and the effect that the change has on it"
+      },
+      {
+        "label": "Decision settled or delegated",
+        "definition": "The draft closes an open choice or explicitly gives it to the agent"
+      },
+      {
+        "label": "Work order",
+        "definition": "The draft states an order of work, such as measure first"
+      },
+      {
+        "label": "Rollback or migration path",
+        "conditional": true,
+        "definition": "The draft states how existing data or users move to the new behaviour, or how the change is undone"
+      },
+      {
+        "label": "Priority among asks",
+        "conditional": true,
+        "definition": "Where the draft makes several asks, it states which comes first or which is optional"
+      },
+      {
+        "label": "Agent conduct rule",
+        "conditional": true,
+        "definition": "The draft states when the agent must ask, stop, or report uncertainty"
+      }
+    ]
+  },
+  "PROOF_LEAVES": [
+    {
+      "label": "Named test or check",
+      "synonyms": [
+        "a test named for this change even when phrased as part of the work",
+        "a check command"
+      ],
+      "definition": "a test named for this change, even when phrased as part of the work, or a check command"
+    },
+    {
+      "label": "Outcome statement",
+      "synonyms": [
+        "the expected behaviour of a fix",
+        "a measurable threshold"
+      ],
+      "definition": "the expected behaviour of a fix or a measurable threshold stated as an outcome that must hold"
+    },
+    {
+      "label": "Conditional behaviour with result",
+      "synonyms": [
+        "an edge case with its result",
+        "an adversarial input with its expected result"
+      ],
+      "definition": "an edge case, adversarial input or boundary with its expected result"
+    }
+  ],
+  "DETAIL_BANDS": {
+    "systemContext": {
+      "gloss": "the system around the task",
+      "bands": "0 = none; 5 = the product name only; 10 = one leaf; 15 = two leaves; 20 = three or more leaves"
+    },
+    "taskContext": {
+      "gloss": "the task's footing",
+      "bands": "0 = none; 10 = one leaf; 15 = two leaves; 20 = three or more leaves"
+    },
+    "functional": {
+      "gloss": "what must become true",
+      "bands": "0 = no requirement; 5 = a wish without a subject; 10 = the capability only; 15 = capability plus one or two obligations; 20 = capability plus three or more"
+    },
+    "nonFunctional": {
+      "gloss": "quality attributes for this change, stated only",
+      "bands": "0 = none stated; 10 = one kind; 15 = two kinds; 20 = three or more kinds. Absence neither helps nor hurts"
+    },
+    "target": {
+      "gloss": "where it lives",
+      "bands": "0 = none; 5 = only the whole product; 10 = one area with no code anchor; 15 = the surface and what changes there, or a name the material cannot confirm; 20 = the surface and either an integration point the material shows or an explicit new-code bound"
+    },
+    "consequents": {
+      "gloss": "the change's footprint beyond the feature",
+      "bands": "0 = none addressed and an instance is possible; 5 = one kind; 10 = two kinds; 15 = three kinds; 20 = four or more kinds, or three kinds with the consequence named concretely"
+    }
+  },
+  "TOP_BANDS": {
+    "context": "band over the leaves present across systemContext and taskContext. 0 = none; 5 = the product name only; 10 = one leaf; 15 = two leaves; 20 = three or more leaves",
+    "changeReq": "band over the three grounds. 0 = none; 5 = a wish without a subject; 10 = one ground; 15 = two grounds; 20 = all three grounds, stated so the agent writes no guess",
+    "successCriterions": "The countables are the three labels above; a named test counts even when the draft phrases it as part of the work. 0 = none; 5 = only instructions or a restated capability; 10 = a hope such as \"should work\"; 15 = one countable kind; 20 = a named test or check, or two kinds"
+  },
+  "CHANGE_REQ_GROUNDS": [
+    {
+      "name": "functional",
+      "text": "a capability stated together with at least one obligation (a beneficiary, a contract, a worked example, a precedence rule or exception behaviour)"
+    },
+    {
+      "name": "target grounding",
+      "text": "a surface named for the change together with what changes there"
+    },
+    {
+      "name": "footprint closure",
+      "text": "at least one of a named consequence, a settled or delegated decision, a work order, a rollback path or a priority"
+    }
+  ]
+}

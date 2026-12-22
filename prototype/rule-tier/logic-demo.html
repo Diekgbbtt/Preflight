@@ -1,0 +1,1611 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rule-tier logic demo (throwaway prototype)</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, -apple-system, sans-serif; margin: 0 auto; max-width: 1120px; padding: 16px 20px 48px; line-height: 1.4; }
+  .throwaway { border: 2px dashed #b45309; padding: 8px 12px; border-radius: 6px; margin-bottom: 14px; }
+  textarea { width: 100%; min-height: 130px; font: 13px/1.45 ui-monospace, monospace; box-sizing: border-box; }
+  button, select { font: inherit; padding: 5px 10px; margin: 2px 4px 2px 0; }
+  h1 { font-size: 20px; } h2 { font-size: 15px; margin: 18px 0 6px; } h3 { font-size: 13px; margin: 12px 0 4px; }
+  .row { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
+  .card { border: 1px solid #8886; border-radius: 6px; padding: 10px 12px; min-width: 240px; flex: 1; }
+  .big { font-size: 26px; font-weight: 650; }
+  .muted { opacity: 0.7; font-size: 12px; }
+  .warn { color: #b45309; font-weight: 600; } .bad { color: #b91c1c; font-weight: 600; } .ok { color: #047857; font-weight: 600; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { border-bottom: 1px solid #8884; padding: 4px 6px; text-align: left; vertical-align: top; }
+  th { font-weight: 600; }
+  code, pre { font-family: ui-monospace, monospace; }
+  pre { font-size: 12px; overflow: auto; padding: 8px; border: 1px solid #8886; border-radius: 6px; max-height: 380px; }
+  .pill { display: inline-block; border: 1px solid #8888; border-radius: 999px; padding: 1px 7px; margin: 2px 4px 2px 0; font-size: 12px; }
+  .heat { font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div class="throwaway"><strong>Throwaway prototype.</strong> Deterministic layered rule tier. Free, instant, no model calls, no network, no persistence. Generated from the pure <code>.mjs</code> modules by <code>build-demo.mjs</code>.</div>
+<h1>Rule-tier logic demo</h1>
+<p class="muted">Type a draft or load a sample. The full layered state updates locally in this page.</p>
+<div>
+  <select id="samples"></select>
+  <button id="analyze">Analyze</button>
+  <button id="clear">Clear</button>
+</div>
+<textarea id="input" spellcheck="false"></textarea>
+<div id="summary" class="row" style="margin-top:12px;"></div>
+<h2>Tops and detail bands</h2>
+<div id="scores"></div>
+<h2>Detected leaves by bucket</h2>
+<div id="labels"></div>
+<h2>Ranked missing leaves (top 12)</h2>
+<div id="missing"></div>
+<h2>Lexicon notes and gated matches</h2>
+<div id="lexicon"></div>
+<h2>Evidence</h2>
+<div id="evidence"></div>
+<h2>Guards and signals</h2>
+<div id="guards"></div>
+<h2>Raw layered state</h2>
+<details><summary>Show JSON</summary><pre id="raw"></pre></details>
+<script>
+(function () {
+  const __defs = {
+  "./rubric-snapshot.json": function () {
+return {
+  "DETAIL_LEAVES": {
+    "systemContext": [
+      {
+        "label": "Affected area",
+        "definition": "The draft names the product area, view, or feature that the change touches"
+      },
+      {
+        "label": "Source of truth",
+        "definition": "The draft names a ticket, design document, or benchmark that settles the requirement"
+      },
+      {
+        "label": "Workflow position",
+        "definition": "The draft states where the task sits in the workflow, such as its trigger or the step before it"
+      },
+      {
+        "label": "Platform or environment fact",
+        "conditional": true,
+        "definition": "The draft states a runtime, framework, language version, device, or deployment setting that the change assumes"
+      },
+      {
+        "label": "Scale or load fact",
+        "conditional": true,
+        "definition": "The draft states the volume, frequency, or size of the data that the system handles today"
+      },
+      {
+        "label": "Term definition",
+        "conditional": true,
+        "definition": "The draft defines a project-specific word that it uses"
+      }
+    ],
+    "taskContext": [
+      {
+        "label": "Current behaviour or existing parts",
+        "definition": "The draft states what the affected parts do today or which existing parts the task builds on"
+      },
+      {
+        "label": "Contextual invariant",
+        "definition": "The draft pins an existing behaviour, flow, or record as unchanged or as something that must keep working"
+      },
+      {
+        "label": "Observed problem evidence",
+        "conditional": true,
+        "definition": "The draft gives a stack trace, an error message, a wrong result, or steps that reproduce the problem"
+      },
+      {
+        "label": "Stated assumption",
+        "conditional": true,
+        "definition": "The draft marks a condition as true without proof, for example with the word assume"
+      },
+      {
+        "label": "Negative requirement or non-goal",
+        "conditional": true,
+        "definition": "The draft states a behaviour the change must not produce, an input it must reject, or a change that is out of scope"
+      }
+    ],
+    "functional": [
+      {
+        "label": "Capability",
+        "definition": "The draft states what the change lets the user or the system do"
+      },
+      {
+        "label": "Beneficiary or applicability",
+        "definition": "The draft states who benefits or when the behaviour applies"
+      },
+      {
+        "label": "Input-output contract",
+        "definition": "The draft states what goes in, what comes out, and what must hold"
+      },
+      {
+        "label": "Worked example",
+        "conditional": true,
+        "definition": "The draft shows one sample input with the output or result that it must produce"
+      },
+      {
+        "label": "Precedence or tie-break rule",
+        "conditional": true,
+        "definition": "The draft states which rule, record, or order applies when two could apply"
+      },
+      {
+        "label": "Failure or exception behaviour",
+        "conditional": true,
+        "definition": "The draft states what the change does on invalid input or when a dependency fails"
+      }
+    ],
+    "nonFunctional": [
+      {
+        "label": "Performance limit",
+        "conditional": true,
+        "definition": "The draft bounds latency, speed, memory, or size with a number or a comparison"
+      },
+      {
+        "label": "Security, privacy or safety obligation",
+        "conditional": true,
+        "definition": "The draft requires authentication, data protection, injection safety, or harm prevention for the change"
+      },
+      {
+        "label": "Accessibility obligation",
+        "conditional": true,
+        "definition": "The draft requires keyboard, screen-reader, contrast, or similar access to the change"
+      },
+      {
+        "label": "Usability or output-limit obligation",
+        "conditional": true,
+        "definition": "The draft bounds the wording, length, format, or language of what the change produces"
+      },
+      {
+        "label": "Compatibility or portability obligation",
+        "conditional": true,
+        "definition": "The draft requires the change to work across named browsers, devices, runtime versions, or stored data formats"
+      },
+      {
+        "label": "Consistency or determinism obligation",
+        "conditional": true,
+        "definition": "The draft requires the same input to give the same output, or a stable order across runs"
+      },
+      {
+        "label": "Scalability or capacity obligation",
+        "conditional": true,
+        "definition": "The draft states how far the change must grow in users, data, or load"
+      },
+      {
+        "label": "Resource or cost limit",
+        "conditional": true,
+        "definition": "The draft bounds the tokens, memory, calls, or money that the change may consume"
+      },
+      {
+        "label": "Monitoring or observability obligation",
+        "conditional": true,
+        "definition": "The draft requires logs, metrics, traces, or alerts for the change"
+      }
+    ],
+    "target": [
+      {
+        "label": "Surface",
+        "definition": "The draft names the surface where the change lives"
+      },
+      {
+        "label": "What changes there",
+        "definition": "The draft names the surface and states what changes on it"
+      },
+      {
+        "label": "Integration point or new-code bound",
+        "definition": "The draft names an integration point that the material shows, or states an explicit bound for new code"
+      },
+      {
+        "label": "Enumerated places",
+        "conditional": true,
+        "definition": "Where several places change, the draft names each of them"
+      },
+      {
+        "label": "Disambiguated reference",
+        "conditional": true,
+        "definition": "The draft separates the intended target from a near neighbour that carries a similar name"
+      }
+    ],
+    "consequents": [
+      {
+        "label": "Named cross-component consequence",
+        "definition": "The draft names an upstream or downstream component and the effect that the change has on it"
+      },
+      {
+        "label": "Decision settled or delegated",
+        "definition": "The draft closes an open choice or explicitly gives it to the agent"
+      },
+      {
+        "label": "Work order",
+        "definition": "The draft states an order of work, such as measure first"
+      },
+      {
+        "label": "Rollback or migration path",
+        "conditional": true,
+        "definition": "The draft states how existing data or users move to the new behaviour, or how the change is undone"
+      },
+      {
+        "label": "Priority among asks",
+        "conditional": true,
+        "definition": "Where the draft makes several asks, it states which comes first or which is optional"
+      },
+      {
+        "label": "Agent conduct rule",
+        "conditional": true,
+        "definition": "The draft states when the agent must ask, stop, or report uncertainty"
+      }
+    ]
+  },
+  "PROOF_LEAVES": [
+    {
+      "label": "Named test or check",
+      "synonyms": [
+        "a test named for this change even when phrased as part of the work",
+        "a check command"
+      ],
+      "definition": "a test named for this change, even when phrased as part of the work, or a check command"
+    },
+    {
+      "label": "Outcome statement",
+      "synonyms": [
+        "the expected behaviour of a fix",
+        "a measurable threshold"
+      ],
+      "definition": "the expected behaviour of a fix or a measurable threshold stated as an outcome that must hold"
+    },
+    {
+      "label": "Conditional behaviour with result",
+      "synonyms": [
+        "an edge case with its result",
+        "an adversarial input with its expected result"
+      ],
+      "definition": "an edge case, adversarial input or boundary with its expected result"
+    }
+  ],
+  "DETAIL_BANDS": {
+    "systemContext": {
+      "gloss": "the system around the task",
+      "bands": "0 = none; 5 = the product name only; 10 = one leaf; 15 = two leaves; 20 = three or more leaves"
+    },
+    "taskContext": {
+      "gloss": "the task's footing",
+      "bands": "0 = none; 10 = one leaf; 15 = two leaves; 20 = three or more leaves"
+    },
+    "functional": {
+      "gloss": "what must become true",
+      "bands": "0 = no requirement; 5 = a wish without a subject; 10 = the capability only; 15 = capability plus one or two obligations; 20 = capability plus three or more"
+    },
+    "nonFunctional": {
+      "gloss": "quality attributes for this change, stated only",
+      "bands": "0 = none stated; 10 = one kind; 15 = two kinds; 20 = three or more kinds. Absence neither helps nor hurts"
+    },
+    "target": {
+      "gloss": "where it lives",
+      "bands": "0 = none; 5 = only the whole product; 10 = one area with no code anchor; 15 = the surface and what changes there, or a name the material cannot confirm; 20 = the surface and either an integration point the material shows or an explicit new-code bound"
+    },
+    "consequents": {
+      "gloss": "the change's footprint beyond the feature",
+      "bands": "0 = none addressed and an instance is possible; 5 = one kind; 10 = two kinds; 15 = three kinds; 20 = four or more kinds, or three kinds with the consequence named concretely"
+    }
+  },
+  "TOP_BANDS": {
+    "context": "band over the leaves present across systemContext and taskContext. 0 = none; 5 = the product name only; 10 = one leaf; 15 = two leaves; 20 = three or more leaves",
+    "changeReq": "band over the three grounds. 0 = none; 5 = a wish without a subject; 10 = one ground; 15 = two grounds; 20 = all three grounds, stated so the agent writes no guess",
+    "successCriterions": "The countables are the three labels above; a named test counts even when the draft phrases it as part of the work. 0 = none; 5 = only instructions or a restated capability; 10 = a hope such as \"should work\"; 15 = one countable kind; 20 = a named test or check, or two kinds"
+  },
+  "CHANGE_REQ_GROUNDS": [
+    {
+      "name": "functional",
+      "text": "a capability stated together with at least one obligation (a beneficiary, a contract, a worked example, a precedence rule or exception behaviour)"
+    },
+    {
+      "name": "target grounding",
+      "text": "a surface named for the change together with what changes there"
+    },
+    {
+      "name": "footprint closure",
+      "text": "at least one of a named consequence, a settled or delegated decision, a work order, a rollback path or a priority"
+    }
+  ]
+}
+;
+  },
+  "./signals.mjs": function () {
+// Throwaway copy of core/src/patterns.ts for the standalone rule-tier prototype.
+// Mirrors the rule-tier word lists and regexes without production wiring.
+// Kept separate from the logic so they are easy to review and extend.
+
+const FILE_EXT =
+  "ts|tsx|js|jsx|mjs|cjs|py|ipynb|java|kt|go|rs|rb|php|cs|c|h|cpp|hpp|swift|scala|sql|sh|bash|zsh|ps1|" +
+  "html|css|scss|less|vue|svelte|json|ya?ml|toml|ini|env|md|mdx|txt|csv|xml|gradle|tf|lock";
+
+/** src/auth/jwt.ts, ./index.js, user.test.ts, package.json, .github/workflows/ci.yml */
+const FILE_REF = new RegExp(
+  String.raw`(?<![\w/.@-])((?:\.{1,2}/)?(?:\.?[\w@-]+/)*[\w.-]*[\w-]\.(?:${FILE_EXT}))(?![\w])`,
+  "gi",
+);
+
+/** A name that ends in one of the file extensions above. */
+const FILE_EXTENSION = new RegExp(String.raw`\.(?:${FILE_EXT})$`, "i");
+
+/** Framework names that look like files ("Node.js") but are not. */
+const NOT_FILES = new Set([
+  "node.js", "next.js", "vue.js", "react.js", "express.js", "nuxt.js", "three.js", "d3.js",
+  "chart.js", "socket.io", "nest.js", "angular.js", "ember.js", "backbone.js", "p5.js",
+]);
+
+const KNOWN_DIRS = "src|lib|app|apps|test|tests|spec|packages|components|pages|api|server|client|public|scripts|docs|config|core|utils";
+
+/** /api/users, src/auth/, ./scripts/build, components/Header, .github/workflows */
+const DIR_REF = new RegExp(
+  String.raw`(?<![\w/.-])((?:\.{1,2}/|/)[\w@.-]+(?:/[\w@.-]+)*/?|\.[\w-]+/(?:[\w@.-]+(?:/[\w@.-]+)*/?)?|(?:${KNOWN_DIRS})/[\w@.-]*(?:/[\w@.-]+)*/?|[\w@-]+/[\w@.-]+/[\w@./-]*)`,
+  "g",
+);
+
+/** Concrete code identifiers and other specific details. */
+const IDENTIFIERS = [
+  /`[^`\n]+`/g, // `code`
+  /\b[A-Za-z_][\w.]*\(\)/g, // foo(), obj.method()
+  /\b[a-z]+(?:[A-Z][a-z0-9]*)+\b/g, // camelCase
+  /\b[A-Z][a-z0-9]+(?:[A-Z][a-z0-9]+)+\b/g, // PascalCase
+  /\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b/g, // snake_case
+  /\bline\s+\d+\b/gi, // line 42
+  /"[^"\n]{2,}"|“[^”\n]{2,}”/g, // "quoted text"
+  /\b[A-Z][a-zA-Z]*(?:Error|Exception)\b/g, // TypeError
+  /\bE[A-Z]{3,}\b/g, // ENOENT
+];
+
+/** Product names that match the identifier patterns but say nothing about the code. */
+const NOT_IDENTIFIERS = new Set([
+  "JavaScript", "TypeScript", "GitHub", "GitLab", "PowerShell", "YouTube", "LinkedIn", "WordPress",
+  "macOS", "iOS", "iPhone", "iPad", "eBay", "PyTorch", "TensorFlow", "OpenAI", "ChatGPT",
+]);
+
+/** Generic parts of an app: a weaker target than a file or identifier. */
+const COMPONENT_WORDS =
+  /\b(?:component|page|screen|view|button|form|modal|dialog|navbar|header|footer|sidebar|menu|endpoint|route|api|function|method|class|module|service|controller|model|schema|table|database|db|query|tests?|script|cli|command|hook|config|login|logout|signup|sign-up|auth|authentication|checkout|dashboard|homepage|landing page|search|upload|cart|profile|settings|readme|docs|documentation|pipeline|workflow|dockerfile|migration|parser|validation)\b/i;
+
+const STRONG_VERBS =
+  /\b(?:add|remove|delete|rename|create|implement|write|extract|move|replace|migrate|convert|split|merge|install|configure|set up|setup|upgrade|downgrade|bump|document|debug|reproduce|explain|translate|port|validate|parse|cache|paginate|sort|filter|expose|return|throw|log|catch|wrap|inline|deduplicate|revert|generate|build|deploy|test|fix|show|hide|display|disable|enable|limit|increase|decrease|reduce|raise|lower|insert|append|prepend|introduce|compute|calculate|print|list|count|store|save|load|fetch|send|call|use|switch)\b/gi;
+
+/** "change X to Y" is concrete; "change X" is not. */
+const CHANGE_TO = /\b(?:change|update|modify|adjust|set|rename|convert|move)\b[^.\n]{1,60}?\b(?:to|into|from)\b/i;
+
+const VAGUE_VERBS =
+  /\b(?:improve|enhance|optimi[sz]e|clean(?:\s|-)?up|tidy(?: up)?|polish|refactor|make (?:it |this |that |them |everything )?(?:better|work|nicer|faster|good|cleaner|prettier|nice|easier)|look (?:at|into)|check|deal with|sort out|tweak|moderni[sz]e|rework|redo|handle|work on|help(?: me)?(?: with)?|change|update|modify|adjust|fix(?=\s+(?:it|this|that|them|everything|stuff|things|(?:the|my|a|some) (?:bugs?|issues?|problems?|errors?|code|app|tests?))\b))\b/gi;
+
+const QUESTION =
+  /^\s*(?:why|what|how|where|which|when|who|is|are|does|do|can|could|should|would)\b|\?\s*$/i;
+
+const BROAD =
+  /\b(?:all|every|everything|everywhere|entire|whole|the (?:app|application|project|codebase|code|repo|repository|site|website|system|frontend|backend))\b/gi;
+
+const BOUNDED =
+  /\b(?:only|just|single|don'?t|do not|without|keep|leave|except|limit(?:ed)? to|nothing else|no other)\b/i;
+
+/** Success criteria: expected behaviour, an end state, or a check that proves the task is done. */
+const DONE_STRONG =
+  /\b(?:so that|should|must|expect(?:ed|s)?|acceptance|ensure|make sure|verify|verifies|verified (?:that|by|the|it)|guarantee(?:s|d)?|until|pass(?:es|ing)?|instead of|rather than|returns?|outputs?|results? in|criteri(?:a|on)|success (?:criteria|looks like|means)|definition of done|exit criteria|end (?:state|result|condition)|final (?:state|result)|check that|you'?ll see|you will see|assert|e\.g\.|for example|(?:add|write) (?:a |an |some )?(?:unit |integration |e2e )?tests?|tests? (?:for|that|cover))\b|->|→|=>/i;
+
+/** Describes what is wrong now, but not what should happen. */
+const DONE_PARTIAL =
+  /\b(?:currently|right now|at the moment|error|fails?|failing|crash(?:es|ing)?|throws?|broken|bug|doesn'?t|does not|isn'?t|is not|won'?t|not working|exception|undefined|null|[45]\d\d)\b/i;
+
+const PRONOUNS = /\b(?:it|this|that|these|those|them|stuff|things?|the thing)\b/gi;
+
+const SUBJECTIVE =
+  /\b(?:better|nicer|cleaner|faster|slower|smaller|bigger|modern|good|great|nice|properly|correctly|robust|scalable|efficient|performant|user[- ]friendly|intuitive|beautiful|pretty|clean|simpler|optimal|best|professional)\b/gi;
+
+/** [file name], [expected behaviour]; not checkboxes [ ] / [x] or markdown links. */
+const PLACEHOLDER = /\[(?!\s?\]|x\])([^\]\n]{2,80})\](?!\()/gi;
+
+const RISK =
+  /\b(?:production|prod|deploy(?:ment)?|migrat(?:e|ion|ions)|drop (?:table|database|column)|rm -rf|force[- ]push|push --force|reset --hard|truncate|wipe|delete (?:all|every|the database)|payments?|billing)\b/gi;
+
+const SECRETS = [
+  /\bsk-(?:ant-)?[A-Za-z0-9_-]{20,}/g,
+  /\bAKIA[0-9A-Z]{16}\b/g,
+  /\bgh[pousr]_[A-Za-z0-9]{30,}\b/g,
+  /\bgithub_pat_[A-Za-z0-9_]{30,}\b/g,
+  /\bxox[baprs]-[A-Za-z0-9-]{10,}/g,
+  /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/g,
+  /\b(?:password|passwd|pwd|secret|api[_-]?key|access[_-]?token|auth[_-]?token)\s*[:=]\s*["']?[^\s"']{6,}/gi,
+];
+
+const TRIVIAL =
+  /^\s*(?:commit|push|pull|status|build|lint|format|continue|go on|go ahead|proceed|yes|no|y|n|ok(?:ay)?|thanks?(?: you)?|thx|lgtm|looks good|do it|undo|retry|try again|stop|git status|run (?:the )?(?:tests?|build|linter|app)|run it|commit (?:and push|this|that|it|the changes))\s*[.!]?\s*$/i;
+
+const SKIP_MARKER = /\[preflight:skip\]/i;
+
+return { FILE_REF, FILE_EXTENSION, NOT_FILES, DIR_REF, IDENTIFIERS, NOT_IDENTIFIERS, COMPONENT_WORDS, STRONG_VERBS, CHANGE_TO, VAGUE_VERBS, QUESTION, BROAD, BOUNDED, DONE_STRONG, DONE_PARTIAL, PRONOUNS, SUBJECTIVE, PLACEHOLDER, RISK, SECRETS, TRIVIAL, SKIP_MARKER };
+  },
+  "./rubric.mjs": function () {
+// Throwaway layered-rubric helpers for the standalone rule-tier prototype.
+// Mirror of core/src/rubric.ts plus the prototype's copy/ranking helpers.
+// No production wiring. Pure functions over the frozen rubric snapshot.
+const snapshot = __require("./rubric-snapshot.json");
+
+const RUBRIC_VERSION = "v3";
+const DETAIL_KEYS = ["systemContext", "taskContext", "functional", "nonFunctional", "target", "consequents"];
+const LABEL_KEYS = [...DETAIL_KEYS, "successCriterions"];
+const TOP_KEYS = ["context", "changeReq", "successCriterions"];
+const TOP_WEIGHTS = { context: 25, changeReq: 50, successCriterions: 25 };
+const FOOTPRINT_LABELS = [
+  "Named cross-component consequence",
+  "Decision settled or delegated",
+  "Work order",
+  "Rollback or migration path",
+  "Priority among asks",
+];
+
+const detailGloss = (detail) => snapshot.DETAIL_BANDS[detail]?.gloss ?? detail;
+
+const LEAF_BUCKETS = LABEL_KEYS.map((bucket) => {
+  const leaves = bucket === "successCriterions" ? snapshot.PROOF_LEAVES : snapshot.DETAIL_LEAVES[bucket];
+  return {
+    bucket,
+    top: bucket === "systemContext" || bucket === "taskContext"
+      ? "context"
+      : bucket === "successCriterions"
+        ? "successCriterions"
+        : bucket === "nonFunctional"
+          ? null
+          : "changeReq",
+    leaves: leaves.map((leaf) => ({
+      detail: bucket,
+      label: leaf.label,
+      conditional: !!leaf.conditional,
+      synonyms: leaf.synonyms ?? [],
+      definition: leaf.definition ?? "",
+      prototypeTexts: [
+        `${detailGloss(bucket)}. ${leaf.label}${leaf.synonyms?.length ? ` (${leaf.synonyms.join("; ")})` : ""}`,
+        `${leaf.label}: ${leaf.definition ?? ""}`,
+      ].filter((t) => t.trim()),
+    })),
+  };
+});
+
+const ALL_LEAVES = LEAF_BUCKETS.flatMap((b) => b.leaves);
+const LEAF_BY_BUCKET = new Map(LEAF_BUCKETS.map((b) => [b.bucket, b.leaves]));
+const LEAF_BY_KEY = new Map(ALL_LEAVES.map((l) => [`${l.detail}::${l.label}`, l]));
+
+const norm = (s) => String(s).trim().toLowerCase();
+
+function promptHash(text) {
+  const value = String(text ?? "").trim().replace(/\r\n/g, "\n");
+  let h = 0x811c9dc5;
+  for (let i = 0; i < value.length; i++) {
+    h ^= value.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return `fnv1a-${h.toString(16).padStart(8, "0")}`;
+}
+
+function splitLabelsPresent(labels, bucket, enumLeaves) {
+  const list = Array.isArray(labels?.[bucket]) ? labels[bucket] : [];
+  const enumMap = new Map(enumLeaves.map((l) => [norm(l.label), l.label]));
+  const known = new Set();
+  for (const item of list) {
+    if (typeof item !== "string") continue;
+    const hit = enumMap.get(norm(item));
+    if (hit) known.add(hit);
+  }
+  return [...known];
+}
+
+function splitLabelsUnknown(labels, bucket, enumLeaves) {
+  const list = Array.isArray(labels?.[bucket]) ? labels[bucket] : [];
+  const enumSet = new Set(enumLeaves.map((l) => norm(l.label)));
+  return list.filter((item) => typeof item === "string" && item.trim() && !enumSet.has(norm(item)));
+}
+
+function countLeaves(labels) {
+  const details = {};
+  const unknown = {};
+  for (const detail of DETAIL_KEYS) {
+    details[detail] = splitLabelsPresent(labels, detail, LEAF_BY_BUCKET.get(detail)).length;
+    unknown[detail] = splitLabelsUnknown(labels, detail, LEAF_BY_BUCKET.get(detail));
+  }
+  const proofKinds = splitLabelsPresent(labels, "successCriterions", LEAF_BY_BUCKET.get("successCriterions"));
+  unknown.successCriterions = splitLabelsUnknown(labels, "successCriterions", LEAF_BY_BUCKET.get("successCriterions"));
+  return { details, proof: proofKinds.length, proofKinds, unknown };
+}
+
+/** Exact mirror of core/src/rubric.ts deriveTops over the canonical labels. */
+function deriveTops(labels) {
+  const { details, proof, proofKinds } = countLeaves(labels);
+  const contextUnion = details.systemContext + details.taskContext;
+  const context = contextUnion === 0 ? 0 : contextUnion === 1 ? 10 : contextUnion === 2 ? 15 : 20;
+  const hasIn = (detail, label) => splitLabelsPresent(labels, detail, LEAF_BY_BUCKET.get(detail)).some((l) => norm(l) === norm(label));
+  const functionalHasCapability = hasIn("functional", "Capability");
+  const functionalObligations = details.functional - (functionalHasCapability ? 1 : 0);
+  const ground1 = functionalHasCapability && functionalObligations >= 1;
+  const ground2 = hasIn("target", "Surface") && hasIn("target", "What changes there");
+  const ground3 = FOOTPRINT_LABELS.some((l) => hasIn("consequents", l));
+  const grounds = (ground1 ? 1 : 0) + (ground2 ? 1 : 0) + (ground3 ? 1 : 0);
+  const changeReq = grounds === 0 ? 0 : grounds === 1 ? 10 : grounds === 2 ? 15 : 20;
+  const namedTest = proofKinds.some((k) => norm(k) === norm("Named test or check"));
+  const successCriterions = proof === 0 ? 0 : proof >= 2 || namedTest ? 20 : 15;
+  return { context, changeReq, successCriterions };
+}
+
+/** Detail bands from the snapshot tables. Extra options carry signals the label count cannot see. */
+function deriveDetails(labels, opts = {}) {
+  const { details } = countLeaves(labels);
+  const has = (bucket, label) =>
+    splitLabelsPresent(labels, bucket, LEAF_BY_BUCKET.get(bucket)).some((l) => norm(l) === norm(label));
+  const ctxLeaves = details.systemContext + details.taskContext;
+  const context = ctxLeaves === 0 ? 0 : ctxLeaves === 1 ? 10 : ctxLeaves === 2 ? 15 : 20;
+
+  // The detail band tables are leaf-count tables except functional and target.
+  const systemContext = details.systemContext === 0
+    ? 0
+    : details.systemContext === 1
+      ? (opts.systemWholeProductOnly ? 5 : 10)
+      : details.systemContext === 2 ? 15 : 20;
+  const taskContext = details.taskContext === 0 ? 0 : details.taskContext === 1 ? 10 : details.taskContext === 2 ? 15 : 20;
+
+  let functional;
+  if (!has("functional", "Capability")) {
+    functional = details.functional === 0 ? 0 : 5;
+  } else {
+    const obligations = details.functional - 1;
+    functional = obligations === 0 ? 10 : obligations <= 2 ? 15 : 20;
+  }
+
+  const nonFunctional = details.nonFunctional === 0 ? 0 : details.nonFunctional === 1 ? 10 : details.nonFunctional === 2 ? 15 : 20;
+
+  const hasSurface = has("target", "Surface");
+  const hasWhat = has("target", "What changes there");
+  const hasIntegration = has("target", "Integration point or new-code bound");
+  let target;
+  if (details.target === 0) target = 0;
+  else if (hasIntegration && hasSurface) target = 20;
+  else if (hasSurface && hasWhat) target = 15;
+  else if (hasIntegration) target = 15;
+  else if (hasSurface) target = opts.targetWholeProductOnly ? 5 : 10;
+  else target = 5;
+
+  const conseqCount = details.consequents;
+  let consequents;
+  if (conseqCount === 0) consequents = 0;
+  else if (conseqCount === 1) consequents = 5;
+  else if (conseqCount === 2) consequents = 10;
+  else if (conseqCount === 3) consequents = has("consequents", "Named cross-component consequence") ? 20 : 15;
+  else consequents = 20;
+
+  return { systemContext, taskContext, functional, nonFunctional, target, consequents, context };
+}
+
+function weightedTotal(tops) {
+  return Math.round((tops.context + 2 * tops.changeReq + tops.successCriterions) * 1.25);
+}
+
+function levelForScore(score) {
+  return score >= 80 ? "clear" : score >= 55 ? "needs-work" : "vague";
+}
+
+const BUCKET_ORDER = new Map(ALL_LEAVES.map((l, i) => [`${l.detail}::${l.label}`, i]));
+
+/** Symbolic missing-leaf ranking, mirroring the deep review targeting chain. Conditional leaves are stated-only. */
+function rankMissingLeaves({ labels, details, tops, assessedBuckets = LABEL_KEYS }) {
+  const assessed = new Set(assessedBuckets);
+  const derivedTops = tops ?? deriveTops(labels);
+  const detailScores = details ?? countLeaves(labels).details;
+  const present = new Set();
+  for (const bucket of LABEL_KEYS) {
+    for (const label of splitLabelsPresent(labels, bucket, LEAF_BY_BUCKET.get(bucket))) {
+      present.add(`${bucket}::${label}`);
+    }
+  }
+  const missing = [];
+  for (const bucket of LABEL_KEYS) {
+    if (!assessed.has(bucket)) continue;
+    const top = bucket === "successCriterions"
+      ? "successCriterions"
+      : bucket === "systemContext" || bucket === "taskContext"
+        ? "context"
+        : bucket === "nonFunctional"
+          ? null
+          : "changeReq";
+    if (!top) continue;
+    const detailScore = bucket === "successCriterions" ? derivedTops.successCriterions : detailScores[bucket];
+    for (const leaf of LEAF_BY_BUCKET.get(bucket)) {
+      if (leaf.conditional) continue;
+      const key = `${bucket}::${leaf.label}`;
+      if (present.has(key)) continue;
+      const normalizedTop = derivedTops[top] / TOP_WEIGHTS[top];
+      missing.push({
+        detail: bucket,
+        leaf: leaf.label,
+        top,
+        topScore: derivedTops[top],
+        topWeight: TOP_WEIGHTS[top],
+        detailScore,
+        normalizedTop: Number(normalizedTop.toFixed(4)),
+        weakness: Number((1 - normalizedTop).toFixed(4)),
+        order: BUCKET_ORDER.get(key) ?? 999,
+      });
+    }
+  }
+  missing.sort((a, b) =>
+    a.normalizedTop - b.normalizedTop ||
+    TOP_WEIGHTS[b.top] - TOP_WEIGHTS[a.top] ||
+    a.detailScore - b.detailScore ||
+    a.order - b.order);
+  return missing.map((m, i) => ({ rank: i + 1, ...m }));
+}
+
+function emptyLabels() {
+  return Object.fromEntries(LABEL_KEYS.map((k) => [k, []]));
+}
+
+function canonicalLeafLabel(label) {
+  const hit = ALL_LEAVES.find((l) => norm(l.label) === norm(label));
+  return hit ? { detail: hit.detail, label: hit.label } : null;
+}
+
+
+
+return { RUBRIC_VERSION, DETAIL_KEYS, LABEL_KEYS, TOP_KEYS, TOP_WEIGHTS, FOOTPRINT_LABELS, LEAF_BUCKETS, ALL_LEAVES, promptHash, splitLabelsPresent, splitLabelsUnknown, countLeaves, deriveTops, deriveDetails, weightedTotal, levelForScore, rankMissingLeaves, emptyLabels, canonicalLeafLabel, LEAF_BY_KEY, LEAF_BY_BUCKET };
+  },
+  "./lexicon.mjs": function () {
+// Throwaway mirror of core/src/lexicon.ts for the standalone rule-tier prototype.
+// The 59 ambiguous-noun entries and their family notes stay unchanged from the
+// research lexicon. Notes fire only when the shadowed leaf is not detected.
+const { canonicalLeafLabel } = __require("./rubric.mjs");
+
+const FAMILY_NOTES = {
+  "systemContext: affected area": { category: "clarity", ask: "name the area, page or component the change touches" },
+  "systemContext: source of truth": { category: "clarity", ask: "name the ticket, document or benchmark that settles the requirement" },
+  "systemContext: workflow position": { category: "clarity", ask: "state the trigger or the step this task follows" },
+  "systemContext: platform or environment fact": { category: "clarity", ask: "name the runtime, framework or device this assumes" },
+  "systemContext: scale or load fact": { category: "clarity", ask: "state the volume, frequency or size with a number" },
+  "taskContext: current behaviour or existing parts": { category: "clarity", ask: "state what the affected parts do today" },
+  "taskContext: contextual invariant": { category: "scope", ask: "pin the existing behaviour, flow or record that must keep working" },
+  "taskContext: observed problem evidence": { category: "clarity", ask: "add the trace, error or steps that show the problem" },
+  "taskContext: stated assumption": { category: "clarity", ask: "state the condition you are taking as true" },
+  "taskContext: negative requirement or non-goal": { category: "scope", ask: "name what the change must not do" },
+  "functional: capability": { category: "action", ask: "say what the change lets the user or the system do" },
+  "functional: beneficiary or applicability": { category: "action", ask: "say who benefits or when the behaviour applies" },
+  "functional: input-output contract": { category: "action", ask: "state what goes in, what comes out and what must hold" },
+  "functional: worked example": { category: "action", ask: "show one sample input with its expected result" },
+  "functional: precedence or tie-break rule": { category: "action", ask: "state which rule applies when two could" },
+  "functional: failure or exception behaviour": { category: "action", ask: "state what happens on invalid input or failure" },
+  "nonFunctional: performance limit": { category: "clarity", ask: "bound the latency or speed with a number" },
+  "nonFunctional: security, privacy or safety obligation": { category: "risk", ask: "name the threat and the protection the change must provide" },
+  "nonFunctional: accessibility obligation": { category: "clarity", ask: "name the users, devices or checks that satisfy it" },
+  "nonFunctional: usability or output-limit obligation": { category: "clarity", ask: "bound the wording, length or format with a rule" },
+  "nonFunctional: compatibility or portability obligation": { category: "scope", ask: "name the platforms or versions it must work on" },
+  "nonFunctional: consistency or determinism obligation": { category: "clarity", ask: "state which runs must agree on what" },
+  "nonFunctional: scalability or capacity obligation": { category: "scope", ask: "state the limit the change must reach" },
+  "nonFunctional: resource or cost limit": { category: "scope", ask: "bound the tokens, calls or money it may consume" },
+  "nonFunctional: monitoring or observability obligation": { category: "clarity", ask: "name the events, fields and destination" },
+  "target: surface": { category: "target", ask: "name the file, page or component where the change lands" },
+  "target: what changes there": { category: "target", ask: "state what changes on that surface" },
+  "target: integration point or new-code bound": { category: "target", ask: "name the integration point or the new-code bound" },
+  "target: enumerated places": { category: "target", ask: "name each place that changes" },
+  "target: disambiguated reference": { category: "target", ask: "separate the intended target from the near neighbour" },
+  "consequents: named cross-component consequence": { category: "scope", ask: "name the upstream or downstream component and the effect" },
+  "consequents: decision settled or delegated": { category: "scope", ask: "close the choice or hand it to the agent explicitly" },
+  "consequents: work order": { category: "scope", ask: "state the order of work" },
+  "consequents: rollback or migration path": { category: "scope", ask: "state how existing data or users move, or how to undo" },
+  "consequents: priority among asks": { category: "scope", ask: "rank the asks or mark the optional one" },
+  "consequents: agent conduct rule": { category: "scope", ask: "state when the agent must ask, stop or report uncertainty" },
+};
+
+const AMBIGUOUS_NOUNS = [
+  { phrase: "it", variants: ["this", "that", "them", "these", "those"], shadows: "target: surface", absentWhen: /[\w/-]+\.[a-z]|\b(?:src|lib|app|components?|pages?|api|server|client|views?)\b/i },
+  { phrase: "stuff", variants: ["things"], shadows: "functional: capability", absentWhen: /\b(?:add|create|update|delete|remove|rename|move|send|fetch|store|show|hide|block|allow)\b/i },
+  { phrase: "the thing", shadows: "functional: capability", chunk: true, absentWhen: /\b(?:add|create|update|delete|remove|rename|move|send|fetch|store|show|hide|block|allow)\b/i },
+  { phrase: "the app", variants: ["the application", "the website", "the site", "the project"], shadows: "systemContext: affected area", chunk: true, absentWhen: /[\w/-]+\.[a-z]|\b(?:src|lib|components?|pages?|api|server|client|views?|screens?|module|service)\b/i },
+  { phrase: "the system", variants: ["the frontend", "the backend"], shadows: "systemContext: affected area", chunk: true, absentWhen: /[\w/-]+\.[a-z]|\b(?:src|lib|components?|pages?|api|server|client|views?|screens?|module|service)\b/i },
+  { phrase: "the codebase", variants: ["the repo", "the repository"], shadows: "systemContext: affected area", chunk: true, absentWhen: /[\w/-]+\.[a-z]|\b(?:src|lib|components?|pages?|api|server|client|views?|screens?|module|service)\b/i },
+  { phrase: "the code", shadows: "target: surface", chunk: true, absentWhen: /[\w/-]+\.[a-z]|\b(?:src|lib|components?|pages?|api|server|client|module|service|function|method|class)\b/i },
+  { phrase: "all", variants: ["every", "everywhere", "everything"], shadows: "target: enumerated places", absentWhen: /\b(?:each|both|list of|named|following|these)\b/i },
+  { phrase: "the whole", variants: ["the entire"], shadows: "target: enumerated places", chunk: true, absentWhen: /\b(?:each|both|list of|named|following|these)\b/i },
+  { phrase: "change", variants: ["update", "modification", "adjustment"], shadows: "target: what changes there", absentWhen: /\b(?:add|create|rename|move|remove|delete|replace|extend|fix|from .+ to )\b/i },
+  { phrase: "refactoring", variants: ["tweak", "cleanup", "optimization"], shadows: "target: what changes there", absentWhen: /\b(?:add|create|rename|move|remove|delete|replace|extend|inline|extract)\b/i },
+  { phrase: "fix", variants: ["improvement", "enhancement"], shadows: "functional: capability", absentWhen: /\b(?:add|create|update|delete|remove|rename|move|send|fetch|store|show|hide|block|allow|return|prevent|limit)\b/i },
+  { phrase: "functionality", variants: ["support"], shadows: "functional: capability", absentWhen: /\b(?:add|create|update|delete|remove|rename|move|send|fetch|store|show|hide|block|allow|return|prevent|limit)\b/i },
+  { phrase: "the data", variants: ["the state", "the output"], shadows: "functional: input-output contract", chunk: true, absentWhen: /\b(?:returns?|yields?|outputs?|sends?|receives?|contains?|carries?|format|field|column|row|json|csv|xml)\b/i },
+  { phrase: "some", variants: ["several", "various", "multiple", "more"], shadows: "functional: input-output contract", absentWhen: /\d\b|\b(?:one|two|three|four|five|six|seven|eight|nine|ten)\b/i },
+  { phrase: "the user", variants: ["the users"], shadows: "functional: beneficiary or applicability", chunk: true, absentWhen: /\b(?:when|whenever|during|after|before|admin|customer|visitor|member|owner|guest|editor|reviewer|operator)\b/i },
+  { phrase: "make it work", shadows: "functional: input-output contract", chunk: true, absentWhen: /\b(?:returns?|yields?|outputs?|shows?|displays?|passes?|succeeds?)\b/i },
+  { phrase: "make it better", variants: ["make it faster", "make it nicer", "make it simpler"], shadows: "functional: capability", chunk: true, absentWhen: /\b(?:add|create|update|delete|remove|rename|move|send|fetch|store|show|hide|block|allow|return|prevent|limit)\b/i },
+  { phrase: "clean up", variants: ["tidy up"], shadows: "target: what changes there", chunk: true, absentWhen: /\b(?:add|create|rename|move|remove|delete|replace|extend|inline|extract|deduplicate)\b/i },
+  { phrase: "deal with", variants: ["sort out", "look into", "look at"], shadows: "functional: capability", chunk: true, absentWhen: /\b(?:add|create|update|delete|remove|rename|move|send|fetch|store|show|hide|block|allow|return|prevent|limit)\b/i },
+  { phrase: "work on", variants: ["help me with", "help with"], shadows: "functional: capability", chunk: true, absentWhen: /\b(?:add|create|update|delete|remove|rename|move|send|fetch|store|show|hide|block|allow|return|prevent|limit)\b/i },
+  { phrase: "behaviour", variants: ["behavior", "logic"], shadows: "functional: input-output contract", absentWhen: /\b(?:returns?|yields?|outputs?|shows?|displays?|passes?|succeeds?|receives?|throws?|rejects?)\b/i },
+  { phrase: "validation", shadows: "functional: input-output contract", absentWhen: /\b(?:invalid|valid|empty|missing|required|must|rejects?|accepts?|error)\b/i },
+  { phrase: "handling", shadows: "functional: failure or exception behaviour", absentWhen: /\b(?:fail|fails|error|invalid|missing|empty|timeout|retry|throw|throws|crash|catch)\b/i },
+  { phrase: "edge cases", shadows: "functional: failure or exception behaviour", chunk: true, absentWhen: /\b(?:fail|fails|error|invalid|missing|empty|timeout|retry|throw|throws|crash|catch|when|if)\b/i },
+  { phrase: "and so on", variants: ["etc"], shadows: "functional: failure or exception behaviour", chunk: true, absentWhen: /\b(?:fail|fails|error|invalid|missing|empty|timeout|retry|throw|throws|crash|catch|list|named)\b/i },
+  { phrase: "as needed", variants: ["in some cases"], shadows: "functional: beneficiary or applicability", chunk: true, absentWhen: /\b(?:when|whenever|during|after|before|if|unless|until)\b/i },
+  { phrase: "when appropriate", shadows: "functional: precedence or tie-break rule", chunk: true, absentWhen: /\b(?:first|instead|rather than|prefer|fallback|otherwise|tie|if)\b/i },
+  { phrase: "or something", variants: ["something like"], shadows: "functional: worked example", chunk: true, absentWhen: /\b(?:e\.g\.|for example|such as|i\.e\.|sample|like this)\b/i },
+  { phrase: "bug", variants: ["error", "exception", "issue", "problem", "crash"], shadows: "taskContext: observed problem evidence", absentWhen: /\b(?:trace|stack|log|message|screenshot|repro|steps|reproduce|line \d+)\b/i },
+  { phrase: "performance", variants: ["speed"], shadows: "nonFunctional: performance limit", absentWhen: /\d|\b(?:ms|seconds?|minutes?|percent|%|faster than|slower than|under|within)\b/i },
+  { phrase: "security", shadows: "nonFunctional: security, privacy or safety obligation", absentWhen: /\b(?:auth|password|token|secret|encrypt|inject|sanitize|permission|role|threat)\b/i },
+  { phrase: "accessibility", shadows: "nonFunctional: accessibility obligation", absentWhen: /\b(?:keyboard|screen reader|contrast|focus|aria|alt text|tab)\b/i },
+  { phrase: "quality", shadows: "nonFunctional: usability or output-limit obligation", absentWhen: /\b(?:length|words|characters|format|language|concise|limit|bound)\b/i },
+  { phrase: "user experience", variants: ["UX"], shadows: "nonFunctional: usability or output-limit obligation", chunk: true, absentWhen: /\b(?:length|words|characters|format|language|concise|limit|bound|flow|screen)\b/i },
+  { phrase: "scalability", shadows: "nonFunctional: scalability or capacity obligation", absentWhen: /\d|\b(?:users|rows|requests|per second|concurrent|growth|limit)\b/i },
+  { phrase: "efficiency", shadows: "nonFunctional: resource or cost limit", absentWhen: /\d|\b(?:tokens?|calls?|memory|bytes|budget|cost|cache)\b/i },
+  { phrase: "consistency", shadows: "nonFunctional: consistency or determinism obligation", absentWhen: /\b(?:same input|same order|deterministic|stable|across runs|idempotent)\b/i },
+  { phrase: "reliability", shadows: "functional: failure or exception behaviour", absentWhen: /\b(?:fail|fails|error|invalid|missing|empty|timeout|retry|throw|throws|crash|catch|rate|uptime)\b/i },
+  { phrase: "logging", variants: ["monitoring"], shadows: "nonFunctional: monitoring or observability obligation", absentWhen: /\b(?:events?|fields?|destination|metrics?|traces?|alerts?|level)\b/i },
+  { phrase: "works everywhere", shadows: "nonFunctional: compatibility or portability obligation", chunk: true, absentWhen: /\b(?:browser|node|windows|macos|linux|ios|android|version|device|platform)\b/i },
+  { phrase: "as usual", shadows: "systemContext: workflow position", chunk: true, absentWhen: /\b(?:after|before|when|while|during|every|each|trigger|step)\b/i },
+  { phrase: "the docs", variants: ["the spec", "the documentation"], shadows: "systemContext: source of truth", chunk: true, absentWhen: /\b(?:ticket|document|specification|design|benchmark|readme|issue|link)\b/i },
+  { phrase: "without breaking anything", variants: ["do not break anything"], shadows: "taskContext: contextual invariant", chunk: true, absentWhen: /\b(?:unchanged|keeps?|keep|stays?|must (?:keep|continue)|still|pin)\b/i },
+  { phrase: "the rest", variants: ["everything else"], shadows: "taskContext: negative requirement or non-goal", chunk: true, absentWhen: /\b(?:not|never|excluding|out of scope|except|must not)\b/i },
+  { phrase: "the existing code", variants: ["the current implementation"], shadows: "taskContext: current behaviour or existing parts", chunk: true, absentWhen: /\b(?:currently|today|already|does|does not|returns?|shows?|behaves?)\b/i },
+  { phrase: "obviously", shadows: "taskContext: stated assumption", absentWhen: /\b(?:assum|given that|suppose|because)\b/i },
+  { phrase: "best practices", variants: ["the usual way", "the standard way"], shadows: "consequents: decision settled or delegated", chunk: true, absentWhen: /\b(?:convention|standard|style guide|pattern|naming|instead of|decide|choose)\b/i },
+  { phrase: "use your judgement", variants: ["use your judgment"], shadows: "consequents: decision settled or delegated", chunk: true, absentWhen: /\b(?:convention|standard|style guide|pattern|instead of|decide|choose|option|prefer)\b/i },
+  { phrase: "be careful", shadows: "consequents: agent conduct rule", chunk: true, absentWhen: /\b(?:ask|stop|confirm|report|uncertain|verify|check first)\b/i },
+  { phrase: "the environment", variants: ["the setup", "the stack"], shadows: "systemContext: platform or environment fact", chunk: true, absentWhen: /\b(?:node|browser|windows|macos|linux|ios|android|version|runtime|framework)\b/i },
+  { phrase: "a lot of", variants: ["lots of"], shadows: "systemContext: scale or load fact", chunk: true, absentWhen: /\d|\b(?:thousands?|millions?|per second|per day|daily|hourly)\b/i },
+  { phrase: "where needed", variants: ["where relevant"], shadows: "target: enumerated places", chunk: true, absentWhen: /\b(?:each|both|list of|named|following|these|in)\b/i },
+  { phrase: "if possible", shadows: "consequents: priority among asks", chunk: true, absentWhen: /\b(?:priority|first|most important|optional|must-have|rank)\b/i },
+  { phrase: "at some point", shadows: "consequents: work order", chunk: true, absentWhen: /\b(?:first|then|after|before|step|order|measure|start with)\b/i },
+  { phrase: "migration", shadows: "consequents: rollback or migration path", absentWhen: /\b(?:migrate|rollback|undo|revert|backwards? compatible|copy|move|schema)\b/i },
+  { phrase: "integration", shadows: "target: integration point or new-code bound", absentWhen: /\b(?:wire|hook into|wired into|new file|extend|attach|connect|endpoint)\b/i },
+  { phrase: "without side effects", shadows: "consequents: named cross-component consequence", chunk: true, absentWhen: /[\w/-]+\.[a-z]|\b(?:upstream|downstream|component|module|service|api|table|affects?|updates?|writes?)\b/i },
+  { phrase: "the old one", variants: ["the other one"], shadows: "target: disambiguated reference", chunk: true, absentWhen: /\b(?:not the|instead of|rather than|named|the one in|the one at)\b/i },
+];
+
+const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+
+function matchEntry(text, entry) {
+  for (const phrase of [entry.phrase, ...(entry.variants ?? [])]) {
+    const re = new RegExp(`(?<![\\w-])${escape(phrase)}(?![\\w-])`, "i");
+    const m = re.exec(text);
+    if (m) return { start: m.index, end: m.index + m[0].length, text: m[0], phrase };
+  }
+  return null;
+}
+
+/** Matches only; the caller gates notes on detected-leaf absence. */
+function lexiconMatches(text) {
+  const out = [];
+  for (const entry of AMBIGUOUS_NOUNS) {
+    const range = matchEntry(text, entry);
+    if (!range) continue;
+    const shadow = canonicalLeafLabel(entry.shadows.split(": ")[1]);
+    out.push({
+      entry,
+      shadows: entry.shadows,
+      detail: shadow?.detail ?? null,
+      leaf: shadow?.label ?? null,
+      range,
+      // This regex tests for presence of the shadowed attribute, despite its legacy name.
+      absentWhenMatched: entry.absentWhen.test(text),
+    });
+  }
+  return out;
+}
+
+function shadowNote(shadows, match) {
+  const family = FAMILY_NOTES[shadows];
+  if (!family) return null;
+  return {
+    rule: "ambiguous-noun",
+    category: family.category,
+    severity: "warning",
+    message: `"${match}" is ambiguous here. ${family.ask}.`,
+  };
+}
+
+return { FAMILY_NOTES, AMBIGUOUS_NOUNS, matchEntry, lexiconMatches, shadowNote };
+  },
+  "./detectors.mjs": function () {
+// Throwaway deterministic leaf detectors for the standalone rule-tier prototype.
+// Signals come from the mirrored pattern lists, paths/identifiers/components, the
+// rubric definitions and the ambiguous-noun lexicon absence signals. No tuning on
+// the evaluation fixtures and no model calls.
+const P = __require("./signals.mjs");
+const { lexiconMatches } = __require("./lexicon.mjs");
+const { ALL_LEAVES, LABEL_KEYS, emptyLabels } = __require("./rubric.mjs");
+
+function freshRegex(re) {
+  return new RegExp(re.source, re.flags.replace(/g/g, ""));
+}
+
+function matchFirst(text, patterns, signal = "pattern") {
+  let best = null;
+  for (const re of patterns) {
+    const m = freshRegex(re).exec(text);
+    if (!m) continue;
+    const hit = { signal, matched: m[0], start: m.index, end: m.index + m[0].length };
+    if (!best || hit.start < best.start) best = hit;
+  }
+  return best;
+}
+
+function findAll(text, re) {
+  const out = [];
+  const global = new RegExp(re.source, re.flags.includes("g") ? re.flags : re.flags + "g");
+  global.lastIndex = 0;
+  for (const m of text.matchAll(global)) {
+    const value = m[1] ?? m[0];
+    const offset = m[0].indexOf(value);
+    const start = m.index + Math.max(0, offset);
+    out.push({ text: value, matched: m[0], start, end: start + value.length });
+  }
+  return out;
+}
+
+function findPathRefs(text) {
+  const refs = [];
+  for (const re of [P.FILE_REF, P.DIR_REF]) {
+    for (const m of findAll(text, re)) {
+      if (P.NOT_FILES.has(m.text.toLowerCase())) continue;
+      if (refs.some((r) => m.start < r.end && r.start < m.end)) continue;
+      refs.push({ text: m.text, start: m.start, end: m.end, kind: "path" });
+    }
+  }
+  return refs;
+}
+
+function findIdentifiers(text) {
+  return P.IDENTIFIERS.flatMap((re) => findAll(text, re)).filter((m) => !P.NOT_IDENTIFIERS.has(m.text));
+}
+
+const AREA_NOUNS = /\b(?:pages?|screens?|views?|panels?|forms?|dialogs?|modals?|buttons?|fields?|inputs?|menus?|headers?|footers?|sidebars?|navbars?|lists?|tables?|cards?|tabs?|sections?|widgets?|components?|modules?|services?|apis?|endpoints?|routes?|functions?|methods?|classes?|scripts?|commands?|clis?|hooks?|configs?|tests?|docs?|documentation|readmes?|schemas?|databases?|dbs?|queries|pipelines?|workflows?|apps?|applications?|websites?|sites?|shops?|stores?|dashboards?|profiles?|settings?|search|results?|catalogues?|catalogs?|reviews?|answers?|questions?|histories|history|suggestions?|rules?|prompts?|requests?|examples?|drop[- ]?downs?|editors?|sessions?|contexts?|records?|data|storage|renderers?|parsers?|validations?|auth|login|checkout|carts?|uploads?|notifications?|emails?|messages?|features?|flows?|backends?|frontends?|clients?|servers?|reports?|summaries|banners?|queues?|indexes?|indices|workspaces?|tasks?|controls?)\b/i;
+
+const COMPONENT = P.COMPONENT_WORDS;
+
+const PATH_SURFACE = /(?:^|[\s`'"(])(?:@?[\w.-]+\/)*[\w.-]+\.(?:ts|tsx|js|jsx|mjs|cjs|py|go|rb|java|rs|kt|swift|php|cs|c|cpp|h|hpp|sql|sh|bash|html|css|scss|json|ya?ml|toml|md|mdx|txt)\b/;
+
+const D = {
+  affectedArea: {
+    detail: "systemContext",
+    label: "Affected area",
+    patterns: [AREA_NOUNS, COMPONENT],
+    signal: "area-noun",
+  },
+  sourceOfTruth: {
+    detail: "systemContext",
+    label: "Source of truth",
+    patterns: [
+      /\b(?:issue|ticket|bug|pr|pull request)\s*#?\d+\b/i,
+      /(?:^|\s)#\d+\b/,
+      /\b(?:design doc(?:ument)?|spec(?:ification)?|benchmark|readme|documentation|rfc|adr|requirements? doc(?:ument)?|source of truth)\b/i,
+      /\b(?:according to|as (?:stated|described|specified) in|per (?:the )?(?:doc|spec|design|benchmark|issue|ticket)|settled (?:by|in))\b/i,
+    ],
+    signal: "reference-pattern",
+  },
+  workflowPosition: {
+    detail: "systemContext",
+    label: "Workflow position",
+    patterns: [
+      /\b(?:after|before|when|whenever|once|while|during|until|every time|each time)\b/i,
+      /\b(?:on (?:save|load|submit|success|failure|edit|deploy|start|open)|next (?:review|rewrite|step|run|task)|afterwards|trigger(?:ed)? (?:by|when)|following a)\b/i,
+    ],
+    signal: "temporal-pattern",
+  },
+  platformFact: {
+    detail: "systemContext",
+    label: "Platform or environment fact",
+    patterns: [
+      /\b(?:vite|react|vue|angular|svelte|next\.?js|node(?:\.js)?|deno|bun|python|typescript|javascript|java|golang|rust|ruby|php|swift|kotlin|browser|server[- ]?side|client[- ]?side|web app|mobile app|ios|android|macos|windows|linux|docker|kubernetes|lambda|vercel|netlify|indexeddb|localstorage|postgres|mysql|sqlite|mongodb)\b/i,
+      /\b(?:runtime|framework|language version|device|deployment setting|deployed to|runs? on|runs? in the browser)\b/i,
+    ],
+    signal: "platform-pattern",
+  },
+  scaleFact: {
+    detail: "systemContext",
+    label: "Scale or load fact",
+    patterns: [
+      /\b(?:thousands?|millions?|billions?|per (?:second|minute|hour|day|week|month)|daily|hourly|concurrent(?:ly)?|at scale|throughput|volume of)\b/i,
+      /\b(?:up to\s+)?\d[\d,]*\s+(?:users|rows|records|requests|items|tasks)\b/i,
+    ],
+    signal: "scale-pattern",
+  },
+  termDefinition: {
+    detail: "systemContext",
+    label: "Term definition",
+    patterns: [
+      /\b(?:means?|refers? to|is defined as|stands for|by\s+["']?[\w -]+["']?\s+I mean)\b/i,
+    ],
+    signal: "definition-pattern",
+  },
+
+  currentBehaviour: {
+    detail: "taskContext",
+    label: "Current behaviour or existing parts",
+    patterns: [
+      /\b(?:existing|currently|current|today|already|right now|at the moment|presently|previously|old|loaded|resum(?:e|es)|restor(?:e|es|ed)|builds? on|built on|carry(?:ing)? the old|stays? the single place|keeps? (?:its|the) behaviou?r|works? today|as today)\b/i,
+    ],
+    signal: "current-pattern",
+  },
+  contextualInvariant: {
+    detail: "taskContext",
+    label: "Contextual invariant",
+    patterns: [
+      /\b(?:keep|keeps|keeping|kept|stays?|remains?|still|unchanged|must (?:keep|continue|remain|stay)|continues? to|preserves?|preserved|retains?|retained|pin(?:ned)?|must not change|does not change|do not change)\b/i,
+    ],
+    signal: "invariant-pattern",
+  },
+  observedEvidence: {
+    detail: "taskContext",
+    label: "Observed problem evidence",
+    patterns: [
+      /\b(?:stack trace|traceback|line \d+|steps to reproduce|repro(?:duce|duction)?\b|expected .{1,30} but (?:got|received)|actual .{1,30} expected|screenshot|log(?:s)? show|error message|threw|throws?)\b/i,
+      /\b[A-Z][a-z]+(?:Error|Exception)\b/,
+      /\bE[A-Z]{3,}\b/,
+    ],
+    signal: "evidence-pattern",
+  },
+  statedAssumption: {
+    detail: "taskContext",
+    label: "Stated assumption",
+    patterns: [
+      /\b(?:assum(?:e|es|ed|ing|ption)|assuming|given that|suppose|presumably|let'?s say|if we assume)\b/i,
+    ],
+    signal: "assumption-pattern",
+  },
+  negativeRequirement: {
+    detail: "taskContext",
+    label: "Negative requirement or non-goal",
+    patterns: [
+      /\b(?:never|must not|mustn'?t|do not|don'?t|should not|shouldn'?t|not while|not required|out of scope|excluded|without)\b/i,
+      /\bno\s+(?:longer|browser\s+alerts?|alerts?|pop[- ]?ups?|placeholders?|new\s+\w+|other)\b/i,
+      /\bnot\s+\w+ing\b/i,
+    ],
+    signal: "negative-pattern",
+  },
+
+  capability: {
+    detail: "functional",
+    label: "Capability",
+    patterns: [
+      /\b(?:add|adds|remove|removes|delete|deletes|rename|renames|create|creates|implement|implements|write|writes|extract|extracts|move|moves|replace|replaces|migrate|migrates|convert|converts|split|splits|merge|merges|install|configure|set up|upgrade|document|debug|explain|translate|port|validate|parse|cache|paginate|sort|filter|filters|expose|return|returns|throw|log|catch|wrap|inline|deduplicate|revert|generate|build|deploy|test|fix|fixes|improve|improves|enhance|enhances|optimi[sz]e|clean up|refactor|make|makes|show|shows|hide|hides|display|displays|send|sends|fetch|store|stores|save|saves|load|loads|call|calls|use|uses|switch|keep|keeps|start|starts|stop|stops|block|blocks|allow|allows|prevent|prevents|limit|limits|list|lists|count|counts|resume|resumes|restore|restores|fold|folds|cut|cuts|measure|measures|ship|ships|rewrite|rewrites|amend|amending|deleting|picking|submitting|answering|editing|match|matches|find|finds|appear|appears|change|changes|update|updates|control|controls|check|checks)\b/i,
+    ],
+    signal: "action-verb",
+  },
+  beneficiary: {
+    detail: "functional",
+    label: "Beneficiary or applicability",
+    patterns: [
+      /\bfor (?:the )?(?:user|users|customer|customers|admin|visitor|member|owner|guest|editor|reviewer|operator)\b/i,
+      /\b(?:user|users|customer|customers|admin|admins)s? (?:can|should|cannot|must)\b/i,
+      /\b(?:lets?|allows?|enables?) (?:the )?(?:user|users|system)\b/i,
+      /\b(?:when (?:the )?(?:user|nothing|a|an|saving|picking|typing|they)|whenever|if (?:the )?user)\b/i,
+    ],
+    signal: "beneficiary-pattern",
+  },
+  inputOutputContract: {
+    detail: "functional",
+    label: "Input-output contract",
+    patterns: [
+      /:\s+\S/,
+      /\b(?:when|if|until|on (?:success|failure|save)|after|once)\b[^.;\n]{1,120},?[^.;\n]{0,60}\b(?:show|shows|display|displays|keep|keeps|send|sends|remove|removes|abort|aborts|retry|retries|restore|restores|open|opens|leave|leaves|consume|consumes|block|blocks|allow|allows|omit|omits|hide|hides|appear|appears|filter|filters|load|loads|stay|stays|record|records|rewrite|rewrites|reopen|reopens|become|becomes)\b/i,
+      /\b(?:show|shows|display|displays|keep|keeps|send|sends|remove|removes|abort|aborts|retry|retries|restore|restores|open|opens|leave|leaves|consume|consumes|block|blocks|allow|allows|omit|omits|hide|hides|appear|appears|filter|filters|load|loads|stay|stays|record|records|rewrite|rewrites|reopen|reopens|become|becomes)\b[^.;\n]{0,100}\b(?:when|if|until|after|once|only after|not while|never while)\b/i,
+      /\b(?:only (?:after|when|if|for|the|changed|that|one)|not while|never while|never\s+(?:product|searches?|sent|searched|invent))\b/i,
+      /\b(?:that|which)\s+(?:lists|resumes?|restores?|rewrites?|reopens?|removes?|consumes?|sends?|shows?|displays?|hides?|filters?|matches?|finds?|starts?|keeps?|stays?|appears?|aborts?|retries?|leaves?|becomes?|omits?|includes?|carries?)\b/i,
+      /\b(?:the|a|an|it|they|this|that|each|every|amending|deleting|submitting|picking|stored|records|questions?|answers?|panel|catalog|drop-down|form|field|error|message|validation|prompt|review|rewrite|session|view|list|examples?)\b[^.;\n]{0,70}\b(?:lists|resumes?|restores?|rewrites?|reopens?|removes?|consumes?|sends?|shows?|displays?|hides?|filters?|matches?|finds?|starts?|keeps?|stays?|appears?|aborts?|retries?|leaves?|becomes?|omits?|includes?|carries?)\b/i,
+    ],
+    signal: "contract-pattern",
+  },
+  workedExample: {
+    detail: "functional",
+    label: "Worked example",
+    patterns: [
+      /\b(?:for example|for instance|e\.g\.|such as|sample|worked example|example:)\b/i,
+      /["“][^"”\n]{1,60}["”]\s+(?:finds?|shows?|displays?|returns?|appears?)\b/i,
+    ],
+    signal: "example-pattern",
+  },
+  precedenceRule: {
+    detail: "functional",
+    label: "Precedence or tie-break rule",
+    patterns: [
+      /\b(?:instead of|rather than|prefer(?:s|red)?|fallback|otherwise|tie[- ]?break|tie|first|ahead of|priority|prioriti[sz]e|only after|until|starts? (?:filtering )?at|zero or one|newest (?:activity )?first|oldest first)\b/i,
+    ],
+    signal: "precedence-pattern",
+  },
+  failureBehaviour: {
+    detail: "functional",
+    label: "Failure or exception behaviour",
+    patterns: [
+      /\b(?:if|when|on|upon|unless)\b[^.;\n]{0,100}\b(?:fail(?:s|ed|ure)?|error|invalid|empty|missing|nothing matches|no match|timeout|crash|abort|retry|rejects?|throws?|exception)\b/i,
+      /\b(?:failed?|failure|invalid form|error message|retry button|fallback|exception|aborts?|aborted|catch(?:es)?)\b/i,
+    ],
+    signal: "failure-pattern",
+  },
+
+  performanceLimit: {
+    detail: "nonFunctional",
+    label: "Performance limit",
+    patterns: [
+      /\b(?:latency|response time|load time|render time|within|under|faster than|slower than|at most)\b[^.;\n]{0,40}\b(?:\d+|one|two|three|four|five|ten|half a)\s*(?:ms|millisecond|second|minute|s)\b/i,
+      /\b\d+(?:\.\d+)?\s*(?:ms|milliseconds?)\b/i,
+    ],
+    signal: "performance-pattern",
+  },
+  securityObligation: {
+    detail: "nonFunctional",
+    label: "Security, privacy or safety obligation",
+    patterns: [
+      /\b(?:authenticat\w*|authori[sz]\w*|auth\b|password|secret|token|encrypt\w*|sanitiz\w*|injection|permission|role[- ]based|privacy|pii|csrf|xss|access control|threat|harm prevention)\b/i,
+    ],
+    signal: "security-pattern",
+  },
+  accessibilityObligation: {
+    detail: "nonFunctional",
+    label: "Accessibility obligation",
+    patterns: [
+      /\b(?:keyboard|screen[- ]?reader|contrast|aria(?:-[a-z]+)?|alt text|focus (?:ring|state|order)|tab order|accessible|wcag)\b/i,
+    ],
+    signal: "accessibility-pattern",
+  },
+  usabilityObligation: {
+    detail: "nonFunctional",
+    label: "Usability or output-limit obligation",
+    patterns: [
+      /\b(?:at most|no more than|up to|max(?:imum)?|limit(?:ed)? to|no longer than|length|concise|wording|format(?:ted)?|language|plain text|truncate|ellipsis)\b[^.;\n]{0,40}\b(?:\d|words?|characters?|lines?|chars?|sentences?|items?)\b/i,
+      /\b(?:readable|readability|legible|unambiguous)\b/i,
+    ],
+    signal: "usability-pattern",
+  },
+  compatibilityObligation: {
+    detail: "nonFunctional",
+    label: "Compatibility or portability obligation",
+    patterns: [
+      /\b(?:cross[- ]browser|browsers?|versions?|backwards? compatible|backwards? compatibility|portable|portability|ios|android|macos|windows|linux|chrome|firefox|safari|edge|mobile|desktop|indexeddb|stored data formats?|legacy (?:data|records?)|old (?:field|records?))\b/i,
+    ],
+    signal: "compatibility-pattern",
+  },
+  determinismObligation: {
+    detail: "nonFunctional",
+    label: "Consistency or determinism obligation",
+    patterns: [
+      /\b(?:deterministic|idempotent|same input|same result|same output|same order|consistent(?:ly)?|stable|across runs|repeatable|no answers? cross)\b/i,
+    ],
+    signal: "determinism-pattern",
+  },
+  scalabilityObligation: {
+    detail: "nonFunctional",
+    label: "Scalability or capacity obligation",
+    patterns: [
+      /\b(?:scale|scalab\w*|capacity|concurrent|throughput|per second|per minute|per day|thousands|millions|users at once|growth|grow to)\b/i,
+    ],
+    signal: "scalability-pattern",
+  },
+  resourceLimit: {
+    detail: "nonFunctional",
+    label: "Resource or cost limit",
+    patterns: [
+      /\b(?:tokens?|memory|cpu|budget|cost|billing|quota|rate limit|calls? per|megabytes?|gigabytes?)\b/i,
+    ],
+    signal: "resource-pattern",
+  },
+  monitoringObligation: {
+    detail: "nonFunctional",
+    label: "Monitoring or observability obligation",
+    patterns: [
+      /\b(?:logging|logs?|metrics?|traces?|telemetry|alerting|monitoring|observability|emit(?:s|ted)? (?:an? )?event)\b/i,
+    ],
+    signal: "monitoring-pattern",
+  },
+
+  surface: {
+    detail: "target",
+    label: "Surface",
+    patterns: [AREA_NOUNS, COMPONENT, PATH_SURFACE],
+    signal: "surface-pattern",
+  },
+  whatChangesThere: {
+    detail: "target",
+    label: "What changes there",
+    patterns: [
+      /\b(?:add|adds|remove|removes|delete|deletes|rename|renames|create|creates|update|updates|change|changes|replace|replaces|move|moves|convert|converts|show|shows|display|displays|hide|hides|send|sends|store|stores|save|saves|load|loads|fetch|fetches|sort|sorts|fold|folds|cut|cuts|measure|measures|ship|ships|rewrite|rewrites|record|records|resume|resumes|restore|restores|start|starts|stop|stops|stops|block|blocks|allow|allows|return|returns|expose|exposes|validate|validates|implement|implements|write|writes|extract|extracts|split|splits|merge|merges|install|installs|configure|configures|document|documents|keep|keeps|amend|amending|deleting|picking|submitting|editing)\b/i,
+      /\bmake\s+(?:the\s+|a\s+|an\s+|this\s+|that\s+)?[\w\s&/'-]{1,60}?\s+(?:survive|better|work|cleaner|faster|nicer|simpler|available|readable|answerable|skippable|possible|consistent|deterministic|robust|reliable|safe|secure|accessible|clear)\b/i,
+    ],
+    signal: "change-pattern",
+  },
+  integrationPoint: {
+    detail: "target",
+    label: "Integration point or new-code bound",
+    patterns: [
+      /\b(?:in|within|from|through|via|using|under)\s+(?:the\s+)?(?:existing\s+)?(?:[\w-]+\s+){0,3}(?:src\/[\w./-]+|[\w-]+\.(?:ts|tsx|js|jsx|mjs|cjs|py|go|rb|java|rs|css|html|json|md)|api\/[\w/-]+|helpers?|endpoint|module|service|component|function|class|hook)\b/i,
+      /\b(?:new file|no new files|only in|bounded to|helper in|live in|defined in|exported from|imported from|integrat(?:e|es|ed|ion) (?:with|into|through)|hook into|wired into|extends? the existing)\b/i,
+      /\b(?:existing|helpers?|function|component|module|service|endpoint|hook)\b[^.;\n]{0,60}\b(?:src\/[\w./-]+|[\w-]+\.(?:ts|tsx|js|jsx|mjs|cjs|py|go|rb|java|rs))\b/i,
+      /\b(?:src\/[\w./-]+|[\w-]+\.(?:ts|tsx|js|jsx|mjs|cjs|py|go|rb|java|rs))\b[^.;\n]{0,40}\b(?:helpers?|function|component|module|service|endpoint|hook|live|exists?)\b/i,
+    ],
+    signal: "integration-pattern",
+  },
+  enumeratedPlaces: {
+    detail: "target",
+    label: "Enumerated places",
+    patterns: [
+      /\b(?:each|both|every|the following|these (?:places|files|components|pages)|list of)\b[^.;\n]{0,60}\b(?:places?|files?|components?|pages?|screens?|views?|modules?|endpoints?|fields?|buttons?|rows?|controls?)\b/i,
+      /\b(?:several|multiple|two|three|four)\s+(?:places?|files?|components?|pages?|screens?|views?|modules?|endpoints?)\b/i,
+    ],
+    signal: "enumeration-pattern",
+  },
+  disambiguatedReference: {
+    detail: "target",
+    label: "Disambiguated reference",
+    patterns: [
+      /\b(?:not (?:the|that) [\w-]+ but|instead of|rather than|as opposed to|the (?:one|file|page|component|form|view) (?:in|at|on|near)|the other one|near neighbour)\b/i,
+    ],
+    signal: "disambiguation-pattern",
+  },
+
+  crossComponentConsequence: {
+    detail: "consequents",
+    label: "Named cross-component consequence",
+    patterns: [
+      /\b(?:upstream|downstream|other components?|cross-component|blast radius|side effects?)\b/i,
+      /\b(?:leaves?|crosses?|consumes?|affects?|invalidates?|breaks?|propagates?)\b[^.;\n]{0,60}\b(?:the\s+)?(?:[\w-]+\s+){0,2}(?:view|context|history|panel|component|module|service|api|database|table|disk|session|review|rewrite|findings|tests?|records?)\b/i,
+      /\b(?:events?|questions?|reviews?|records?|files?|entries|rows)\b[^.;\n]{0,80}\b(?:removed from disk|deleted from disk|written to|sent to|stored in|removed from|copied to|migrated to)\b/i,
+      /\b(?:so|therefore)\b[^.;\n]{0,80}\b(?:leaves?|reopens?|becomes?|consumes?|affects?|updates?|invalidates?|breaks?|drops?)\b[^.;\n]{0,60}\b(?:context|history|panel|view|component|module|service|api|database|table|disk|review|rewrite|findings|session)\b/i,
+    ],
+    signal: "consequence-pattern",
+  },
+  decisionSettled: {
+    detail: "consequents",
+    label: "Decision settled or delegated",
+    patterns: [
+      /\b(?:yours? to choose|up to you|you (?:may |can )?(?:choose|decide|pick)|at your discretion|use your (?:judgement|judgment)|agent (?:should|must|may) (?:choose|decide)|delegated|I(?:'ve| have)? decided|decision is|settled|must use|only use|use only|must not use|never use|no new (?:dependencies|files|libraries)|fixed (?:to|at|as)|specified (?:as|to)|exactly (?:that|the)|only the fields?|nothing runs automatically)\b/i,
+    ],
+    signal: "decision-pattern",
+  },
+  workOrder: {
+    detail: "consequents",
+    label: "Work order",
+    patterns: [
+      /\bfirst\b[^.;\n]{0,120}\b(?:then|next|after(?:wards)?|before)\b/i,
+      /\b(?:start|begin|measure|plan|investigate|research|probe)\b[^.;\n]{0,120}\b(?:first|then|before)\b/i,
+      /\bstep\s*\d|\bin order\b|\b(?:before|after) (?:you )?(?:cut|ship|deploy|implement|measuring|changing)\b/i,
+    ],
+    signal: "order-pattern",
+  },
+  rollbackMigration: {
+    detail: "consequents",
+    label: "Rollback or migration path",
+    patterns: [
+      /\b(?:migrat(?:e|es|ed|ion|ing)|rollback|roll back|revert|undo|backfill|backwards?[- ]compatible|backward compatibility|legacy (?:data|records?|field)|existing (?:data|records?|users)|old (?:field|fields|records?|data)|stored records|copy (?:the )?data|schema (?:change|migration)|data migration)\b/i,
+    ],
+    signal: "migration-pattern",
+  },
+  priorityAmongAsks: {
+    detail: "consequents",
+    label: "Priority among asks",
+    patterns: [
+      /\b(?:priority|prioriti[sz]e|most important|first priority|optional|mandatory|must[- ]have|nice to have|if time allows|if possible|rank(?:ed)? (?:the )?(?:asks|items|tasks)|primary|secondary)\b/i,
+    ],
+    signal: "priority-pattern",
+  },
+  agentConduct: {
+    detail: "consequents",
+    label: "Agent conduct rule",
+    patterns: [
+      /\b(?:ask (?:before|me|the user|first)|stop and ask|confirm (?:before|with|first)|check with (?:the )?(?:user|owner)|report (?:uncertainty|back|any)|if unsure|when unsure|do not guess|don't guess|ask if|wait for (?:approval|confirmation)|get approval)\b/i,
+    ],
+    signal: "conduct-pattern",
+  },
+
+  namedTest: {
+    detail: "successCriterions",
+    label: "Named test or check",
+    patterns: [
+      /\b(?:npm|yarn|pnpm|bun|npx|cargo|go|pytest|jest|vitest|mocha|node|python|make|bash)\s+(?:run\s+)?(?:[\w:.-]+\s+)?(?:test|tests|typecheck|lint|build|check)\b/i,
+      /\b(?:npm|yarn|pnpm|bun)\b[^.\n]{0,60}\b(?:test|typecheck|lint)\b/i,
+      /\b(?:unit|integration|e2e|component|automated)\s+tests?\b/i,
+      /\b(?:a|an|the|one|write|add)\s+(?:empty\s+)?tests?\b/i,
+      /\btests?\s+(?:for|that|covering|covers?|pass|passes|must pass)\b/i,
+    ],
+    signal: "test-pattern",
+  },
+  outcomeStatement: {
+    detail: "successCriterions",
+    label: "Outcome statement",
+    patterns: [
+      /\b(?:so that|such that|must|should|shall|expect(?:ed|s)?|acceptance|ensure(?:s|d)?|make sure|guarantee(?:s|d)?|success criteria|definition of done|end state|final state|results? in|pass(?:es|ing)?)\b/i,
+      /\b(?:so|then)\b[^.;\n]{0,80}\b(?:becomes?|opens?|reopens?|leaves?|removes?|consumes?|rewrites?|records?|restores?|stays?|keeps?|stops?|changes? nothing|appears?|disappears?|hides?|shows?|displays?|aborts?|retries?|fails?|passes?)\b/i,
+      /\bwith\b[^.;\n]{0,70}\b(?:restored|prefilled|removed|kept|hidden|shown|updated|reopened|recorded|preserved|unchanged|omitted|included|empty|complete|disabled|enabled)\b/i,
+      /\b(?:that|which)\s+(?:lists|resumes?|restores?|reopens?|removes?|records?|rewrites?|leaves?|becomes?|consumes?|keeps?|stays?|stops?|hides?|shows?|displays?|returns?|aborts?|retries?|starts?|appears?|disappears?)\b/i,
+      /\b(?:the|a|an|its|their|this|that|each|every|stored|answers?|questions?|deep prompt|session|quick lane|panel|drop-down|catalog|record|task|review|rewrite|validation|data|examples?|pronouns?|findings?|form|field|error|message|button|results?|tests?)\b[^.;\n]{0,70}\b(?:reopens?|removes?|becomes?|leaves?|consumes?|rewrites?|records?|restores?|stays?|keeps?|stops?|changes? nothing|starts? with|appears?|disappears?|shows?|displays?|returns?|aborts?|retries?|passes?|works?|loads?)\b/i,
+    ],
+    signal: "outcome-pattern",
+  },
+  conditionalProof: {
+    detail: "successCriterions",
+    label: "Conditional behaviour with result",
+    patterns: [
+      /\b(?:if|when|whenever|unless|until|after|before|once|on (?:success|failure|save|error|submit|load)|upon)\b[^.;\n]{0,100}[,;:]?\s*(?:then\s+)?(?:show|shows|keep|keeps|remove|removes|abort|aborts|retry|retries|block|blocks|allow|allows|return|returns|omit|omits|stop|stops|start|starts|stay|stays|display|displays|hide|hides|flag|flags|cut|cuts|pass|passes|fail|fails|reopen|reopens|leave|leaves|change nothing|changes nothing|nothing)\b/i,
+      /\b(?:show|shows|display|displays|keep|keeps|appear|appears|send|sends|run|runs|start|starts|stop|stops|flag|flags|cut|cuts)\b[^.;\n]{0,80}\b(?:only (?:after|when|while|if|once)|not while|never while)\b/i,
+      /\b(?:zero or one|single character|two characters?|at least \w+ characters?|invalid|empty|missing|failed|failure|old field)\b[^.;\n]{0,100}\b(?:show|shows|keep|keeps|block|blocks|send|sends|abort|aborts|retry|retries|load|loads|stay|stays|start|starts|reopen|reopens|remove|removes|leave|leaves|change nothing|changes nothing)\b/i,
+      /\b(?:flagged|shown|hidden|removed|blocked|kept|retried|aborted|skipped|ignored|included|excluded|filtered|allowed|rejected|cut|listed|reopened|left)\b[^.;\n]{0,40}\b(?:without|when|if|unless|until|after|before)\b/i,
+    ],
+    signal: "conditional-pattern",
+  },
+};
+
+/** Build the detector registry in canonical rubric leaf order. */
+const DETECTORS = ALL_LEAVES.map((leaf) => {
+  const spec = Object.values(D).find((s) => s.detail === leaf.detail && s.label === leaf.label);
+  if (!spec) throw new Error(`missing detector for ${leaf.detail}::${leaf.label}`);
+  return { ...spec, conditional: leaf.conditional, key: `${leaf.detail}::${leaf.label}` };
+});
+
+function detectSpec(text, spec) {
+  if (spec.label === "Surface") {
+    const refs = findPathRefs(text);
+    if (refs.length) return { signal: "path-ref", matched: refs[0].text, start: refs[0].start, end: refs[0].end };
+    const ids = findIdentifiers(text);
+    if (ids.length) return { signal: "identifier", matched: ids[0].text, start: ids[0].start, end: ids[0].end };
+  }
+  return matchFirst(text, spec.patterns, spec.signal);
+}
+
+/** Deterministic leaf pass over free text. Returns canonical labels, evidence and lexicon matches. */
+function detectLeaves(rawText) {
+  const text = String(rawText ?? "");
+  const labels = emptyLabels();
+  const evidence = [];
+  for (const spec of DETECTORS) {
+    const hit = detectSpec(text, spec);
+    if (!hit) continue;
+    labels[spec.detail].push(spec.label);
+    evidence.push({
+      detail: spec.detail,
+      label: spec.label,
+      key: spec.key,
+      signal: hit.signal,
+      matched: hit.matched,
+      span: { start: hit.start, end: hit.end },
+    });
+  }
+
+  // The lexicon's absence signal is positive evidence for the shadowed leaf.
+  const matches = lexiconMatches(text);
+  for (const m of matches) {
+    if (!m.absentWhenMatched || !m.detail || !m.leaf) continue;
+    if (labels[m.detail].includes(m.leaf)) continue;
+    labels[m.detail].push(m.leaf);
+    evidence.push({
+      detail: m.detail,
+      label: m.leaf,
+      key: `${m.detail}::${m.leaf}`,
+      signal: "lexicon-absentWhen",
+      matched: m.range.text,
+      span: { start: m.range.start, end: m.range.end },
+      phrase: m.entry.phrase,
+      shadows: m.shadows,
+    });
+  }
+
+  return { labels, evidence, lexiconMatches: matches };
+}
+
+
+
+
+return { findPathRefs, findIdentifiers, detectLeaves, DETECTORS, D };
+  },
+  "./rule-tier.mjs": function () {
+// Throwaway rule-tier orchestrator over the layered rubric.
+// Pure and deterministic: no model calls, no persistence, no production wiring.
+const P = __require("./signals.mjs");
+const { shadowNote } = __require("./lexicon.mjs");
+const { RUBRIC_VERSION, DETAIL_KEYS, LABEL_KEYS, TOP_WEIGHTS, LEAF_BUCKETS, ALL_LEAVES, promptHash, countLeaves, deriveDetails, deriveTops, weightedTotal, levelForScore, rankMissingLeaves, canonicalLeafLabel } = __require("./rubric.mjs");
+const { detectLeaves, findPathRefs, findIdentifiers } = __require("./detectors.mjs");
+
+const CLAIMED_THRESHOLD_SCORE = 65;
+
+function findAll(text, re) {
+  const out = [];
+  const g = new RegExp(re.source, re.flags.includes("g") ? re.flags : re.flags + "g");
+  g.lastIndex = 0;
+  for (const m of text.matchAll(g)) {
+    const value = m[1] ?? m[0];
+    const offset = m[0].indexOf(value);
+    const start = m.index + Math.max(0, offset);
+    out.push({ text: value, matched: m[0], start, end: start + value.length });
+  }
+  return out;
+}
+
+function guardFindings(text) {
+  const findings = [];
+  const secretMatches = P.SECRETS.flatMap((re) => findAll(text, re));
+  for (const m of secretMatches) {
+    findings.push({
+      rule: "secret",
+      category: "privacy",
+      severity: "error",
+      message: "This looks like a secret or password. Remove it before sending.",
+      range: { start: m.start, end: m.end },
+    });
+  }
+  return { findings, secretMatches };
+}
+
+function buildLexiconState(text, labels, matches) {
+  const notes = [];
+  const seen = new Set();
+  const details = [];
+  for (const m of matches) {
+    const shadow = m.detail && m.leaf
+      ? canonicalLeafLabel(m.leaf)
+      : null;
+    const detail = m.detail ?? shadow?.detail ?? null;
+    const leaf = m.leaf ?? shadow?.label ?? null;
+    const detected = !!(detail && leaf && labels[detail]?.includes(leaf));
+    const dependentAbsenceSignal = m.absentWhenMatched;
+    details.push({
+      shadows: m.shadows,
+      detail,
+      leaf,
+      phrase: m.entry.phrase,
+      matched: m.range.text,
+      range: { start: m.range.start, end: m.range.end },
+      absentWhenMatched: dependentAbsenceSignal,
+      detected,
+    });
+    // Detected-leaf absence gates the note; the shadow must resolve to a canonical leaf.
+    if (detected || !detail || !leaf) continue;
+    const base = shadowNote(m.shadows, m.range.text);
+    if (!base) continue;
+    if (seen.has(base.message)) continue;
+    seen.add(base.message);
+    notes.push({
+      ...base,
+      shadows: m.shadows,
+      detail,
+      leaf,
+      phrase: m.entry.phrase,
+      matched: m.range.text,
+      range: { start: m.range.start, end: m.range.end },
+    });
+  }
+  return { details, notes };
+}
+
+/**
+ * Deterministic layered-rubric pre-check. Returns the full layered state without a model call.
+ * `shouldClarify` is true on a hard block (secret) or a score below 65.
+ */
+function analyzeLayered(rawText) {
+  const text = String(rawText ?? "");
+  const detected = detectLeaves(text);
+  const labels = detected.labels;
+  const counts = countLeaves(labels);
+  const details = deriveDetails(labels);
+  const tops = deriveTops(labels);
+  const score = weightedTotal(tops);
+  const assessedBuckets = LABEL_KEYS;
+  const missing = rankMissingLeaves({ labels, details, tops, assessedBuckets });
+  const lexicon = buildLexiconState(text, labels, detected.lexiconMatches);
+  const guardsFound = guardFindings(text);
+  const paths = findPathRefs(text);
+  const identifiers = findIdentifiers(text);
+  const riskMatches = findAll(text, P.RISK);
+  const placeholders = findAll(text, P.PLACEHOLDER);
+  const hasSecret = guardsFound.secretMatches.length > 0;
+  const skipped = P.SKIP_MARKER.test(text);
+  const trivial = P.TRIVIAL.test(text);
+  const question = P.QUESTION.test(text);
+  const findings = [...guardsFound.findings, ...lexicon.notes];
+
+  const signalCounts = {};
+  for (const e of detected.evidence) {
+    signalCounts[e.signal] = (signalCounts[e.signal] ?? 0) + 1;
+  }
+
+  return {
+    promptHash: promptHash(text),
+    rubricVersion: RUBRIC_VERSION,
+    labels,
+    evidence: detected.evidence,
+    leafCounts: counts.details,
+    details,
+    proofKinds: counts.proofKinds,
+    tops,
+    score,
+    level: levelForScore(score),
+    assessedBuckets,
+    missing,
+    unknownLeaves: counts.unknown,
+    lexicon: {
+      matches: lexicon.details,
+      notes: lexicon.notes,
+      suppressed: lexicon.details.filter((d) => d.detected).length,
+    },
+    lexiconNotes: lexicon.notes,
+    findings,
+    signals: {
+      leafEvidenceCount: detected.evidence.length,
+      bySignal: signalCounts,
+      lexiconMatches: lexicon.details.length,
+      paths: paths.map((p) => p.text),
+      identifiers: identifiers.map((i) => i.text),
+      riskMatches: riskMatches.map((r) => r.text),
+      placeholders: placeholders.map((p) => p.text),
+    },
+    guards: {
+      hasSecret,
+      skipped,
+      trivial,
+      question,
+      secretMatches: guardsFound.secretMatches.map((m) => ({ text: m.text, range: { start: m.start, end: m.end } })),
+      riskMatches: riskMatches.length,
+      placeholderCount: placeholders.length,
+    },
+    hardBlock: hasSecret,
+    shouldClarify: hasSecret || score < CLAIMED_THRESHOLD_SCORE,
+  };
+}
+
+/** Apply a deterministic label perturbation to a clean layered map; mirrors perturbDraftMap for stress rows. */
+function perturbRuleState(map, mode, seed) {
+  const next = {
+    ...map,
+    labels: Object.fromEntries(LABEL_KEYS.map((k) => [k, [...(map.labels[k] ?? [])]])),
+    evidence: [...map.evidence],
+  };
+  let s = (seed >>> 0) || 1;
+  const rnd = () => {
+    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+    return s / 0x100000000;
+  };
+  const present = [];
+  for (const bucket of LABEL_KEYS) for (const leaf of next.labels[bucket]) present.push([bucket, leaf]);
+  const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
+
+  if (mode === "detail_swap" && present.length > 0) {
+    const [bucket, leaf] = pick(present);
+    const other = DETAIL_KEYS.find((d) => d !== bucket) ?? "systemContext";
+    next.labels[bucket] = next.labels[bucket].filter((l) => l !== leaf);
+    const targetLeaf = LEAF_BUCKETS.find((b) => b.bucket === other).leaves.find((l) => !l.conditional)
+      ?? LEAF_BUCKETS.find((b) => b.bucket === other).leaves[0];
+    if (!next.labels[other].includes(targetLeaf.label)) next.labels[other].push(targetLeaf.label);
+  } else if (mode === "part_drop" && present.length > 0) {
+    const [bucket, leaf] = pick(present);
+    next.labels[bucket] = next.labels[bucket].filter((l) => l !== leaf);
+  } else if (mode === "threshold_noise") {
+    if (present.length > 0 && rnd() < 0.5) {
+      const [bucket, leaf] = pick(present);
+      next.labels[bucket] = next.labels[bucket].filter((l) => l !== leaf);
+    } else {
+      const missingLeaves = map.missing.filter((m) => !next.labels[m.detail].includes(m.leaf));
+      if (missingLeaves.length > 0) {
+        const hit = pick(missingLeaves);
+        next.labels[hit.detail].push(hit.leaf);
+      }
+    }
+  } else if (mode === "false_present") {
+    const missingLeaves = map.missing.filter((m) => !next.labels[m.detail].includes(m.leaf));
+    if (missingLeaves.length > 0) {
+      const hit = pick(missingLeaves);
+      next.labels[hit.detail].push(hit.leaf);
+    }
+  }
+
+  const counts = countLeaves(next.labels);
+  const details = deriveDetails(next.labels);
+  const tops = deriveTops(next.labels);
+  next.leafCounts = counts.details;
+  next.details = details;
+  next.proofKinds = counts.proofKinds;
+  next.tops = tops;
+  next.score = weightedTotal(tops);
+  next.level = levelForScore(next.score);
+  next.missing = rankMissingLeaves({
+    labels: next.labels,
+    details,
+    tops,
+    assessedBuckets: map.assessedBuckets,
+  });
+  return next;
+}
+
+
+
+return { analyzeLayered, perturbRuleState, RUBRIC_VERSION, DETAIL_KEYS, LABEL_KEYS, TOP_WEIGHTS, LEAF_BUCKETS, ALL_LEAVES };
+  }
+  };
+  const __cache = Object.create(null);
+  function __require(id) {
+    if (!(id in __defs)) throw new Error("unknown bundled module: " + id);
+    if (!(id in __cache)) __cache[id] = __defs[id](__require);
+    return __cache[id];
+  }
+  const api = __require("./rule-tier.mjs");
+  window.RuleTierDemo = {
+    analyzeLayered: api.analyzeLayered,
+    DETAIL_KEYS: api.DETAIL_KEYS,
+    LABEL_KEYS: api.LABEL_KEYS,
+    ALL_LEAVES: api.ALL_LEAVES,
+    TOP_WEIGHTS: api.TOP_WEIGHTS,
+    RUBRIC_VERSION: api.RUBRIC_VERSION,
+  };
+})();
+</script>
+<script>
+(function () {
+  const api = window.RuleTierDemo;
+  const SAMPLE = {
+    "A-vague: Fix product search": "Fix the product search on the Bean & Leaf shop page.",
+    "A-partial: search requirements": "Fix the product search on the Bean & Leaf shop page. Search product names and SKUs (article numbers such as SKU-4471), never product descriptions. Make matching accent-insensitive so \"cafe\" finds Café Crème Beans and \"creme\" finds both Crème products. Keep results sorted by popularity. When nothing matches, show \"No products match '<query>'\" with the query the user typed, and a \"Clear search\" button that clears the input and restores the full list.",
+    "Cascade: answers-amend": "Add amend and delete controls to every recorded answer in the Q&A history. Amending reopens the question with the old answer prefilled; deleting removes the decision, so the question becomes open again and leaves the Q&A context. Nothing runs automatically afterwards; the next review or rewrite consumes the amended context.",
+    "Cascade: delegation-strong": "Add a task catalog to the panel: the drop-down lists this workspace's tasks newest first with title and age; picking one resumes the draft, its Q&A and the latest rewrite; a New task entry starts with an empty Q&A. Data store, protocol and test coverage are yours to choose; answer validation must keep checking the draft id.",
+    "Secret hard-block sample": "Deploy with api_key = sk-abcdefghijklmnopqrstuvwxyz123456"
+  };
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+
+  const select = $("samples");
+  for (const name of Object.keys(SAMPLE)) {
+    const opt = document.createElement("option");
+    opt.value = name;
+    opt.textContent = name;
+    select.appendChild(opt);
+  }
+  const input = $("input");
+
+  function render() {
+    const map = api.analyzeLayered(input.value);
+    const statusClass = map.hardBlock ? "bad" : map.shouldClarify ? "warn" : "ok";
+    const statusText = map.hardBlock ? "hard block (secret)" : map.shouldClarify ? "clarify" : "clear";
+    $("summary").innerHTML =
+      '<div class="card"><div class="muted">Weighted score</div><div class="big">' + map.score + ' / 100</div>' +
+      '<div>Level: <strong>' + esc(map.level) + '</strong></div>' +
+      '<div>Decision: <span class="' + statusClass + '">' + statusText + '</span></div>' +
+      '<div class="muted">' + esc(map.promptHash) + ' · rubric ' + esc(map.rubricVersion) + '</div></div>' +
+      '<div class="card"><div class="muted">Tops (25 / 50 / 25)</div>' +
+      ['context', 'changeReq', 'successCriterions'].map((k) => '<div><strong>' + k + '</strong>: ' + map.tops[k] + ' <span class="muted">(weight ' + api.TOP_WEIGHTS[k] + ')</span></div>').join("") +
+      '<div class="muted">score = round((context + 2*changeReq + successCriterions) * 1.25)</div></div>';
+
+    const detailRows = Object.entries(map.details).map(([k, v]) => '<tr><td>' + esc(k) + '</td><td class="heat">' + v + '</td><td class="heat">' + (map.leafCounts[k] ?? "-") + '</td></tr>').join("");
+    $("scores").innerHTML = '<table><thead><tr><th>Detail</th><th>Band</th><th>Leaf count</th></tr></thead><tbody>' + detailRows + '</tbody></table>';
+
+    const labelBlocks = api.LABEL_KEYS.map((bucket) => {
+      const labels = map.labels[bucket] || [];
+      return '<h3>' + esc(bucket) + ' (' + labels.length + ')</h3>' + (labels.length ? labels.map((l) => '<span class="pill">' + esc(l) + '</span>').join("") : '<span class="muted">none</span>');
+    }).join("");
+    $("labels").innerHTML = labelBlocks;
+
+    const missingRows = map.missing.slice(0, 12).map((m) => '<tr><td>' + m.rank + '</td><td>' + esc(m.detail) + '</td><td>' + esc(m.leaf) + '</td><td>' + esc(m.top) + '</td><td class="heat">' + m.topScore + '</td><td class="heat">' + m.detailScore + '</td><td class="heat">' + m.normalizedTop + '</td></tr>').join("");
+    $("missing").innerHTML = '<table><thead><tr><th>#</th><th>Detail</th><th>Leaf</th><th>Top</th><th>Top score</th><th>Detail score</th><th>Norm top</th></tr></thead><tbody>' + missingRows + '</tbody></table>' +
+      '<div class="muted">' + map.missing.length + ' missing non-conditional leaves. Conditional leaves are stated-only and never suggested.</div>';
+
+    const notes = map.lexiconNotes.length
+      ? map.lexiconNotes.map((n) => '<tr><td>' + esc(n.rule) + '</td><td>' + esc(n.category) + '</td><td>' + esc(n.detail) + '</td><td>' + esc(n.leaf) + '</td><td>' + esc(n.matched) + '</td><td>' + esc(n.message) + '</td></tr>').join("")
+      : '<tr><td colspan="6" class="muted">No lexicon note fired: every matched shadowed leaf is detected, or no entry matched.</td></tr>';
+    const matches = map.lexicon.matches.length
+      ? map.lexicon.matches.map((m) => '<tr><td>' + esc(m.phrase) + '</td><td>' + esc(m.matched) + '</td><td>' + esc(m.detail) + '</td><td>' + esc(m.leaf) + '</td><td>' + (m.detected ? "detected (note suppressed)" : "absent (note eligible)") + '</td><td>' + m.absentWhenMatched + '</td></tr>').join("")
+      : '<tr><td colspan="6" class="muted">No lexicon entry matched.</td></tr>';
+    $("lexicon").innerHTML = '<h3>Emitted notes (' + map.lexiconNotes.length + ')</h3><table><thead><tr><th>Rule</th><th>Category</th><th>Shadow detail</th><th>Shadow leaf</th><th>Match</th><th>Message</th></tr></thead><tbody>' + notes + '</tbody></table>' +
+      '<h3>Lexicon matches (' + map.lexicon.matches.length + ', suppressed ' + map.lexicon.suppressed + ')</h3><table><thead><tr><th>Phrase</th><th>Match</th><th>Detail</th><th>Leaf</th><th>Gate</th><th>AbsentWhen matched</th></tr></thead><tbody>' + matches + '</tbody></table>';
+
+    const evRows = map.evidence.map((e) => '<tr><td>' + esc(e.detail) + '</td><td>' + esc(e.label) + '</td><td>' + esc(e.signal) + '</td><td>' + esc(e.matched) + '</td><td class="heat">' + e.span.start + '–' + e.span.end + '</td></tr>').join("");
+    $("evidence").innerHTML = '<table><thead><tr><th>Detail</th><th>Leaf</th><th>Signal</th><th>Matched</th><th>Span</th></tr></thead><tbody>' + evRows + '</tbody></table>';
+
+    $("guards").innerHTML = '<pre>' + esc(JSON.stringify({ guards: map.guards, signals: map.signals, findings: map.findings }, null, 2)) + '</pre>';
+    $("raw").textContent = JSON.stringify(map, null, 2);
+  }
+
+  function loadSelected() {
+    input.value = SAMPLE[select.value] || "";
+    render();
+  }
+  select.addEventListener("change", loadSelected);
+  $("analyze").addEventListener("click", render);
+  $("clear").addEventListener("click", () => { input.value = ""; render(); });
+  input.addEventListener("input", render);
+  loadSelected();
+})();
+</script>
+</body>
+</html>
