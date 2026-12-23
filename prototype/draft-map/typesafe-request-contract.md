@@ -317,3 +317,17 @@ Before running the full evaluation, send one request for one seeded draft and ch
 - whether the draft text alone stays within context limits.
 
 The probe sends the selected seeded study-kit draft text to TypeSafe.
+
+## Calibration iteration amendment (2026-12-23)
+
+The first live MVP run failed the quick score gate on over-labelling (`docs/measurements/draft-map-typesafe-2026-12-23/results.md`).
+The owner approved a calibration iteration on the pinned learned-tier calibration subset and the existing gate only (`prototype/draft-map/typesafe-calibration-plan.md`).
+
+The experimental contract adds a 47-question variant beside the unchanged 40-question contract:
+
+- 40 leaf Nouls as defined above plus 7 applicability Nouls, one per bucket: `systemContext`, `taskContext`, `functional`, `nonFunctional`, `target`, `consequents`, `successCriterions`.
+- Each applicability Noul asks whether the draft's change requires that detail bucket; code gates bucket leaves by a calibrated applicability threshold.
+- All 47 answers are validated with the same model, type and probability-range checks as the 40 leaf answers.
+- The 40-question contract remains the default and keeps its previous question set hash.
+
+The calibration iteration is throwaway and does not adopt either variant in production.

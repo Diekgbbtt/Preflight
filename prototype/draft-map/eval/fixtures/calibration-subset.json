@@ -1,0 +1,4871 @@
+{
+  "meta": {
+    "version": "1.0",
+    "created": "2026-12-23",
+    "purpose": "Frozen pre-registered calibration subset for the TypeSafe 40-question versus 47-question threshold experiment.",
+    "source": {
+      "branch": "feat/draft-map-shallow-heads",
+      "commit": "01a0e31",
+      "path": "prototype/learned-tier/eval/fixtures/part-corpus.json",
+      "version": "1.0",
+      "split": "calibration",
+      "splitRows": 1690,
+      "sha256": "30645eb384f990e8213741c97ecbce8c9762d491e04f95825e25ad2b5e9838e2"
+    },
+    "selectionRule": "calibration-subset-v1: all vague-negative rows; all combo-template rows; for each canonical leaf and each calibration domain, the lowest-id single-leaf leaf-template row (lowest-id leaf-template row if none is single-leaf); for each calibration domain, every 7th realistic-template row by id, capped at 20 rows per domain.",
+    "counts": {
+      "rows": 490,
+      "domains": {
+        "discussions": 98,
+        "email": 98,
+        "files": 98,
+        "forms": 98,
+        "support": 98
+      },
+      "origins": {
+        "combo-template": 130,
+        "leaf-template": 200,
+        "realistic-template": 100,
+        "vague-negative": 60
+      },
+      "leafPositiveMin": 5,
+      "leafPositiveMax": 86,
+      "leafNegativeMin": 404,
+      "leafSupport": {
+        "Affected area": {
+          "positive": 50,
+          "negative": 440
+        },
+        "Source of truth": {
+          "positive": 10,
+          "negative": 480
+        },
+        "Workflow position": {
+          "positive": 10,
+          "negative": 480
+        },
+        "Platform or environment fact": {
+          "positive": 10,
+          "negative": 480
+        },
+        "Scale or load fact": {
+          "positive": 5,
+          "negative": 485
+        },
+        "Term definition": {
+          "positive": 5,
+          "negative": 485
+        },
+        "Current behaviour or existing parts": {
+          "positive": 25,
+          "negative": 465
+        },
+        "Contextual invariant": {
+          "positive": 20,
+          "negative": 470
+        },
+        "Observed problem evidence": {
+          "positive": 5,
+          "negative": 485
+        },
+        "Stated assumption": {
+          "positive": 10,
+          "negative": 480
+        },
+        "Negative requirement or non-goal": {
+          "positive": 20,
+          "negative": 470
+        },
+        "Capability": {
+          "positive": 45,
+          "negative": 445
+        },
+        "Beneficiary or applicability": {
+          "positive": 35,
+          "negative": 455
+        },
+        "Input-output contract": {
+          "positive": 45,
+          "negative": 445
+        },
+        "Worked example": {
+          "positive": 10,
+          "negative": 480
+        },
+        "Precedence or tie-break rule": {
+          "positive": 10,
+          "negative": 480
+        },
+        "Failure or exception behaviour": {
+          "positive": 30,
+          "negative": 460
+        },
+        "Performance limit": {
+          "positive": 25,
+          "negative": 465
+        },
+        "Security, privacy or safety obligation": {
+          "positive": 20,
+          "negative": 470
+        },
+        "Accessibility obligation": {
+          "positive": 10,
+          "negative": 480
+        },
+        "Usability or output-limit obligation": {
+          "positive": 15,
+          "negative": 475
+        },
+        "Compatibility or portability obligation": {
+          "positive": 5,
+          "negative": 485
+        },
+        "Consistency or determinism obligation": {
+          "positive": 10,
+          "negative": 480
+        },
+        "Scalability or capacity obligation": {
+          "positive": 15,
+          "negative": 475
+        },
+        "Resource or cost limit": {
+          "positive": 10,
+          "negative": 480
+        },
+        "Monitoring or observability obligation": {
+          "positive": 25,
+          "negative": 465
+        },
+        "Surface": {
+          "positive": 86,
+          "negative": 404
+        },
+        "What changes there": {
+          "positive": 35,
+          "negative": 455
+        },
+        "Integration point or new-code bound": {
+          "positive": 30,
+          "negative": 460
+        },
+        "Enumerated places": {
+          "positive": 10,
+          "negative": 480
+        },
+        "Disambiguated reference": {
+          "positive": 10,
+          "negative": 480
+        },
+        "Named cross-component consequence": {
+          "positive": 10,
+          "negative": 480
+        },
+        "Decision settled or delegated": {
+          "positive": 15,
+          "negative": 475
+        },
+        "Work order": {
+          "positive": 20,
+          "negative": 470
+        },
+        "Rollback or migration path": {
+          "positive": 25,
+          "negative": 465
+        },
+        "Priority among asks": {
+          "positive": 10,
+          "negative": 480
+        },
+        "Agent conduct rule": {
+          "positive": 10,
+          "negative": 480
+        },
+        "Named test or check": {
+          "positive": 30,
+          "negative": 460
+        },
+        "Outcome statement": {
+          "positive": 5,
+          "negative": 485
+        },
+        "Conditional behaviour with result": {
+          "positive": 35,
+          "negative": 455
+        }
+      }
+    }
+  },
+  "rows": [
+    {
+      "id": "calibration-discussions-combo-01",
+      "text": "On the badge dialog page in moderation queue, add a way to reply to a topic.",
+      "domain": "discussions",
+      "origin": "combo-template",
+      "leaves": [
+        "Affected area",
+        "Capability",
+        "Surface",
+        "What changes there"
+      ]
+    },
+    {
+      "id": "calibration-discussions-combo-02",
+      "text": "Add a way for members to mention a member on the moderation panel.",
+      "domain": "discussions",
+      "origin": "combo-template",
+      "leaves": [
+        "Capability",
+        "Beneficiary or applicability",
+        "Surface"
+      ]
+    },
+    {
+      "id": "calibration-discussions-combo-03",
+      "text": "Fix the topic list so members can pin a topic.",
+      "domain": "discussions",
+      "origin": "combo-template",
+      "leaves": [
+        "Affected area",
+        "Capability",
+        "Beneficiary or applicability"
+      ]
+    },
+    {
+      "id": "calibration-discussions-combo-04",
+      "text": "The topics page currently shows all posts, must keep the current sort unchanged, and should support flag a post.",
+      "domain": "discussions",
+      "origin": "combo-template",
+      "leaves": [
+        "Current behaviour or existing parts",
+        "Contextual invariant",
+        "Capability",
+        "Surface"
+      ]
+    },
+    {
+      "id": "calibration-discussions-combo-05",
+      "text": "When the reply count is invalid, keep the typed values, show an inline error and do not use browser alerts.",
+      "domain": "discussions",
+      "origin": "combo-template",
+      "leaves": [
+        "Negative requirement or non-goal",
+        "Input-output contract",
+        "Failure or exception behaviour",
+        "Conditional behaviour with result"
+      ]
+    },
+    {
+      "id": "calibration-discussions-combo-06",
+      "text": "Call the existing flagPost in src/lib/posts.ts and add a unit test for the post composer save.",
+      "domain": "discussions",
+      "origin": "combo-template",
+      "leaves": [
+        "Surface",
+        "Integration point or new-code bound",
+        "Named test or check"
+      ]
+    },
+    {
+      "id": "calibration-discussions-combo-07",
+      "text": "Measure the slow member badges query first, then add an index so results load under 340 ms.",
+      "domain": "discussions",
+      "origin": "combo-template",
+      "leaves": [
+        "Affected area",
+        "Performance limit",
+        "Work order"
+      ]
+    },
+    {
+      "id": "calibration-discussions-combo-08",
+      "text": "Send a PATCH to /api/posts with only changed title and tag, and keep old posts readable during the migration.",
+      "domain": "discussions",
+      "origin": "combo-template",
+      "leaves": [
+        "Current behaviour or existing parts",
+        "Input-output contract",
+        "Rollback or migration path"
+      ]
+    },
+    {
+      "id": "calibration-discussions-combo-09",
+      "text": "The PostEditor takes a author and returns matching posts, with a test covering the empty case.",
+      "domain": "discussions",
+      "origin": "combo-template",
+      "leaves": [
+        "Input-output contract",
+        "Named test or check"
+      ]
+    },
+    {
+      "id": "calibration-discussions-combo-10",
+      "text": "Update both the post composer and the moderation panel, using the existing flagPost helper.",
+      "domain": "discussions",
+      "origin": "combo-template",
+      "leaves": [
+        "Surface",
+        "Integration point or new-code bound",
+        "Enumerated places"
+      ]
+    },
+    {
+      "id": "calibration-discussions-combo-11",
+      "text": "For guests only, show the reply count in the badge dialog and hide it from guests.",
+      "domain": "discussions",
+      "origin": "combo-template",
+      "leaves": [
+        "Beneficiary or applicability",
+        "Security, privacy or safety obligation",
+        "Surface",
+        "What changes there"
+      ]
+    },
+    {
+      "id": "calibration-discussions-combo-12",
+      "text": "If two posts tie, keep the newest first and log the choice to the monitoring metric.",
+      "domain": "discussions",
+      "origin": "combo-template",
+      "leaves": [
+        "Precedence or tie-break rule",
+        "Monitoring or observability obligation"
+      ]
+    },
+    {
+      "id": "calibration-discussions-combo-13",
+      "text": "Ask before migrating old posts, and keep a rollback script so the change can be reversed.",
+      "domain": "discussions",
+      "origin": "combo-template",
+      "leaves": [
+        "Rollback or migration path",
+        "Agent conduct rule"
+      ]
+    },
+    {
+      "id": "calibration-discussions-combo-14",
+      "text": "The topics page is in src/components/BadgeDialog.tsx and the existing sortTopics helper already sends updates to /api/flags.",
+      "domain": "discussions",
+      "origin": "combo-template",
+      "leaves": [
+        "Input-output contract",
+        "Surface",
+        "Integration point or new-code bound"
+      ]
+    },
+    {
+      "id": "calibration-discussions-combo-15",
+      "text": "Only guests with permission may export posts, and every export must log the actor id.",
+      "domain": "discussions",
+      "origin": "combo-template",
+      "leaves": [
+        "Beneficiary or applicability",
+        "Security, privacy or safety obligation",
+        "Monitoring or observability obligation"
+      ]
+    },
+    {
+      "id": "calibration-discussions-combo-16",
+      "text": "Add a keyboard-accessible way to pin a topic on the post composer, and keep the label under 40 words.",
+      "domain": "discussions",
+      "origin": "combo-template",
+      "leaves": [
+        "Capability",
+        "Accessibility obligation",
+        "Usability or output-limit obligation",
+        "Surface"
+      ]
+    },
+    {
+      "id": "calibration-discussions-combo-17",
+      "text": "The member badges query returns JSON with title, and the same request must return the same order every time.",
+      "domain": "discussions",
+      "origin": "combo-template",
+      "leaves": [
+        "Affected area",
+        "Input-output contract",
+        "Consistency or determinism obligation"
+      ]
+    },
+    {
+      "id": "calibration-discussions-combo-18",
+      "text": "Load the badge dialog within 320 ms and support 827,700 posts without lag.",
+      "domain": "discussions",
+      "origin": "combo-template",
+      "leaves": [
+        "Performance limit",
+        "Scalability or capacity obligation",
+        "Surface"
+      ]
+    },
+    {
+      "id": "calibration-discussions-combo-19",
+      "text": "Use Ruby on Rails on Ruby 3.3, and keep the change inside src/state/forumStore.ts.",
+      "domain": "discussions",
+      "origin": "combo-template",
+      "leaves": [
+        "Platform or environment fact",
+        "Integration point or new-code bound"
+      ]
+    },
+    {
+      "id": "calibration-discussions-combo-20",
+      "text": "Follow docs/discussions-spec.md for the topic list rules, and add a regression test for the tag error.",
+      "domain": "discussions",
+      "origin": "combo-template",
+      "leaves": [
+        "Affected area",
+        "Source of truth",
+        "Named test or check"
+      ]
+    },
+    {
+      "id": "calibration-discussions-combo-21",
+      "text": "Today the moderation queue loads all posts from the Postgres, and the redesign should only change the badge dialog header.",
+      "domain": "discussions",
+      "origin": "combo-template",
+      "leaves": [
+        "Affected area",
+        "Current behaviour or existing parts",
+        "Surface",
+        "What changes there"
+      ]
+    },
+    {
+      "id": "calibration-discussions-combo-22",
+      "text": "The team decided to use server-side pagination, and the PostEditor must update its cached count.",
+      "domain": "discussions",
+      "origin": "combo-template",
+      "leaves": [
+        "Named cross-component consequence",
+        "Decision settled or delegated"
+      ]
+    },
+    {
+      "id": "calibration-discussions-combo-23",
+      "text": "Upload of a post is limited to 10 MB and must finish within 340 ms.",
+      "domain": "discussions",
+      "origin": "combo-template",
+      "leaves": [
+        "Performance limit",
+        "Resource or cost limit"
+      ]
+    },
+    {
+      "id": "calibration-discussions-combo-24",
+      "text": "For example, searching for release shows two posts, and no result shows an empty state.",
+      "domain": "discussions",
+      "origin": "combo-template",
+      "leaves": [
+        "Worked example",
+        "Conditional behaviour with result"
+      ]
+    },
+    {
+      "id": "calibration-discussions-combo-25",
+      "text": "Do not touch existing posts, assume they have a reply count, and show an error if validation fails.",
+      "domain": "discussions",
+      "origin": "combo-template",
+      "leaves": [
+        "Stated assumption",
+        "Negative requirement or non-goal",
+        "Failure or exception behaviour",
+        "Conditional behaviour with result"
+      ]
+    },
+    {
+      "id": "calibration-discussions-combo-26",
+      "text": "Show the topic list total in the post composer header, and alert when failures exceed 20 per minute.",
+      "domain": "discussions",
+      "origin": "combo-template",
+      "leaves": [
+        "Monitoring or observability obligation",
+        "Surface",
+        "What changes there"
+      ]
+    },
+    {
+      "id": "calibration-discussions-leaf-01-1",
+      "text": "Within Forum Circle, this change belongs to the moderation queue.",
+      "domain": "discussions",
+      "origin": "leaf-template",
+      "leaves": [
+        "Affected area"
+      ]
+    },
+    {
+      "id": "calibration-discussions-leaf-02-1",
+      "text": "Follow docs/moderation.md for the member badges rules.",
+      "domain": "discussions",
+      "origin": "leaf-template",
+      "leaves": [
+        "Source of truth"
+      ]
+    },
+    {
+      "id": "calibration-discussions-leaf-03-1",
+      "text": "The topic list check runs before the reply posted starts.",
+      "domain": "discussions",
+      "origin": "leaf-template",
+      "leaves": [
+        "Workflow position"
+      ]
+    },
+    {
+      "id": "calibration-discussions-leaf-04-1",
+      "text": "Forum Circle is deployed on Ruby 3.3 using Ruby on Rails.",
+      "domain": "discussions",
+      "origin": "leaf-template",
+      "leaves": [
+        "Platform or environment fact"
+      ]
+    },
+    {
+      "id": "calibration-discussions-leaf-05-1",
+      "text": "Each moderator manages around 1.4 million posts.",
+      "domain": "discussions",
+      "origin": "leaf-template",
+      "leaves": [
+        "Scale or load fact"
+      ]
+    },
+    {
+      "id": "calibration-discussions-leaf-06-1",
+      "text": "In Forum Circle, a pinned post means a post waiting for review.",
+      "domain": "discussions",
+      "origin": "leaf-template",
+      "leaves": [
+        "Term definition"
+      ]
+    },
+    {
+      "id": "calibration-discussions-leaf-07-1",
+      "text": "Right now the topic list saves changes to Postgres without validation.",
+      "domain": "discussions",
+      "origin": "leaf-template",
+      "leaves": [
+        "Current behaviour or existing parts"
+      ]
+    },
+    {
+      "id": "calibration-discussions-leaf-08-1",
+      "text": "The moderation panel must keep behaving the same for moderator accounts.",
+      "domain": "discussions",
+      "origin": "leaf-template",
+      "leaves": [
+        "Contextual invariant"
+      ]
+    },
+    {
+      "id": "calibration-discussions-leaf-09-1",
+      "text": "Repro: select an empty reply count in badge dialog and the submit button crashes.",
+      "domain": "discussions",
+      "origin": "leaf-template",
+      "leaves": [
+        "Observed problem evidence"
+      ]
+    },
+    {
+      "id": "calibration-discussions-leaf-10-1",
+      "text": "Assume every post has a non-empty title.",
+      "domain": "discussions",
+      "origin": "leaf-template",
+      "leaves": [
+        "Stated assumption"
+      ]
+    },
+    {
+      "id": "calibration-discussions-leaf-11-1",
+      "text": "Out of scope: redesigning the topic list layout.",
+      "domain": "discussions",
+      "origin": "leaf-template",
+      "leaves": [
+        "Negative requirement or non-goal"
+      ]
+    },
+    {
+      "id": "calibration-discussions-leaf-12-1",
+      "text": "Enable guests to mention a member.",
+      "domain": "discussions",
+      "origin": "leaf-template",
+      "leaves": [
+        "Capability"
+      ]
+    },
+    {
+      "id": "calibration-discussions-leaf-13-1",
+      "text": "For member users, the moderation queue shows the extra column.",
+      "domain": "discussions",
+      "origin": "leaf-template",
+      "leaves": [
+        "Beneficiary or applicability"
+      ]
+    },
+    {
+      "id": "calibration-discussions-leaf-14-1",
+      "text": "The forumStore takes a post id and returns the matching post.",
+      "domain": "discussions",
+      "origin": "leaf-template",
+      "leaves": [
+        "Input-output contract"
+      ]
+    },
+    {
+      "id": "calibration-discussions-leaf-15-1",
+      "text": "As a sample, opening post composer with 1.4 million posts shows the first five.",
+      "domain": "discussions",
+      "origin": "leaf-template",
+      "leaves": [
+        "Worked example"
+      ]
+    },
+    {
+      "id": "calibration-discussions-leaf-16-1",
+      "text": "Fallback to the full list when no posts match the query.",
+      "domain": "discussions",
+      "origin": "leaf-template",
+      "leaves": [
+        "Precedence or tie-break rule"
+      ]
+    },
+    {
+      "id": "calibration-discussions-leaf-17-2",
+      "text": "If the Postgres is unavailable, queue the write and retry later in Forum Circle.",
+      "domain": "discussions",
+      "origin": "leaf-template",
+      "leaves": [
+        "Failure or exception behaviour"
+      ]
+    },
+    {
+      "id": "calibration-discussions-leaf-18-1",
+      "text": "The member badges must respond within 290 ms.",
+      "domain": "discussions",
+      "origin": "leaf-template",
+      "leaves": [
+        "Performance limit"
+      ]
+    },
+    {
+      "id": "calibration-discussions-leaf-19-1",
+      "text": "The /api/topics must require authentication and reject expired tokens.",
+      "domain": "discussions",
+      "origin": "leaf-template",
+      "leaves": [
+        "Security, privacy or safety obligation"
+      ]
+    },
+    {
+      "id": "calibration-discussions-leaf-20-1",
+      "text": "The moderation panel must meet WCAG AA contrast and tab order requirements.",
+      "domain": "discussions",
+      "origin": "leaf-template",
+      "leaves": [
+        "Accessibility obligation"
+      ]
+    },
+    {
+      "id": "calibration-discussions-leaf-21-1",
+      "text": "The badge dialog copy must be readable at an eighth-grade level.",
+      "domain": "discussions",
+      "origin": "leaf-template",
+      "leaves": [
+        "Usability or output-limit obligation"
+      ]
+    },
+    {
+      "id": "calibration-discussions-leaf-22-1",
+      "text": "The member badges must work in Chrome 120 and Safari 17.",
+      "domain": "discussions",
+      "origin": "leaf-template",
+      "leaves": [
+        "Compatibility or portability obligation"
+      ]
+    },
+    {
+      "id": "calibration-discussions-leaf-23-1",
+      "text": "The topic list results must be sorted deterministically across runs.",
+      "domain": "discussions",
+      "origin": "leaf-template",
+      "leaves": [
+        "Consistency or determinism obligation"
+      ]
+    },
+    {
+      "id": "calibration-discussions-leaf-24-1",
+      "text": "The list must remain responsive with 1.4 million posts loaded.",
+      "domain": "discussions",
+      "origin": "leaf-template",
+      "leaves": [
+        "Scalability or capacity obligation"
+      ]
+    },
+    {
+      "id": "calibration-discussions-leaf-25-1",
+      "text": "Cache results so each post triggers at most one /api/topics request.",
+      "domain": "discussions",
+      "origin": "leaf-template",
+      "leaves": [
+        "Resource or cost limit"
+      ]
+    },
+    {
+      "id": "calibration-discussions-leaf-26-1",
+      "text": "Log each failed member badges save with the post id.",
+      "domain": "discussions",
+      "origin": "leaf-template",
+      "leaves": [
+        "Monitoring or observability obligation"
+      ]
+    },
+    {
+      "id": "calibration-discussions-leaf-27-1",
+      "text": "The post composer is implemented in src/pages/Topics.tsx.",
+      "domain": "discussions",
+      "origin": "leaf-template",
+      "leaves": [
+        "Surface"
+      ]
+    },
+    {
+      "id": "calibration-discussions-leaf-28-4",
+      "text": "Rewrite the member badges validation message to name the title.",
+      "domain": "discussions",
+      "origin": "leaf-template",
+      "leaves": [
+        "What changes there"
+      ]
+    },
+    {
+      "id": "calibration-discussions-leaf-29-1",
+      "text": "Hook the moderation queue into the existing /api/posts client.",
+      "domain": "discussions",
+      "origin": "leaf-template",
+      "leaves": [
+        "Integration point or new-code bound"
+      ]
+    },
+    {
+      "id": "calibration-discussions-leaf-30-2",
+      "text": "Change the post editor list and the badge dialog in the same task.",
+      "domain": "discussions",
+      "origin": "leaf-template",
+      "leaves": [
+        "Enumerated places"
+      ]
+    },
+    {
+      "id": "calibration-discussions-leaf-31-1",
+      "text": "Target the active post, not the archived one.",
+      "domain": "discussions",
+      "origin": "leaf-template",
+      "leaves": [
+        "Disambiguated reference"
+      ]
+    },
+    {
+      "id": "calibration-discussions-leaf-32-1",
+      "text": "Adding the event means the PostEditor must update its summary.",
+      "domain": "discussions",
+      "origin": "leaf-template",
+      "leaves": [
+        "Named cross-component consequence"
+      ]
+    },
+    {
+      "id": "calibration-discussions-leaf-33-1",
+      "text": "The agent decides which validation library to use in Forum Circle.",
+      "domain": "discussions",
+      "origin": "leaf-template",
+      "leaves": [
+        "Decision settled or delegated"
+      ]
+    },
+    {
+      "id": "calibration-discussions-leaf-34-1",
+      "text": "First measure the member badges query, then add the index.",
+      "domain": "discussions",
+      "origin": "leaf-template",
+      "leaves": [
+        "Work order"
+      ]
+    },
+    {
+      "id": "calibration-discussions-leaf-35-1",
+      "text": "Add a migration for existing posts stored in Postgres.",
+      "domain": "discussions",
+      "origin": "leaf-template",
+      "leaves": [
+        "Rollback or migration path"
+      ]
+    },
+    {
+      "id": "calibration-discussions-leaf-36-1",
+      "text": "If time allows, update the help text after the post editor fix.",
+      "domain": "discussions",
+      "origin": "leaf-template",
+      "leaves": [
+        "Priority among asks"
+      ]
+    },
+    {
+      "id": "calibration-discussions-leaf-37-1",
+      "text": "If unsure about the moderation queue behavior, stop and ask.",
+      "domain": "discussions",
+      "origin": "leaf-template",
+      "leaves": [
+        "Agent conduct rule"
+      ]
+    },
+    {
+      "id": "calibration-discussions-leaf-38-1",
+      "text": "Add a unit test that covers member badges filtering.",
+      "domain": "discussions",
+      "origin": "leaf-template",
+      "leaves": [
+        "Named test or check"
+      ]
+    },
+    {
+      "id": "calibration-discussions-leaf-39-1",
+      "text": "The topic list displays the filtered posts sorted by tag.",
+      "domain": "discussions",
+      "origin": "leaf-template",
+      "leaves": [
+        "Outcome statement"
+      ]
+    },
+    {
+      "id": "calibration-discussions-leaf-40-1",
+      "text": "If the Postgres is unavailable, show a retry banner and keep the draft in Forum Circle.",
+      "domain": "discussions",
+      "origin": "leaf-template",
+      "leaves": [
+        "Conditional behaviour with result"
+      ]
+    },
+    {
+      "id": "calibration-discussions-real-01-1",
+      "text": "Fix the post editor on the moderation panel.",
+      "domain": "discussions",
+      "origin": "realistic-template",
+      "leaves": [
+        "Affected area",
+        "Capability",
+        "Surface"
+      ]
+    },
+    {
+      "id": "calibration-discussions-real-04-2",
+      "text": "The moderation panel should let guests mention a member.",
+      "domain": "discussions",
+      "origin": "realistic-template",
+      "leaves": [
+        "Capability",
+        "Beneficiary or applicability",
+        "Surface"
+      ]
+    },
+    {
+      "id": "calibration-discussions-real-08-1",
+      "text": "When the author is empty, keep the post button disabled and show an inline error.",
+      "domain": "discussions",
+      "origin": "realistic-template",
+      "leaves": [
+        "Input-output contract",
+        "Failure or exception behaviour",
+        "Conditional behaviour with result"
+      ]
+    },
+    {
+      "id": "calibration-discussions-real-11-2",
+      "text": "On save, send only changed title and tag to /api/topics.",
+      "domain": "discussions",
+      "origin": "realistic-template",
+      "leaves": [
+        "Input-output contract",
+        "Conditional behaviour with result"
+      ]
+    },
+    {
+      "id": "calibration-discussions-real-15-1",
+      "text": "The post editor currently loads every post from the Postgres.",
+      "domain": "discussions",
+      "origin": "realistic-template",
+      "leaves": [
+        "Affected area",
+        "Current behaviour or existing parts"
+      ]
+    },
+    {
+      "id": "calibration-discussions-real-18-2",
+      "text": "Change PostEditor in src/state/forumStore.ts, not ModerationQueue.",
+      "domain": "discussions",
+      "origin": "realistic-template",
+      "leaves": [
+        "Surface",
+        "What changes there",
+        "Disambiguated reference"
+      ]
+    },
+    {
+      "id": "calibration-discussions-real-22-1",
+      "text": "npm run typecheck and npm test must pass before the change is done in Forum Circle.",
+      "domain": "discussions",
+      "origin": "realistic-template",
+      "leaves": [
+        "Named test or check"
+      ]
+    },
+    {
+      "id": "calibration-discussions-real-25-2",
+      "text": "If the Postgres request fails, keep the form values and show a retry button in Forum Circle for the post editor flow.",
+      "domain": "discussions",
+      "origin": "realistic-template",
+      "leaves": [
+        "Contextual invariant",
+        "Failure or exception behaviour",
+        "Conditional behaviour with result"
+      ]
+    },
+    {
+      "id": "calibration-discussions-real-29-1",
+      "text": "The post editor must respond within 320 ms for 1.4 million posts.",
+      "domain": "discussions",
+      "origin": "realistic-template",
+      "leaves": [
+        "Performance limit",
+        "Scalability or capacity obligation"
+      ]
+    },
+    {
+      "id": "calibration-discussions-real-32-2",
+      "text": "Keep error messages under 60 words and in plain language in Forum Circle for the post editor flow.",
+      "domain": "discussions",
+      "origin": "realistic-template",
+      "leaves": [
+        "Usability or output-limit obligation"
+      ]
+    },
+    {
+      "id": "calibration-discussions-real-36-1",
+      "text": "Log each failed post editor request with the post id.",
+      "domain": "discussions",
+      "origin": "realistic-template",
+      "leaves": [
+        "Monitoring or observability obligation"
+      ]
+    },
+    {
+      "id": "calibration-discussions-real-39-2",
+      "text": "First fix the post editor crash, then clean up the author label.",
+      "domain": "discussions",
+      "origin": "realistic-template",
+      "leaves": [
+        "Work order",
+        "Priority among asks"
+      ]
+    },
+    {
+      "id": "calibration-discussions-real-43-1",
+      "text": "Make the post editor keep the current author order after a reload.",
+      "domain": "discussions",
+      "origin": "realistic-template",
+      "leaves": [
+        "Affected area",
+        "Contextual invariant"
+      ]
+    },
+    {
+      "id": "calibration-discussions-real-46-2",
+      "text": "Rename the post button to Save changes on the moderation panel.",
+      "domain": "discussions",
+      "origin": "realistic-template",
+      "leaves": [
+        "Capability",
+        "Surface",
+        "What changes there"
+      ]
+    },
+    {
+      "id": "calibration-discussions-real-50-1",
+      "text": "Send a POST to /api/posts when the form is submitted.",
+      "domain": "discussions",
+      "origin": "realistic-template",
+      "leaves": [
+        "Workflow position",
+        "Input-output contract"
+      ]
+    },
+    {
+      "id": "calibration-discussions-real-53-2",
+      "text": "Do not run the migration automatically when the server starts in Forum Circle for the post editor flow.",
+      "domain": "discussions",
+      "origin": "realistic-template",
+      "leaves": [
+        "Negative requirement or non-goal",
+        "Rollback or migration path"
+      ]
+    },
+    {
+      "id": "calibration-discussions-real-57-1",
+      "text": "Only show the delete action to guest users in Forum Circle.",
+      "domain": "discussions",
+      "origin": "realistic-template",
+      "leaves": [
+        "Beneficiary or applicability",
+        "Security, privacy or safety obligation"
+      ]
+    },
+    {
+      "id": "calibration-discussions-real-60-2",
+      "text": "Use Postgres for storage and migrate existing posts on deploy in Forum Circle.",
+      "domain": "discussions",
+      "origin": "realistic-template",
+      "leaves": [
+        "Decision settled or delegated",
+        "Rollback or migration path"
+      ]
+    },
+    {
+      "id": "calibration-discussions-real-64-1",
+      "text": "A unit test covers the post editor retry path and npm test passes.",
+      "domain": "discussions",
+      "origin": "realistic-template",
+      "leaves": [
+        "Failure or exception behaviour",
+        "Named test or check"
+      ]
+    },
+    {
+      "id": "calibration-discussions-real-67-2",
+      "text": "Update PostEditor first, then wire it into moderation panel.",
+      "domain": "discussions",
+      "origin": "realistic-template",
+      "leaves": [
+        "Surface",
+        "Integration point or new-code bound",
+        "Work order"
+      ]
+    },
+    {
+      "id": "calibration-discussions-vague-01",
+      "text": "Make it work better. Use Forum Circle as the context.",
+      "domain": "discussions",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-discussions-vague-02",
+      "text": "Fix this please. Use Forum Circle as the context.",
+      "domain": "discussions",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-discussions-vague-03",
+      "text": "Improve the page. Use Forum Circle as the context.",
+      "domain": "discussions",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-discussions-vague-04",
+      "text": "Clean it up a bit. Use Forum Circle as the context.",
+      "domain": "discussions",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-discussions-vague-05",
+      "text": "We need some changes here. Use Forum Circle as the context.",
+      "domain": "discussions",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-discussions-vague-06",
+      "text": "Please update the thing. Use Forum Circle as the context.",
+      "domain": "discussions",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-discussions-vague-07",
+      "text": "Make the app faster. Use Forum Circle as the context.",
+      "domain": "discussions",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-discussions-vague-08",
+      "text": "Handle the edge cases. Use Forum Circle as the context.",
+      "domain": "discussions",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-discussions-vague-09",
+      "text": "Fix the bug. Use Forum Circle as the context.",
+      "domain": "discussions",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-discussions-vague-10",
+      "text": "Improve performance. Use Forum Circle as the context.",
+      "domain": "discussions",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-discussions-vague-11",
+      "text": "Update the code. Use Forum Circle as the context.",
+      "domain": "discussions",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-discussions-vague-12",
+      "text": "Make it nicer. Use Forum Circle as the context.",
+      "domain": "discussions",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-email-combo-01",
+      "text": "On the compose modal page in inbox list, add a way to schedule a send.",
+      "domain": "email",
+      "origin": "combo-template",
+      "leaves": [
+        "Affected area",
+        "Capability",
+        "Surface",
+        "What changes there"
+      ]
+    },
+    {
+      "id": "calibration-email-combo-02",
+      "text": "Add a way for team admins to create a filter rule on the inbox page.",
+      "domain": "email",
+      "origin": "combo-template",
+      "leaves": [
+        "Capability",
+        "Beneficiary or applicability",
+        "Surface"
+      ]
+    },
+    {
+      "id": "calibration-email-combo-03",
+      "text": "Fix the label sidebar so team admins can archive a message.",
+      "domain": "email",
+      "origin": "combo-template",
+      "leaves": [
+        "Affected area",
+        "Capability",
+        "Beneficiary or applicability"
+      ]
+    },
+    {
+      "id": "calibration-email-combo-04",
+      "text": "The label list currently shows all messages, must keep the current sort unchanged, and should support search by sender.",
+      "domain": "email",
+      "origin": "combo-template",
+      "leaves": [
+        "Current behaviour or existing parts",
+        "Contextual invariant",
+        "Capability",
+        "Surface"
+      ]
+    },
+    {
+      "id": "calibration-email-combo-05",
+      "text": "When the sender is invalid, keep the typed values, show an inline error and do not use browser alerts.",
+      "domain": "email",
+      "origin": "combo-template",
+      "leaves": [
+        "Negative requirement or non-goal",
+        "Input-output contract",
+        "Failure or exception behaviour",
+        "Conditional behaviour with result"
+      ]
+    },
+    {
+      "id": "calibration-email-combo-06",
+      "text": "Call the existing searchMail in src/lib/search.ts and add a unit test for the rule editor save.",
+      "domain": "email",
+      "origin": "combo-template",
+      "leaves": [
+        "Surface",
+        "Integration point or new-code bound",
+        "Named test or check"
+      ]
+    },
+    {
+      "id": "calibration-email-combo-07",
+      "text": "Measure the slow compose window query first, then add an index so results load under 310 ms.",
+      "domain": "email",
+      "origin": "combo-template",
+      "leaves": [
+        "Affected area",
+        "Performance limit",
+        "Work order"
+      ]
+    },
+    {
+      "id": "calibration-email-combo-08",
+      "text": "Send a PATCH to /api/labels with only changed subject and sender, and keep old messages readable during the migration.",
+      "domain": "email",
+      "origin": "combo-template",
+      "leaves": [
+        "Current behaviour or existing parts",
+        "Input-output contract",
+        "Rollback or migration path"
+      ]
+    },
+    {
+      "id": "calibration-email-combo-09",
+      "text": "The mailStore takes a subject and returns matching messages, with a test covering the empty case.",
+      "domain": "email",
+      "origin": "combo-template",
+      "leaves": [
+        "Input-output contract",
+        "Named test or check"
+      ]
+    },
+    {
+      "id": "calibration-email-combo-10",
+      "text": "Update both the rule editor and the inbox page, using the existing searchMail helper.",
+      "domain": "email",
+      "origin": "combo-template",
+      "leaves": [
+        "Surface",
+        "Integration point or new-code bound",
+        "Enumerated places"
+      ]
+    },
+    {
+      "id": "calibration-email-combo-11",
+      "text": "For users only, show the sender in the compose modal and hide it from guests.",
+      "domain": "email",
+      "origin": "combo-template",
+      "leaves": [
+        "Beneficiary or applicability",
+        "Security, privacy or safety obligation",
+        "Surface",
+        "What changes there"
+      ]
+    },
+    {
+      "id": "calibration-email-combo-12",
+      "text": "If two messages tie, keep the newest first and log the choice to the monitoring metric in Postmark Studio.",
+      "domain": "email",
+      "origin": "combo-template",
+      "leaves": [
+        "Precedence or tie-break rule",
+        "Monitoring or observability obligation"
+      ]
+    },
+    {
+      "id": "calibration-email-combo-13",
+      "text": "Ask before migrating old messages, and keep a rollback script so the change can be reversed in Postmark Studio.",
+      "domain": "email",
+      "origin": "combo-template",
+      "leaves": [
+        "Rollback or migration path",
+        "Agent conduct rule"
+      ]
+    },
+    {
+      "id": "calibration-email-combo-14",
+      "text": "The label list is in src/components/ComposeWindow.tsx and the existing sendMail helper already sends updates to /api/messages.",
+      "domain": "email",
+      "origin": "combo-template",
+      "leaves": [
+        "Input-output contract",
+        "Surface",
+        "Integration point or new-code bound"
+      ]
+    },
+    {
+      "id": "calibration-email-combo-15",
+      "text": "Only users with permission may export messages, and every export must log the actor id.",
+      "domain": "email",
+      "origin": "combo-template",
+      "leaves": [
+        "Beneficiary or applicability",
+        "Security, privacy or safety obligation",
+        "Monitoring or observability obligation"
+      ]
+    },
+    {
+      "id": "calibration-email-combo-16",
+      "text": "Add a keyboard-accessible way to archive a message on the rule editor, and keep the label under 80 words.",
+      "domain": "email",
+      "origin": "combo-template",
+      "leaves": [
+        "Capability",
+        "Accessibility obligation",
+        "Usability or output-limit obligation",
+        "Surface"
+      ]
+    },
+    {
+      "id": "calibration-email-combo-17",
+      "text": "The compose window query returns JSON with label, and the same request must return the same order every time.",
+      "domain": "email",
+      "origin": "combo-template",
+      "leaves": [
+        "Affected area",
+        "Input-output contract",
+        "Consistency or determinism obligation"
+      ]
+    },
+    {
+      "id": "calibration-email-combo-18",
+      "text": "Load the compose modal within 290 ms and support 5.4 million messages without lag.",
+      "domain": "email",
+      "origin": "combo-template",
+      "leaves": [
+        "Performance limit",
+        "Scalability or capacity obligation",
+        "Surface"
+      ]
+    },
+    {
+      "id": "calibration-email-combo-19",
+      "text": "Use React 18 on Node 22, and keep the change inside src/components/ComposeWindow.tsx.",
+      "domain": "email",
+      "origin": "combo-template",
+      "leaves": [
+        "Platform or environment fact",
+        "Integration point or new-code bound"
+      ]
+    },
+    {
+      "id": "calibration-email-combo-20",
+      "text": "Follow docs/filter-rules.md for the label sidebar rules, and add a regression test for the read state error.",
+      "domain": "email",
+      "origin": "combo-template",
+      "leaves": [
+        "Affected area",
+        "Source of truth",
+        "Named test or check"
+      ]
+    },
+    {
+      "id": "calibration-email-combo-21",
+      "text": "Today the inbox list loads all messages from the IMAP, and the redesign should only change the compose modal header.",
+      "domain": "email",
+      "origin": "combo-template",
+      "leaves": [
+        "Affected area",
+        "Current behaviour or existing parts",
+        "Surface",
+        "What changes there"
+      ]
+    },
+    {
+      "id": "calibration-email-combo-22",
+      "text": "The team decided to use server-side pagination, and the mailStore must update its cached count.",
+      "domain": "email",
+      "origin": "combo-template",
+      "leaves": [
+        "Named cross-component consequence",
+        "Decision settled or delegated"
+      ]
+    },
+    {
+      "id": "calibration-email-combo-23",
+      "text": "Upload of a message is limited to 2 MB and must finish within 310 ms.",
+      "domain": "email",
+      "origin": "combo-template",
+      "leaves": [
+        "Performance limit",
+        "Resource or cost limit"
+      ]
+    },
+    {
+      "id": "calibration-email-combo-24",
+      "text": "For example, searching for invoice shows two messages, and no result shows an empty state.",
+      "domain": "email",
+      "origin": "combo-template",
+      "leaves": [
+        "Worked example",
+        "Conditional behaviour with result"
+      ]
+    },
+    {
+      "id": "calibration-email-combo-25",
+      "text": "Do not touch existing messages, assume they have a sender, and show an error if validation fails.",
+      "domain": "email",
+      "origin": "combo-template",
+      "leaves": [
+        "Stated assumption",
+        "Negative requirement or non-goal",
+        "Failure or exception behaviour",
+        "Conditional behaviour with result"
+      ]
+    },
+    {
+      "id": "calibration-email-combo-26",
+      "text": "Show the label sidebar total in the rule editor header, and alert when failures exceed 10 per minute.",
+      "domain": "email",
+      "origin": "combo-template",
+      "leaves": [
+        "Monitoring or observability obligation",
+        "Surface",
+        "What changes there"
+      ]
+    },
+    {
+      "id": "calibration-email-leaf-01-1",
+      "text": "The inbox list area of Postmark Studio needs work.",
+      "domain": "email",
+      "origin": "leaf-template",
+      "leaves": [
+        "Affected area"
+      ]
+    },
+    {
+      "id": "calibration-email-leaf-02-1",
+      "text": "The compose window requirements come from docs/adr/0024-email.md.",
+      "domain": "email",
+      "origin": "leaf-template",
+      "leaves": [
+        "Source of truth"
+      ]
+    },
+    {
+      "id": "calibration-email-leaf-03-1",
+      "text": "Once the message is saved, the label sidebar updates the list.",
+      "domain": "email",
+      "origin": "leaf-template",
+      "leaves": [
+        "Workflow position"
+      ]
+    },
+    {
+      "id": "calibration-email-leaf-04-1",
+      "text": "The target device is MacBook running Safari 17.",
+      "domain": "email",
+      "origin": "leaf-template",
+      "leaves": [
+        "Platform or environment fact"
+      ]
+    },
+    {
+      "id": "calibration-email-leaf-05-1",
+      "text": "The IMAP holds about 2.8 million messages today.",
+      "domain": "email",
+      "origin": "leaf-template",
+      "leaves": [
+        "Scale or load fact"
+      ]
+    },
+    {
+      "id": "calibration-email-leaf-06-1",
+      "text": "A thread refers to the compose window state after validation.",
+      "domain": "email",
+      "origin": "leaf-template",
+      "leaves": [
+        "Term definition"
+      ]
+    },
+    {
+      "id": "calibration-email-leaf-07-1",
+      "text": "Currently the rule editor shows all messages and has no filter.",
+      "domain": "email",
+      "origin": "leaf-template",
+      "leaves": [
+        "Current behaviour or existing parts"
+      ]
+    },
+    {
+      "id": "calibration-email-leaf-08-1",
+      "text": "Existing URLs and IMAP records must continue to load.",
+      "domain": "email",
+      "origin": "leaf-template",
+      "leaves": [
+        "Contextual invariant"
+      ]
+    },
+    {
+      "id": "calibration-email-leaf-09-1",
+      "text": "The console logs TypeError: cannot read sender in src/components/ComposeWindow.tsx at line 130.",
+      "domain": "email",
+      "origin": "leaf-template",
+      "leaves": [
+        "Observed problem evidence"
+      ]
+    },
+    {
+      "id": "calibration-email-leaf-10-1",
+      "text": "Given that every team admin has a unique id, use it as the key.",
+      "domain": "email",
+      "origin": "leaf-template",
+      "leaves": [
+        "Stated assumption"
+      ]
+    },
+    {
+      "id": "calibration-email-leaf-11-1",
+      "text": "This task must not change the IMAP schema.",
+      "domain": "email",
+      "origin": "leaf-template",
+      "leaves": [
+        "Negative requirement or non-goal"
+      ]
+    },
+    {
+      "id": "calibration-email-leaf-12-1",
+      "text": "The rules panel should allow users to create a filter rule.",
+      "domain": "email",
+      "origin": "leaf-template",
+      "leaves": [
+        "Capability"
+      ]
+    },
+    {
+      "id": "calibration-email-leaf-13-1",
+      "text": "This change applies to team admin accounts only.",
+      "domain": "email",
+      "origin": "leaf-template",
+      "leaves": [
+        "Beneficiary or applicability"
+      ]
+    },
+    {
+      "id": "calibration-email-leaf-14-1",
+      "text": "Saving the label list sends the changed subject and sender and returns the saved message.",
+      "domain": "email",
+      "origin": "leaf-template",
+      "leaves": [
+        "Input-output contract"
+      ]
+    },
+    {
+      "id": "calibration-email-leaf-15-1",
+      "text": "Such as when a user saves a message with read state set to March invoice.",
+      "domain": "email",
+      "origin": "leaf-template",
+      "leaves": [
+        "Worked example"
+      ]
+    },
+    {
+      "id": "calibration-email-leaf-16-1",
+      "text": "Ties are broken by the oldest creation date in Postmark Studio.",
+      "domain": "email",
+      "origin": "leaf-template",
+      "leaves": [
+        "Precedence or tie-break rule"
+      ]
+    },
+    {
+      "id": "calibration-email-leaf-17-2",
+      "text": "Handle a timeout from the IMAP by leaving the label sidebar unchanged.",
+      "domain": "email",
+      "origin": "leaf-template",
+      "leaves": [
+        "Failure or exception behaviour"
+      ]
+    },
+    {
+      "id": "calibration-email-leaf-18-1",
+      "text": "The page must finish rendering in less than 260 ms on MacBook.",
+      "domain": "email",
+      "origin": "leaf-template",
+      "leaves": [
+        "Performance limit"
+      ]
+    },
+    {
+      "id": "calibration-email-leaf-19-1",
+      "text": "Sanitize the read state input to prevent injection.",
+      "domain": "email",
+      "origin": "leaf-template",
+      "leaves": [
+        "Security, privacy or safety obligation"
+      ]
+    },
+    {
+      "id": "calibration-email-leaf-20-1",
+      "text": "Users must be able to reach the inbox page controls with the tab key.",
+      "domain": "email",
+      "origin": "leaf-template",
+      "leaves": [
+        "Accessibility obligation"
+      ]
+    },
+    {
+      "id": "calibration-email-leaf-21-1",
+      "text": "Keep the inbox list message to at most 30 words.",
+      "domain": "email",
+      "origin": "leaf-template",
+      "leaves": [
+        "Usability or output-limit obligation"
+      ]
+    },
+    {
+      "id": "calibration-email-leaf-22-1",
+      "text": "The change must remain compatible with Node 20 and browsers in Postmark Studio.",
+      "domain": "email",
+      "origin": "leaf-template",
+      "leaves": [
+        "Compatibility or portability obligation"
+      ]
+    },
+    {
+      "id": "calibration-email-leaf-23-1",
+      "text": "Each message id must remain stable across reloads.",
+      "domain": "email",
+      "origin": "leaf-template",
+      "leaves": [
+        "Consistency or determinism obligation"
+      ]
+    },
+    {
+      "id": "calibration-email-leaf-24-1",
+      "text": "The import must process 2.8 million messages in one run.",
+      "domain": "email",
+      "origin": "leaf-template",
+      "leaves": [
+        "Scalability or capacity obligation"
+      ]
+    },
+    {
+      "id": "calibration-email-leaf-25-1",
+      "text": "Each inbox list request may use at most 200 tokens.",
+      "domain": "email",
+      "origin": "leaf-template",
+      "leaves": [
+        "Resource or cost limit"
+      ]
+    },
+    {
+      "id": "calibration-email-leaf-26-1",
+      "text": "Record a trace event when the label list opens.",
+      "domain": "email",
+      "origin": "leaf-template",
+      "leaves": [
+        "Monitoring or observability obligation"
+      ]
+    },
+    {
+      "id": "calibration-email-leaf-27-1",
+      "text": "Update the rule editor component.",
+      "domain": "email",
+      "origin": "leaf-template",
+      "leaves": [
+        "Surface"
+      ]
+    },
+    {
+      "id": "calibration-email-leaf-28-2",
+      "text": "Rewrite the compose window validation message to name the label.",
+      "domain": "email",
+      "origin": "leaf-template",
+      "leaves": [
+        "What changes there"
+      ]
+    },
+    {
+      "id": "calibration-email-leaf-29-1",
+      "text": "Reuse the existing searchMail helper in src/lib/search.ts.",
+      "domain": "email",
+      "origin": "leaf-template",
+      "leaves": [
+        "Integration point or new-code bound"
+      ]
+    },
+    {
+      "id": "calibration-email-leaf-30-1",
+      "text": "Apply the new control to each compose window row and the label list footer.",
+      "domain": "email",
+      "origin": "leaf-template",
+      "leaves": [
+        "Enumerated places"
+      ]
+    },
+    {
+      "id": "calibration-email-leaf-31-2",
+      "text": "The newer sender control is the target, not the legacy input.",
+      "domain": "email",
+      "origin": "leaf-template",
+      "leaves": [
+        "Disambiguated reference"
+      ]
+    },
+    {
+      "id": "calibration-email-leaf-32-1",
+      "text": "A deleted message leaves stale rows in the compose modal cache.",
+      "domain": "email",
+      "origin": "leaf-template",
+      "leaves": [
+        "Named cross-component consequence"
+      ]
+    },
+    {
+      "id": "calibration-email-leaf-33-1",
+      "text": "Use IMAP for persistence and treat that choice as settled.",
+      "domain": "email",
+      "origin": "leaf-template",
+      "leaves": [
+        "Decision settled or delegated"
+      ]
+    },
+    {
+      "id": "calibration-email-leaf-34-1",
+      "text": "Add the failing test first, then fix the ComposeWindow.",
+      "domain": "email",
+      "origin": "leaf-template",
+      "leaves": [
+        "Work order"
+      ]
+    },
+    {
+      "id": "calibration-email-leaf-35-1",
+      "text": "Keep the old read state column until the backfill completes.",
+      "domain": "email",
+      "origin": "leaf-template",
+      "leaves": [
+        "Rollback or migration path"
+      ]
+    },
+    {
+      "id": "calibration-email-leaf-36-1",
+      "text": "Mark the inbox page styling as optional and the data fix as required.",
+      "domain": "email",
+      "origin": "leaf-template",
+      "leaves": [
+        "Priority among asks"
+      ]
+    },
+    {
+      "id": "calibration-email-leaf-37-1",
+      "text": "Ask before changing the production IMAP schema.",
+      "domain": "email",
+      "origin": "leaf-template",
+      "leaves": [
+        "Agent conduct rule"
+      ]
+    },
+    {
+      "id": "calibration-email-leaf-38-1",
+      "text": "A test checks that invalid label input is rejected.",
+      "domain": "email",
+      "origin": "leaf-template",
+      "leaves": [
+        "Named test or check"
+      ]
+    },
+    {
+      "id": "calibration-email-leaf-39-1",
+      "text": "The finished form keeps the entered values and shows a saved status in Postmark Studio.",
+      "domain": "email",
+      "origin": "leaf-template",
+      "leaves": [
+        "Outcome statement"
+      ]
+    },
+    {
+      "id": "calibration-email-leaf-40-1",
+      "text": "If a team admin lacks permission, hide the send button and show a lock notice.",
+      "domain": "email",
+      "origin": "leaf-template",
+      "leaves": [
+        "Conditional behaviour with result"
+      ]
+    },
+    {
+      "id": "calibration-email-real-01-1",
+      "text": "Fix the rules panel on the inbox page.",
+      "domain": "email",
+      "origin": "realistic-template",
+      "leaves": [
+        "Affected area",
+        "Capability",
+        "Surface"
+      ]
+    },
+    {
+      "id": "calibration-email-real-04-2",
+      "text": "The inbox page should let users create a filter rule.",
+      "domain": "email",
+      "origin": "realistic-template",
+      "leaves": [
+        "Capability",
+        "Beneficiary or applicability",
+        "Surface"
+      ]
+    },
+    {
+      "id": "calibration-email-real-08-1",
+      "text": "When the subject is empty, keep the send button disabled and show an inline error.",
+      "domain": "email",
+      "origin": "realistic-template",
+      "leaves": [
+        "Input-output contract",
+        "Failure or exception behaviour",
+        "Conditional behaviour with result"
+      ]
+    },
+    {
+      "id": "calibration-email-real-11-2",
+      "text": "On save, send only changed subject and sender to /api/rules.",
+      "domain": "email",
+      "origin": "realistic-template",
+      "leaves": [
+        "Input-output contract",
+        "Conditional behaviour with result"
+      ]
+    },
+    {
+      "id": "calibration-email-real-15-1",
+      "text": "The rules panel currently loads every message from the IMAP.",
+      "domain": "email",
+      "origin": "realistic-template",
+      "leaves": [
+        "Affected area",
+        "Current behaviour or existing parts"
+      ]
+    },
+    {
+      "id": "calibration-email-real-18-2",
+      "text": "Change mailStore in src/components/ComposeWindow.tsx, not InboxList.",
+      "domain": "email",
+      "origin": "realistic-template",
+      "leaves": [
+        "Surface",
+        "What changes there",
+        "Disambiguated reference"
+      ]
+    },
+    {
+      "id": "calibration-email-real-22-1",
+      "text": "npm run typecheck and npm test must pass before the change is done in Postmark Studio.",
+      "domain": "email",
+      "origin": "realistic-template",
+      "leaves": [
+        "Named test or check"
+      ]
+    },
+    {
+      "id": "calibration-email-real-25-2",
+      "text": "If the IMAP request fails, keep the form values and show a retry button in Postmark Studio.",
+      "domain": "email",
+      "origin": "realistic-template",
+      "leaves": [
+        "Contextual invariant",
+        "Failure or exception behaviour",
+        "Conditional behaviour with result"
+      ]
+    },
+    {
+      "id": "calibration-email-real-29-1",
+      "text": "The rules panel must respond within 290 ms for 2.8 million messages.",
+      "domain": "email",
+      "origin": "realistic-template",
+      "leaves": [
+        "Performance limit",
+        "Scalability or capacity obligation"
+      ]
+    },
+    {
+      "id": "calibration-email-real-32-2",
+      "text": "Keep error messages under 30 words and in plain language in Postmark Studio for the rules panel flow.",
+      "domain": "email",
+      "origin": "realistic-template",
+      "leaves": [
+        "Usability or output-limit obligation"
+      ]
+    },
+    {
+      "id": "calibration-email-real-36-1",
+      "text": "Log each failed rules panel request with the message id.",
+      "domain": "email",
+      "origin": "realistic-template",
+      "leaves": [
+        "Monitoring or observability obligation"
+      ]
+    },
+    {
+      "id": "calibration-email-real-39-2",
+      "text": "First fix the rules panel crash, then clean up the subject label.",
+      "domain": "email",
+      "origin": "realistic-template",
+      "leaves": [
+        "Work order",
+        "Priority among asks"
+      ]
+    },
+    {
+      "id": "calibration-email-real-43-1",
+      "text": "Make the rules panel keep the current subject order after a reload.",
+      "domain": "email",
+      "origin": "realistic-template",
+      "leaves": [
+        "Affected area",
+        "Contextual invariant"
+      ]
+    },
+    {
+      "id": "calibration-email-real-46-2",
+      "text": "Rename the send button to Save changes on the inbox page.",
+      "domain": "email",
+      "origin": "realistic-template",
+      "leaves": [
+        "Capability",
+        "Surface",
+        "What changes there"
+      ]
+    },
+    {
+      "id": "calibration-email-real-50-1",
+      "text": "Send a POST to /api/labels when the form is submitted.",
+      "domain": "email",
+      "origin": "realistic-template",
+      "leaves": [
+        "Workflow position",
+        "Input-output contract"
+      ]
+    },
+    {
+      "id": "calibration-email-real-53-2",
+      "text": "Do not run the migration automatically when the server starts in Postmark Studio for the rules panel flow.",
+      "domain": "email",
+      "origin": "realistic-template",
+      "leaves": [
+        "Negative requirement or non-goal",
+        "Rollback or migration path"
+      ]
+    },
+    {
+      "id": "calibration-email-real-57-1",
+      "text": "Only show the delete action to user users.",
+      "domain": "email",
+      "origin": "realistic-template",
+      "leaves": [
+        "Beneficiary or applicability",
+        "Security, privacy or safety obligation"
+      ]
+    },
+    {
+      "id": "calibration-email-real-60-2",
+      "text": "Use IMAP for storage and migrate existing messages on deploy in Postmark Studio.",
+      "domain": "email",
+      "origin": "realistic-template",
+      "leaves": [
+        "Decision settled or delegated",
+        "Rollback or migration path"
+      ]
+    },
+    {
+      "id": "calibration-email-real-64-1",
+      "text": "A unit test covers the rules panel retry path and npm test passes.",
+      "domain": "email",
+      "origin": "realistic-template",
+      "leaves": [
+        "Failure or exception behaviour",
+        "Named test or check"
+      ]
+    },
+    {
+      "id": "calibration-email-real-67-2",
+      "text": "Update mailStore first, then wire it into inbox page.",
+      "domain": "email",
+      "origin": "realistic-template",
+      "leaves": [
+        "Surface",
+        "Integration point or new-code bound",
+        "Work order"
+      ]
+    },
+    {
+      "id": "calibration-email-vague-01",
+      "text": "Make it work better. Use Postmark Studio as the context.",
+      "domain": "email",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-email-vague-02",
+      "text": "Fix this please. Use Postmark Studio as the context.",
+      "domain": "email",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-email-vague-03",
+      "text": "Improve the page. Use Postmark Studio as the context.",
+      "domain": "email",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-email-vague-04",
+      "text": "Clean it up a bit. Use Postmark Studio as the context.",
+      "domain": "email",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-email-vague-05",
+      "text": "We need some changes here. Use Postmark Studio as the context.",
+      "domain": "email",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-email-vague-06",
+      "text": "Please update the thing. Use Postmark Studio as the context.",
+      "domain": "email",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-email-vague-07",
+      "text": "Make the app faster. Use Postmark Studio as the context.",
+      "domain": "email",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-email-vague-08",
+      "text": "Handle the edge cases. Use Postmark Studio as the context.",
+      "domain": "email",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-email-vague-09",
+      "text": "Fix the bug. Use Postmark Studio as the context.",
+      "domain": "email",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-email-vague-10",
+      "text": "Improve performance. Use Postmark Studio as the context.",
+      "domain": "email",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-email-vague-11",
+      "text": "Update the code. Use Postmark Studio as the context.",
+      "domain": "email",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-email-vague-12",
+      "text": "Make it nicer. Use Postmark Studio as the context.",
+      "domain": "email",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-files-combo-01",
+      "text": "On the share dialog page in upload panel, add a way to rename a file.",
+      "domain": "files",
+      "origin": "combo-template",
+      "leaves": [
+        "Affected area",
+        "Capability",
+        "Surface",
+        "What changes there"
+      ]
+    },
+    {
+      "id": "calibration-files-combo-02",
+      "text": "Add a way for guests to create a share link on the upload dialog.",
+      "domain": "files",
+      "origin": "combo-template",
+      "leaves": [
+        "Capability",
+        "Beneficiary or applicability",
+        "Surface"
+      ]
+    },
+    {
+      "id": "calibration-files-combo-03",
+      "text": "Fix the version history so guests can restore an older version.",
+      "domain": "files",
+      "origin": "combo-template",
+      "leaves": [
+        "Affected area",
+        "Capability",
+        "Beneficiary or applicability"
+      ]
+    },
+    {
+      "id": "calibration-files-combo-04",
+      "text": "The version drawer currently shows all files, must keep the current sort unchanged, and should support upload a folder.",
+      "domain": "files",
+      "origin": "combo-template",
+      "leaves": [
+        "Current behaviour or existing parts",
+        "Contextual invariant",
+        "Capability",
+        "Surface"
+      ]
+    },
+    {
+      "id": "calibration-files-combo-05",
+      "text": "When the owner is invalid, keep the typed values, show an inline error and do not use browser alerts in Cloud Shelf.",
+      "domain": "files",
+      "origin": "combo-template",
+      "leaves": [
+        "Negative requirement or non-goal",
+        "Input-output contract",
+        "Failure or exception behaviour",
+        "Conditional behaviour with result"
+      ]
+    },
+    {
+      "id": "calibration-files-combo-06",
+      "text": "Call the existing uploadFile in src/lib/files.ts and add a unit test for the files page save.",
+      "domain": "files",
+      "origin": "combo-template",
+      "leaves": [
+        "Surface",
+        "Integration point or new-code bound",
+        "Named test or check"
+      ]
+    },
+    {
+      "id": "calibration-files-combo-07",
+      "text": "Measure the slow share link dialog query first, then add an index so results load under 310 ms.",
+      "domain": "files",
+      "origin": "combo-template",
+      "leaves": [
+        "Affected area",
+        "Performance limit",
+        "Work order"
+      ]
+    },
+    {
+      "id": "calibration-files-combo-08",
+      "text": "Send a PATCH to /api/files with only changed name and size, and keep old files readable during the migration.",
+      "domain": "files",
+      "origin": "combo-template",
+      "leaves": [
+        "Current behaviour or existing parts",
+        "Input-output contract",
+        "Rollback or migration path"
+      ]
+    },
+    {
+      "id": "calibration-files-combo-09",
+      "text": "The FileBrowser takes a size and returns matching files, with a test covering the empty case.",
+      "domain": "files",
+      "origin": "combo-template",
+      "leaves": [
+        "Input-output contract",
+        "Named test or check"
+      ]
+    },
+    {
+      "id": "calibration-files-combo-10",
+      "text": "Update both the files page and the upload dialog, using the existing uploadFile helper.",
+      "domain": "files",
+      "origin": "combo-template",
+      "leaves": [
+        "Surface",
+        "Integration point or new-code bound",
+        "Enumerated places"
+      ]
+    },
+    {
+      "id": "calibration-files-combo-11",
+      "text": "For owners only, show the owner in the share dialog and hide it from guests.",
+      "domain": "files",
+      "origin": "combo-template",
+      "leaves": [
+        "Beneficiary or applicability",
+        "Security, privacy or safety obligation",
+        "Surface",
+        "What changes there"
+      ]
+    },
+    {
+      "id": "calibration-files-combo-12",
+      "text": "If two files tie, keep the newest first and log the choice to the monitoring metric.",
+      "domain": "files",
+      "origin": "combo-template",
+      "leaves": [
+        "Precedence or tie-break rule",
+        "Monitoring or observability obligation"
+      ]
+    },
+    {
+      "id": "calibration-files-combo-13",
+      "text": "Ask before migrating old files, and keep a rollback script so the change can be reversed.",
+      "domain": "files",
+      "origin": "combo-template",
+      "leaves": [
+        "Rollback or migration path",
+        "Agent conduct rule"
+      ]
+    },
+    {
+      "id": "calibration-files-combo-14",
+      "text": "The version drawer is in src/components/ShareDialog.tsx and the existing createShareLink helper already sends updates to /api/uploads.",
+      "domain": "files",
+      "origin": "combo-template",
+      "leaves": [
+        "Input-output contract",
+        "Surface",
+        "Integration point or new-code bound"
+      ]
+    },
+    {
+      "id": "calibration-files-combo-15",
+      "text": "Only owners with permission may export files, and every export must log the actor id.",
+      "domain": "files",
+      "origin": "combo-template",
+      "leaves": [
+        "Beneficiary or applicability",
+        "Security, privacy or safety obligation",
+        "Monitoring or observability obligation"
+      ]
+    },
+    {
+      "id": "calibration-files-combo-16",
+      "text": "Add a keyboard-accessible way to restore an older version on the files page, and keep the label under 30 words.",
+      "domain": "files",
+      "origin": "combo-template",
+      "leaves": [
+        "Capability",
+        "Accessibility obligation",
+        "Usability or output-limit obligation",
+        "Surface"
+      ]
+    },
+    {
+      "id": "calibration-files-combo-17",
+      "text": "The share link dialog query returns JSON with modified date, and the same request must return the same order every time.",
+      "domain": "files",
+      "origin": "combo-template",
+      "leaves": [
+        "Affected area",
+        "Input-output contract",
+        "Consistency or determinism obligation"
+      ]
+    },
+    {
+      "id": "calibration-files-combo-18",
+      "text": "Load the share dialog within 380 ms and support 709,800 files without lag.",
+      "domain": "files",
+      "origin": "combo-template",
+      "leaves": [
+        "Performance limit",
+        "Scalability or capacity obligation",
+        "Surface"
+      ]
+    },
+    {
+      "id": "calibration-files-combo-19",
+      "text": "Use Next.js on Node 22, and keep the change inside src/components/ShareDialog.tsx.",
+      "domain": "files",
+      "origin": "combo-template",
+      "leaves": [
+        "Platform or environment fact",
+        "Integration point or new-code bound"
+      ]
+    },
+    {
+      "id": "calibration-files-combo-20",
+      "text": "Follow docs/adr/0025-files.md for the version history rules, and add a regression test for the name error.",
+      "domain": "files",
+      "origin": "combo-template",
+      "leaves": [
+        "Affected area",
+        "Source of truth",
+        "Named test or check"
+      ]
+    },
+    {
+      "id": "calibration-files-combo-21",
+      "text": "Today the upload panel loads all files from the S3, and the redesign should only change the share dialog header.",
+      "domain": "files",
+      "origin": "combo-template",
+      "leaves": [
+        "Affected area",
+        "Current behaviour or existing parts",
+        "Surface",
+        "What changes there"
+      ]
+    },
+    {
+      "id": "calibration-files-combo-22",
+      "text": "The team decided to use server-side pagination, and the FileBrowser must update its cached count.",
+      "domain": "files",
+      "origin": "combo-template",
+      "leaves": [
+        "Named cross-component consequence",
+        "Decision settled or delegated"
+      ]
+    },
+    {
+      "id": "calibration-files-combo-23",
+      "text": "Upload of a file is limited to 5 MB and must finish within 310 ms.",
+      "domain": "files",
+      "origin": "combo-template",
+      "leaves": [
+        "Performance limit",
+        "Resource or cost limit"
+      ]
+    },
+    {
+      "id": "calibration-files-combo-24",
+      "text": "For example, searching for budget shows two files, and no result shows an empty state.",
+      "domain": "files",
+      "origin": "combo-template",
+      "leaves": [
+        "Worked example",
+        "Conditional behaviour with result"
+      ]
+    },
+    {
+      "id": "calibration-files-combo-25",
+      "text": "Do not touch existing files, assume they have a owner, and show an error if validation fails.",
+      "domain": "files",
+      "origin": "combo-template",
+      "leaves": [
+        "Stated assumption",
+        "Negative requirement or non-goal",
+        "Failure or exception behaviour",
+        "Conditional behaviour with result"
+      ]
+    },
+    {
+      "id": "calibration-files-combo-26",
+      "text": "Show the version history total in the files page header, and alert when failures exceed 15 per minute.",
+      "domain": "files",
+      "origin": "combo-template",
+      "leaves": [
+        "Monitoring or observability obligation",
+        "Surface",
+        "What changes there"
+      ]
+    },
+    {
+      "id": "calibration-files-leaf-01-1",
+      "text": "The work concerns Cloud Shelf's upload panel.",
+      "domain": "files",
+      "origin": "leaf-template",
+      "leaves": [
+        "Affected area"
+      ]
+    },
+    {
+      "id": "calibration-files-leaf-02-1",
+      "text": "Base the share link dialog fix on the specification in docs/files-spec.md.",
+      "domain": "files",
+      "origin": "leaf-template",
+      "leaves": [
+        "Source of truth"
+      ]
+    },
+    {
+      "id": "calibration-files-leaf-03-1",
+      "text": "Before the file uploaded runs, the version history validates the name.",
+      "domain": "files",
+      "origin": "leaf-template",
+      "leaves": [
+        "Workflow position"
+      ]
+    },
+    {
+      "id": "calibration-files-leaf-04-1",
+      "text": "The app targets Node 22 and is built with Next.js.",
+      "domain": "files",
+      "origin": "leaf-template",
+      "leaves": [
+        "Platform or environment fact"
+      ]
+    },
+    {
+      "id": "calibration-files-leaf-05-1",
+      "text": "The upload panel receives roughly 1.4 million events each hour.",
+      "domain": "files",
+      "origin": "leaf-template",
+      "leaves": [
+        "Scale or load fact"
+      ]
+    },
+    {
+      "id": "calibration-files-leaf-06-1",
+      "text": "By version we mean the filtered files in the share link dialog.",
+      "domain": "files",
+      "origin": "leaf-template",
+      "leaves": [
+        "Term definition"
+      ]
+    },
+    {
+      "id": "calibration-files-leaf-07-1",
+      "text": "The current implementation keeps files in memory until reload.",
+      "domain": "files",
+      "origin": "leaf-template",
+      "leaves": [
+        "Current behaviour or existing parts"
+      ]
+    },
+    {
+      "id": "calibration-files-leaf-08-1",
+      "text": "Keep the file browser sorting unchanged.",
+      "domain": "files",
+      "origin": "leaf-template",
+      "leaves": [
+        "Contextual invariant"
+      ]
+    },
+    {
+      "id": "calibration-files-leaf-09-1",
+      "text": "Stack trace points to UploadPanel in src/components/ShareDialog.tsx when files load.",
+      "domain": "files",
+      "origin": "leaf-template",
+      "leaves": [
+        "Observed problem evidence"
+      ]
+    },
+    {
+      "id": "calibration-files-leaf-10-1",
+      "text": "Presumably the S3 already contains the modified date value.",
+      "domain": "files",
+      "origin": "leaf-template",
+      "leaves": [
+        "Stated assumption"
+      ]
+    },
+    {
+      "id": "calibration-files-leaf-11-1",
+      "text": "Exclude version history exports from this change.",
+      "domain": "files",
+      "origin": "leaf-template",
+      "leaves": [
+        "Negative requirement or non-goal"
+      ]
+    },
+    {
+      "id": "calibration-files-leaf-12-1",
+      "text": "Let owners create a share link from the file browser.",
+      "domain": "files",
+      "origin": "leaf-template",
+      "leaves": [
+        "Capability"
+      ]
+    },
+    {
+      "id": "calibration-files-leaf-13-1",
+      "text": "The behavior applies whenever a guest opens the share dialog.",
+      "domain": "files",
+      "origin": "leaf-template",
+      "leaves": [
+        "Beneficiary or applicability"
+      ]
+    },
+    {
+      "id": "calibration-files-leaf-14-1",
+      "text": "Each row in the share link dialog maps a modified date to its file count.",
+      "domain": "files",
+      "origin": "leaf-template",
+      "leaves": [
+        "Input-output contract"
+      ]
+    },
+    {
+      "id": "calibration-files-leaf-15-1",
+      "text": "For example, choosing budget.xlsx in the files page saves that value.",
+      "domain": "files",
+      "origin": "leaf-template",
+      "leaves": [
+        "Worked example"
+      ]
+    },
+    {
+      "id": "calibration-files-leaf-16-1",
+      "text": "Sort by size first and then by title.",
+      "domain": "files",
+      "origin": "leaf-template",
+      "leaves": [
+        "Precedence or tie-break rule"
+      ]
+    },
+    {
+      "id": "calibration-files-leaf-17-1",
+      "text": "If the file is missing, return null instead of throwing an exception.",
+      "domain": "files",
+      "origin": "leaf-template",
+      "leaves": [
+        "Failure or exception behaviour"
+      ]
+    },
+    {
+      "id": "calibration-files-leaf-18-1",
+      "text": "The version drawer should load faster than 350 ms.",
+      "domain": "files",
+      "origin": "leaf-template",
+      "leaves": [
+        "Performance limit"
+      ]
+    },
+    {
+      "id": "calibration-files-leaf-19-1",
+      "text": "Store the API token encrypted and never include it in errors in Cloud Shelf.",
+      "domain": "files",
+      "origin": "leaf-template",
+      "leaves": [
+        "Security, privacy or safety obligation"
+      ]
+    },
+    {
+      "id": "calibration-files-leaf-20-1",
+      "text": "Every control in the file browser needs an accessible name for screen readers.",
+      "domain": "files",
+      "origin": "leaf-template",
+      "leaves": [
+        "Accessibility obligation"
+      ]
+    },
+    {
+      "id": "calibration-files-leaf-21-1",
+      "text": "The error text in share dialog must be concise and at most 120 characters.",
+      "domain": "files",
+      "origin": "leaf-template",
+      "leaves": [
+        "Usability or output-limit obligation"
+      ]
+    },
+    {
+      "id": "calibration-files-leaf-22-1",
+      "text": "Keep backwards compatibility with saved files in the S3.",
+      "domain": "files",
+      "origin": "leaf-template",
+      "leaves": [
+        "Compatibility or portability obligation"
+      ]
+    },
+    {
+      "id": "calibration-files-leaf-23-1",
+      "text": "Repeated exports of files must match byte for byte.",
+      "domain": "files",
+      "origin": "leaf-template",
+      "leaves": [
+        "Consistency or determinism obligation"
+      ]
+    },
+    {
+      "id": "calibration-files-leaf-24-1",
+      "text": "The S3 must hold at least 1.4 million records.",
+      "domain": "files",
+      "origin": "leaf-template",
+      "leaves": [
+        "Scalability or capacity obligation"
+      ]
+    },
+    {
+      "id": "calibration-files-leaf-25-1",
+      "text": "Each file import may make at most 10 API calls.",
+      "domain": "files",
+      "origin": "leaf-template",
+      "leaves": [
+        "Resource or cost limit"
+      ]
+    },
+    {
+      "id": "calibration-files-leaf-26-1",
+      "text": "Track the number of files processed by the share link dialog job.",
+      "domain": "files",
+      "origin": "leaf-template",
+      "leaves": [
+        "Monitoring or observability obligation"
+      ]
+    },
+    {
+      "id": "calibration-files-leaf-27-1",
+      "text": "Make the change in the files page.",
+      "domain": "files",
+      "origin": "leaf-template",
+      "leaves": [
+        "Surface"
+      ]
+    },
+    {
+      "id": "calibration-files-leaf-28-2",
+      "text": "In the share link dialog, swap the old modified date input for a drop-down.",
+      "domain": "files",
+      "origin": "leaf-template",
+      "leaves": [
+        "What changes there"
+      ]
+    },
+    {
+      "id": "calibration-files-leaf-29-1",
+      "text": "Keep the new code inside src/state/fileStore.ts.",
+      "domain": "files",
+      "origin": "leaf-template",
+      "leaves": [
+        "Integration point or new-code bound"
+      ]
+    },
+    {
+      "id": "calibration-files-leaf-30-1",
+      "text": "Update all three places: the list, the detail view and the export in Cloud Shelf.",
+      "domain": "files",
+      "origin": "leaf-template",
+      "leaves": [
+        "Enumerated places"
+      ]
+    },
+    {
+      "id": "calibration-files-leaf-31-1",
+      "text": "Use the file detail view, not the old one.",
+      "domain": "files",
+      "origin": "leaf-template",
+      "leaves": [
+        "Disambiguated reference"
+      ]
+    },
+    {
+      "id": "calibration-files-leaf-32-1",
+      "text": "The new size must propagate to the share dialog report.",
+      "domain": "files",
+      "origin": "leaf-template",
+      "leaves": [
+        "Named cross-component consequence"
+      ]
+    },
+    {
+      "id": "calibration-files-leaf-33-1",
+      "text": "You may pick the API shape for the /api/uploads in Cloud Shelf.",
+      "domain": "files",
+      "origin": "leaf-template",
+      "leaves": [
+        "Decision settled or delegated"
+      ]
+    },
+    {
+      "id": "calibration-files-leaf-34-1",
+      "text": "Begin by extracting restoreVersion, then connect the share link dialog.",
+      "domain": "files",
+      "origin": "leaf-template",
+      "leaves": [
+        "Work order"
+      ]
+    },
+    {
+      "id": "calibration-files-leaf-35-1",
+      "text": "Use a backwards-compatible migration for saved files.",
+      "domain": "files",
+      "origin": "leaf-template",
+      "leaves": [
+        "Rollback or migration path"
+      ]
+    },
+    {
+      "id": "calibration-files-leaf-36-1",
+      "text": "Prioritize the export bug over the layout tweak in Cloud Shelf.",
+      "domain": "files",
+      "origin": "leaf-template",
+      "leaves": [
+        "Priority among asks"
+      ]
+    },
+    {
+      "id": "calibration-files-leaf-37-1",
+      "text": "Check with the guest before enabling the new flag.",
+      "domain": "files",
+      "origin": "leaf-template",
+      "leaves": [
+        "Agent conduct rule"
+      ]
+    },
+    {
+      "id": "calibration-files-leaf-38-1",
+      "text": "Write a regression test for the empty modified date case.",
+      "domain": "files",
+      "origin": "leaf-template",
+      "leaves": [
+        "Named test or check"
+      ]
+    },
+    {
+      "id": "calibration-files-leaf-39-1",
+      "text": "The version history shows an inline message for each saved file.",
+      "domain": "files",
+      "origin": "leaf-template",
+      "leaves": [
+        "Outcome statement"
+      ]
+    },
+    {
+      "id": "calibration-files-leaf-40-1",
+      "text": "If the query has one character, the file browser shows all files.",
+      "domain": "files",
+      "origin": "leaf-template",
+      "leaves": [
+        "Conditional behaviour with result"
+      ]
+    },
+    {
+      "id": "calibration-files-real-01-1",
+      "text": "Fix the file browser on the upload dialog.",
+      "domain": "files",
+      "origin": "realistic-template",
+      "leaves": [
+        "Affected area",
+        "Capability",
+        "Surface"
+      ]
+    },
+    {
+      "id": "calibration-files-real-04-2",
+      "text": "The upload dialog should let owners create a share link.",
+      "domain": "files",
+      "origin": "realistic-template",
+      "leaves": [
+        "Capability",
+        "Beneficiary or applicability",
+        "Surface"
+      ]
+    },
+    {
+      "id": "calibration-files-real-08-1",
+      "text": "When the size is empty, keep the share button disabled and show an inline error.",
+      "domain": "files",
+      "origin": "realistic-template",
+      "leaves": [
+        "Input-output contract",
+        "Failure or exception behaviour",
+        "Conditional behaviour with result"
+      ]
+    },
+    {
+      "id": "calibration-files-real-11-2",
+      "text": "On save, send only changed name and size to /api/shares.",
+      "domain": "files",
+      "origin": "realistic-template",
+      "leaves": [
+        "Input-output contract",
+        "Conditional behaviour with result"
+      ]
+    },
+    {
+      "id": "calibration-files-real-15-1",
+      "text": "The file browser currently loads every file from the S3.",
+      "domain": "files",
+      "origin": "realistic-template",
+      "leaves": [
+        "Affected area",
+        "Current behaviour or existing parts"
+      ]
+    },
+    {
+      "id": "calibration-files-real-18-2",
+      "text": "Change FileBrowser in src/components/ShareDialog.tsx, not UploadPanel.",
+      "domain": "files",
+      "origin": "realistic-template",
+      "leaves": [
+        "Surface",
+        "What changes there",
+        "Disambiguated reference"
+      ]
+    },
+    {
+      "id": "calibration-files-real-22-1",
+      "text": "npm run typecheck and npm test must pass before the change is done in Cloud Shelf.",
+      "domain": "files",
+      "origin": "realistic-template",
+      "leaves": [
+        "Named test or check"
+      ]
+    },
+    {
+      "id": "calibration-files-real-25-2",
+      "text": "If the S3 request fails, keep the form values and show a retry button in Cloud Shelf for the file browser flow.",
+      "domain": "files",
+      "origin": "realistic-template",
+      "leaves": [
+        "Contextual invariant",
+        "Failure or exception behaviour",
+        "Conditional behaviour with result"
+      ]
+    },
+    {
+      "id": "calibration-files-real-29-1",
+      "text": "The file browser must respond within 380 ms for 1.4 million files.",
+      "domain": "files",
+      "origin": "realistic-template",
+      "leaves": [
+        "Performance limit",
+        "Scalability or capacity obligation"
+      ]
+    },
+    {
+      "id": "calibration-files-real-32-2",
+      "text": "Keep error messages under 40 words and in plain language in Cloud Shelf for the file browser flow.",
+      "domain": "files",
+      "origin": "realistic-template",
+      "leaves": [
+        "Usability or output-limit obligation"
+      ]
+    },
+    {
+      "id": "calibration-files-real-36-1",
+      "text": "Log each failed file browser request with the file id.",
+      "domain": "files",
+      "origin": "realistic-template",
+      "leaves": [
+        "Monitoring or observability obligation"
+      ]
+    },
+    {
+      "id": "calibration-files-real-39-2",
+      "text": "First fix the file browser crash, then clean up the size label.",
+      "domain": "files",
+      "origin": "realistic-template",
+      "leaves": [
+        "Work order",
+        "Priority among asks"
+      ]
+    },
+    {
+      "id": "calibration-files-real-43-1",
+      "text": "Make the file browser keep the current size order after a reload.",
+      "domain": "files",
+      "origin": "realistic-template",
+      "leaves": [
+        "Affected area",
+        "Contextual invariant"
+      ]
+    },
+    {
+      "id": "calibration-files-real-46-2",
+      "text": "Rename the share button to Save changes on the upload dialog.",
+      "domain": "files",
+      "origin": "realistic-template",
+      "leaves": [
+        "Capability",
+        "Surface",
+        "What changes there"
+      ]
+    },
+    {
+      "id": "calibration-files-real-50-1",
+      "text": "Send a POST to /api/files when the form is submitted.",
+      "domain": "files",
+      "origin": "realistic-template",
+      "leaves": [
+        "Workflow position",
+        "Input-output contract"
+      ]
+    },
+    {
+      "id": "calibration-files-real-53-2",
+      "text": "Do not run the migration automatically when the server starts in Cloud Shelf for the file browser flow.",
+      "domain": "files",
+      "origin": "realistic-template",
+      "leaves": [
+        "Negative requirement or non-goal",
+        "Rollback or migration path"
+      ]
+    },
+    {
+      "id": "calibration-files-real-57-1",
+      "text": "Only show the delete action to owner users in Cloud Shelf.",
+      "domain": "files",
+      "origin": "realistic-template",
+      "leaves": [
+        "Beneficiary or applicability",
+        "Security, privacy or safety obligation"
+      ]
+    },
+    {
+      "id": "calibration-files-real-60-2",
+      "text": "Use S3 for storage and migrate existing files on deploy in Cloud Shelf.",
+      "domain": "files",
+      "origin": "realistic-template",
+      "leaves": [
+        "Decision settled or delegated",
+        "Rollback or migration path"
+      ]
+    },
+    {
+      "id": "calibration-files-real-64-1",
+      "text": "A unit test covers the file browser retry path and npm test passes.",
+      "domain": "files",
+      "origin": "realistic-template",
+      "leaves": [
+        "Failure or exception behaviour",
+        "Named test or check"
+      ]
+    },
+    {
+      "id": "calibration-files-real-67-2",
+      "text": "Update FileBrowser first, then wire it into upload dialog.",
+      "domain": "files",
+      "origin": "realistic-template",
+      "leaves": [
+        "Surface",
+        "Integration point or new-code bound",
+        "Work order"
+      ]
+    },
+    {
+      "id": "calibration-files-vague-01",
+      "text": "Make it work better. Use Cloud Shelf as the context.",
+      "domain": "files",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-files-vague-02",
+      "text": "Fix this please. Use Cloud Shelf as the context.",
+      "domain": "files",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-files-vague-03",
+      "text": "Improve the page. Use Cloud Shelf as the context.",
+      "domain": "files",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-files-vague-04",
+      "text": "Clean it up a bit. Use Cloud Shelf as the context.",
+      "domain": "files",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-files-vague-05",
+      "text": "We need some changes here. Use Cloud Shelf as the context.",
+      "domain": "files",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-files-vague-06",
+      "text": "Please update the thing. Use Cloud Shelf as the context.",
+      "domain": "files",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-files-vague-07",
+      "text": "Make the app faster. Use Cloud Shelf as the context.",
+      "domain": "files",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-files-vague-08",
+      "text": "Handle the edge cases. Use Cloud Shelf as the context.",
+      "domain": "files",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-files-vague-09",
+      "text": "Fix the bug. Use Cloud Shelf as the context.",
+      "domain": "files",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-files-vague-10",
+      "text": "Improve performance. Use Cloud Shelf as the context.",
+      "domain": "files",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-files-vague-11",
+      "text": "Update the code. Use Cloud Shelf as the context.",
+      "domain": "files",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-files-vague-12",
+      "text": "Make it nicer. Use Cloud Shelf as the context.",
+      "domain": "files",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-forms-combo-01",
+      "text": "On the builder page page in publish dialog, add a way to reorder fields by drag.",
+      "domain": "forms",
+      "origin": "combo-template",
+      "leaves": [
+        "Affected area",
+        "Capability",
+        "Surface",
+        "What changes there"
+      ]
+    },
+    {
+      "id": "calibration-forms-combo-02",
+      "text": "Add a way for editors to add a required field on the publish dialog.",
+      "domain": "forms",
+      "origin": "combo-template",
+      "leaves": [
+        "Capability",
+        "Beneficiary or applicability",
+        "Surface"
+      ]
+    },
+    {
+      "id": "calibration-forms-combo-03",
+      "text": "Fix the field palette so editors can export responses as CSV.",
+      "domain": "forms",
+      "origin": "combo-template",
+      "leaves": [
+        "Affected area",
+        "Capability",
+        "Beneficiary or applicability"
+      ]
+    },
+    {
+      "id": "calibration-forms-combo-04",
+      "text": "The field inspector currently shows all forms, must keep the current sort unchanged, and should support publish a form.",
+      "domain": "forms",
+      "origin": "combo-template",
+      "leaves": [
+        "Current behaviour or existing parts",
+        "Contextual invariant",
+        "Capability",
+        "Surface"
+      ]
+    },
+    {
+      "id": "calibration-forms-combo-05",
+      "text": "When the label is invalid, keep the typed values, show an inline error and do not use browser alerts.",
+      "domain": "forms",
+      "origin": "combo-template",
+      "leaves": [
+        "Negative requirement or non-goal",
+        "Input-output contract",
+        "Failure or exception behaviour",
+        "Conditional behaviour with result"
+      ]
+    },
+    {
+      "id": "calibration-forms-combo-06",
+      "text": "Call the existing loadResponses in src/lib/responses.ts and add a unit test for the response grid save.",
+      "domain": "forms",
+      "origin": "combo-template",
+      "leaves": [
+        "Surface",
+        "Integration point or new-code bound",
+        "Named test or check"
+      ]
+    },
+    {
+      "id": "calibration-forms-combo-07",
+      "text": "Measure the slow form builder query first, then add an index so results load under 200 ms.",
+      "domain": "forms",
+      "origin": "combo-template",
+      "leaves": [
+        "Affected area",
+        "Performance limit",
+        "Work order"
+      ]
+    },
+    {
+      "id": "calibration-forms-combo-08",
+      "text": "Send a PATCH to /api/publish with only changed label and field type, and keep old forms readable during the migration.",
+      "domain": "forms",
+      "origin": "combo-template",
+      "leaves": [
+        "Current behaviour or existing parts",
+        "Input-output contract",
+        "Rollback or migration path"
+      ]
+    },
+    {
+      "id": "calibration-forms-combo-09",
+      "text": "The ResponseTable takes a help text and returns matching forms, with a test covering the empty case.",
+      "domain": "forms",
+      "origin": "combo-template",
+      "leaves": [
+        "Input-output contract",
+        "Named test or check"
+      ]
+    },
+    {
+      "id": "calibration-forms-combo-10",
+      "text": "Update both the response grid and the publish dialog, using the existing loadResponses helper.",
+      "domain": "forms",
+      "origin": "combo-template",
+      "leaves": [
+        "Surface",
+        "Integration point or new-code bound",
+        "Enumerated places"
+      ]
+    },
+    {
+      "id": "calibration-forms-combo-11",
+      "text": "For creators only, show the label in the builder page and hide it from guests.",
+      "domain": "forms",
+      "origin": "combo-template",
+      "leaves": [
+        "Beneficiary or applicability",
+        "Security, privacy or safety obligation",
+        "Surface",
+        "What changes there"
+      ]
+    },
+    {
+      "id": "calibration-forms-combo-12",
+      "text": "If two forms tie, keep the newest first and log the choice to the monitoring metric.",
+      "domain": "forms",
+      "origin": "combo-template",
+      "leaves": [
+        "Precedence or tie-break rule",
+        "Monitoring or observability obligation"
+      ]
+    },
+    {
+      "id": "calibration-forms-combo-13",
+      "text": "Ask before migrating old forms, and keep a rollback script so the change can be reversed.",
+      "domain": "forms",
+      "origin": "combo-template",
+      "leaves": [
+        "Rollback or migration path",
+        "Agent conduct rule"
+      ]
+    },
+    {
+      "id": "calibration-forms-combo-14",
+      "text": "The field inspector is in src/pages/Builder.tsx and the existing saveField helper already sends updates to /api/forms.",
+      "domain": "forms",
+      "origin": "combo-template",
+      "leaves": [
+        "Input-output contract",
+        "Surface",
+        "Integration point or new-code bound"
+      ]
+    },
+    {
+      "id": "calibration-forms-combo-15",
+      "text": "Only creators with permission may export forms, and every export must log the actor id.",
+      "domain": "forms",
+      "origin": "combo-template",
+      "leaves": [
+        "Beneficiary or applicability",
+        "Security, privacy or safety obligation",
+        "Monitoring or observability obligation"
+      ]
+    },
+    {
+      "id": "calibration-forms-combo-16",
+      "text": "Add a keyboard-accessible way to export responses as CSV on the response grid, and keep the label under 60 words.",
+      "domain": "forms",
+      "origin": "combo-template",
+      "leaves": [
+        "Capability",
+        "Accessibility obligation",
+        "Usability or output-limit obligation",
+        "Surface"
+      ]
+    },
+    {
+      "id": "calibration-forms-combo-17",
+      "text": "The form builder query returns JSON with field type, and the same request must return the same order every time.",
+      "domain": "forms",
+      "origin": "combo-template",
+      "leaves": [
+        "Affected area",
+        "Input-output contract",
+        "Consistency or determinism obligation"
+      ]
+    },
+    {
+      "id": "calibration-forms-combo-18",
+      "text": "Load the builder page within 270 ms and support 370,000 forms without lag.",
+      "domain": "forms",
+      "origin": "combo-template",
+      "leaves": [
+        "Performance limit",
+        "Scalability or capacity obligation",
+        "Surface"
+      ]
+    },
+    {
+      "id": "calibration-forms-combo-19",
+      "text": "Use React 18 on Node 22, and keep the change inside src/components/FormBuilder.tsx.",
+      "domain": "forms",
+      "origin": "combo-template",
+      "leaves": [
+        "Platform or environment fact",
+        "Integration point or new-code bound"
+      ]
+    },
+    {
+      "id": "calibration-forms-combo-20",
+      "text": "Follow docs/field-model.md for the field palette rules, and add a regression test for the required error.",
+      "domain": "forms",
+      "origin": "combo-template",
+      "leaves": [
+        "Affected area",
+        "Source of truth",
+        "Named test or check"
+      ]
+    },
+    {
+      "id": "calibration-forms-combo-21",
+      "text": "Today the publish dialog loads all forms from the SQLite, and the redesign should only change the builder page header.",
+      "domain": "forms",
+      "origin": "combo-template",
+      "leaves": [
+        "Affected area",
+        "Current behaviour or existing parts",
+        "Surface",
+        "What changes there"
+      ]
+    },
+    {
+      "id": "calibration-forms-combo-22",
+      "text": "The team decided to use server-side pagination, and the ResponseTable must update its cached count.",
+      "domain": "forms",
+      "origin": "combo-template",
+      "leaves": [
+        "Named cross-component consequence",
+        "Decision settled or delegated"
+      ]
+    },
+    {
+      "id": "calibration-forms-combo-23",
+      "text": "Upload of a form is limited to 25 MB and must finish within 200 ms.",
+      "domain": "forms",
+      "origin": "combo-template",
+      "leaves": [
+        "Performance limit",
+        "Resource or cost limit"
+      ]
+    },
+    {
+      "id": "calibration-forms-combo-24",
+      "text": "For example, searching for feedback shows two forms, and no result shows an empty state.",
+      "domain": "forms",
+      "origin": "combo-template",
+      "leaves": [
+        "Worked example",
+        "Conditional behaviour with result"
+      ]
+    },
+    {
+      "id": "calibration-forms-combo-25",
+      "text": "Do not touch existing forms, assume they have a label, and show an error if validation fails.",
+      "domain": "forms",
+      "origin": "combo-template",
+      "leaves": [
+        "Stated assumption",
+        "Negative requirement or non-goal",
+        "Failure or exception behaviour",
+        "Conditional behaviour with result"
+      ]
+    },
+    {
+      "id": "calibration-forms-combo-26",
+      "text": "Show the field palette total in the response grid header, and alert when failures exceed 25 per minute.",
+      "domain": "forms",
+      "origin": "combo-template",
+      "leaves": [
+        "Monitoring or observability obligation",
+        "Surface",
+        "What changes there"
+      ]
+    },
+    {
+      "id": "calibration-forms-leaf-01-1",
+      "text": "This task is about the publish dialog in Clipboard Forms.",
+      "domain": "forms",
+      "origin": "leaf-template",
+      "leaves": [
+        "Affected area"
+      ]
+    },
+    {
+      "id": "calibration-forms-leaf-02-1",
+      "text": "Use the design doc docs/adr/0027-forms.md as the source of truth for this change.",
+      "domain": "forms",
+      "origin": "leaf-template",
+      "leaves": [
+        "Source of truth"
+      ]
+    },
+    {
+      "id": "calibration-forms-leaf-03-1",
+      "text": "The field palette runs whenever a creator opens the response grid.",
+      "domain": "forms",
+      "origin": "leaf-template",
+      "leaves": [
+        "Workflow position"
+      ]
+    },
+    {
+      "id": "calibration-forms-leaf-04-1",
+      "text": "The response table is implemented for React 18 on Node 22.",
+      "domain": "forms",
+      "origin": "leaf-template",
+      "leaves": [
+        "Platform or environment fact"
+      ]
+    },
+    {
+      "id": "calibration-forms-leaf-05-1",
+      "text": "The publish dialog handles 564,250 requests per day.",
+      "domain": "forms",
+      "origin": "leaf-template",
+      "leaves": [
+        "Scale or load fact"
+      ]
+    },
+    {
+      "id": "calibration-forms-leaf-06-1",
+      "text": "For this task, an active form means one with a due date.",
+      "domain": "forms",
+      "origin": "leaf-template",
+      "leaves": [
+        "Term definition"
+      ]
+    },
+    {
+      "id": "calibration-forms-leaf-07-1",
+      "text": "The field palette already builds on FieldPalette in src/components/ResponseTable.tsx.",
+      "domain": "forms",
+      "origin": "leaf-template",
+      "leaves": [
+        "Current behaviour or existing parts"
+      ]
+    },
+    {
+      "id": "calibration-forms-leaf-08-1",
+      "text": "The ResponseTable must keep its current public interface.",
+      "domain": "forms",
+      "origin": "leaf-template",
+      "leaves": [
+        "Contextual invariant"
+      ]
+    },
+    {
+      "id": "calibration-forms-leaf-09-1",
+      "text": "Steps to reproduce: open builder page, clear label, and the page freezes.",
+      "domain": "forms",
+      "origin": "leaf-template",
+      "leaves": [
+        "Observed problem evidence"
+      ]
+    },
+    {
+      "id": "calibration-forms-leaf-10-1",
+      "text": "Suppose each request contains at most one form.",
+      "domain": "forms",
+      "origin": "leaf-template",
+      "leaves": [
+        "Stated assumption"
+      ]
+    },
+    {
+      "id": "calibration-forms-leaf-11-1",
+      "text": "Do not migrate old forms in this task.",
+      "domain": "forms",
+      "origin": "leaf-template",
+      "leaves": [
+        "Negative requirement or non-goal"
+      ]
+    },
+    {
+      "id": "calibration-forms-leaf-12-1",
+      "text": "Give creators a way to add a required field.",
+      "domain": "forms",
+      "origin": "leaf-template",
+      "leaves": [
+        "Capability"
+      ]
+    },
+    {
+      "id": "calibration-forms-leaf-13-1",
+      "text": "The new control is available for editors in Clipboard Forms.",
+      "domain": "forms",
+      "origin": "leaf-template",
+      "leaves": [
+        "Beneficiary or applicability"
+      ]
+    },
+    {
+      "id": "calibration-forms-leaf-14-1",
+      "text": "The form builder request includes field type and receives a status and updated form.",
+      "domain": "forms",
+      "origin": "leaf-template",
+      "leaves": [
+        "Input-output contract"
+      ]
+    },
+    {
+      "id": "calibration-forms-leaf-15-1",
+      "text": "Take a form with an overdue required, which the list marks in red.",
+      "domain": "forms",
+      "origin": "leaf-template",
+      "leaves": [
+        "Worked example"
+      ]
+    },
+    {
+      "id": "calibration-forms-leaf-16-1",
+      "text": "Show archived forms only after active ones.",
+      "domain": "forms",
+      "origin": "leaf-template",
+      "leaves": [
+        "Precedence or tie-break rule"
+      ]
+    },
+    {
+      "id": "calibration-forms-leaf-17-1",
+      "text": "Handle a timeout from the SQLite by leaving the publish dialog unchanged.",
+      "domain": "forms",
+      "origin": "leaf-template",
+      "leaves": [
+        "Failure or exception behaviour"
+      ]
+    },
+    {
+      "id": "calibration-forms-leaf-18-1",
+      "text": "Keep the form builder interaction under 240 ms.",
+      "domain": "forms",
+      "origin": "leaf-template",
+      "leaves": [
+        "Performance limit"
+      ]
+    },
+    {
+      "id": "calibration-forms-leaf-19-1",
+      "text": "Role-based access control must protect the response grid.",
+      "domain": "forms",
+      "origin": "leaf-template",
+      "leaves": [
+        "Security, privacy or safety obligation"
+      ]
+    },
+    {
+      "id": "calibration-forms-leaf-20-1",
+      "text": "The form in publish dialog must announce validation errors to screen readers.",
+      "domain": "forms",
+      "origin": "leaf-template",
+      "leaves": [
+        "Accessibility obligation"
+      ]
+    },
+    {
+      "id": "calibration-forms-leaf-21-1",
+      "text": "Show the label label in plain language with no jargon.",
+      "domain": "forms",
+      "origin": "leaf-template",
+      "leaves": [
+        "Usability or output-limit obligation"
+      ]
+    },
+    {
+      "id": "calibration-forms-leaf-22-1",
+      "text": "Existing stored forms from the old format must keep loading.",
+      "domain": "forms",
+      "origin": "leaf-template",
+      "leaves": [
+        "Compatibility or portability obligation"
+      ]
+    },
+    {
+      "id": "calibration-forms-leaf-23-1",
+      "text": "The field palette calculation must be deterministic and idempotent.",
+      "domain": "forms",
+      "origin": "leaf-template",
+      "leaves": [
+        "Consistency or determinism obligation"
+      ]
+    },
+    {
+      "id": "calibration-forms-leaf-24-1",
+      "text": "The response table must handle a tenfold growth in forms.",
+      "domain": "forms",
+      "origin": "leaf-template",
+      "leaves": [
+        "Scalability or capacity obligation"
+      ]
+    },
+    {
+      "id": "calibration-forms-leaf-25-1",
+      "text": "Limit the /api/responses call budget to 25 dollars per day.",
+      "domain": "forms",
+      "origin": "leaf-template",
+      "leaves": [
+        "Resource or cost limit"
+      ]
+    },
+    {
+      "id": "calibration-forms-leaf-26-1",
+      "text": "Alert when form builder failures exceed 25 per minute.",
+      "domain": "forms",
+      "origin": "leaf-template",
+      "leaves": [
+        "Monitoring or observability obligation"
+      ]
+    },
+    {
+      "id": "calibration-forms-leaf-27-1",
+      "text": "The code for the field palette screen lives in src/components/FieldInspector.tsx.",
+      "domain": "forms",
+      "origin": "leaf-template",
+      "leaves": [
+        "Surface"
+      ]
+    },
+    {
+      "id": "calibration-forms-leaf-28-1",
+      "text": "Rewrite the response table validation message to name the help text.",
+      "domain": "forms",
+      "origin": "leaf-template",
+      "leaves": [
+        "What changes there"
+      ]
+    },
+    {
+      "id": "calibration-forms-leaf-29-1",
+      "text": "Wire the change through formStore in src/components/FieldPalette.tsx.",
+      "domain": "forms",
+      "origin": "leaf-template",
+      "leaves": [
+        "Integration point or new-code bound"
+      ]
+    },
+    {
+      "id": "calibration-forms-leaf-30-1",
+      "text": "The change touches FormBuilder, FieldPalette and the shared saveField.",
+      "domain": "forms",
+      "origin": "leaf-template",
+      "leaves": [
+        "Enumerated places"
+      ]
+    },
+    {
+      "id": "calibration-forms-leaf-31-1",
+      "text": "The newer required control is the target, not the legacy input.",
+      "domain": "forms",
+      "origin": "leaf-template",
+      "leaves": [
+        "Disambiguated reference"
+      ]
+    },
+    {
+      "id": "calibration-forms-leaf-32-1",
+      "text": "The new sorting affects the ResponseTable summary and its tests.",
+      "domain": "forms",
+      "origin": "leaf-template",
+      "leaves": [
+        "Named cross-component consequence"
+      ]
+    },
+    {
+      "id": "calibration-forms-leaf-33-1",
+      "text": "The team decided to keep the label as plain text.",
+      "domain": "forms",
+      "origin": "leaf-template",
+      "leaves": [
+        "Decision settled or delegated"
+      ]
+    },
+    {
+      "id": "calibration-forms-leaf-34-1",
+      "text": "Profile the slow form builder load before changing the cache.",
+      "domain": "forms",
+      "origin": "leaf-template",
+      "leaves": [
+        "Work order"
+      ]
+    },
+    {
+      "id": "calibration-forms-leaf-35-1",
+      "text": "Provide a restore script that reverts the SQLite migration in Clipboard Forms.",
+      "domain": "forms",
+      "origin": "leaf-template",
+      "leaves": [
+        "Rollback or migration path"
+      ]
+    },
+    {
+      "id": "calibration-forms-leaf-36-1",
+      "text": "Rank the response table fix above the refactor.",
+      "domain": "forms",
+      "origin": "leaf-template",
+      "leaves": [
+        "Priority among asks"
+      ]
+    },
+    {
+      "id": "calibration-forms-leaf-37-1",
+      "text": "Stop and confirm with the owner before deleting any forms.",
+      "domain": "forms",
+      "origin": "leaf-template",
+      "leaves": [
+        "Agent conduct rule"
+      ]
+    },
+    {
+      "id": "calibration-forms-leaf-38-1",
+      "text": "Add an end-to-end test for the field inspector save flow.",
+      "domain": "forms",
+      "origin": "leaf-template",
+      "leaves": [
+        "Named test or check"
+      ]
+    },
+    {
+      "id": "calibration-forms-leaf-39-1",
+      "text": "The response grid returns to the field palette list once the update completes.",
+      "domain": "forms",
+      "origin": "leaf-template",
+      "leaves": [
+        "Outcome statement"
+      ]
+    },
+    {
+      "id": "calibration-forms-leaf-40-1",
+      "text": "When the date range is empty, download a header-only file in Clipboard Forms.",
+      "domain": "forms",
+      "origin": "leaf-template",
+      "leaves": [
+        "Conditional behaviour with result"
+      ]
+    },
+    {
+      "id": "calibration-forms-real-01-1",
+      "text": "Fix the response table on the publish dialog.",
+      "domain": "forms",
+      "origin": "realistic-template",
+      "leaves": [
+        "Affected area",
+        "Capability",
+        "Surface"
+      ]
+    },
+    {
+      "id": "calibration-forms-real-04-2",
+      "text": "The publish dialog should let creators add a required field.",
+      "domain": "forms",
+      "origin": "realistic-template",
+      "leaves": [
+        "Capability",
+        "Beneficiary or applicability",
+        "Surface"
+      ]
+    },
+    {
+      "id": "calibration-forms-real-08-1",
+      "text": "When the help text is empty, keep the publish button disabled and show an inline error.",
+      "domain": "forms",
+      "origin": "realistic-template",
+      "leaves": [
+        "Input-output contract",
+        "Failure or exception behaviour",
+        "Conditional behaviour with result"
+      ]
+    },
+    {
+      "id": "calibration-forms-real-11-2",
+      "text": "On save, send only changed label and field type to /api/responses.",
+      "domain": "forms",
+      "origin": "realistic-template",
+      "leaves": [
+        "Input-output contract",
+        "Conditional behaviour with result"
+      ]
+    },
+    {
+      "id": "calibration-forms-real-15-1",
+      "text": "The response table currently loads every form from the SQLite.",
+      "domain": "forms",
+      "origin": "realistic-template",
+      "leaves": [
+        "Affected area",
+        "Current behaviour or existing parts"
+      ]
+    },
+    {
+      "id": "calibration-forms-real-18-2",
+      "text": "Change ResponseTable in src/components/FormBuilder.tsx, not formStore.",
+      "domain": "forms",
+      "origin": "realistic-template",
+      "leaves": [
+        "Surface",
+        "What changes there",
+        "Disambiguated reference"
+      ]
+    },
+    {
+      "id": "calibration-forms-real-22-1",
+      "text": "npm run typecheck and npm test must pass before the change is done in Clipboard Forms.",
+      "domain": "forms",
+      "origin": "realistic-template",
+      "leaves": [
+        "Named test or check"
+      ]
+    },
+    {
+      "id": "calibration-forms-real-25-2",
+      "text": "If the SQLite request fails, keep the form values and show a retry button in Clipboard Forms for the response table flow.",
+      "domain": "forms",
+      "origin": "realistic-template",
+      "leaves": [
+        "Contextual invariant",
+        "Failure or exception behaviour",
+        "Conditional behaviour with result"
+      ]
+    },
+    {
+      "id": "calibration-forms-real-29-1",
+      "text": "The response table must respond within 270 ms for 564,250 forms.",
+      "domain": "forms",
+      "origin": "realistic-template",
+      "leaves": [
+        "Performance limit",
+        "Scalability or capacity obligation"
+      ]
+    },
+    {
+      "id": "calibration-forms-real-32-2",
+      "text": "Keep error messages under 80 words and in plain language in Clipboard Forms for the response table flow.",
+      "domain": "forms",
+      "origin": "realistic-template",
+      "leaves": [
+        "Usability or output-limit obligation"
+      ]
+    },
+    {
+      "id": "calibration-forms-real-36-1",
+      "text": "Log each failed response table request with the form id.",
+      "domain": "forms",
+      "origin": "realistic-template",
+      "leaves": [
+        "Monitoring or observability obligation"
+      ]
+    },
+    {
+      "id": "calibration-forms-real-39-2",
+      "text": "First fix the response table crash, then clean up the help text label.",
+      "domain": "forms",
+      "origin": "realistic-template",
+      "leaves": [
+        "Work order",
+        "Priority among asks"
+      ]
+    },
+    {
+      "id": "calibration-forms-real-43-1",
+      "text": "Make the response table keep the current help text order after a reload.",
+      "domain": "forms",
+      "origin": "realistic-template",
+      "leaves": [
+        "Affected area",
+        "Contextual invariant"
+      ]
+    },
+    {
+      "id": "calibration-forms-real-46-2",
+      "text": "Rename the publish button to Save changes on the publish dialog.",
+      "domain": "forms",
+      "origin": "realistic-template",
+      "leaves": [
+        "Capability",
+        "Surface",
+        "What changes there"
+      ]
+    },
+    {
+      "id": "calibration-forms-real-50-1",
+      "text": "Send a POST to /api/publish when the form is submitted.",
+      "domain": "forms",
+      "origin": "realistic-template",
+      "leaves": [
+        "Workflow position",
+        "Input-output contract"
+      ]
+    },
+    {
+      "id": "calibration-forms-real-53-2",
+      "text": "Do not run the migration automatically when the server starts in Clipboard Forms for the response table flow.",
+      "domain": "forms",
+      "origin": "realistic-template",
+      "leaves": [
+        "Negative requirement or non-goal",
+        "Rollback or migration path"
+      ]
+    },
+    {
+      "id": "calibration-forms-real-57-1",
+      "text": "Only show the delete action to creator users in Clipboard Forms.",
+      "domain": "forms",
+      "origin": "realistic-template",
+      "leaves": [
+        "Beneficiary or applicability",
+        "Security, privacy or safety obligation"
+      ]
+    },
+    {
+      "id": "calibration-forms-real-60-2",
+      "text": "Use SQLite for storage and migrate existing forms on deploy in Clipboard Forms.",
+      "domain": "forms",
+      "origin": "realistic-template",
+      "leaves": [
+        "Decision settled or delegated",
+        "Rollback or migration path"
+      ]
+    },
+    {
+      "id": "calibration-forms-real-64-1",
+      "text": "A unit test covers the response table retry path and npm test passes.",
+      "domain": "forms",
+      "origin": "realistic-template",
+      "leaves": [
+        "Failure or exception behaviour",
+        "Named test or check"
+      ]
+    },
+    {
+      "id": "calibration-forms-real-67-2",
+      "text": "Update ResponseTable first, then wire it into publish dialog.",
+      "domain": "forms",
+      "origin": "realistic-template",
+      "leaves": [
+        "Surface",
+        "Integration point or new-code bound",
+        "Work order"
+      ]
+    },
+    {
+      "id": "calibration-forms-vague-01",
+      "text": "Make it work better. Use Clipboard Forms as the context.",
+      "domain": "forms",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-forms-vague-02",
+      "text": "Fix this please. Use Clipboard Forms as the context.",
+      "domain": "forms",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-forms-vague-03",
+      "text": "Improve the page. Use Clipboard Forms as the context.",
+      "domain": "forms",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-forms-vague-04",
+      "text": "Clean it up a bit. Use Clipboard Forms as the context.",
+      "domain": "forms",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-forms-vague-05",
+      "text": "We need some changes here. Use Clipboard Forms as the context.",
+      "domain": "forms",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-forms-vague-06",
+      "text": "Please update the thing. Use Clipboard Forms as the context.",
+      "domain": "forms",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-forms-vague-07",
+      "text": "Make the app faster. Use Clipboard Forms as the context.",
+      "domain": "forms",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-forms-vague-08",
+      "text": "Handle the edge cases. Use Clipboard Forms as the context.",
+      "domain": "forms",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-forms-vague-09",
+      "text": "Fix the bug. Use Clipboard Forms as the context.",
+      "domain": "forms",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-forms-vague-10",
+      "text": "Improve performance. Use Clipboard Forms as the context.",
+      "domain": "forms",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-forms-vague-11",
+      "text": "Update the code. Use Clipboard Forms as the context.",
+      "domain": "forms",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-forms-vague-12",
+      "text": "Make it nicer. Use Clipboard Forms as the context.",
+      "domain": "forms",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-support-combo-01",
+      "text": "On the queue page page in sla banner, add a way to merge duplicate tickets.",
+      "domain": "support",
+      "origin": "combo-template",
+      "leaves": [
+        "Affected area",
+        "Capability",
+        "Surface",
+        "What changes there"
+      ]
+    },
+    {
+      "id": "calibration-support-combo-02",
+      "text": "Add a way for agents to assign a ticket to an agent on the assignment drawer.",
+      "domain": "support",
+      "origin": "combo-template",
+      "leaves": [
+        "Capability",
+        "Beneficiary or applicability",
+        "Surface"
+      ]
+    },
+    {
+      "id": "calibration-support-combo-03",
+      "text": "Fix the reply box so agents can set an SLA reminder.",
+      "domain": "support",
+      "origin": "combo-template",
+      "leaves": [
+        "Affected area",
+        "Capability",
+        "Beneficiary or applicability"
+      ]
+    },
+    {
+      "id": "calibration-support-combo-04",
+      "text": "The ticket view currently shows all tickets, must keep the current sort unchanged, and should support add a canned reply.",
+      "domain": "support",
+      "origin": "combo-template",
+      "leaves": [
+        "Current behaviour or existing parts",
+        "Contextual invariant",
+        "Capability",
+        "Surface"
+      ]
+    },
+    {
+      "id": "calibration-support-combo-05",
+      "text": "When the priority is invalid, keep the typed values, show an inline error and do not use browser alerts.",
+      "domain": "support",
+      "origin": "combo-template",
+      "leaves": [
+        "Negative requirement or non-goal",
+        "Input-output contract",
+        "Failure or exception behaviour",
+        "Conditional behaviour with result"
+      ]
+    },
+    {
+      "id": "calibration-support-combo-06",
+      "text": "Call the existing mergeTickets in src/lib/tickets.ts and add a unit test for the reply editor save.",
+      "domain": "support",
+      "origin": "combo-template",
+      "leaves": [
+        "Surface",
+        "Integration point or new-code bound",
+        "Named test or check"
+      ]
+    },
+    {
+      "id": "calibration-support-combo-07",
+      "text": "Measure the slow ticket queue query first, then add an index so results load under 300 ms.",
+      "domain": "support",
+      "origin": "combo-template",
+      "leaves": [
+        "Affected area",
+        "Performance limit",
+        "Work order"
+      ]
+    },
+    {
+      "id": "calibration-support-combo-08",
+      "text": "Send a PATCH to /api/replies with only changed priority and status, and keep old tickets readable during the migration.",
+      "domain": "support",
+      "origin": "combo-template",
+      "leaves": [
+        "Current behaviour or existing parts",
+        "Input-output contract",
+        "Rollback or migration path"
+      ]
+    },
+    {
+      "id": "calibration-support-combo-09",
+      "text": "The AssignmentPanel takes a subject and returns matching tickets, with a test covering the empty case.",
+      "domain": "support",
+      "origin": "combo-template",
+      "leaves": [
+        "Input-output contract",
+        "Named test or check"
+      ]
+    },
+    {
+      "id": "calibration-support-combo-10",
+      "text": "Update both the reply editor and the assignment drawer, using the existing mergeTickets helper.",
+      "domain": "support",
+      "origin": "combo-template",
+      "leaves": [
+        "Surface",
+        "Integration point or new-code bound",
+        "Enumerated places"
+      ]
+    },
+    {
+      "id": "calibration-support-combo-11",
+      "text": "For requesters only, show the priority in the queue page and hide it from guests.",
+      "domain": "support",
+      "origin": "combo-template",
+      "leaves": [
+        "Beneficiary or applicability",
+        "Security, privacy or safety obligation",
+        "Surface",
+        "What changes there"
+      ]
+    },
+    {
+      "id": "calibration-support-combo-12",
+      "text": "If two tickets tie, keep the newest first and log the choice to the monitoring metric.",
+      "domain": "support",
+      "origin": "combo-template",
+      "leaves": [
+        "Precedence or tie-break rule",
+        "Monitoring or observability obligation"
+      ]
+    },
+    {
+      "id": "calibration-support-combo-13",
+      "text": "Ask before migrating old tickets, and keep a rollback script so the change can be reversed.",
+      "domain": "support",
+      "origin": "combo-template",
+      "leaves": [
+        "Rollback or migration path",
+        "Agent conduct rule"
+      ]
+    },
+    {
+      "id": "calibration-support-combo-14",
+      "text": "The ticket view is in src/pages/Queue.tsx and the existing sendReply helper already sends updates to /api/agents.",
+      "domain": "support",
+      "origin": "combo-template",
+      "leaves": [
+        "Input-output contract",
+        "Surface",
+        "Integration point or new-code bound"
+      ]
+    },
+    {
+      "id": "calibration-support-combo-15",
+      "text": "Only requesters with permission may export tickets, and every export must log the actor id.",
+      "domain": "support",
+      "origin": "combo-template",
+      "leaves": [
+        "Beneficiary or applicability",
+        "Security, privacy or safety obligation",
+        "Monitoring or observability obligation"
+      ]
+    },
+    {
+      "id": "calibration-support-combo-16",
+      "text": "Add a keyboard-accessible way to set an SLA reminder on the reply editor, and keep the label under 60 words.",
+      "domain": "support",
+      "origin": "combo-template",
+      "leaves": [
+        "Capability",
+        "Accessibility obligation",
+        "Usability or output-limit obligation",
+        "Surface"
+      ]
+    },
+    {
+      "id": "calibration-support-combo-17",
+      "text": "The ticket queue query returns JSON with status, and the same request must return the same order every time.",
+      "domain": "support",
+      "origin": "combo-template",
+      "leaves": [
+        "Affected area",
+        "Input-output contract",
+        "Consistency or determinism obligation"
+      ]
+    },
+    {
+      "id": "calibration-support-combo-18",
+      "text": "Load the queue page within 280 ms and support 1.9 million tickets without lag.",
+      "domain": "support",
+      "origin": "combo-template",
+      "leaves": [
+        "Performance limit",
+        "Scalability or capacity obligation",
+        "Surface"
+      ]
+    },
+    {
+      "id": "calibration-support-combo-19",
+      "text": "Use Django on Python 3.12, and keep the change inside src/components/TicketQueue.tsx.",
+      "domain": "support",
+      "origin": "combo-template",
+      "leaves": [
+        "Platform or environment fact",
+        "Integration point or new-code bound"
+      ]
+    },
+    {
+      "id": "calibration-support-combo-20",
+      "text": "Follow docs/support-spec.md for the reply box rules, and add a regression test for the assignee error.",
+      "domain": "support",
+      "origin": "combo-template",
+      "leaves": [
+        "Affected area",
+        "Source of truth",
+        "Named test or check"
+      ]
+    },
+    {
+      "id": "calibration-support-combo-21",
+      "text": "Today the sla banner loads all tickets from the Postgres, and the redesign should only change the queue page header.",
+      "domain": "support",
+      "origin": "combo-template",
+      "leaves": [
+        "Affected area",
+        "Current behaviour or existing parts",
+        "Surface",
+        "What changes there"
+      ]
+    },
+    {
+      "id": "calibration-support-combo-22",
+      "text": "The team decided to use server-side pagination, and the AssignmentPanel must update its cached count.",
+      "domain": "support",
+      "origin": "combo-template",
+      "leaves": [
+        "Named cross-component consequence",
+        "Decision settled or delegated"
+      ]
+    },
+    {
+      "id": "calibration-support-combo-23",
+      "text": "Upload of a ticket is limited to 25 MB and must finish within 300 ms.",
+      "domain": "support",
+      "origin": "combo-template",
+      "leaves": [
+        "Performance limit",
+        "Resource or cost limit"
+      ]
+    },
+    {
+      "id": "calibration-support-combo-24",
+      "text": "For example, searching for refund shows two tickets, and no result shows an empty state.",
+      "domain": "support",
+      "origin": "combo-template",
+      "leaves": [
+        "Worked example",
+        "Conditional behaviour with result"
+      ]
+    },
+    {
+      "id": "calibration-support-combo-25",
+      "text": "Do not touch existing tickets, assume they have a priority, and show an error if validation fails.",
+      "domain": "support",
+      "origin": "combo-template",
+      "leaves": [
+        "Stated assumption",
+        "Negative requirement or non-goal",
+        "Failure or exception behaviour",
+        "Conditional behaviour with result"
+      ]
+    },
+    {
+      "id": "calibration-support-combo-26",
+      "text": "Show the reply box total in the reply editor header, and alert when failures exceed 5 per minute.",
+      "domain": "support",
+      "origin": "combo-template",
+      "leaves": [
+        "Monitoring or observability obligation",
+        "Surface",
+        "What changes there"
+      ]
+    },
+    {
+      "id": "calibration-support-leaf-01-1",
+      "text": "The sla banner screen area in Helpline Desk is affected.",
+      "domain": "support",
+      "origin": "leaf-template",
+      "leaves": [
+        "Affected area"
+      ]
+    },
+    {
+      "id": "calibration-support-leaf-02-1",
+      "text": "According to docs/sla-rules.md, the ticket queue must follow the documented flow.",
+      "domain": "support",
+      "origin": "leaf-template",
+      "leaves": [
+        "Source of truth"
+      ]
+    },
+    {
+      "id": "calibration-support-leaf-03-1",
+      "text": "This change happens when the ticket opens in Helpline Desk.",
+      "domain": "support",
+      "origin": "leaf-template",
+      "leaves": [
+        "Workflow position"
+      ]
+    },
+    {
+      "id": "calibration-support-leaf-04-1",
+      "text": "The assignment panel code executes in Python 3.12 with Django.",
+      "domain": "support",
+      "origin": "leaf-template",
+      "leaves": [
+        "Platform or environment fact"
+      ]
+    },
+    {
+      "id": "calibration-support-leaf-05-1",
+      "text": "The sla banner processes 1.4 million records per run.",
+      "domain": "support",
+      "origin": "leaf-template",
+      "leaves": [
+        "Scale or load fact"
+      ]
+    },
+    {
+      "id": "calibration-support-leaf-06-1",
+      "text": "An archived ticket is a canned reply that no longer appears in the ticket queue.",
+      "domain": "support",
+      "origin": "leaf-template",
+      "leaves": [
+        "Term definition"
+      ]
+    },
+    {
+      "id": "calibration-support-leaf-07-1",
+      "text": "The current reply editor loads tickets from the Postgres.",
+      "domain": "support",
+      "origin": "leaf-template",
+      "leaves": [
+        "Current behaviour or existing parts"
+      ]
+    },
+    {
+      "id": "calibration-support-leaf-08-1",
+      "text": "The current subject values must remain unchanged.",
+      "domain": "support",
+      "origin": "leaf-template",
+      "leaves": [
+        "Contextual invariant"
+      ]
+    },
+    {
+      "id": "calibration-support-leaf-09-1",
+      "text": "The server returns 500 from /api/agents and logs a traceback for requester.",
+      "domain": "support",
+      "origin": "leaf-template",
+      "leaves": [
+        "Observed problem evidence"
+      ]
+    },
+    {
+      "id": "calibration-support-leaf-10-1",
+      "text": "Assume all tickets belong to a single workspace.",
+      "domain": "support",
+      "origin": "leaf-template",
+      "leaves": [
+        "Stated assumption"
+      ]
+    },
+    {
+      "id": "calibration-support-leaf-11-1",
+      "text": "The change must never delete existing tickets.",
+      "domain": "support",
+      "origin": "leaf-template",
+      "leaves": [
+        "Negative requirement or non-goal"
+      ]
+    },
+    {
+      "id": "calibration-support-leaf-12-1",
+      "text": "Support the ability to assign a ticket to an agent for every ticket.",
+      "domain": "support",
+      "origin": "leaf-template",
+      "leaves": [
+        "Capability"
+      ]
+    },
+    {
+      "id": "calibration-support-leaf-13-1",
+      "text": "It helps agents review their tickets faster.",
+      "domain": "support",
+      "origin": "leaf-template",
+      "leaves": [
+        "Beneficiary or applicability"
+      ]
+    },
+    {
+      "id": "calibration-support-leaf-14-1",
+      "text": "The TicketQueue receives the form values and returns the normalized ticket.",
+      "domain": "support",
+      "origin": "leaf-template",
+      "leaves": [
+        "Input-output contract"
+      ]
+    },
+    {
+      "id": "calibration-support-leaf-15-1",
+      "text": "For instance, a ticket named Refund request appears under the reply box result.",
+      "domain": "support",
+      "origin": "leaf-template",
+      "leaves": [
+        "Worked example"
+      ]
+    },
+    {
+      "id": "calibration-support-leaf-16-1",
+      "text": "Prefer the pinned ticket over the most recently edited one.",
+      "domain": "support",
+      "origin": "leaf-template",
+      "leaves": [
+        "Precedence or tie-break rule"
+      ]
+    },
+    {
+      "id": "calibration-support-leaf-17-1",
+      "text": "Handle an invalid priority by blocking the submit and showing a clear error.",
+      "domain": "support",
+      "origin": "leaf-template",
+      "leaves": [
+        "Failure or exception behaviour"
+      ]
+    },
+    {
+      "id": "calibration-support-leaf-18-1",
+      "text": "Rendering 1.4 million rows in the ticket queue must take at most 340 ms.",
+      "domain": "support",
+      "origin": "leaf-template",
+      "leaves": [
+        "Performance limit"
+      ]
+    },
+    {
+      "id": "calibration-support-leaf-19-1",
+      "text": "Sensitive assignee values must be encrypted before storing in the Postgres.",
+      "domain": "support",
+      "origin": "leaf-template",
+      "leaves": [
+        "Security, privacy or safety obligation"
+      ]
+    },
+    {
+      "id": "calibration-support-leaf-20-1",
+      "text": "Focus must move to the assignment panel heading after opening the dialog.",
+      "domain": "support",
+      "origin": "leaf-template",
+      "leaves": [
+        "Accessibility obligation"
+      ]
+    },
+    {
+      "id": "calibration-support-leaf-21-1",
+      "text": "Truncate long priority values with an ellipsis after 200 characters.",
+      "domain": "support",
+      "origin": "leaf-template",
+      "leaves": [
+        "Usability or output-limit obligation"
+      ]
+    },
+    {
+      "id": "calibration-support-leaf-22-1",
+      "text": "Support importing tickets from the previous schema version.",
+      "domain": "support",
+      "origin": "leaf-template",
+      "leaves": [
+        "Compatibility or portability obligation"
+      ]
+    },
+    {
+      "id": "calibration-support-leaf-23-1",
+      "text": "Running the ReplyBox twice must produce identical output.",
+      "domain": "support",
+      "origin": "leaf-template",
+      "leaves": [
+        "Consistency or determinism obligation"
+      ]
+    },
+    {
+      "id": "calibration-support-leaf-24-1",
+      "text": "The /api/agents must serve 1.4 million requests per minute.",
+      "domain": "support",
+      "origin": "leaf-template",
+      "leaves": [
+        "Scalability or capacity obligation"
+      ]
+    },
+    {
+      "id": "calibration-support-leaf-25-1",
+      "text": "The sla banner job may run for at most 30 minutes.",
+      "domain": "support",
+      "origin": "leaf-template",
+      "leaves": [
+        "Resource or cost limit"
+      ]
+    },
+    {
+      "id": "calibration-support-leaf-26-1",
+      "text": "Expose an event whenever the ticket queue validation rejects a status.",
+      "domain": "support",
+      "origin": "leaf-template",
+      "leaves": [
+        "Monitoring or observability obligation"
+      ]
+    },
+    {
+      "id": "calibration-support-leaf-27-1",
+      "text": "Edit the reply editor component in src/state/supportStore.ts.",
+      "domain": "support",
+      "origin": "leaf-template",
+      "leaves": [
+        "Surface"
+      ]
+    },
+    {
+      "id": "calibration-support-leaf-28-1",
+      "text": "Replace the assignment drawer text with an inline status message.",
+      "domain": "support",
+      "origin": "leaf-template",
+      "leaves": [
+        "Surface",
+        "What changes there"
+      ]
+    },
+    {
+      "id": "calibration-support-leaf-29-1",
+      "text": "Add no new files, extend supportStore in src/components/ReplyBox.tsx.",
+      "domain": "support",
+      "origin": "leaf-template",
+      "leaves": [
+        "Integration point or new-code bound"
+      ]
+    },
+    {
+      "id": "calibration-support-leaf-30-1",
+      "text": "The same fix belongs in TicketQueue and ReplyBox.",
+      "domain": "support",
+      "origin": "leaf-template",
+      "leaves": [
+        "Enumerated places"
+      ]
+    },
+    {
+      "id": "calibration-support-leaf-31-2",
+      "text": "Target the active ticket, not the archived one.",
+      "domain": "support",
+      "origin": "leaf-template",
+      "leaves": [
+        "Disambiguated reference"
+      ]
+    },
+    {
+      "id": "calibration-support-leaf-32-1",
+      "text": "The change touches the shared Postgres, so the export job must read the new subject.",
+      "domain": "support",
+      "origin": "leaf-template",
+      "leaves": [
+        "Named cross-component consequence"
+      ]
+    },
+    {
+      "id": "calibration-support-leaf-33-1",
+      "text": "The sla banner will use server-side filtering.",
+      "domain": "support",
+      "origin": "leaf-template",
+      "leaves": [
+        "Decision settled or delegated"
+      ]
+    },
+    {
+      "id": "calibration-support-leaf-34-1",
+      "text": "Run the benchmark first and only then cut the worst offenders in Helpline Desk.",
+      "domain": "support",
+      "origin": "leaf-template",
+      "leaves": [
+        "Work order"
+      ]
+    },
+    {
+      "id": "calibration-support-leaf-35-1",
+      "text": "Keep a feature flag so the reply box change can be rolled back.",
+      "domain": "support",
+      "origin": "leaf-template",
+      "leaves": [
+        "Rollback or migration path"
+      ]
+    },
+    {
+      "id": "calibration-support-leaf-36-1",
+      "text": "Fix the subject validation first and treat the label change as secondary.",
+      "domain": "support",
+      "origin": "leaf-template",
+      "leaves": [
+        "Priority among asks"
+      ]
+    },
+    {
+      "id": "calibration-support-leaf-37-1",
+      "text": "Wait for approval before running the migration in Helpline Desk.",
+      "domain": "support",
+      "origin": "leaf-template",
+      "leaves": [
+        "Agent conduct rule"
+      ]
+    },
+    {
+      "id": "calibration-support-leaf-38-1",
+      "text": "Verify the fix with a test that opens the ticket view.",
+      "domain": "support",
+      "origin": "leaf-template",
+      "leaves": [
+        "Named test or check"
+      ]
+    },
+    {
+      "id": "calibration-support-leaf-39-1",
+      "text": "After a successful save, the reply editor shows the updated assignee.",
+      "domain": "support",
+      "origin": "leaf-template",
+      "leaves": [
+        "Outcome statement"
+      ]
+    },
+    {
+      "id": "calibration-support-leaf-40-1",
+      "text": "When the ticket is missing, return null and show an empty state.",
+      "domain": "support",
+      "origin": "leaf-template",
+      "leaves": [
+        "Conditional behaviour with result"
+      ]
+    },
+    {
+      "id": "calibration-support-real-01-1",
+      "text": "Fix the assignment panel on the assignment drawer.",
+      "domain": "support",
+      "origin": "realistic-template",
+      "leaves": [
+        "Affected area",
+        "Capability",
+        "Surface"
+      ]
+    },
+    {
+      "id": "calibration-support-real-04-2",
+      "text": "The assignment drawer should let requesters assign a ticket to an agent.",
+      "domain": "support",
+      "origin": "realistic-template",
+      "leaves": [
+        "Capability",
+        "Beneficiary or applicability",
+        "Surface"
+      ]
+    },
+    {
+      "id": "calibration-support-real-08-1",
+      "text": "When the subject is empty, keep the reply button disabled and show an inline error.",
+      "domain": "support",
+      "origin": "realistic-template",
+      "leaves": [
+        "Input-output contract",
+        "Failure or exception behaviour",
+        "Conditional behaviour with result"
+      ]
+    },
+    {
+      "id": "calibration-support-real-11-2",
+      "text": "On save, send only changed priority and status to /api/tickets.",
+      "domain": "support",
+      "origin": "realistic-template",
+      "leaves": [
+        "Input-output contract",
+        "Conditional behaviour with result"
+      ]
+    },
+    {
+      "id": "calibration-support-real-15-1",
+      "text": "The assignment panel currently loads every ticket from the Postgres.",
+      "domain": "support",
+      "origin": "realistic-template",
+      "leaves": [
+        "Affected area",
+        "Current behaviour or existing parts"
+      ]
+    },
+    {
+      "id": "calibration-support-real-18-2",
+      "text": "Change AssignmentPanel in src/components/TicketQueue.tsx, not supportStore.",
+      "domain": "support",
+      "origin": "realistic-template",
+      "leaves": [
+        "Surface",
+        "What changes there",
+        "Disambiguated reference"
+      ]
+    },
+    {
+      "id": "calibration-support-real-22-1",
+      "text": "npm run typecheck and npm test must pass before the change is done in Helpline Desk.",
+      "domain": "support",
+      "origin": "realistic-template",
+      "leaves": [
+        "Named test or check"
+      ]
+    },
+    {
+      "id": "calibration-support-real-25-2",
+      "text": "If the Postgres request fails, keep the form values and show a retry button in Helpline Desk for the assignment panel flow.",
+      "domain": "support",
+      "origin": "realistic-template",
+      "leaves": [
+        "Contextual invariant",
+        "Failure or exception behaviour",
+        "Conditional behaviour with result"
+      ]
+    },
+    {
+      "id": "calibration-support-real-29-1",
+      "text": "The assignment panel must respond within 280 ms for 1.4 million tickets.",
+      "domain": "support",
+      "origin": "realistic-template",
+      "leaves": [
+        "Performance limit",
+        "Scalability or capacity obligation"
+      ]
+    },
+    {
+      "id": "calibration-support-real-32-2",
+      "text": "Keep error messages under 80 words and in plain language in Helpline Desk for the assignment panel flow.",
+      "domain": "support",
+      "origin": "realistic-template",
+      "leaves": [
+        "Usability or output-limit obligation"
+      ]
+    },
+    {
+      "id": "calibration-support-real-36-1",
+      "text": "Log each failed assignment panel request with the ticket id.",
+      "domain": "support",
+      "origin": "realistic-template",
+      "leaves": [
+        "Monitoring or observability obligation"
+      ]
+    },
+    {
+      "id": "calibration-support-real-39-2",
+      "text": "First fix the assignment panel crash, then clean up the subject label.",
+      "domain": "support",
+      "origin": "realistic-template",
+      "leaves": [
+        "Work order",
+        "Priority among asks"
+      ]
+    },
+    {
+      "id": "calibration-support-real-43-1",
+      "text": "Make the assignment panel keep the current subject order after a reload.",
+      "domain": "support",
+      "origin": "realistic-template",
+      "leaves": [
+        "Affected area",
+        "Contextual invariant"
+      ]
+    },
+    {
+      "id": "calibration-support-real-46-2",
+      "text": "Rename the reply button to Save changes on the assignment drawer.",
+      "domain": "support",
+      "origin": "realistic-template",
+      "leaves": [
+        "Capability",
+        "Surface",
+        "What changes there"
+      ]
+    },
+    {
+      "id": "calibration-support-real-50-1",
+      "text": "Send a POST to /api/replies when the form is submitted.",
+      "domain": "support",
+      "origin": "realistic-template",
+      "leaves": [
+        "Workflow position",
+        "Input-output contract"
+      ]
+    },
+    {
+      "id": "calibration-support-real-53-2",
+      "text": "Do not run the migration automatically when the server starts in Helpline Desk for the assignment panel flow.",
+      "domain": "support",
+      "origin": "realistic-template",
+      "leaves": [
+        "Negative requirement or non-goal",
+        "Rollback or migration path"
+      ]
+    },
+    {
+      "id": "calibration-support-real-57-1",
+      "text": "Only show the delete action to requester users.",
+      "domain": "support",
+      "origin": "realistic-template",
+      "leaves": [
+        "Beneficiary or applicability",
+        "Security, privacy or safety obligation"
+      ]
+    },
+    {
+      "id": "calibration-support-real-60-2",
+      "text": "Use Postgres for storage and migrate existing tickets on deploy in Helpline Desk.",
+      "domain": "support",
+      "origin": "realistic-template",
+      "leaves": [
+        "Decision settled or delegated",
+        "Rollback or migration path"
+      ]
+    },
+    {
+      "id": "calibration-support-real-64-1",
+      "text": "A unit test covers the assignment panel retry path and npm test passes.",
+      "domain": "support",
+      "origin": "realistic-template",
+      "leaves": [
+        "Failure or exception behaviour",
+        "Named test or check"
+      ]
+    },
+    {
+      "id": "calibration-support-real-67-2",
+      "text": "Update AssignmentPanel first, then wire it into assignment drawer.",
+      "domain": "support",
+      "origin": "realistic-template",
+      "leaves": [
+        "Surface",
+        "Integration point or new-code bound",
+        "Work order"
+      ]
+    },
+    {
+      "id": "calibration-support-vague-01",
+      "text": "Make it work better. Use Helpline Desk as the context.",
+      "domain": "support",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-support-vague-02",
+      "text": "Fix this please. Use Helpline Desk as the context.",
+      "domain": "support",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-support-vague-03",
+      "text": "Improve the page. Use Helpline Desk as the context.",
+      "domain": "support",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-support-vague-04",
+      "text": "Clean it up a bit. Use Helpline Desk as the context.",
+      "domain": "support",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-support-vague-05",
+      "text": "We need some changes here. Use Helpline Desk as the context.",
+      "domain": "support",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-support-vague-06",
+      "text": "Please update the thing. Use Helpline Desk as the context.",
+      "domain": "support",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-support-vague-07",
+      "text": "Make the app faster. Use Helpline Desk as the context.",
+      "domain": "support",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-support-vague-08",
+      "text": "Handle the edge cases. Use Helpline Desk as the context.",
+      "domain": "support",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-support-vague-09",
+      "text": "Fix the bug. Use Helpline Desk as the context.",
+      "domain": "support",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-support-vague-10",
+      "text": "Improve performance. Use Helpline Desk as the context.",
+      "domain": "support",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-support-vague-11",
+      "text": "Update the code. Use Helpline Desk as the context.",
+      "domain": "support",
+      "origin": "vague-negative",
+      "leaves": []
+    },
+    {
+      "id": "calibration-support-vague-12",
+      "text": "Make it nicer. Use Helpline Desk as the context.",
+      "domain": "support",
+      "origin": "vague-negative",
+      "leaves": []
+    }
+  ]
+}
