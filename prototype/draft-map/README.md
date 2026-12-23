@@ -21,7 +21,8 @@ The prototype measures:
 | `typesafe.mjs` | TypeSafe request builder for the 40-question and 47-question contracts, env-file key loader, direct HTTP provider and strict response validation |
 | `trigger.mjs` | Pure trigger state machine: word delta, delay, coalescing, stale discard and dispose |
 | `rubric-snapshot.json` | Generated from `core/src/rubric.ts`; leaf labels, conditional flags, synonyms, definitions, ambiguous counterparts and bands |
-| `logic-demo.html` | Single double-clickable logic prototype: free play, state display, guided trigger walkthroughs and frozen TypeSafe draft maps |
+| `logic-demo.html` | Live workbench page served by `server.mjs`: seeded drafts, live TypeSafe map display and browser-owned draft evaluation lifecycle |
+| `server.mjs` | Local zero-dependency HTTP backend: static workbench, health endpoint and stateless live TypeSafe evaluate endpoint |
 | `typesafe-request-contract.md` | Recorded TypeSafe request contract and decisions |
 | `typesafe-mvp-plan.md` | Plan followed for the TypeSafe prototype |
 | `typesafe-calibration-plan.md` | Plan followed for the calibration and applicability iteration |
@@ -55,16 +56,32 @@ The prototype measures:
 
 ## Run
 
+### Live workbench
+
 ```sh
-TYPESAFE_ENV_FILE=/Users/diekgbbtt/Preflight/.env node prototype/draft-map/eval/run-eval.mjs calibrated-40
-TYPESAFE_ENV_FILE=/Users/diekgbbtt/Preflight/.env node prototype/draft-map/eval/run-eval.mjs calibrated-47
+TYPESAFE_ENV_FILE=/Users/diekgbbtt/Preflight/.env node prototype/draft-map/server.mjs
+```
+
+Open `http://127.0.0.1:4317` in a browser.
+The server uses `TYPESAFE_ENV_FILE` or an environment `API_KEY_TYPESAFE` and fails closed if the key is missing.
+The key stays server-side and is never sent to the browser or logged.
+
+The workbench uses the fixed-0.7 40-question contract and `jev-1.16.0`.
+The browser owns the draft evaluation lifecycle: minimum word delta, 800 ms debounce, in-flight run, stale-result discard, reset and dispose.
+The backend exposes `GET /api/health`, `GET /` or `/logic-demo.html`, and a stateless `POST /api/evaluate` with `{ "text": "..." }`.
+Each qualifying edit that starts a run makes one live TypeSafe request.
+Server shutdown disposes the engine and provider.
+
+### Evaluation harness
+
+```sh
+TYPESAFE_ENV_FILE=/Users/diekgbbtt/Preflight/.env node prototype/draft-map/eval/run-eval.mjs fixed-40
+TYPESAFE_ENV_FILE=/Users/diekgbbtt/Preflight/.env DRAFT_MAP_REPEATS=3 node prototype/draft-map/eval/run-eval.mjs calibrated-40
 ```
 
 The calibration pipeline can be rerun with `eval/run-calibration.mjs` and `eval/calibrate-thresholds.mjs`.
 The key must be available as `API_KEY_TYPESAFE` in the environment or in the env file named by `TYPESAFE_ENV_FILE`.
 The prototype does not print or store the key.
-
-Open `prototype/draft-map/logic-demo.html` by double-click for the interactive trigger and frozen TypeSafe draft-map walkthrough.
 
 ## Result
 
