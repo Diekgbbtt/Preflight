@@ -1,0 +1,633 @@
+{
+  "meta": {
+    "created": "2026-12-23",
+    "purpose": "Independent label audit of the realistic stress corpus (dev and confirm splits).",
+    "corpusPath": "prototype/learned-tier/eval/fixtures/stress-prompts.json",
+    "corpusSha256": "62ba48577adc4a56118859a7b6e30a0061c5e66c035c5a1b2b3344be50466a7a",
+    "blind": true,
+    "contents": "Row ids, split and text only. Labels, origin, domain grouping and template provenance are withheld.",
+    "labelGuide": "prototype/learned-tier/corpus/audit/label-guide.md",
+    "requestedOutput": "prototype/learned-tier/corpus/audit/stress-independent-labels.json",
+    "reviewerInstructions": "Label each row using only label-guide.md. Write JSON: {\"labels\": {\"<row id>\": [\"<canonical leaf>\", ...]}} with one entry for every id.",
+    "quotas": {
+      "stress-leaf": 46,
+      "stress-directive": 24,
+      "stress-scenario-part": 24,
+      "stress-brief-part": 16,
+      "stress-vague-negative": 8
+    },
+    "totalRows": 122
+  },
+  "rows": [
+    {
+      "id": "stress-dev-fleet-directive-02",
+      "split": "dev",
+      "text": "Add the arrival window filter control inside the driver roster."
+    },
+    {
+      "id": "stress-dev-studio-leaf-06-2-1",
+      "split": "dev",
+      "text": "We use \"proof set\" to mean a asset with a missing filename."
+    },
+    {
+      "id": "stress-confirm-payroll-draft-docs-source-p1",
+      "split": "confirm",
+      "text": "docs/adr/0036-payroll.md specifies how this must behave."
+    },
+    {
+      "id": "stress-dev-clinic-leaf-08-1-2",
+      "split": "dev",
+      "text": "Existing visits must continue to load exactly as they do now in CareSlot Clinic."
+    },
+    {
+      "id": "stress-dev-classroom-leaf-25-1-1",
+      "split": "dev",
+      "text": "Requests have a ceiling of 1200 tokens each in Chalkboard Classroom."
+    },
+    {
+      "id": "stress-confirm-payroll-directive-07",
+      "split": "confirm",
+      "text": "Write a keyboard-focus test for the approval panel."
+    },
+    {
+      "id": "stress-confirm-realty-leaf-06-1-1",
+      "split": "confirm",
+      "text": "By \"pocket listing\", this document means the latest saved version of a listing."
+    },
+    {
+      "id": "stress-confirm-eventplan-leaf-02-2-2",
+      "split": "confirm",
+      "text": "Everything must conform to the decisions in docs/event-spec.md."
+    },
+    {
+      "id": "stress-confirm-publishing-draft-sync-p1",
+      "split": "confirm",
+      "text": "Each time a manuscript is saved, copy it to Postgres."
+    },
+    {
+      "id": "stress-confirm-publishing-draft-planning-p2",
+      "split": "confirm",
+      "text": "The team settled on storing drafts in Postgres in Inkwell Publishing."
+    },
+    {
+      "id": "stress-confirm-payroll-brief-brief-payrun-p5",
+      "split": "confirm",
+      "text": "Add a regression test for locked payslips."
+    },
+    {
+      "id": "stress-confirm-publishing-brief-brief-review-p5",
+      "split": "confirm",
+      "text": "Add an end-to-end test for reviewer assignment."
+    },
+    {
+      "id": "stress-dev-clinic-draft-permissions-p3",
+      "split": "dev",
+      "text": "Encrypt the room before storing it in SQLite."
+    },
+    {
+      "id": "stress-dev-fleet-draft-ticket-validation-p3",
+      "split": "dev",
+      "text": "Leave the priority sort order as it is."
+    },
+    {
+      "id": "stress-confirm-eventplan-leaf-36-2-1",
+      "split": "confirm",
+      "text": "Mark the animation as optional and the security fix as required in Marquee Events."
+    },
+    {
+      "id": "stress-confirm-realty-directive-08",
+      "split": "confirm",
+      "text": "Existing links to saved listings must keep working."
+    },
+    {
+      "id": "stress-dev-clinic-leaf-23-2-1",
+      "split": "dev",
+      "text": "Repeated exports of the same visit must match byte for byte."
+    },
+    {
+      "id": "stress-confirm-eventplan-vague-01",
+      "split": "confirm",
+      "text": "This is still rough around the edges as soon as it fits."
+    },
+    {
+      "id": "stress-dev-classroom-directive-11",
+      "split": "dev",
+      "text": "The course roster must finish loading within 220 ms."
+    },
+    {
+      "id": "stress-confirm-realty-leaf-08-1-2",
+      "split": "confirm",
+      "text": "The public behavior of ListingGrid must stay the same."
+    },
+    {
+      "id": "stress-dev-fleet-leaf-17-1-2",
+      "split": "dev",
+      "text": "If the /api/stops request fails, show a retry button."
+    },
+    {
+      "id": "stress-confirm-publishing-brief-brief-review-p1",
+      "split": "confirm",
+      "text": "The review queue currently assigns every manuscript to the editor."
+    },
+    {
+      "id": "stress-dev-fleet-leaf-28-2-1",
+      "split": "dev",
+      "text": "Move the vehicle filter off the route board page."
+    },
+    {
+      "id": "stress-dev-classroom-directive-05",
+      "split": "dev",
+      "text": "If the /api/rosters request times out, show an inline error."
+    },
+    {
+      "id": "stress-dev-studio-directive-05",
+      "split": "dev",
+      "text": "If the /api/projects request times out, show an inline error."
+    },
+    {
+      "id": "stress-confirm-payroll-brief-brief-payrun-p4",
+      "split": "confirm",
+      "text": "The same pay run must produce identical totals on every recalculation."
+    },
+    {
+      "id": "stress-dev-classroom-vague-01",
+      "split": "dev",
+      "text": "Could you tidy this up without causing churn."
+    },
+    {
+      "id": "stress-confirm-realty-vague-06",
+      "split": "confirm",
+      "text": "Let us improve this overall in a quick follow-up."
+    },
+    {
+      "id": "stress-confirm-payroll-vague-08",
+      "split": "confirm",
+      "text": "Please make the experience nicer when you get a chance."
+    },
+    {
+      "id": "stress-confirm-eventplan-draft-limits-p2",
+      "split": "confirm",
+      "text": "The service must serve 96,720 concurrent users."
+    },
+    {
+      "id": "stress-confirm-realty-leaf-14-1-1",
+      "split": "confirm",
+      "text": "Given a listing id, the OfferPanel returns that listing with its current status."
+    },
+    {
+      "id": "stress-confirm-eventplan-directive-04",
+      "split": "confirm",
+      "text": "Make the budget sheet quicker to scan."
+    },
+    {
+      "id": "stress-confirm-payroll-leaf-06-2-2",
+      "split": "confirm",
+      "text": "A \"adjustment\" is defined here as a payslip that belongs to one workspace."
+    },
+    {
+      "id": "stress-dev-studio-leaf-15-1-2",
+      "split": "dev",
+      "text": "Consider a search for \"rooftop\", which finds the asset named Rooftop Set in FrameRoom Studio."
+    },
+    {
+      "id": "stress-dev-studio-draft-ticket-validation-p3",
+      "split": "dev",
+      "text": "Leave the review state sort order as it is."
+    },
+    {
+      "id": "stress-dev-classroom-vague-07",
+      "split": "dev",
+      "text": "It is not quite right yet before the next review."
+    },
+    {
+      "id": "stress-dev-fleet-brief-brief-route-board-p5",
+      "split": "dev",
+      "text": "Write a test covering the refresh flow."
+    },
+    {
+      "id": "stress-confirm-realty-leaf-06-1-2",
+      "split": "confirm",
+      "text": "By \"offer\", this document means the latest saved version of a listing."
+    },
+    {
+      "id": "stress-confirm-eventplan-directive-05",
+      "split": "confirm",
+      "text": "Do not touch the SQLite schema in this change."
+    },
+    {
+      "id": "stress-confirm-eventplan-brief-brief-budget-p2",
+      "split": "confirm",
+      "text": "Update the budget table to show a running total per vendor."
+    },
+    {
+      "id": "stress-confirm-publishing-draft-planning-p6",
+      "split": "confirm",
+      "text": "If the title behavior is unclear, stop and report the uncertainty."
+    },
+    {
+      "id": "stress-dev-classroom-leaf-19-2-1",
+      "split": "dev",
+      "text": "Require an authenticated session before returning any saved assignments."
+    },
+    {
+      "id": "stress-confirm-publishing-vague-01",
+      "split": "confirm",
+      "text": "This is still rough around the edges without causing churn."
+    },
+    {
+      "id": "stress-confirm-publishing-directive-04",
+      "split": "confirm",
+      "text": "Make the issue planner quicker to scan."
+    },
+    {
+      "id": "stress-dev-fleet-brief-brief-route-board-p4",
+      "split": "dev",
+      "text": "If the depot feed is unavailable, show a short warning banner."
+    },
+    {
+      "id": "stress-confirm-realty-brief-brief-showings-p4",
+      "split": "confirm",
+      "text": "If two showings overlap, show a warning on the calendar."
+    },
+    {
+      "id": "stress-confirm-payroll-brief-brief-payrun-p1",
+      "split": "confirm",
+      "text": "The pay run table lets clerks edit locked payslips."
+    },
+    {
+      "id": "stress-confirm-realty-leaf-39-2-1",
+      "split": "confirm",
+      "text": "The header shows how many listings are selected."
+    },
+    {
+      "id": "stress-dev-fleet-leaf-01-2-2",
+      "split": "dev",
+      "text": "Within Fleetline Dispatch, this request concerns the dispatch map."
+    },
+    {
+      "id": "stress-confirm-payroll-draft-form-save-p1",
+      "split": "confirm",
+      "text": "Add field validation to the approval panel."
+    },
+    {
+      "id": "stress-dev-studio-leaf-30-2-1",
+      "split": "dev",
+      "text": "Three modules need the patch: ShotList, ReviewBoard, and buildContactSheet."
+    },
+    {
+      "id": "stress-dev-classroom-leaf-03-1-2",
+      "split": "dev",
+      "text": "Once assignment published has finished, the validation check runs in Chalkboard Classroom."
+    },
+    {
+      "id": "stress-confirm-payroll-directive-06",
+      "split": "confirm",
+      "text": "If more than one payslip is selected, show the bulk action bar."
+    },
+    {
+      "id": "stress-confirm-realty-leaf-34-1-1",
+      "split": "confirm",
+      "text": "Ship the API change before updating the client."
+    },
+    {
+      "id": "stress-confirm-publishing-draft-limits-p4",
+      "split": "confirm",
+      "text": "Calls to /api/reviews have a 320 ms ceiling."
+    },
+    {
+      "id": "stress-confirm-eventplan-brief-brief-budget-p4",
+      "split": "confirm",
+      "text": "Keep the existing deposit rows unchanged."
+    },
+    {
+      "id": "stress-dev-clinic-directive-10",
+      "split": "dev",
+      "text": "Record a log line for every failed visit save, including its id."
+    },
+    {
+      "id": "stress-dev-studio-brief-brief-export-p4",
+      "split": "dev",
+      "text": "Keep the existing download folder behavior unchanged."
+    },
+    {
+      "id": "stress-confirm-realty-directive-09",
+      "split": "confirm",
+      "text": "The /api/showings must answer in at most 300 ms."
+    },
+    {
+      "id": "stress-confirm-realty-leaf-32-2-1",
+      "split": "confirm",
+      "text": "A deleted listing leaves stale rows in the realtyStore table."
+    },
+    {
+      "id": "stress-dev-fleet-leaf-35-2-1",
+      "split": "dev",
+      "text": "Put the change behind a feature flag so it can be disabled quickly."
+    },
+    {
+      "id": "stress-dev-fleet-directive-08",
+      "split": "dev",
+      "text": "Add a unit test for the empty status branch."
+    },
+    {
+      "id": "stress-dev-fleet-leaf-09-1-2",
+      "split": "dev",
+      "text": "The browser console shows this stack trace: at formatStop (src/state/fleetStore.ts:28)."
+    },
+    {
+      "id": "stress-confirm-realty-leaf-19-2-2",
+      "split": "confirm",
+      "text": "Verify that the current buyer is allowed to edit the listing."
+    },
+    {
+      "id": "stress-dev-clinic-draft-migration-p3",
+      "split": "dev",
+      "text": "Keep a feature flag around so the change can be reversed in CareSlot Clinic."
+    },
+    {
+      "id": "stress-dev-studio-vague-07",
+      "split": "dev",
+      "text": "It is not quite right yet when you get a chance."
+    },
+    {
+      "id": "stress-dev-classroom-brief-brief-due-date-p2",
+      "split": "dev",
+      "text": "Change the assignment editor to show the due date in the student's local timezone."
+    },
+    {
+      "id": "stress-confirm-publishing-draft-sync-p2",
+      "split": "confirm",
+      "text": "If the copy fails, retry twice before showing a warning in Inkwell Publishing."
+    },
+    {
+      "id": "stress-dev-classroom-draft-keyboard-access-p2",
+      "split": "dev",
+      "text": "Every interactive control must have a name that screen readers can announce in Chalkboard Classroom."
+    },
+    {
+      "id": "stress-confirm-realty-directive-05",
+      "split": "confirm",
+      "text": "Do not touch the Postgres schema in this change."
+    },
+    {
+      "id": "stress-confirm-publishing-leaf-01-2-1",
+      "split": "confirm",
+      "text": "For Inkwell Publishing, the work centers on the manuscript list."
+    },
+    {
+      "id": "stress-dev-fleet-draft-platform-p1",
+      "split": "dev",
+      "text": "Fleetline Dispatch is a React 18 application that runs on Node 22."
+    },
+    {
+      "id": "stress-confirm-realty-leaf-10-1-1",
+      "split": "confirm",
+      "text": "Given that each agent already has an id, use that id as the key."
+    },
+    {
+      "id": "stress-confirm-publishing-directive-07",
+      "split": "confirm",
+      "text": "Write a keyboard-focus test for the issue board."
+    },
+    {
+      "id": "stress-confirm-realty-leaf-05-1-2",
+      "split": "confirm",
+      "text": "Each week, the team handles around 84,240 new listings."
+    },
+    {
+      "id": "stress-confirm-publishing-leaf-30-2-1",
+      "split": "confirm",
+      "text": "This update applies to both the issue board and the manuscript page."
+    },
+    {
+      "id": "stress-dev-clinic-brief-brief-checkin-p4",
+      "split": "dev",
+      "text": "Add a unit test for the today filter."
+    },
+    {
+      "id": "stress-dev-classroom-leaf-07-1-2",
+      "split": "dev",
+      "text": "At the moment, the Gradebook renders all assignments in a single list."
+    },
+    {
+      "id": "stress-dev-studio-leaf-21-1-2",
+      "split": "dev",
+      "text": "Keep the confirmation text under 30 words and free of jargon in FrameRoom Studio."
+    },
+    {
+      "id": "stress-confirm-eventplan-leaf-14-2-1",
+      "split": "confirm",
+      "text": "The API maps each headcount to the number of bookings that use it."
+    },
+    {
+      "id": "stress-confirm-realty-draft-limits-p4",
+      "split": "confirm",
+      "text": "Calls to /api/showings have a 310 ms ceiling."
+    },
+    {
+      "id": "stress-confirm-payroll-draft-form-save-p4",
+      "split": "confirm",
+      "text": "If saving fails, show an inline error with a retry action in WagePoint Payroll."
+    },
+    {
+      "id": "stress-confirm-realty-leaf-04-1-1",
+      "split": "confirm",
+      "text": "The codebase runs on Node 22 and uses Next.js."
+    },
+    {
+      "id": "stress-dev-classroom-draft-ticket-validation-p3",
+      "split": "dev",
+      "text": "Leave the student sort order as it is."
+    },
+    {
+      "id": "stress-dev-studio-leaf-40-1-1",
+      "split": "dev",
+      "text": "When fewer than two characters are typed, display every asset."
+    },
+    {
+      "id": "stress-confirm-realty-leaf-26-2-1",
+      "split": "confirm",
+      "text": "Record a trace event each time a asking price is rejected."
+    },
+    {
+      "id": "stress-confirm-realty-leaf-16-2-2",
+      "split": "confirm",
+      "text": "Show pinned listings before all other listings in BrickLane Realty."
+    },
+    {
+      "id": "stress-dev-classroom-directive-01",
+      "split": "dev",
+      "text": "Update the assignment list in Chalkboard Classroom so users can duplicate a quiz."
+    },
+    {
+      "id": "stress-confirm-realty-vague-01",
+      "split": "confirm",
+      "text": "This is still rough around the edges when you get a chance."
+    },
+    {
+      "id": "stress-confirm-publishing-draft-docs-source-p1",
+      "split": "confirm",
+      "text": "docs/publishing-spec.md specifies how this must behave."
+    },
+    {
+      "id": "stress-confirm-realty-directive-03",
+      "split": "confirm",
+      "text": "Rename the schedule button on the agent panel to \"Done\"."
+    },
+    {
+      "id": "stress-dev-studio-draft-perf-index-p5",
+      "split": "dev",
+      "text": "Every run of the same query must return rows in the same order in FrameRoom Studio."
+    },
+    {
+      "id": "stress-confirm-eventplan-brief-brief-budget-p1",
+      "split": "confirm",
+      "text": "The budget sheet shows vendor deposits without a running total."
+    },
+    {
+      "id": "stress-confirm-publishing-draft-accessibility-p6",
+      "split": "confirm",
+      "text": "Cover keyboard focus order in a test in Inkwell Publishing."
+    },
+    {
+      "id": "stress-dev-studio-draft-ticket-validation-p2",
+      "split": "dev",
+      "text": "Fix the export tray on the gallery page so users can mark an asset as approved."
+    },
+    {
+      "id": "stress-dev-classroom-draft-save-flow-p2",
+      "split": "dev",
+      "text": "Send a PATCH request to /api/rosters with both changed values."
+    },
+    {
+      "id": "stress-confirm-publishing-leaf-09-1-1",
+      "split": "confirm",
+      "text": "The server log contains a 500 response from /api/manuscripts when saving a manuscript."
+    },
+    {
+      "id": "stress-confirm-publishing-leaf-18-1-1",
+      "split": "confirm",
+      "text": "Search results need to appear within 250 ms."
+    },
+    {
+      "id": "stress-dev-classroom-directive-10",
+      "split": "dev",
+      "text": "Record a log line for every failed assignment save, including its id."
+    },
+    {
+      "id": "stress-dev-studio-leaf-22-2-2",
+      "split": "dev",
+      "text": "Older saved assets have to keep opening after the upgrade in FrameRoom Studio."
+    },
+    {
+      "id": "stress-dev-fleet-directive-05",
+      "split": "dev",
+      "text": "If the /api/stops request times out, show an inline error."
+    },
+    {
+      "id": "stress-dev-clinic-leaf-38-2-1",
+      "split": "dev",
+      "text": "Execute npm test before the merge in CareSlot Clinic."
+    },
+    {
+      "id": "stress-dev-clinic-draft-permissions-p1",
+      "split": "dev",
+      "text": "The new room filter is available to clinicians only."
+    },
+    {
+      "id": "stress-dev-classroom-brief-brief-due-date-p4",
+      "split": "dev",
+      "text": "When a student has no timezone saved, show the due date in UTC."
+    },
+    {
+      "id": "stress-dev-fleet-directive-11",
+      "split": "dev",
+      "text": "The stop editor must finish loading within 220 ms."
+    },
+    {
+      "id": "stress-dev-fleet-leaf-19-1-1",
+      "split": "dev",
+      "text": "Encrypt the driver before writing it to Postgres."
+    },
+    {
+      "id": "stress-confirm-payroll-leaf-05-2-1",
+      "split": "confirm",
+      "text": "There are approximately 63,650 active payslips in the database right now."
+    },
+    {
+      "id": "stress-dev-fleet-leaf-30-2-1",
+      "split": "dev",
+      "text": "Three modules need the patch: fleetStore, RouteBoard, and formatStop."
+    },
+    {
+      "id": "stress-dev-studio-brief-brief-export-p5",
+      "split": "dev",
+      "text": "Add a regression test for filenames with spaces."
+    },
+    {
+      "id": "stress-dev-fleet-leaf-12-2-2",
+      "split": "dev",
+      "text": "The change introduces the ability to export the route sheet."
+    },
+    {
+      "id": "stress-dev-clinic-directive-07",
+      "split": "dev",
+      "text": "Call the existing formatVisit in src/lib/patients.ts to do the work."
+    },
+    {
+      "id": "stress-dev-studio-directive-01",
+      "split": "dev",
+      "text": "Update the project gallery in FrameRoom Studio so users can group assets by project."
+    },
+    {
+      "id": "stress-confirm-eventplan-leaf-20-2-1",
+      "split": "confirm",
+      "text": "The dialog must keep keyboard focus inside it until it closes in Marquee Events."
+    },
+    {
+      "id": "stress-dev-studio-leaf-07-1-2",
+      "split": "dev",
+      "text": "At the moment, the ProjectGallery renders all assets in a single list."
+    },
+    {
+      "id": "stress-dev-clinic-leaf-06-1-1",
+      "split": "dev",
+      "text": "In this brief, \"slot hold\" describes a visit that is ready for review."
+    },
+    {
+      "id": "stress-confirm-publishing-leaf-35-2-2",
+      "split": "confirm",
+      "text": "Old manuscripts need a one-time conversion to the new format in Inkwell Publishing."
+    },
+    {
+      "id": "stress-dev-fleet-leaf-05-1-2",
+      "split": "dev",
+      "text": "On a typical day, Fleetline Dispatch processes about 134,160 stops."
+    },
+    {
+      "id": "stress-dev-fleet-leaf-31-2-2",
+      "split": "dev",
+      "text": "Make the change in src/components/DriverRoster.tsx rather than src/components/StopEditor.tsx."
+    },
+    {
+      "id": "stress-confirm-payroll-directive-02",
+      "split": "confirm",
+      "text": "Hide the employee card from the deduction drawer header."
+    },
+    {
+      "id": "stress-confirm-realty-directive-11",
+      "split": "confirm",
+      "text": "Add a metric that counts failed listing saves."
+    },
+    {
+      "id": "stress-confirm-eventplan-draft-form-save-p2",
+      "split": "confirm",
+      "text": "Display an error beside a field after the user tabs away from it in Marquee Events."
+    },
+    {
+      "id": "stress-confirm-payroll-leaf-32-2-2",
+      "split": "confirm",
+      "text": "A deleted payslip leaves stale rows in the DeductionPanel table."
+    }
+  ]
+}

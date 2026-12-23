@@ -6,7 +6,9 @@
   "scripts": {
     "corpus": "node corpus/generate-corpus.mjs",
     "eval": "node eval/run-eval.mjs",
-    "stress-boundary": "node eval/stress-boundary.mjs"
+    "stress-boundary": "node eval/stress-boundary.mjs",
+    "stress-realistic": "node eval/stress-realistic.mjs",
+    "stress-corpus": "node corpus/generate-stress-corpus.mjs"
   },
   "dependencies": {
     "@huggingface/transformers": "4.3.2"

@@ -1,0 +1,783 @@
+{
+  "meta": {
+    "created": "2026-12-23",
+    "corpusPath": "prototype/learned-tier/eval/fixtures/stress-prompts.json",
+    "corpusSha256": "62ba48577adc4a56118859a7b6e30a0061c5e66c035c5a1b2b3344be50466a7a",
+    "blindSampleSha256": "ff07760a4cf11734614dde25dc4c61c367db2a1d00529644726588c43576e279",
+    "blindSampleRows": 122,
+    "reviewedRows": 122,
+    "missingReviews": [],
+    "reviewer": "independent blind reviewer agent (explore), fresh context, guide revision 2",
+    "reviewScope": "Independent reviewer saw row ids, split and text only. It did not read stress templates, corpus labels, provenance or training code.",
+    "corpusSha256MatchesBlind": true
+  },
+  "summary": {
+    "reviewedRows": 122,
+    "exactSetMatches": 103,
+    "exactSetRate": 0.8443,
+    "micro": {
+      "tp": 157,
+      "fp": 15,
+      "fn": 7,
+      "precision": 0.9128,
+      "recall": 0.9573,
+      "f1": 0.9345
+    },
+    "macroF1": 0.9766,
+    "supportedLeaves": 40,
+    "disagreementCount": 19
+  },
+  "bySplit": {
+    "dev": {
+      "rows": 58,
+      "exactMatches": 48,
+      "exactRate": 0.8276,
+      "microF1": 0.939
+    },
+    "confirm": {
+      "rows": 64,
+      "exactMatches": 55,
+      "exactRate": 0.8594,
+      "microF1": 0.9302
+    }
+  },
+  "byOrigin": {
+    "stress-directive": {
+      "rows": 24,
+      "exactMatches": 17,
+      "exactRate": 0.7083,
+      "microF1": 0.932
+    },
+    "stress-leaf": {
+      "rows": 50,
+      "exactMatches": 47,
+      "exactRate": 0.94,
+      "microF1": 0.9735
+    },
+    "stress-scenario-part": {
+      "rows": 24,
+      "exactMatches": 21,
+      "exactRate": 0.875,
+      "microF1": 0.9412
+    },
+    "stress-brief-part": {
+      "rows": 16,
+      "exactMatches": 10,
+      "exactRate": 0.625,
+      "microF1": 0.8462
+    },
+    "stress-vague-negative": {
+      "rows": 8,
+      "exactMatches": 8,
+      "exactRate": 1,
+      "microF1": 0
+    }
+  },
+  "perLeaf": {
+    "Affected area": {
+      "tp": 14,
+      "fp": 0,
+      "fn": 5,
+      "support": 19,
+      "precision": 1,
+      "recall": 0.7368,
+      "f1": 0.8485
+    },
+    "Source of truth": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "support": 3,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Workflow position": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "support": 2,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Platform or environment fact": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "support": 2,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Scale or load fact": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "support": 3,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Term definition": {
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "support": 5,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Current behaviour or existing parts": {
+      "tp": 4,
+      "fp": 2,
+      "fn": 0,
+      "support": 4,
+      "precision": 0.6667,
+      "recall": 1,
+      "f1": 0.8
+    },
+    "Contextual invariant": {
+      "tp": 8,
+      "fp": 0,
+      "fn": 0,
+      "support": 8,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Observed problem evidence": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "support": 3,
+      "precision": 1,
+      "recall": 0.6667,
+      "f1": 0.8
+    },
+    "Stated assumption": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Negative requirement or non-goal": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "support": 2,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Capability": {
+      "tp": 14,
+      "fp": 13,
+      "fn": 0,
+      "support": 14,
+      "precision": 0.5185,
+      "recall": 1,
+      "f1": 0.6829
+    },
+    "Beneficiary or applicability": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Input-output contract": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "support": 3,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Worked example": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Precedence or tie-break rule": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Failure or exception behaviour": {
+      "tp": 7,
+      "fp": 0,
+      "fn": 1,
+      "support": 8,
+      "precision": 1,
+      "recall": 0.875,
+      "f1": 0.9333
+    },
+    "Performance limit": {
+      "tp": 6,
+      "fp": 0,
+      "fn": 0,
+      "support": 6,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Security, privacy or safety obligation": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "support": 4,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Accessibility obligation": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "support": 2,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Usability or output-limit obligation": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Compatibility or portability obligation": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Consistency or determinism obligation": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "support": 3,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Scalability or capacity obligation": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Resource or cost limit": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Monitoring or observability obligation": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "support": 4,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Surface": {
+      "tp": 13,
+      "fp": 0,
+      "fn": 0,
+      "support": 13,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "What changes there": {
+      "tp": 11,
+      "fp": 0,
+      "fn": 0,
+      "support": 11,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Integration point or new-code bound": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Enumerated places": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "support": 3,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Disambiguated reference": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Named cross-component consequence": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "support": 2,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Decision settled or delegated": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Work order": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Rollback or migration path": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "support": 3,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Priority among asks": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Agent conduct rule": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Named test or check": {
+      "tp": 10,
+      "fp": 0,
+      "fn": 0,
+      "support": 10,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Outcome statement": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Conditional behaviour with result": {
+      "tp": 12,
+      "fp": 0,
+      "fn": 0,
+      "support": 12,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    }
+  },
+  "disagreements": [
+    {
+      "id": "stress-dev-classroom-directive-11",
+      "split": "dev",
+      "origin": "stress-directive",
+      "text": "The course roster must finish loading within 220 ms.",
+      "expected": [
+        "Affected area",
+        "Performance limit"
+      ],
+      "reviewed": [
+        "Performance limit"
+      ],
+      "missing": [
+        "Affected area"
+      ],
+      "extra": []
+    },
+    {
+      "id": "stress-dev-fleet-leaf-17-1-2",
+      "split": "dev",
+      "origin": "stress-leaf",
+      "text": "If the /api/stops request fails, show a retry button.",
+      "expected": [
+        "Conditional behaviour with result",
+        "Failure or exception behaviour"
+      ],
+      "reviewed": [
+        "Capability",
+        "Conditional behaviour with result",
+        "Failure or exception behaviour"
+      ],
+      "missing": [],
+      "extra": [
+        "Capability"
+      ]
+    },
+    {
+      "id": "stress-confirm-publishing-brief-brief-review-p1",
+      "split": "confirm",
+      "origin": "stress-brief-part",
+      "text": "The review queue currently assigns every manuscript to the editor.",
+      "expected": [
+        "Affected area",
+        "Current behaviour or existing parts"
+      ],
+      "reviewed": [
+        "Current behaviour or existing parts"
+      ],
+      "missing": [
+        "Affected area"
+      ],
+      "extra": []
+    },
+    {
+      "id": "stress-dev-classroom-directive-05",
+      "split": "dev",
+      "origin": "stress-directive",
+      "text": "If the /api/rosters request times out, show an inline error.",
+      "expected": [
+        "Conditional behaviour with result",
+        "Failure or exception behaviour"
+      ],
+      "reviewed": [
+        "Capability",
+        "Conditional behaviour with result",
+        "Failure or exception behaviour"
+      ],
+      "missing": [],
+      "extra": [
+        "Capability"
+      ]
+    },
+    {
+      "id": "stress-dev-studio-directive-05",
+      "split": "dev",
+      "origin": "stress-directive",
+      "text": "If the /api/projects request times out, show an inline error.",
+      "expected": [
+        "Conditional behaviour with result",
+        "Failure or exception behaviour"
+      ],
+      "reviewed": [
+        "Capability",
+        "Conditional behaviour with result",
+        "Failure or exception behaviour"
+      ],
+      "missing": [],
+      "extra": [
+        "Capability"
+      ]
+    },
+    {
+      "id": "stress-dev-fleet-brief-brief-route-board-p4",
+      "split": "dev",
+      "origin": "stress-brief-part",
+      "text": "If the depot feed is unavailable, show a short warning banner.",
+      "expected": [
+        "Conditional behaviour with result",
+        "Failure or exception behaviour"
+      ],
+      "reviewed": [
+        "Capability",
+        "Conditional behaviour with result",
+        "Failure or exception behaviour"
+      ],
+      "missing": [],
+      "extra": [
+        "Capability"
+      ]
+    },
+    {
+      "id": "stress-confirm-realty-brief-brief-showings-p4",
+      "split": "confirm",
+      "origin": "stress-brief-part",
+      "text": "If two showings overlap, show a warning on the calendar.",
+      "expected": [
+        "Conditional behaviour with result"
+      ],
+      "reviewed": [
+        "Capability",
+        "Conditional behaviour with result"
+      ],
+      "missing": [],
+      "extra": [
+        "Capability"
+      ]
+    },
+    {
+      "id": "stress-confirm-payroll-brief-brief-payrun-p1",
+      "split": "confirm",
+      "origin": "stress-brief-part",
+      "text": "The pay run table lets clerks edit locked payslips.",
+      "expected": [
+        "Affected area",
+        "Observed problem evidence"
+      ],
+      "reviewed": [
+        "Current behaviour or existing parts"
+      ],
+      "missing": [
+        "Affected area",
+        "Observed problem evidence"
+      ],
+      "extra": [
+        "Current behaviour or existing parts"
+      ]
+    },
+    {
+      "id": "stress-confirm-payroll-directive-06",
+      "split": "confirm",
+      "origin": "stress-directive",
+      "text": "If more than one payslip is selected, show the bulk action bar.",
+      "expected": [
+        "Conditional behaviour with result"
+      ],
+      "reviewed": [
+        "Capability",
+        "Conditional behaviour with result"
+      ],
+      "missing": [],
+      "extra": [
+        "Capability"
+      ]
+    },
+    {
+      "id": "stress-confirm-publishing-draft-sync-p2",
+      "split": "confirm",
+      "origin": "stress-scenario-part",
+      "text": "If the copy fails, retry twice before showing a warning in Inkwell Publishing.",
+      "expected": [
+        "Conditional behaviour with result",
+        "Failure or exception behaviour"
+      ],
+      "reviewed": [
+        "Capability",
+        "Conditional behaviour with result",
+        "Failure or exception behaviour"
+      ],
+      "missing": [],
+      "extra": [
+        "Capability"
+      ]
+    },
+    {
+      "id": "stress-confirm-payroll-draft-form-save-p4",
+      "split": "confirm",
+      "origin": "stress-scenario-part",
+      "text": "If saving fails, show an inline error with a retry action in WagePoint Payroll.",
+      "expected": [
+        "Conditional behaviour with result",
+        "Failure or exception behaviour"
+      ],
+      "reviewed": [
+        "Capability",
+        "Conditional behaviour with result",
+        "Failure or exception behaviour"
+      ],
+      "missing": [],
+      "extra": [
+        "Capability"
+      ]
+    },
+    {
+      "id": "stress-dev-studio-leaf-40-1-1",
+      "split": "dev",
+      "origin": "stress-leaf",
+      "text": "When fewer than two characters are typed, display every asset.",
+      "expected": [
+        "Conditional behaviour with result"
+      ],
+      "reviewed": [
+        "Capability",
+        "Conditional behaviour with result"
+      ],
+      "missing": [],
+      "extra": [
+        "Capability"
+      ]
+    },
+    {
+      "id": "stress-confirm-realty-leaf-16-2-2",
+      "split": "confirm",
+      "origin": "stress-leaf",
+      "text": "Show pinned listings before all other listings in BrickLane Realty.",
+      "expected": [
+        "Precedence or tie-break rule"
+      ],
+      "reviewed": [
+        "Capability",
+        "Precedence or tie-break rule"
+      ],
+      "missing": [],
+      "extra": [
+        "Capability"
+      ]
+    },
+    {
+      "id": "stress-confirm-eventplan-brief-brief-budget-p1",
+      "split": "confirm",
+      "origin": "stress-brief-part",
+      "text": "The budget sheet shows vendor deposits without a running total.",
+      "expected": [
+        "Affected area",
+        "Current behaviour or existing parts"
+      ],
+      "reviewed": [
+        "Current behaviour or existing parts"
+      ],
+      "missing": [
+        "Affected area"
+      ],
+      "extra": []
+    },
+    {
+      "id": "stress-dev-fleet-directive-05",
+      "split": "dev",
+      "origin": "stress-directive",
+      "text": "If the /api/stops request times out, show an inline error.",
+      "expected": [
+        "Conditional behaviour with result",
+        "Failure or exception behaviour"
+      ],
+      "reviewed": [
+        "Capability",
+        "Conditional behaviour with result",
+        "Failure or exception behaviour"
+      ],
+      "missing": [],
+      "extra": [
+        "Capability"
+      ]
+    },
+    {
+      "id": "stress-dev-classroom-brief-brief-due-date-p4",
+      "split": "dev",
+      "origin": "stress-brief-part",
+      "text": "When a student has no timezone saved, show the due date in UTC.",
+      "expected": [
+        "Conditional behaviour with result"
+      ],
+      "reviewed": [
+        "Capability",
+        "Conditional behaviour with result"
+      ],
+      "missing": [],
+      "extra": [
+        "Capability"
+      ]
+    },
+    {
+      "id": "stress-dev-fleet-directive-11",
+      "split": "dev",
+      "origin": "stress-directive",
+      "text": "The stop editor must finish loading within 220 ms.",
+      "expected": [
+        "Affected area",
+        "Performance limit"
+      ],
+      "reviewed": [
+        "Performance limit"
+      ],
+      "missing": [
+        "Affected area"
+      ],
+      "extra": []
+    },
+    {
+      "id": "stress-dev-clinic-directive-07",
+      "split": "dev",
+      "origin": "stress-directive",
+      "text": "Call the existing formatVisit in src/lib/patients.ts to do the work.",
+      "expected": [
+        "Integration point or new-code bound"
+      ],
+      "reviewed": [
+        "Current behaviour or existing parts",
+        "Integration point or new-code bound"
+      ],
+      "missing": [],
+      "extra": [
+        "Current behaviour or existing parts"
+      ]
+    },
+    {
+      "id": "stress-confirm-eventplan-draft-form-save-p2",
+      "split": "confirm",
+      "origin": "stress-scenario-part",
+      "text": "Display an error beside a field after the user tabs away from it in Marquee Events.",
+      "expected": [
+        "Conditional behaviour with result",
+        "Failure or exception behaviour"
+      ],
+      "reviewed": [
+        "Capability",
+        "Conditional behaviour with result"
+      ],
+      "missing": [
+        "Failure or exception behaviour"
+      ],
+      "extra": [
+        "Capability"
+      ]
+    }
+  ]
+}
