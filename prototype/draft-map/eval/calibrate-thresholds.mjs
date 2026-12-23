@@ -7,8 +7,9 @@ import { fileURLToPath } from "node:url";
 import { ALL_LEAVES, LABEL_KEYS, leafKey } from "../draft-map.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const resultsPath = resolve(HERE, "results/calibration-probabilities.json");
-const outPath = resolve(HERE, "results/calibrated-policy.json");
+const [resultsArg, outArg] = process.argv.slice(2);
+const resultsPath = resolve(HERE, resultsArg ?? "results/calibration-probabilities.json");
+const outPath = resolve(HERE, outArg ?? "results/calibrated-policy.json");
 const resultsBytes = readFileSync(resultsPath);
 const doc = JSON.parse(resultsBytes.toString("utf8"));
 const rows = doc.rows;
@@ -183,7 +184,7 @@ const output = {
     generatedAt: new Date().toISOString(),
     selectionRule: "typesafe-calibration-v1",
     grid: GRID,
-    calibrationResults: "eval/results/calibration-probabilities.json",
+    calibrationResults: resultsArg ?? "eval/results/calibration-probabilities.json",
     calibrationResultsSha256: createHash("sha256").update(resultsBytes).digest("hex"),
     sourceSubsetSha256: doc.meta.sourceSubsetSha256,
     modelId: doc.meta.modelId,

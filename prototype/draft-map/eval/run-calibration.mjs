@@ -8,8 +8,9 @@ import { ALL_LEAVES, leafKey } from "../draft-map.mjs";
 import { ENDPOINT, MODEL_ID, createTypeSafeProvider } from "../typesafe.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const subsetPath = resolve(HERE, "fixtures/calibration-subset.json");
-const outPath = resolve(HERE, "results/calibration-probabilities.json");
+const [subsetArg, outArg] = process.argv.slice(2);
+const subsetPath = resolve(HERE, subsetArg ?? "fixtures/calibration-subset.json");
+const outPath = resolve(HERE, outArg ?? "results/calibration-probabilities.json");
 const subsetBytes = readFileSync(subsetPath);
 const subsetDoc = JSON.parse(subsetBytes.toString("utf8"));
 const rows = subsetDoc.rows;
@@ -60,7 +61,7 @@ const output = {
     generatedAt: new Date().toISOString(),
     startedAt: startedAt.toISOString(),
     mode: "live TypeSafe calibration calls; pinned learned-tier calibration subset; no gate fixtures",
-    sourceSubset: "eval/fixtures/calibration-subset.json",
+    sourceSubset: subsetArg ?? "eval/fixtures/calibration-subset.json",
     sourceSubsetSha256: createHash("sha256").update(subsetBytes).digest("hex"),
     modelId: MODEL_ID,
     endpoint: ENDPOINT,

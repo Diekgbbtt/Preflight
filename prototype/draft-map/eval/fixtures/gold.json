@@ -1,8 +1,10 @@
 {
   "meta": {
-    "version": "1.0",
+    "version": "1.1",
     "created": "2026-12-22",
-    "note": "Seeded gold annotations authored from the study-kit briefings, hidden tests and rubric leaf definitions. Gold labels are orchestrator-authored, not independent human truth."
+    "note": "Seeded gold annotations authored from the study-kit briefings, hidden tests and rubric leaf definitions. Gold labels are orchestrator-authored, not independent human truth.",
+    "reconciledAt": "2026-12-23",
+    "reconciliation": "A-partial Worked example moved from taskContext to functional. A-vague and B-vague count a stated surface plus action as What changes there under the reconciled vague-draft standard."
   },
   "tasks": {
     "A": {
@@ -123,7 +125,8 @@
         ],
         "nonFunctional": [],
         "target": [
-          "Surface"
+          "Surface",
+          "What changes there"
         ],
         "consequents": [],
         "successCriterions": []
@@ -150,12 +153,12 @@
         ],
         "taskContext": [
           "Contextual invariant",
-          "Negative requirement or non-goal",
-          "Worked example"
+          "Negative requirement or non-goal"
         ],
         "functional": [
           "Capability",
-          "Input-output contract"
+          "Input-output contract",
+          "Worked example"
         ],
         "nonFunctional": [],
         "target": [
@@ -270,7 +273,8 @@
         ],
         "nonFunctional": [],
         "target": [
-          "Surface"
+          "Surface",
+          "What changes there"
         ],
         "consequents": [],
         "successCriterions": []

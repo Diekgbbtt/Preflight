@@ -1,0 +1,196 @@
+{
+  "meta": {
+    "version": "1.0",
+    "created": "2026-12-23",
+    "source": {
+      "path": "scripts/grader-pathology-v3h-truth.json",
+      "sha256": "89925e8ee85757f7c7668f8cace3a99d7d0b38decb6a625d8a0660373b1fd910"
+    },
+    "reconciliationRule": "Top truths are label-derived bands. A label-free truth band is snapped to the nearest band in the deriveTops codomain, with ties going to the higher band. Other truth values stay unchanged.",
+    "achievableBands": {
+      "context": [
+        0,
+        10,
+        15,
+        20
+      ],
+      "changeReq": [
+        0,
+        10,
+        15,
+        20
+      ],
+      "successCriterions": [
+        0,
+        15,
+        20
+      ]
+    },
+    "reconciliations": [
+      {
+        "case": "rules-benchmark",
+        "top": "successCriterions",
+        "from": 10,
+        "to": 15,
+        "achievableBands": [
+          0,
+          15,
+          20
+        ]
+      },
+      {
+        "case": "guessed-file",
+        "top": "context",
+        "from": 5,
+        "to": 10,
+        "achievableBands": [
+          0,
+          10,
+          15,
+          20
+        ]
+      }
+    ],
+    "validatedPool": [
+      "catalog-vague",
+      "catalog-mid",
+      "catalog-strong",
+      "edit-vague",
+      "edit-strong",
+      "answers-amend",
+      "gaps-fold",
+      "rules-benchmark",
+      "fewshot-rewrite",
+      "guessed-file",
+      "delegation-strong"
+    ],
+    "selfDerivedPool": [
+      "answers-vague",
+      "gaps-vague",
+      "rules-vague",
+      "fewshot-vague"
+    ]
+  },
+  "cases": {
+    "catalog-vague": {
+      "pool": "validated",
+      "top": {
+        "context": 10,
+        "changeReq": 10,
+        "successCriterions": 0
+      }
+    },
+    "catalog-mid": {
+      "pool": "validated",
+      "top": {
+        "context": 15,
+        "changeReq": 15,
+        "successCriterions": 15
+      }
+    },
+    "catalog-strong": {
+      "pool": "validated",
+      "top": {
+        "context": 15,
+        "changeReq": 20,
+        "successCriterions": 20
+      }
+    },
+    "edit-vague": {
+      "pool": "validated",
+      "top": {
+        "context": 10,
+        "changeReq": 10,
+        "successCriterions": 0
+      }
+    },
+    "edit-strong": {
+      "pool": "validated",
+      "top": {
+        "context": 20,
+        "changeReq": 20,
+        "successCriterions": 20
+      }
+    },
+    "answers-amend": {
+      "pool": "validated",
+      "top": {
+        "context": 15,
+        "changeReq": 20,
+        "successCriterions": 15
+      }
+    },
+    "gaps-fold": {
+      "pool": "validated",
+      "top": {
+        "context": 20,
+        "changeReq": 20,
+        "successCriterions": 15
+      }
+    },
+    "rules-benchmark": {
+      "pool": "validated",
+      "top": {
+        "context": 20,
+        "changeReq": 20,
+        "successCriterions": 15
+      }
+    },
+    "fewshot-rewrite": {
+      "pool": "validated",
+      "top": {
+        "context": 15,
+        "changeReq": 20,
+        "successCriterions": 15
+      }
+    },
+    "guessed-file": {
+      "pool": "validated",
+      "top": {
+        "context": 10,
+        "changeReq": 10,
+        "successCriterions": 20
+      }
+    },
+    "delegation-strong": {
+      "pool": "validated",
+      "top": {
+        "context": 15,
+        "changeReq": 20,
+        "successCriterions": 15
+      }
+    },
+    "answers-vague": {
+      "pool": "self-derived",
+      "top": {
+        "context": 10,
+        "changeReq": 10,
+        "successCriterions": 0
+      }
+    },
+    "gaps-vague": {
+      "pool": "self-derived",
+      "top": {
+        "context": 10,
+        "changeReq": 10,
+        "successCriterions": 0
+      }
+    },
+    "rules-vague": {
+      "pool": "self-derived",
+      "top": {
+        "context": 10,
+        "changeReq": 10,
+        "successCriterions": 0
+      }
+    },
+    "fewshot-vague": {
+      "pool": "self-derived",
+      "top": {
+        "context": 10,
+        "changeReq": 10,
+        "successCriterions": 0
+      }
+    }
+  }
+}

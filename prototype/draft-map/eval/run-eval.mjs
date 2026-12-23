@@ -6,7 +6,7 @@ import { dirname, join, resolve } from "node:path";
 import { createTypeSafeProvider, MODEL_ID, ENDPOINT } from "../typesafe.mjs";
 import {
   createDraftMapEngine, deriveTops, weightedTotal, rankMissingLeaves, countLeaves, perturbDraftMap,
-  ALL_LEAVES, LABEL_KEYS, RUBRIC_VERSION,
+  ALL_LEAVES, LABEL_KEYS, RUBRIC_VERSION, leafKey,
 } from "../draft-map.mjs";
 import { createTriggerState, stepTrigger, isFresh, wordCount, DEFAULT_TRIGGER_POLICY } from "../trigger.mjs";
 
@@ -21,7 +21,19 @@ const draftsDoc = loadJson(join(FIX, "drafts.json"));
 const goldDoc = loadJson(join(FIX, "gold.json"));
 const baselineOutputs = loadJson(join(FIX, "baseline-outputs.json"));
 const recorded = loadJson(join(FIX, "baseline-recorded.json"));
+const reconciledTruth = loadJson(join(FIX, "reconciled-cascade-truth.json"));
 const snapshot = loadJson(resolve(HERE, "../rubric-snapshot.json"));
+
+const leafDetailByLabel = new Map(ALL_LEAVES.map((leaf) => [leaf.label, leaf.detail]));
+for (const [draftId, row] of Object.entries(goldDoc.drafts)) {
+  for (const [bucket, labels] of Object.entries(row.goldLabels)) {
+    if (!LABEL_KEYS.includes(bucket)) throw new Error(`gold fixture ${draftId} has unknown bucket ${bucket}`);
+    for (const label of labels) {
+      const detail = leafDetailByLabel.get(label);
+      if (detail !== bucket) throw new Error(`gold fixture ${draftId} label ${label} belongs to ${detail ?? "unknown"}, not ${bucket}`);
+    }
+  }
+}
 
 const CLAIMED_THRESHOLD = 0.20;
 const K = 3;
@@ -175,7 +187,11 @@ function dirSizeBytes(dir) {
 const VARIANT = process.argv[2] ?? "fixed-40";
 const VARIANTS = ["fixed-40", "calibrated-40", "calibrated-47"];
 if (!VARIANTS.includes(VARIANT)) throw new Error(`unknown variant ${VARIANT}; expected ${VARIANTS.join(", ")}`);
-const calibratedPolicy = VARIANT === "fixed-40" ? null : loadJson(join(OUT_DIR, "calibrated-policy.json"));
+const REPEATS = Number(process.env.DRAFT_MAP_REPEATS ?? 1);
+if (!Number.isInteger(REPEATS) || REPEATS < 1) throw new Error(`DRAFT_MAP_REPEATS must be a positive integer, got ${process.env.DRAFT_MAP_REPEATS}`);
+const POLICY_PATH = resolve(process.env.DRAFT_MAP_POLICY ?? join(OUT_DIR, "calibrated-policy.json"));
+const OUTPUT_FILE = process.env.DRAFT_MAP_OUT ? resolve(process.env.DRAFT_MAP_OUT) : join(OUT_DIR, VARIANT === "fixed-40" ? "results.json" : `${VARIANT}-results.json`);
+const calibratedPolicy = VARIANT === "fixed-40" ? null : loadJson(POLICY_PATH);
 const provider = createTypeSafeProvider({ includeApplicability: VARIANT === "calibrated-47" });
 const enginePolicy = VARIANT === "fixed-40"
   ? {}
@@ -187,18 +203,83 @@ const enginePolicy = VARIANT === "fixed-40"
     };
 const engine = createDraftMapEngine({ provider, policy: enginePolicy });
 
+function median(values) {
+  if (!values.length) throw new Error("median needs at least one value");
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+function medianTopsFromRuns(runs) {
+  return {
+    context: median(runs.map((run) => run.tops.context)),
+    changeReq: median(runs.map((run) => run.tops.changeReq)),
+    successCriterions: median(runs.map((run) => run.tops.successCriterions)),
+  };
+}
+function aggregateRepeatedMaps(text, runs) {
+  const runTops = runs.map((run) => run.tops);
+  if (runs.length === 1) return { map: runs[0], medianTops: runTops[0], runTops };
+  const probabilities = {};
+  for (const leaf of ALL_LEAVES) {
+    const key = leafKey(leaf);
+    probabilities[key] = median(runs.map((run) => {
+      const evidence = run.leafEvidence.find((item) => item.detail === leaf.detail && item.leaf === leaf.label);
+      if (!evidence) throw new Error(`missing leaf evidence for ${key}`);
+      return evidence.probability;
+    }));
+  }
+  const hasApplicability = runs[0].applicability != null;
+  let applicability = null;
+  if (hasApplicability) {
+    applicability = {};
+    for (const bucket of LABEL_KEYS) {
+      applicability[bucket] = median(runs.map((run) => {
+        const value = run.applicability?.[bucket]?.probability;
+        if (typeof value !== "number") throw new Error(`missing applicability evidence for ${bucket}`);
+        return value;
+      }));
+    }
+  }
+  const syntheticResult = {
+    model: runs[0].modelId,
+    questionSetVersion: runs[0].questionSetVersion,
+    questionSetHash: runs[0].questionSetHash,
+    probabilities,
+    applicability,
+    usage: null,
+    latencyMs: median(runs.map((run) => run.provider?.latencyMs ?? 0)),
+  };
+  return { map: engine.reduceResult(text, syntheticResult), medianTops: medianTopsFromRuns(runs), runTops };
+}
+async function analyzeRepeated(text) {
+  const runs = [];
+  for (let i = 0; i < REPEATS; i++) runs.push(await engine.analyzeDraft(text));
+  return aggregateRepeatedMaps(text, runs);
+}
+
 const results = {
   meta: {
     generatedAt: new Date().toISOString(),
     mode: "live TypeSafe decision calls; mocked consumers; seeded fixtures",
     variant: VARIANT,
+    repeats: REPEATS,
+    aggregationRule: REPEATS > 1
+      ? "score tops: per-draft median across repeats; leaf evidence: per-leaf median probability across repeats"
+      : "single run",
     rubricVersion: RUBRIC_VERSION,
     modelId: MODEL_ID,
     questionSetVersion: provider.questionSetVersion,
     questionSetHash: provider.questionSetHash,
     leafPresentThreshold: engine.policy.leafPresentThreshold,
+    goldFixtureVersion: goldDoc.meta.version,
+    reconciledTruth: {
+      file: "eval/fixtures/reconciled-cascade-truth.json",
+      validatedPool: reconciledTruth.meta.validatedPool,
+      selfDerivedPool: reconciledTruth.meta.selfDerivedPool,
+      reconciliations: reconciledTruth.meta.reconciliations,
+    },
     calibratedPolicy: calibratedPolicy ? {
-      file: "eval/results/calibrated-policy.json",
+      file: POLICY_PATH,
       selectionRule: calibratedPolicy.meta.selectionRule,
       calibrationResultsSha256: calibratedPolicy.meta.calibrationResultsSha256,
       thresholds: VARIANT === "calibrated-40" ? "leafThresholds40" : "leafThresholds47 + applicabilityThresholds",
@@ -212,21 +293,23 @@ const results = {
 
 // ---- clean maps on 8 study-kit drafts ----
 const cleanMaps = {};
+const cleanRuns = {};
 const cleanMapStarted = Date.now();
 for (const d of draftsDoc.drafts) {
-  cleanMaps[d.id] = await engine.analyzeDraft(d.draft);
+  const repeated = await analyzeRepeated(d.draft);
+  cleanMaps[d.id] = repeated.map;
+  cleanRuns[d.id] = repeated;
 }
 results.meta.cleanMapTotalMs = Date.now() - cleanMapStarted;
 results.meta.questionSetHash = provider.questionSetHash;
 results.meta.afterCleanMapsStats = engine.stats();
 
-// ---- Score suite: 15 cascade cases with existing v3h truth and recorded baseline ----
+// ---- Score suite: 15 cascade cases, reconciled truth, primary validated 11-case pool ----
 const fiveAxisCases = readFileSync(resolve(ROOT, "scripts/five-axis-cases.jsonl"), "utf8")
   .split("\n").filter((l) => l.trim() && !l.startsWith("#")).map((l) => JSON.parse(l));
-const v3hTruth = loadJson(resolve(ROOT, "scripts/grader-pathology-v3h-truth.json"));
 const baselineScoreFile = loadJson(resolve(ROOT, "docs/measurements/prompt-eval-cascade-2026-12-10/out-t0-product.json"));
 const baselineCaseById = new Map(baselineScoreFile.cases.map((c) => [c.id, c]));
-const scoreTruth = fiveAxisCases.map((c) => v3hTruth.cases[c.id].top);
+const scoreTruth = fiveAxisCases.map((c) => reconciledTruth.cases[c.id].top);
 const scoreBaselinePreds = fiveAxisCases.map((c) => {
   const m = baselineCaseById.get(c.id)?.median;
   return { context: m.context, changeReq: m.changeReq, successCriterions: m.successCriterions };
@@ -234,15 +317,20 @@ const scoreBaselinePreds = fiveAxisCases.map((c) => {
 const scoreTreatmentPreds = [];
 const scorePerCase = [];
 for (const c of fiveAxisCases) {
-  const map = await engine.analyzeDraft(c.draft);
-  const truth = v3hTruth.cases[c.id].top;
-  scoreTreatmentPreds.push(map.tops);
+  const repeated = await analyzeRepeated(c.draft);
+  const map = repeated.map;
+  const truthEntry = reconciledTruth.cases[c.id];
+  const truth = truthEntry.top;
+  scoreTreatmentPreds.push(repeated.medianTops);
   scorePerCase.push({
     id: c.id,
+    pool: truthEntry.pool,
     truth,
     baseline: scoreBaselinePreds[scoreTreatmentPreds.length - 1],
-    treatment: map.tops,
-    treatmentTotal: map.score,
+    treatment: repeated.medianTops,
+    treatmentMapTops: map.tops,
+    runTops: repeated.runTops,
+    treatmentTotal: weightedTotal(repeated.medianTops),
     truthTotal: weightedTotal(truth),
     treatmentLabels: map.labels,
     treatmentScore: map.score,
@@ -252,24 +340,45 @@ for (const c of fiveAxisCases) {
     leafEvidence: map.leafEvidence,
   });
 }
+const primaryCaseIndices = scorePerCase.map((row, index) => (row.pool === "validated" ? index : -1)).filter((index) => index >= 0);
+const selfDerivedIndices = scorePerCase.map((row, index) => (row.pool === "self-derived" ? index : -1)).filter((index) => index >= 0);
+const allCaseIndices = scorePerCase.map((_, index) => index);
+const pickMetrics = (indices) => ({
+  baselineRecorded: scoreMetrics(indices.map((i) => scoreBaselinePreds[i]), indices.map((i) => scoreTruth[i])),
+  treatment: scoreMetrics(indices.map((i) => scoreTreatmentPreds[i]), indices.map((i) => scoreTruth[i])),
+});
 results.quickScoreAccuracy = {
-  suite: "cascade t0 15 cases, truth from scripts/grader-pathology-v3h-truth.json",
-  baselineRecorded: scoreMetrics(scoreBaselinePreds, scoreTruth),
+  suite: "11 independently validated cascade cases, reconciled truth",
+  pool: "validated",
+  ...pickMetrics(primaryCaseIndices),
   baselineRecordedReported: baselineScoreFile.summary?.all ?? null,
   baselineRejectRate: baselineScoreFile.rejectRate ?? null,
-  treatment: scoreMetrics(scoreTreatmentPreds, scoreTruth),
   perCase: scorePerCase,
+  selfDerived: {
+    suite: "4 self-derived vague cascade cases, reconciled truth",
+    pool: "self-derived",
+    ...pickMetrics(selfDerivedIndices),
+  },
+  all15: {
+    suite: "15 cascade cases, reconciled truth",
+    pool: "all",
+    ...pickMetrics(allCaseIndices),
+  },
 };
 
 // Study-kit seeded gold score accuracy (8 drafts)
 const studyKitTruthTops = draftsDoc.drafts.map((d) => goldTop(d.id).tops);
-const studyKitPredTops = draftsDoc.drafts.map((d) => cleanMaps[d.id].tops);
+const studyKitPredTops = draftsDoc.drafts.map((d) => cleanRuns[d.id].medianTops);
 results.studyKitScoreAccuracy = {
-  suite: "8 seeded study-kit drafts versus orchestrator-authored goldLabels",
+  suite: "8 seeded study-kit drafts versus reconciled orchestrator-authored goldLabels",
   treatment: scoreMetrics(studyKitPredTops, studyKitTruthTops),
   perDraft: draftsDoc.drafts.map((d) => ({
     id: d.id, state: d.state, task: d.task,
-    goldTops: goldTop(d.id), treatmentTops: cleanMaps[d.id].tops, treatmentScore: cleanMaps[d.id].score,
+    goldTops: goldTop(d.id),
+    treatmentTops: cleanRuns[d.id].medianTops,
+    treatmentMapTops: cleanMaps[d.id].tops,
+    runTops: cleanRuns[d.id].runTops,
+    treatmentScore: cleanMaps[d.id].score,
     modelId: cleanMaps[d.id].modelId,
     usage: cleanMaps[d.id].provider.usage,
     latencyMs: cleanMaps[d.id].provider.latencyMs,
@@ -282,7 +391,8 @@ const calibrationDoc = loadJson(join(FIX, "calibration.json"));
 const calibrationRows = [];
 let calExpected = 0, calHit = 0, calPred = 0, calPredHit = 0;
 for (const ex of calibrationDoc.examples) {
-  const map = await engine.analyzeDraft(ex.draft);
+  const repeated = await analyzeRepeated(ex.draft);
+  const map = repeated.map;
   const expectedPairs = [];
   for (const bucket of LABEL_KEYS) for (const leaf of ex.expected[bucket] ?? []) expectedPairs.push(`${bucket}::${normalize(leaf)}`);
   const predPairs = [];
@@ -659,6 +769,7 @@ const outputTokens = providerStats.outputTokens;
 const providerCalls = providerStats.calls;
 results.provider = {
   variant: VARIANT,
+  repeats: REPEATS,
   modelId: provider.modelId,
   questionSetVersion: provider.questionSetVersion,
   questionSetHash: provider.questionSetHash,
@@ -707,7 +818,7 @@ results.complexity = {
   draftMapModuleBytes: statSync(resolve(HERE, "../draft-map.mjs")).size,
   providerModuleBytes: statSync(resolve(HERE, "../typesafe.mjs")).size,
   evalHarnessBytes: statSync(join(HERE, "run-eval.mjs")).size,
-  calibratedPolicyBytes: calibratedPolicy ? statSync(join(OUT_DIR, "calibrated-policy.json")).size : null,
+  calibratedPolicyBytes: calibratedPolicy ? statSync(POLICY_PATH).size : null,
   engineStats: beforeDispose,
   providerStats,
 };
@@ -739,17 +850,23 @@ results.gate = {
 };
 results.gate.pass = Object.values(results.gate.checks).every(Boolean);
 
-const resultsFile = join(OUT_DIR, VARIANT === "fixed-40" ? "results.json" : `${VARIANT}-results.json`);
+const resultsFile = OUTPUT_FILE;
 writeFileSync(resultsFile, JSON.stringify(results, null, 2) + "\n");
 console.log(JSON.stringify({
   resultsFile,
   variant: VARIANT,
+  repeats: REPEATS,
   provider: results.provider,
   quickScoreAccuracy: {
+    suite: results.quickScoreAccuracy.suite,
     baseline: results.quickScoreAccuracy.baselineRecorded.perTop,
     treatment: results.quickScoreAccuracy.treatment.perTop,
     baselineWeightedMAE: baseScore.weightedScoreMAE,
     treatmentWeightedMAE: treatScore.weightedScoreMAE,
+    topPairAccuracy: treatScore.topPairAccuracy,
+    baselineTopPairAccuracy: baseScore.topPairAccuracy,
+    selfDerivedTreatment: results.quickScoreAccuracy.selfDerived.treatment.topPairCorrect,
+    all15Treatment: results.quickScoreAccuracy.all15.treatment.topPairCorrect,
   },
   quickSuggestions: { baseline: baseSug, treatment: treatSug },
   deepQuestions: { baseline: baseDeep, treatment: treatDeep },

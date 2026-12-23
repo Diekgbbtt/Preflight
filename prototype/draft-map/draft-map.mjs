@@ -178,20 +178,7 @@ export function createDraftMapEngine({ provider, policy = {} } = {}) {
     disposed: false,
   };
 
-  async function analyzeDraft(draftText) {
-    if (stats.disposed) throw new Error("draft-map engine disposed");
-    stats.draftRuns++;
-    const text = String(draftText ?? "");
-    let result;
-    stats.providerCalls++;
-    try {
-      result = await provider.classify(text);
-      stats.lastLatencyMs = result.latencyMs ?? null;
-    } catch (error) {
-      stats.providerFailures++;
-      throw error;
-    }
-
+  function reduceResult(text, result) {
     const hasApplicability = result.applicability != null;
     if (hasApplicability && typeof result.applicability !== "object") {
       throw new Error("provider returned invalid applicability probabilities");
@@ -269,6 +256,22 @@ export function createDraftMapEngine({ provider, policy = {} } = {}) {
     };
   }
 
+  async function analyzeDraft(draftText) {
+    if (stats.disposed) throw new Error("draft-map engine disposed");
+    stats.draftRuns++;
+    const text = String(draftText ?? "");
+    let result;
+    stats.providerCalls++;
+    try {
+      result = await provider.classify(text);
+      stats.lastLatencyMs = result.latencyMs ?? null;
+    } catch (error) {
+      stats.providerFailures++;
+      throw error;
+    }
+    return reduceResult(text, result);
+  }
+
   function dispose() {
     stats.disposed = true;
     provider.dispose?.();
@@ -278,7 +281,7 @@ export function createDraftMapEngine({ provider, policy = {} } = {}) {
     return { ...stats };
   }
 
-  return { analyzeDraft, dispose, stats: snapshotStats, policy: cfg };
+  return { analyzeDraft, reduceResult, dispose, stats: snapshotStats, policy: cfg };
 }
 
 /** Apply a deterministic label perturbation to a clean map; used by the error-injection block. */
