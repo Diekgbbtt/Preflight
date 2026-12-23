@@ -245,3 +245,6 @@ Exit artifact: the green light closes Phase H and the cascade.
 - D31 (rule-tier alignment, 2026-12-23): the deterministic rule tier adopts the layered rubric; the four-dimension rule tier (Target, Action, Scope, Done) retires (ADR 0005; spec amendment).
   The rule tier keeps its free, instant, no-model-call contract, and the quick notes align to the layered rubric.
   This follows the failed draft-map embedding and TypeSafe labeller gates (`docs/measurements/draft-map-mvp-2026-12-22/results.md`, `docs/measurements/draft-map-typesafe-2026-12-23/results.md`); the prototypes stay out of production.
+- D32 (TypeSafe calibration, 2026-12-23): per-leaf calibration on the synthetic learned-tier subset and the 47-question applicability variant both failed the quick score gate (75.56% and 68.89% top-pair accuracy against the 95.56% baseline).
+  The TypeSafe draft-map path is killed as a production candidate; the deterministic rule-tier alignment remains the accepted approach.
+  Report: `docs/measurements/draft-map-typesafe-calibration-2026-12-23/results.md`.

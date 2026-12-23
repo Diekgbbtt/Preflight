@@ -314,6 +314,15 @@ The gate fails on quick score accuracy and weighted-score MAE. Treatment beats b
 - Cost uses published rates read on 2026-12-23. Prices and model versions can change.
 - The provider receives draft text over the network. The prototype reads the key from an explicit `.env` path and never logs it.
 
+### Errata (2026-12-23)
+
+- The weighted-score MAE in `scoreMetrics` summed each per-draft total inside the per-top loop and triple-counted it.
+  Corrected values are 8.53 for the recorded product baseline and 12.60 for the TypeSafe treatment on the 15-case score suite.
+  The study-kit gold block corrected MAE for the TypeSafe treatment is 6.25.
+  The gate outcome is unchanged: quick score accuracy still fails.
+- The stale-delivery count now comes from scenario outcomes instead of a hardcoded zero; it remains zero.
+- Follow-up calibration iteration: `docs/measurements/draft-map-typesafe-calibration-2026-12-23/results.md`.
+
 ---
 
 *Results documented on 2026-12-23. Decision recorded on 2026-12-23.*

@@ -1,7 +1,7 @@
 # TypeSafe calibration and applicability plan (throwaway)
 
-Status: active, 2026-12-23.
-This plan governs the TypeSafe follow-up experiment after the failed 40-question MVP report (`docs/measurements/draft-map-typesafe-2026-12-23/results.md`).
+Status: completed, 2026-12-23. Outcome: both calibrated variants failed the quick score gate; see `docs/measurements/draft-map-typesafe-calibration-2026-12-23/results.md`.
+This plan governed the TypeSafe follow-up experiment after the failed 40-question MVP report (`docs/measurements/draft-map-typesafe-2026-12-23/results.md`).
 
 ## Question
 
