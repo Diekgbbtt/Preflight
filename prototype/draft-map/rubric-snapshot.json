@@ -3,184 +3,221 @@
     "systemContext": [
       {
         "label": "Affected area",
-        "definition": "The draft names the product area, view, or feature that the change touches"
+        "definition": "The draft names the product area, view, or feature that the change touches",
+        "ambiguousCounterpart": "the app, the system, the codebase"
       },
       {
         "label": "Source of truth",
-        "definition": "The draft names a ticket, design document, or benchmark that settles the requirement"
+        "definition": "The draft names a ticket, design document, or benchmark that settles the requirement",
+        "ambiguousCounterpart": "the docs, the spec"
       },
       {
         "label": "Workflow position",
-        "definition": "The draft states where the task sits in the workflow, such as its trigger or the step before it"
+        "definition": "The draft states where the task sits in the workflow, such as its trigger or the step before it",
+        "ambiguousCounterpart": "as usual"
       },
       {
         "label": "Platform or environment fact",
         "conditional": true,
-        "definition": "The draft states a runtime, framework, language version, device, or deployment setting that the change assumes"
+        "definition": "The draft states a runtime, framework, language version, device, or deployment setting that the change assumes",
+        "ambiguousCounterpart": "the environment, the stack"
       },
       {
         "label": "Scale or load fact",
         "conditional": true,
-        "definition": "The draft states the volume, frequency, or size of the data that the system handles today"
+        "definition": "The draft states the volume, frequency, or size of the data that the system handles today",
+        "ambiguousCounterpart": "a lot of"
       },
       {
         "label": "Term definition",
         "conditional": true,
-        "definition": "The draft defines a project-specific word that it uses"
+        "definition": "The draft defines a project-specific word that it uses",
+        "ambiguousCounterpart": null
       }
     ],
     "taskContext": [
       {
         "label": "Current behaviour or existing parts",
-        "definition": "The draft states what the affected parts do today or which existing parts the task builds on"
+        "definition": "The draft states what the affected parts do today or which existing parts the task builds on",
+        "ambiguousCounterpart": "the existing code, the current implementation"
       },
       {
         "label": "Contextual invariant",
-        "definition": "The draft pins an existing behaviour, flow, or record as unchanged or as something that must keep working"
+        "definition": "The draft pins an existing behaviour, flow, or record as unchanged or as something that must keep working",
+        "ambiguousCounterpart": "without breaking anything"
       },
       {
         "label": "Observed problem evidence",
         "conditional": true,
-        "definition": "The draft gives a stack trace, an error message, a wrong result, or steps that reproduce the problem"
+        "definition": "The draft gives a stack trace, an error message, a wrong result, or steps that reproduce the problem",
+        "ambiguousCounterpart": "bug, error, issue, problem, crash"
       },
       {
         "label": "Stated assumption",
         "conditional": true,
-        "definition": "The draft marks a condition as true without proof, for example with the word assume"
+        "definition": "The draft marks a condition as true without proof, for example with the word assume",
+        "ambiguousCounterpart": "obviously"
       },
       {
         "label": "Negative requirement or non-goal",
         "conditional": true,
-        "definition": "The draft states a behaviour the change must not produce, an input it must reject, or a change that is out of scope"
+        "definition": "The draft states a behaviour the change must not produce, an input it must reject, or a change that is out of scope",
+        "ambiguousCounterpart": "the rest, everything else"
       }
     ],
     "functional": [
       {
         "label": "Capability",
-        "definition": "The draft states what the change lets the user or the system do"
+        "definition": "The draft states what the change lets the user or the system do",
+        "ambiguousCounterpart": "improvement, enhancement, fix, functionality, support, make it better"
       },
       {
         "label": "Beneficiary or applicability",
-        "definition": "The draft states who benefits or when the behaviour applies"
+        "definition": "The draft states who benefits or when the behaviour applies",
+        "ambiguousCounterpart": "as needed, the user"
       },
       {
         "label": "Input-output contract",
-        "definition": "The draft states what goes in, what comes out, and what must hold"
+        "definition": "The draft states what goes in, what comes out, and what must hold",
+        "ambiguousCounterpart": "behaviour, logic, validation, the data"
       },
       {
         "label": "Worked example",
         "conditional": true,
-        "definition": "The draft shows one sample input with the output or result that it must produce"
+        "definition": "The draft shows one sample input with the output or result that it must produce",
+        "ambiguousCounterpart": "or something"
       },
       {
         "label": "Precedence or tie-break rule",
         "conditional": true,
-        "definition": "The draft states which rule, record, or order applies when two could apply"
+        "definition": "The draft states which rule, record, or order applies when two could apply",
+        "ambiguousCounterpart": "when appropriate"
       },
       {
         "label": "Failure or exception behaviour",
         "conditional": true,
-        "definition": "The draft states what the change does on invalid input or when a dependency fails"
+        "definition": "The draft states what the change does on invalid input or when a dependency fails",
+        "ambiguousCounterpart": "handling, edge cases, reliability"
       }
     ],
     "nonFunctional": [
       {
         "label": "Performance limit",
         "conditional": true,
-        "definition": "The draft bounds latency, speed, memory, or size with a number or a comparison"
+        "definition": "The draft bounds latency, speed, memory, or size with a number or a comparison",
+        "ambiguousCounterpart": "performance, speed"
       },
       {
         "label": "Security, privacy or safety obligation",
         "conditional": true,
-        "definition": "The draft requires authentication, data protection, injection safety, or harm prevention for the change"
+        "definition": "The draft requires authentication, data protection, injection safety, or harm prevention for the change",
+        "ambiguousCounterpart": "security"
       },
       {
         "label": "Accessibility obligation",
         "conditional": true,
-        "definition": "The draft requires keyboard, screen-reader, contrast, or similar access to the change"
+        "definition": "The draft requires keyboard, screen-reader, contrast, or similar access to the change",
+        "ambiguousCounterpart": "accessibility"
       },
       {
         "label": "Usability or output-limit obligation",
         "conditional": true,
-        "definition": "The draft bounds the wording, length, format, or language of what the change produces"
+        "definition": "The draft bounds the wording, length, format, or language of what the change produces",
+        "ambiguousCounterpart": "quality, user experience"
       },
       {
         "label": "Compatibility or portability obligation",
         "conditional": true,
-        "definition": "The draft requires the change to work across named browsers, devices, runtime versions, or stored data formats"
+        "definition": "The draft requires the change to work across named browsers, devices, runtime versions, or stored data formats",
+        "ambiguousCounterpart": "works everywhere"
       },
       {
         "label": "Consistency or determinism obligation",
         "conditional": true,
-        "definition": "The draft requires the same input to give the same output, or a stable order across runs"
+        "definition": "The draft requires the same input to give the same output, or a stable order across runs",
+        "ambiguousCounterpart": "consistency"
       },
       {
         "label": "Scalability or capacity obligation",
         "conditional": true,
-        "definition": "The draft states how far the change must grow in users, data, or load"
+        "definition": "The draft states how far the change must grow in users, data, or load",
+        "ambiguousCounterpart": "scalability"
       },
       {
         "label": "Resource or cost limit",
         "conditional": true,
-        "definition": "The draft bounds the tokens, memory, calls, or money that the change may consume"
+        "definition": "The draft bounds the tokens, memory, calls, or money that the change may consume",
+        "ambiguousCounterpart": "efficiency"
       },
       {
         "label": "Monitoring or observability obligation",
         "conditional": true,
-        "definition": "The draft requires logs, metrics, traces, or alerts for the change"
+        "definition": "The draft requires logs, metrics, traces, or alerts for the change",
+        "ambiguousCounterpart": "logging, monitoring"
       }
     ],
     "target": [
       {
         "label": "Surface",
-        "definition": "The draft names the surface where the change lives"
+        "definition": "The draft names the surface where the change lives",
+        "ambiguousCounterpart": "the code, the pronoun pointers"
       },
       {
         "label": "What changes there",
-        "definition": "The draft names the surface and states what changes on it"
+        "definition": "The draft names the surface and states what changes on it",
+        "ambiguousCounterpart": "change, update, refactoring, tweak"
       },
       {
         "label": "Integration point or new-code bound",
-        "definition": "The draft names an integration point that the material shows, or states an explicit bound for new code"
+        "definition": "The draft names an integration point that the material shows, or states an explicit bound for new code",
+        "ambiguousCounterpart": "integration"
       },
       {
         "label": "Enumerated places",
         "conditional": true,
-        "definition": "Where several places change, the draft names each of them"
+        "definition": "Where several places change, the draft names each of them",
+        "ambiguousCounterpart": "all, everywhere, where needed"
       },
       {
         "label": "Disambiguated reference",
         "conditional": true,
-        "definition": "The draft separates the intended target from a near neighbour that carries a similar name"
+        "definition": "The draft separates the intended target from a near neighbour that carries a similar name",
+        "ambiguousCounterpart": "the old one, the other one"
       }
     ],
     "consequents": [
       {
         "label": "Named cross-component consequence",
-        "definition": "The draft names an upstream or downstream component and the effect that the change has on it"
+        "definition": "The draft names an upstream or downstream component and the effect that the change has on it",
+        "ambiguousCounterpart": "without side effects"
       },
       {
         "label": "Decision settled or delegated",
-        "definition": "The draft closes an open choice or explicitly gives it to the agent"
+        "definition": "The draft closes an open choice or explicitly gives it to the agent",
+        "ambiguousCounterpart": "best practices, use your judgement"
       },
       {
         "label": "Work order",
-        "definition": "The draft states an order of work, such as measure first"
+        "definition": "The draft states an order of work, such as measure first",
+        "ambiguousCounterpart": "at some point"
       },
       {
         "label": "Rollback or migration path",
         "conditional": true,
-        "definition": "The draft states how existing data or users move to the new behaviour, or how the change is undone"
+        "definition": "The draft states how existing data or users move to the new behaviour, or how the change is undone",
+        "ambiguousCounterpart": "migration"
       },
       {
         "label": "Priority among asks",
         "conditional": true,
-        "definition": "Where the draft makes several asks, it states which comes first or which is optional"
+        "definition": "Where the draft makes several asks, it states which comes first or which is optional",
+        "ambiguousCounterpart": "if possible"
       },
       {
         "label": "Agent conduct rule",
         "conditional": true,
-        "definition": "The draft states when the agent must ask, stop, or report uncertainty"
+        "definition": "The draft states when the agent must ask, stop, or report uncertainty",
+        "ambiguousCounterpart": "be careful"
       }
     ]
   },

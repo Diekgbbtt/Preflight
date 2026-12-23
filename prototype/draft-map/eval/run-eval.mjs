@@ -1,12 +1,12 @@
-// Mocked evaluation harness for the throwaway draft-map MVP.
-// No live model calls beyond the local embedding encoder. Results are deterministic for a fixed fixture set.
+// Evaluation harness for the throwaway draft-map TypeSafe MVP.
+// Live TypeSafe decision calls supply leaf probabilities; consumers remain mocked and seeded.
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join, resolve } from "node:path";
-import { createEmbedder, EMBEDDING_DIM, MODEL_ID } from "../embedder.mjs";
+import { createTypeSafeProvider, MODEL_ID, QUESTION_SET_VERSION, ENDPOINT } from "../typesafe.mjs";
 import {
   createDraftMapEngine, deriveTops, weightedTotal, rankMissingLeaves, countLeaves, perturbDraftMap,
-  ALL_LEAVES, LABEL_KEYS, RUBRIC_VERSION,
+  ALL_LEAVES, LABEL_KEYS, RUBRIC_VERSION, DEFAULT_ENGINE_POLICY,
 } from "../draft-map.mjs";
 import { createTriggerState, stepTrigger, isFresh, wordCount, DEFAULT_TRIGGER_POLICY } from "../trigger.mjs";
 
@@ -174,10 +174,11 @@ function dirSizeBytes(dir) {
 const results = {
   meta: {
     generatedAt: new Date().toISOString(),
-    mode: "mock-only MVP evaluation; local pretrained embeddings; no live generative model calls",
+    mode: "live TypeSafe decision calls; mocked consumers; seeded fixtures",
     rubricVersion: RUBRIC_VERSION,
     modelId: MODEL_ID,
-    embeddingDim: EMBEDDING_DIM,
+    questionSetVersion: QUESTION_SET_VERSION,
+    leafPresentThreshold: DEFAULT_ENGINE_POLICY.leafPresentThreshold,
     fixtureDrafts: draftsDoc.drafts.length,
     seeds: [1, 2, 3],
     errorModes: ["detail_swap", "part_drop", "threshold_noise", "false_present"],
@@ -185,12 +186,8 @@ const results = {
   },
 };
 
-const embedder = createEmbedder();
-const engine = createDraftMapEngine({ embedder });
-const bootstrapStarted = Date.now();
-await engine.bootstrap();
-results.meta.bootstrapMs = Date.now() - bootstrapStarted;
-results.meta.bootstrapStats = engine.stats();
+const provider = createTypeSafeProvider();
+const engine = createDraftMapEngine({ provider });
 
 // ---- clean maps on 8 study-kit drafts ----
 const cleanMaps = {};
@@ -199,6 +196,7 @@ for (const d of draftsDoc.drafts) {
   cleanMaps[d.id] = await engine.analyzeDraft(d.draft);
 }
 results.meta.cleanMapTotalMs = Date.now() - cleanMapStarted;
+results.meta.questionSetHash = provider.questionSetHash;
 results.meta.afterCleanMapsStats = engine.stats();
 
 // ---- Score suite: 15 cascade cases with existing v3h truth and recorded baseline ----
@@ -227,6 +225,10 @@ for (const c of fiveAxisCases) {
     truthTotal: weightedTotal(truth),
     treatmentLabels: map.labels,
     treatmentScore: map.score,
+    modelId: map.modelId,
+    usage: map.provider.usage,
+    latencyMs: map.provider.latencyMs,
+    leafEvidence: map.leafEvidence,
   });
 }
 results.quickScoreAccuracy = {
@@ -247,6 +249,10 @@ results.studyKitScoreAccuracy = {
   perDraft: draftsDoc.drafts.map((d) => ({
     id: d.id, state: d.state, task: d.task,
     goldTops: goldTop(d.id), treatmentTops: cleanMaps[d.id].tops, treatmentScore: cleanMaps[d.id].score,
+    modelId: cleanMaps[d.id].modelId,
+    usage: cleanMaps[d.id].provider.usage,
+    latencyMs: cleanMaps[d.id].provider.latencyMs,
+    leafEvidence: cleanMaps[d.id].leafEvidence,
   })),
 };
 
@@ -272,6 +278,12 @@ for (const ex of calibrationDoc.examples) {
     id: ex.id, expected: expectedPairs, predicted: predPairs,
     hits: hit, precision: predPairs.length ? predHit.length / predPairs.length : 0,
     recall: expectedPairs.length ? hit.length / expectedPairs.length : 0,
+    provider: {
+      modelId: map.modelId,
+      usage: map.provider.usage,
+      latencyMs: map.provider.latencyMs,
+    },
+    leafEvidence: map.leafEvidence,
   });
 }
 results.calibration = {
@@ -619,28 +631,60 @@ results.triggerSimulation = {
   staleEditsAfterDelivered: triggerScenarios.reduce((s, r) => s + (r.counters?.staleEditsAfterDelivered ?? 0), 0),
 };
 
-// ---- Lifecycle and complexity inventory ----
+// ---- Lifecycle, provider usage and complexity inventory ----
+const providerStats = provider.stats();
+const inputTokens = providerStats.inputTokens;
+const outputTokens = providerStats.outputTokens;
+const providerCalls = providerStats.calls;
+results.provider = {
+  modelId: MODEL_ID,
+  questionSetVersion: QUESTION_SET_VERSION,
+  questionSetHash: provider.questionSetHash,
+  endpoint: ENDPOINT,
+  leafPresentThreshold: engine.policy.leafPresentThreshold,
+  calls: providerCalls,
+  failures: providerStats.failures,
+  inputTokens,
+  outputTokens,
+  totalLatencyMs: providerStats.totalLatencyMs,
+  meanLatencyMs: providerCalls ? Number((providerStats.totalLatencyMs / providerCalls).toFixed(1)) : null,
+  estimatedInputCostUsd: {
+    standardRate: Number((inputTokens * 0.042 / 1e6).toFixed(6)),
+    promoRateThrough20261231: Number((inputTokens * 0.021 / 1e6).toFixed(6)),
+  },
+  pricing: "TypeSafe docs 2026-12-23: $0.042 per million input tokens; $0.021 promotional rate through 2026-12-31 UTC; output tokens free.",
+};
 const beforeDispose = engine.stats();
 engine.dispose();
 const afterDispose = engine.stats();
+const providerAfterDispose = provider.stats();
+let disposeBlocksFurtherRuns = false;
+try {
+  await engine.analyzeDraft("disposed draft should not run");
+} catch (error) {
+  disposeBlocksFurtherRuns = /disposed/.test(String(error?.message));
+}
 results.lifecycle = {
   beforeDispose,
   afterDispose,
-  retainedLeafVectorsAfterDispose: afterDispose.retainedLeafPrototypeVectors,
-  retainedPartVectorsAfterDispose: afterDispose.retainedPartVectors,
-  approxLeafVectorBytes: (beforeDispose.retainedLeafPrototypeVectors || 0) * EMBEDDING_DIM * 4,
-  approxPartVectorBytes: beforeDispose.retainedPartVectors * EMBEDDING_DIM * 4,
-  vectorBytesAfterDispose: ((afterDispose.retainedLeafPrototypeVectors || 0) + afterDispose.retainedPartVectors) * EMBEDDING_DIM * 4,
+  providerBeforeDispose: providerStats,
+  providerAfterDispose,
+  retainedDraftText: 0,
+  retainedLeafVectors: 0,
+  retainedPartVectors: 0,
+  providerDisposed: providerAfterDispose.disposed === true,
+  disposeBlocksFurtherRuns,
 };
 const protoPkg = loadJson(resolve(HERE, "../package.json"));
 results.complexity = {
   directDependencies: Object.keys(protoPkg.dependencies ?? {}),
   prototypeDir: resolve(HERE, ".."),
-  modelCacheBytes: dirSizeBytes(resolve(HERE, "../node_modules/@huggingface/transformers/.cache")),
   dependencyTreeBytes: dirSizeBytes(resolve(HERE, "../node_modules")),
-  engineStats: beforeDispose,
   draftMapModuleBytes: statSync(resolve(HERE, "../draft-map.mjs")).size,
+  providerModuleBytes: statSync(resolve(HERE, "../typesafe.mjs")).size,
   evalHarnessBytes: statSync(join(HERE, "run-eval.mjs")).size,
+  engineStats: beforeDispose,
+  providerStats,
 };
 
 // ---- Gate evaluation ----
@@ -664,7 +708,7 @@ results.gate = {
   },
   dependencyRecorded: {
     directDependencies: Object.keys(protoPkg.dependencies ?? {}),
-    note: "The real encoder requires a prototype-only dependency; not part of the four-criterion gate but reported as complexity risk.",
+    note: "Zero package dependencies. Remaining runtime risk is the external TypeSafe API; failures fail closed and are not part of the four-criterion gate.",
   },
   pass: null,
 };
@@ -674,7 +718,7 @@ const resultsFile = join(OUT_DIR, "results.json");
 writeFileSync(resultsFile, JSON.stringify(results, null, 2) + "\n");
 console.log(JSON.stringify({
   resultsFile,
-  bootstrapMs: results.meta.bootstrapMs,
+  provider: results.provider,
   quickScoreAccuracy: {
     baseline: results.quickScoreAccuracy.baselineRecorded.perTop,
     treatment: results.quickScoreAccuracy.treatment.perTop,

@@ -1,6 +1,6 @@
 # TypeSafe draft-map MVP plan (throwaway)
 
-Status: active, 2026-12-23. This plan governs the TypeSafe replacement for the failed embedding labeller.
+Status: completed, 2026-12-23. Outcome: implementation and report completed; gate failed on quick score accuracy. This plan governed the TypeSafe replacement for the failed embedding labeller.
 
 ## Fixed question
 

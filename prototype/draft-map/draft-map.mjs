@@ -1,7 +1,5 @@
 // Throwaway MVP of the shared neurosymbolic draft-map algorithm.
-// Pure orchestration over an injected embedder port. No production wiring.
-// Lifecycle: bootstrap() greedily encodes every leaf attribute once; draft parts are embedded
-// lazily and cached only in memory; dispose() clears every vector and cached map.
+// One TypeSafe leaf-presence request per draft; scoring and suppression stay symbolic.
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
@@ -18,8 +16,10 @@ const FOOTPRINT_LABELS = [
   "Rollback or migration path",
   "Priority among asks",
 ];
-
-const detailGloss = (detail) => snapshot.DETAIL_BANDS[detail]?.gloss ?? detail;
+const DETAIL_GLOSS = {
+  ...Object.fromEntries(DETAIL_KEYS.map((d) => [d, snapshot.DETAIL_BANDS[d]?.gloss ?? d])),
+  successCriterions: "proof that the change is complete",
+};
 
 export const LEAF_BUCKETS = LABEL_KEYS.map((bucket) => {
   const leaves = bucket === "successCriterions"
@@ -27,104 +27,48 @@ export const LEAF_BUCKETS = LABEL_KEYS.map((bucket) => {
     : snapshot.DETAIL_LEAVES[bucket];
   return {
     bucket,
-    top: bucket === "systemContext" || bucket === "taskContext"
-      ? "context"
-      : bucket === "successCriterions"
-        ? "successCriterions"
-        : bucket === "nonFunctional"
-          ? null
-          : "changeReq",
     leaves: leaves.map((leaf) => ({
       detail: bucket,
+      detailGloss: DETAIL_GLOSS[bucket],
       label: leaf.label,
       conditional: !!leaf.conditional,
       synonyms: leaf.synonyms ?? [],
       definition: leaf.definition ?? "",
-      prototypeTexts: [
-        `${detailGloss(bucket)}. ${leaf.label}${leaf.synonyms?.length ? ` (${leaf.synonyms.join("; ")})` : ""}`,
-        `${leaf.label}: ${leaf.definition ?? ""}`,
-      ].filter((t) => t.trim()),
+      ambiguousCounterpart: leaf.ambiguousCounterpart ?? null,
     })),
   };
 });
 
 export const ALL_LEAVES = LEAF_BUCKETS.flatMap((b) => b.leaves);
 const LEAF_BY_BUCKET = new Map(LEAF_BUCKETS.map((b) => [b.bucket, b.leaves]));
-const LEAF_BY_KEY = new Map(ALL_LEAVES.map((l) => [`${l.detail}::${l.label}`, l]));
+const BUCKET_ORDER = new Map(ALL_LEAVES.map((l, i) => [`${l.detail}::${l.label}`, i]));
+
+export const leafKey = (leaf) => `${leaf.detail}::${leaf.label}`;
 
 export const DEFAULT_ENGINE_POLICY = {
-  minCategorySimilarity: 0.02,
-  leafPresentThreshold: 0.15,
-  maxCachedPartVectors: 64,
+  leafPresentThreshold: 0.7,
 };
 
-const norm = (s) => s.trim().toLowerCase();
+const normalize = (s) => String(s).trim().toLowerCase();
 const hashText = (text) => createHash("sha256").update(text, "utf8").digest("hex");
 export const promptHash = (text) => hashText(text.trim().replace(/\r\n/g, "\n"));
 
-export function cosine(a, b) {
-  let dot = 0;
-  let na = 0;
-  let nb = 0;
-  for (let i = 0; i < a.length; i++) {
-    dot += a[i] * b[i];
-    na += a[i] * a[i];
-    nb += b[i] * b[i];
+function knownPresent(labels, bucket) {
+  const known = new Map(LEAF_BY_BUCKET.get(bucket).map((l) => [normalize(l.label), l.label]));
+  const out = new Set();
+  for (const item of labels[bucket] ?? []) {
+    const hit = known.get(normalize(item));
+    if (hit) out.add(hit);
   }
-  if (na === 0 || nb === 0) return 0;
-  return dot / Math.sqrt(na * nb);
-}
-
-/** Deterministic draft part splitter: lines, then sentence boundaries. Spans stay exact. */
-export function splitDraftParts(text) {
-  const parts = [];
-  const push = (start, end) => {
-    const raw = text.slice(start, end);
-    const trimmed = raw.trim();
-    if (!trimmed) return;
-    const offset = raw.indexOf(trimmed);
-    parts.push({
-      id: `p${parts.length + 1}`,
-      text: trimmed,
-      start: start + offset,
-      end: start + offset + trimmed.length,
-    });
-  };
-  const lineRe = /[^\n]+/g;
-  let m;
-  while ((m = lineRe.exec(text)) !== null) {
-    const lineStart = m.index;
-    const line = m[0];
-    // Keep markdown bullets/lines whole when short; split typical prose sentences.
-    const boundary = /[.!?;](?:\s+|$)/g;
-    let last = 0;
-    while ((m = boundary.exec(line)) !== null) {
-      push(lineStart + last, lineStart + m.index + 1);
-      last = m.index + m[0].length;
-    }
-    if (last < line.length) push(lineStart + last, lineStart + line.length);
-  }
-  return parts;
-}
-
-function splitLabelsPresent(labels, bucket, enumLeaves) {
-  const list = Array.isArray(labels[bucket]) ? labels[bucket] : [];
-  const enumMap = new Map(enumLeaves.map((l) => [norm(l.label), l.label]));
-  const known = new Set();
-  for (const item of list) {
-    if (typeof item !== "string") continue;
-    const hit = enumMap.get(norm(item));
-    if (hit) known.add(hit);
-  }
-  return [...known];
+  return [...out];
 }
 
 export function countLeaves(labels) {
   const details = {};
   for (const detail of DETAIL_KEYS) {
-    details[detail] = splitLabelsPresent(labels, detail, LEAF_BY_BUCKET.get(detail)).length;
+    details[detail] = knownPresent(labels, detail).length;
   }
-  const proofKinds = splitLabelsPresent(labels, "successCriterions", LEAF_BY_BUCKET.get("successCriterions"));
+  const proofKinds = knownPresent(labels, "successCriterions");
   return { details, proof: proofKinds.length, proofKinds };
 }
 
@@ -133,7 +77,7 @@ export function deriveTops(labels) {
   const { details, proof, proofKinds } = countLeaves(labels);
   const contextUnion = details.systemContext + details.taskContext;
   const context = contextUnion === 0 ? 0 : contextUnion === 1 ? 10 : contextUnion === 2 ? 15 : 20;
-  const hasIn = (detail, label) => splitLabelsPresent(labels, detail, LEAF_BY_BUCKET.get(detail)).some((l) => norm(l) === norm(label));
+  const hasIn = (detail, label) => knownPresent(labels, detail).some((l) => normalize(l) === normalize(label));
   const functionalHasCapability = hasIn("functional", "Capability");
   const functionalObligations = details.functional - (functionalHasCapability ? 1 : 0);
   const ground1 = functionalHasCapability && functionalObligations >= 1;
@@ -141,7 +85,7 @@ export function deriveTops(labels) {
   const ground3 = FOOTPRINT_LABELS.some((l) => hasIn("consequents", l));
   const grounds = (ground1 ? 1 : 0) + (ground2 ? 1 : 0) + (ground3 ? 1 : 0);
   const changeReq = grounds === 0 ? 0 : grounds === 1 ? 10 : grounds === 2 ? 15 : 20;
-  const namedTest = proofKinds.some((k) => norm(k) === norm("Named test or check"));
+  const namedTest = proofKinds.some((k) => normalize(k) === normalize("Named test or check"));
   const successCriterions = proof === 0 ? 0 : proof >= 2 || namedTest ? 20 : 15;
   return { context, changeReq, successCriterions };
 }
@@ -154,8 +98,6 @@ export function levelForScore(score) {
   return score >= 80 ? "clear" : score >= 55 ? "needs-work" : "vague";
 }
 
-const BUCKET_ORDER = new Map(ALL_LEAVES.map((l, i) => [`${l.detail}::${l.label}`, i]));
-
 /**
  * Symbolic missing-leaf ranking, mirroring the deep review targeting chain:
  * weakest weighted top first, then highest-impact assessed detail, then leaf order.
@@ -167,9 +109,7 @@ export function rankMissingLeaves({ labels, details, tops, assessedBuckets }) {
   const detailScores = details ?? countLeaves(labels).details;
   const present = new Set();
   for (const bucket of LABEL_KEYS) {
-    for (const label of splitLabelsPresent(labels, bucket, LEAF_BY_BUCKET.get(bucket))) {
-      present.add(`${bucket}::${label}`);
-    }
+    for (const label of knownPresent(labels, bucket)) present.add(`${bucket}::${label}`);
   }
   const missing = [];
   for (const bucket of LABEL_KEYS) {
@@ -180,7 +120,7 @@ export function rankMissingLeaves({ labels, details, tops, assessedBuckets }) {
     if (!top) continue;
     const detailScore = bucket === "successCriterions" ? derivedTops.successCriterions : detailScores[bucket];
     for (const leaf of LEAF_BY_BUCKET.get(bucket)) {
-      if (leaf.conditional) continue; // stated-only: absence neither helps nor hurts
+      if (leaf.conditional) continue;
       const key = `${bucket}::${leaf.label}`;
       if (present.has(key)) continue;
       const normalizedTop = derivedTops[top] / TOP_WEIGHTS[top];
@@ -205,177 +145,90 @@ export function rankMissingLeaves({ labels, details, tops, assessedBuckets }) {
   return missing.map((m, i) => ({ rank: i + 1, ...m }));
 }
 
-/**
- * One in-memory draft-map engine. Lifecycle paired with the extension/process that owns it.
- */
-export function createDraftMapEngine({ embedder, policy = {} } = {}) {
-  if (!embedder) throw new Error("createDraftMapEngine needs an embedder");
+/** One in-memory draft-map engine. The provider owns the single network call. */
+export function createDraftMapEngine({ provider, policy = {} } = {}) {
+  if (!provider || typeof provider.classify !== "function") {
+    throw new Error("createDraftMapEngine needs a provider with classify(text)");
+  }
   const cfg = { ...DEFAULT_ENGINE_POLICY, ...policy };
-  const forever = new Map(); // leaf key -> vector; populated at bootstrap, disposed at dispose
-  const categoryPrototypes = new Map();
-  const partCache = new Map(); // content hash -> vector, bounded LRU, memory only
   const stats = {
-    bootstrapped: false,
-    leafVectors: 0,
-    partCacheHits: 0,
-    partCacheMisses: 0,
-    partEmbeddingsCreated: 0,
-    partCacheEvictions: 0,
     draftRuns: 0,
+    providerCalls: 0,
+    providerFailures: 0,
+    lastLatencyMs: null,
     disposed: false,
   };
 
-  async function bootstrap() {
-    if (stats.disposed) throw new Error("draft-map engine disposed");
-    if (stats.bootstrapped) return { leaves: stats.leafVectors };
-    const texts = [];
-    for (const leaf of ALL_LEAVES) for (const t of leaf.prototypeTexts) texts.push(t);
-    const detailTexts = LABEL_KEYS.map((bucket) => {
-      const leaves = LEAF_BY_BUCKET.get(bucket).map((l) => l.label).join("; ");
-      return `${bucket} (${detailGloss(bucket)}): ${leaves}`;
-    });
-    const vectors = await embedder.embed([...texts, ...detailTexts]);
-    const leafVectorCount = texts.length;
-    let cursor = 0;
-    for (const leaf of ALL_LEAVES) {
-      const key = `${leaf.detail}::${leaf.label}`;
-      forever.set(key, vectors.slice(cursor, cursor + leaf.prototypeTexts.length));
-      cursor += leaf.prototypeTexts.length;
-    }
-    stats.leafVectors = leafVectorCount;
-    for (let i = 0; i < LABEL_KEYS.length; i++) {
-      categoryPrototypes.set(LABEL_KEYS[i], vectors[leafVectorCount + i]);
-    }
-    stats.bootstrapped = true;
-    return { leaves: stats.leafVectors };
-  }
-
-  async function embedPart(part) {
-    const key = hashText(part.text);
-    if (partCache.has(key)) {
-      stats.partCacheHits++;
-      const value = partCache.get(key);
-      partCache.delete(key);
-      partCache.set(key, value);
-      return value;
-    }
-    stats.partCacheMisses++;
-    const [vec] = await embedder.embed([part.text]);
-    stats.partEmbeddingsCreated++;
-    partCache.set(key, vec);
-    while (partCache.size > cfg.maxCachedPartVectors) {
-      const oldest = partCache.keys().next().value;
-      partCache.delete(oldest);
-      stats.partCacheEvictions++;
-    }
-    return vec;
-  }
-
   async function analyzeDraft(draftText) {
     if (stats.disposed) throw new Error("draft-map engine disposed");
-    if (!stats.bootstrapped) await bootstrap();
     stats.draftRuns++;
     const text = String(draftText ?? "");
-    const rawParts = splitDraftParts(text);
-    const parts = [];
-    for (const part of rawParts) {
-      const vec = await embedPart(part);
-      let bestBucket = null;
-      let bestScore = -Infinity;
-      for (const bucket of LABEL_KEYS) {
-        const s = cosine(vec, categoryPrototypes.get(bucket));
-        if (s > bestScore) {
-          bestScore = s;
-          bestBucket = bucket;
-        }
-      }
-      const assigned = bestScore >= cfg.minCategorySimilarity ? bestBucket : null;
-      let leafHit = null;
-      if (assigned) {
-        let leafBest = null;
-        let leafScore = -Infinity;
-        for (const leaf of LEAF_BY_BUCKET.get(assigned)) {
-          const protos = forever.get(`${assigned}::${leaf.label}`);
-          const s = Math.max(...protos.map((pv) => cosine(vec, pv)));
-          if (s > leafScore) {
-            leafScore = s;
-            leafBest = leaf.label;
-          }
-        }
-        if (leafScore >= cfg.leafPresentThreshold) {
-          leafHit = { leaf: leafBest, similarity: Number(leafScore.toFixed(4)) };
-        }
-      }
-      parts.push({
-        ...part,
-        detail: assigned,
-        detailSimilarity: Number(bestScore.toFixed(4)),
-        leafHit,
-      });
+    let result;
+    stats.providerCalls++;
+    try {
+      result = await provider.classify(text);
+      stats.lastLatencyMs = result.latencyMs ?? null;
+    } catch (error) {
+      stats.providerFailures++;
+      throw error;
     }
+
     const labels = Object.fromEntries(LABEL_KEYS.map((k) => [k, []]));
-    const evidence = [];
-    const assessedBuckets = new Set();
-    for (const part of parts) {
-      if (!part.detail) continue;
-      assessedBuckets.add(part.detail);
-      if (!part.leafHit) continue;
-      const list = labels[part.detail];
-      if (!list.includes(part.leafHit.leaf)) list.push(part.leafHit.leaf);
-      evidence.push({
-        leaf: part.leafHit.leaf,
-        detail: part.detail,
-        partId: part.id,
-        span: { start: part.start, end: part.end },
-        similarity: part.leafHit.similarity,
+    const leafEvidence = [];
+    for (const leaf of ALL_LEAVES) {
+      const probability = result.probabilities?.[leafKey(leaf)];
+      if (typeof probability !== "number" || !Number.isFinite(probability)) {
+        throw new Error(`missing leaf probability for ${leaf.detail}::${leaf.label}`);
+      }
+      const present = probability >= cfg.leafPresentThreshold;
+      if (present) labels[leaf.detail].push(leaf.label);
+      leafEvidence.push({
+        leaf: leaf.label,
+        detail: leaf.detail,
+        conditional: leaf.conditional,
+        probability: Number(probability.toFixed(6)),
+        present,
       });
     }
+
     const counts = countLeaves(labels);
     const tops = deriveTops(labels);
     const score = weightedTotal(tops);
-    const missing = rankMissingLeaves({ labels, details: counts.details, tops, assessedBuckets: [...assessedBuckets] });
-    const unknownLeaves = [];
-    for (const bucket of LABEL_KEYS) {
-      if (assessedBuckets.has(bucket)) continue;
-      for (const leaf of LEAF_BY_BUCKET.get(bucket)) unknownLeaves.push({ detail: bucket, leaf: leaf.label });
-    }
+    const assessedBuckets = [...LABEL_KEYS];
+    const missing = rankMissingLeaves({ labels, details: counts.details, tops, assessedBuckets });
     return {
       promptHash: promptHash(text),
       rubricVersion: RUBRIC_VERSION,
-      modelId: embedder.modelId,
-      modelDtype: embedder.dtype,
-      parts,
+      questionSetVersion: result.questionSetVersion ?? provider.questionSetVersion ?? null,
+      questionSetHash: result.questionSetHash ?? provider.questionSetHash ?? null,
+      modelId: result.model ?? provider.modelId ?? null,
+      provider: {
+        usage: result.usage ?? null,
+        latencyMs: result.latencyMs ?? null,
+      },
+      leafEvidence,
       labels,
       details: counts.details,
       proofKinds: counts.proofKinds,
       tops,
       score,
       level: levelForScore(score),
-      assessedBuckets: [...assessedBuckets],
+      assessedBuckets,
       missing,
-      unknownLeaves,
-      evidence,
+      unknownLeaves: [],
     };
   }
 
   function dispose() {
     stats.disposed = true;
-    forever.clear();
-    categoryPrototypes.clear();
-    partCache.clear();
-    stats.leafVectors = 0;
+    provider.dispose?.();
   }
 
   function snapshotStats() {
-    return {
-      ...stats,
-      retainedLeafAttributes: forever.size,
-      retainedLeafPrototypeVectors: stats.leafVectors,
-      retainedPartVectors: partCache.size,
-    };
+    return { ...stats };
   }
 
-  return { bootstrap, analyzeDraft, dispose, stats: snapshotStats, policy: cfg };
+  return { analyzeDraft, dispose, stats: snapshotStats, policy: cfg };
 }
 
 /** Apply a deterministic label perturbation to a clean map; used by the error-injection block. */
@@ -383,7 +236,7 @@ export function perturbDraftMap(map, mode, seed) {
   const next = {
     ...map,
     labels: Object.fromEntries(LABEL_KEYS.map((k) => [k, [...(map.labels[k] ?? [])]])),
-    evidence: [...map.evidence],
+    leafEvidence: map.leafEvidence ? [...map.leafEvidence] : [],
   };
   let s = (seed >>> 0) || 1;
   const rnd = () => {

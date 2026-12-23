@@ -4,990 +4,545 @@
     "state": "vague",
     "text": "Fix the product search on the Bean & Leaf shop page.",
     "tops": {
-      "context": 0,
-      "changeReq": 0,
+      "context": 10,
+      "changeReq": 10,
       "successCriterions": 0
     },
-    "score": 0,
+    "score": 38,
     "level": "vague",
     "labels": {
-      "systemContext": [],
+      "systemContext": [
+        "Affected area"
+      ],
       "taskContext": [],
       "functional": [],
       "nonFunctional": [],
-      "target": [],
+      "target": [
+        "Surface",
+        "What changes there",
+        "Integration point or new-code bound"
+      ],
       "consequents": [],
       "successCriterions": []
     },
     "missingTop": [
       {
+        "leaf": "Named test or check",
+        "detail": "successCriterions",
+        "rank": 1
+      },
+      {
+        "leaf": "Outcome statement",
+        "detail": "successCriterions",
+        "rank": 2
+      },
+      {
+        "leaf": "Conditional behaviour with result",
+        "detail": "successCriterions",
+        "rank": 3
+      },
+      {
         "leaf": "Capability",
         "detail": "functional",
-        "rank": 1
+        "rank": 4
       },
       {
         "leaf": "Beneficiary or applicability",
         "detail": "functional",
-        "rank": 2
-      },
-      {
-        "leaf": "Input-output contract",
-        "detail": "functional",
-        "rank": 3
+        "rank": 5
       }
     ],
-    "parts": [
-      {
-        "text": "Fix the product search on the Bean & Leaf shop page.",
-        "detail": "functional",
-        "similarity": 0.0684,
-        "leafHit": null
-      }
-    ],
-    "assessedBuckets": [
-      "functional"
-    ]
+    "leafCount": 40,
+    "presentLeafCount": 4,
+    "modelId": "jev-1.16.0"
   },
   "A-partial": {
     "task": "A",
     "state": "partial",
     "text": "Fix the product search on the Bean & Leaf shop page. Search product names and SKUs (article numbers such as SKU-4471), never product descriptions. Make matching accent-insensitive so \"cafe\" finds Café Crème Beans and \"creme\" finds both Crème products. Keep results sorted by popularity. When nothing matches, show \"No products match '<query>'\" with the query the user typed, and a \"Clear search\" button that clears the input and restores the full list.",
     "tops": {
-      "context": 0,
-      "changeReq": 0,
-      "successCriterions": 15
+      "context": 20,
+      "changeReq": 15,
+      "successCriterions": 20
     },
-    "score": 19,
-    "level": "vague",
+    "score": 88,
+    "level": "clear",
     "labels": {
-      "systemContext": [],
-      "taskContext": [],
-      "functional": [],
-      "nonFunctional": [],
+      "systemContext": [
+        "Affected area"
+      ],
+      "taskContext": [
+        "Contextual invariant",
+        "Negative requirement or non-goal"
+      ],
+      "functional": [
+        "Capability",
+        "Beneficiary or applicability",
+        "Input-output contract",
+        "Worked example",
+        "Precedence or tie-break rule"
+      ],
+      "nonFunctional": [
+        "Usability or output-limit obligation",
+        "Consistency or determinism obligation"
+      ],
       "target": [
-        "Enumerated places"
+        "Surface",
+        "What changes there",
+        "Integration point or new-code bound"
       ],
       "consequents": [],
       "successCriterions": [
+        "Outcome statement",
         "Conditional behaviour with result"
       ]
     },
     "missingTop": [
       {
-        "leaf": "Capability",
-        "detail": "functional",
+        "leaf": "Named cross-component consequence",
+        "detail": "consequents",
         "rank": 1
       },
       {
-        "leaf": "Beneficiary or applicability",
-        "detail": "functional",
+        "leaf": "Decision settled or delegated",
+        "detail": "consequents",
         "rank": 2
       },
       {
-        "leaf": "Input-output contract",
-        "detail": "functional",
+        "leaf": "Work order",
+        "detail": "consequents",
         "rank": 3
       },
       {
-        "leaf": "Surface",
-        "detail": "target",
+        "leaf": "Source of truth",
+        "detail": "systemContext",
         "rank": 4
       },
       {
-        "leaf": "What changes there",
-        "detail": "target",
+        "leaf": "Workflow position",
+        "detail": "systemContext",
         "rank": 5
       }
     ],
-    "parts": [
-      {
-        "text": "Fix the product search on the Bean & Leaf shop page.",
-        "detail": "functional",
-        "similarity": 0.0684,
-        "leafHit": null
-      },
-      {
-        "text": "Search product names and SKUs (article numbers such as SKU-4471), never product descriptions.",
-        "detail": "target",
-        "similarity": 0.1917,
-        "leafHit": {
-          "leaf": "Enumerated places",
-          "similarity": 0.1778
-        }
-      },
-      {
-        "text": "Make matching accent-insensitive so \"cafe\" finds Café Crème Beans and \"creme\" finds both Crème products.",
-        "detail": "functional",
-        "similarity": 0.0887,
-        "leafHit": null
-      },
-      {
-        "text": "Keep results sorted by popularity.",
-        "detail": "successCriterions",
-        "similarity": 0.0805,
-        "leafHit": {
-          "leaf": "Conditional behaviour with result",
-          "similarity": 0.1519
-        }
-      },
-      {
-        "text": "When nothing matches, show \"No products match '<query>'\" with the query the user typed, and a \"Clear search\" button that clears the input and restores the full list.",
-        "detail": "successCriterions",
-        "similarity": 0.1025,
-        "leafHit": null
-      }
-    ],
-    "assessedBuckets": [
-      "functional",
-      "target",
-      "successCriterions"
-    ]
+    "leafCount": 40,
+    "presentLeafCount": 15,
+    "modelId": "jev-1.16.0"
   },
   "A-complete": {
     "task": "A",
     "state": "complete",
     "text": "Fix the product search on the Bean & Leaf shop page. Until the user has typed at least two characters, keep showing the full product list; a single character must not filter the list. Search product names and SKUs (article numbers such as SKU-4471), never product descriptions. Make matching accent-insensitive so \"cafe\" finds Café Crème Beans and \"creme\" finds both Crème products. Keep results sorted by popularity. When nothing matches, show \"No products match '<query>'\" with the query the user typed, and a \"Clear search\" button that clears the input and restores the full list.",
     "tops": {
-      "context": 0,
-      "changeReq": 0,
-      "successCriterions": 15
+      "context": 20,
+      "changeReq": 15,
+      "successCriterions": 20
     },
-    "score": 19,
-    "level": "vague",
+    "score": 88,
+    "level": "clear",
     "labels": {
-      "systemContext": [],
-      "taskContext": [],
+      "systemContext": [
+        "Affected area"
+      ],
+      "taskContext": [
+        "Contextual invariant",
+        "Negative requirement or non-goal"
+      ],
       "functional": [
+        "Capability",
+        "Beneficiary or applicability",
+        "Input-output contract",
         "Worked example"
       ],
-      "nonFunctional": [],
+      "nonFunctional": [
+        "Usability or output-limit obligation",
+        "Consistency or determinism obligation"
+      ],
       "target": [
-        "Enumerated places"
+        "Surface",
+        "What changes there",
+        "Integration point or new-code bound"
       ],
       "consequents": [],
       "successCriterions": [
+        "Outcome statement",
         "Conditional behaviour with result"
       ]
     },
     "missingTop": [
       {
-        "leaf": "Capability",
-        "detail": "functional",
+        "leaf": "Named cross-component consequence",
+        "detail": "consequents",
         "rank": 1
       },
       {
-        "leaf": "Beneficiary or applicability",
-        "detail": "functional",
+        "leaf": "Decision settled or delegated",
+        "detail": "consequents",
         "rank": 2
       },
       {
-        "leaf": "Input-output contract",
-        "detail": "functional",
+        "leaf": "Work order",
+        "detail": "consequents",
         "rank": 3
       },
       {
-        "leaf": "Surface",
-        "detail": "target",
+        "leaf": "Source of truth",
+        "detail": "systemContext",
         "rank": 4
       },
       {
-        "leaf": "What changes there",
-        "detail": "target",
+        "leaf": "Workflow position",
+        "detail": "systemContext",
         "rank": 5
       }
     ],
-    "parts": [
-      {
-        "text": "Fix the product search on the Bean & Leaf shop page.",
-        "detail": "functional",
-        "similarity": 0.0684,
-        "leafHit": null
-      },
-      {
-        "text": "Until the user has typed at least two characters, keep showing the full product list;",
-        "detail": "functional",
-        "similarity": 0.093,
-        "leafHit": {
-          "leaf": "Worked example",
-          "similarity": 0.1695
-        }
-      },
-      {
-        "text": "a single character must not filter the list.",
-        "detail": "functional",
-        "similarity": 0.0919,
-        "leafHit": {
-          "leaf": "Worked example",
-          "similarity": 0.1706
-        }
-      },
-      {
-        "text": "Search product names and SKUs (article numbers such as SKU-4471), never product descriptions.",
-        "detail": "target",
-        "similarity": 0.1917,
-        "leafHit": {
-          "leaf": "Enumerated places",
-          "similarity": 0.1778
-        }
-      },
-      {
-        "text": "Make matching accent-insensitive so \"cafe\" finds Café Crème Beans and \"creme\" finds both Crème products.",
-        "detail": "functional",
-        "similarity": 0.0887,
-        "leafHit": null
-      },
-      {
-        "text": "Keep results sorted by popularity.",
-        "detail": "successCriterions",
-        "similarity": 0.0805,
-        "leafHit": {
-          "leaf": "Conditional behaviour with result",
-          "similarity": 0.1519
-        }
-      },
-      {
-        "text": "When nothing matches, show \"No products match '<query>'\" with the query the user typed, and a \"Clear search\" button that clears the input and restores the full list.",
-        "detail": "successCriterions",
-        "similarity": 0.1025,
-        "leafHit": null
-      }
-    ],
-    "assessedBuckets": [
-      "functional",
-      "target",
-      "successCriterions"
-    ]
+    "leafCount": 40,
+    "presentLeafCount": 14,
+    "modelId": "jev-1.16.0"
   },
   "A-enhanced": {
     "task": "A",
     "state": "enhanced",
     "text": "Context: The Bean & Leaf shop page is part of the Vite web app. The page is src/App.tsx and the search helpers live in src/search.ts. Search runs in the browser over the loaded product list, whose records have name, SKU and popularity fields.\nChange: Fix the product search so that it:\n- matches product names and the full SKU (for example SKU-4471); partial SKU matching is not required. Product descriptions are never searched.\n- is accent-insensitive (and case-insensitive): \"cafe\" finds Café Crème Beans and \"creme\" finds both Crème products.\n- shows the full list for a query of zero or one character and starts filtering at two characters.\n- keeps results sorted by popularity.\n- when nothing matches, shows \"No products match '<query>'\" with the query the user typed, plus a \"Clear search\" button that clears the input and restores the full list.\nSuccess criterions: Unit tests for the search function in src/search.ts cover the two-character threshold (zero or one character shows the full list; filtering starts at two characters), accent-insensitive matching (\"cafe\" finds Café Crème Beans, \"creme\" finds both Crème products) and SKU lookup (SKU-4471). The tests pass. Descriptions are not searched, and results stay sorted by popularity.",
     "tops": {
-      "context": 10,
-      "changeReq": 10,
+      "context": 20,
+      "changeReq": 15,
       "successCriterions": 20
     },
-    "score": 63,
-    "level": "needs-work",
+    "score": 88,
+    "level": "clear",
     "labels": {
       "systemContext": [
-        "Affected area"
+        "Affected area",
+        "Platform or environment fact"
       ],
-      "taskContext": [],
+      "taskContext": [
+        "Current behaviour or existing parts",
+        "Contextual invariant",
+        "Negative requirement or non-goal"
+      ],
       "functional": [
-        "Precedence or tie-break rule"
+        "Capability",
+        "Beneficiary or applicability",
+        "Input-output contract",
+        "Worked example"
       ],
       "nonFunctional": [
-        "Compatibility or portability obligation",
-        "Security, privacy or safety obligation"
+        "Usability or output-limit obligation",
+        "Consistency or determinism obligation"
       ],
       "target": [
-        "Disambiguated reference",
-        "Enumerated places",
-        "What changes there"
+        "Surface",
+        "What changes there",
+        "Integration point or new-code bound",
+        "Enumerated places"
       ],
-      "consequents": [
-        "Priority among asks"
-      ],
+      "consequents": [],
       "successCriterions": [
-        "Named test or check"
+        "Outcome statement",
+        "Conditional behaviour with result"
       ]
     },
     "missingTop": [
       {
-        "leaf": "Capability",
-        "detail": "functional",
-        "rank": 1
-      },
-      {
-        "leaf": "Beneficiary or applicability",
-        "detail": "functional",
-        "rank": 2
-      },
-      {
-        "leaf": "Input-output contract",
-        "detail": "functional",
-        "rank": 3
-      },
-      {
         "leaf": "Named cross-component consequence",
         "detail": "consequents",
-        "rank": 4
+        "rank": 1
       },
       {
         "leaf": "Decision settled or delegated",
         "detail": "consequents",
+        "rank": 2
+      },
+      {
+        "leaf": "Work order",
+        "detail": "consequents",
+        "rank": 3
+      },
+      {
+        "leaf": "Source of truth",
+        "detail": "systemContext",
+        "rank": 4
+      },
+      {
+        "leaf": "Workflow position",
+        "detail": "systemContext",
         "rank": 5
       }
     ],
-    "parts": [
-      {
-        "text": "Context: The Bean & Leaf shop page is part of the Vite web app.",
-        "detail": "systemContext",
-        "similarity": 0.1787,
-        "leafHit": {
-          "leaf": "Affected area",
-          "similarity": 0.2244
-        }
-      },
-      {
-        "text": "The page is src/App.tsx and the search helpers live in src/search.ts.",
-        "detail": "target",
-        "similarity": 0.176,
-        "leafHit": {
-          "leaf": "Disambiguated reference",
-          "similarity": 0.2299
-        }
-      },
-      {
-        "text": "Search runs in the browser over the loaded product list, whose records have name, SKU and popularity fields.",
-        "detail": "target",
-        "similarity": 0.1603,
-        "leafHit": {
-          "leaf": "Enumerated places",
-          "similarity": 0.2146
-        }
-      },
-      {
-        "text": "Change: Fix the product search so that it:",
-        "detail": "target",
-        "similarity": 0.1514,
-        "leafHit": {
-          "leaf": "What changes there",
-          "similarity": 0.2088
-        }
-      },
-      {
-        "text": "- matches product names and the full SKU (for example SKU-4471);",
-        "detail": "functional",
-        "similarity": 0.1372,
-        "leafHit": {
-          "leaf": "Precedence or tie-break rule",
-          "similarity": 0.1571
-        }
-      },
-      {
-        "text": "partial SKU matching is not required.",
-        "detail": "nonFunctional",
-        "similarity": 0.1148,
-        "leafHit": {
-          "leaf": "Compatibility or portability obligation",
-          "similarity": 0.2198
-        }
-      },
-      {
-        "text": "Product descriptions are never searched.",
-        "detail": "nonFunctional",
-        "similarity": 0.2865,
-        "leafHit": {
-          "leaf": "Security, privacy or safety obligation",
-          "similarity": 0.2247
-        }
-      },
-      {
-        "text": "- is accent-insensitive (and case-insensitive): \"cafe\" finds Café Crème Beans and \"creme\" finds both Crème products.",
-        "detail": "functional",
-        "similarity": 0.1393,
-        "leafHit": null
-      },
-      {
-        "text": "- shows the full list for a query of zero or one character and starts filtering at two characters.",
-        "detail": "successCriterions",
-        "similarity": 0.0733,
-        "leafHit": null
-      },
-      {
-        "text": "- keeps results sorted by popularity.",
-        "detail": "consequents",
-        "similarity": 0.1657,
-        "leafHit": {
-          "leaf": "Priority among asks",
-          "similarity": 0.2553
-        }
-      },
-      {
-        "text": "- when nothing matches, shows \"No products match '<query>'\" with the query the user typed, plus a \"Clear search\" button that clears the input and restores the full list.",
-        "detail": "successCriterions",
-        "similarity": 0.1198,
-        "leafHit": null
-      },
-      {
-        "text": "Success criterions: Unit tests for the search function in src/search.ts cover the two-character threshold (zero or one character shows the full list;",
-        "detail": "successCriterions",
-        "similarity": 0.3274,
-        "leafHit": {
-          "leaf": "Named test or check",
-          "similarity": 0.3429
-        }
-      },
-      {
-        "text": "filtering starts at two characters), accent-insensitive matching (\"cafe\" finds Café Crème Beans, \"creme\" finds both Crème products) and SKU lookup (SKU-4471).",
-        "detail": "functional",
-        "similarity": 0.109,
-        "leafHit": null
-      },
-      {
-        "text": "The tests pass.",
-        "detail": "successCriterions",
-        "similarity": 0.2948,
-        "leafHit": {
-          "leaf": "Named test or check",
-          "similarity": 0.3324
-        }
-      },
-      {
-        "text": "Descriptions are not searched, and results stay sorted by popularity.",
-        "detail": "target",
-        "similarity": 0.1989,
-        "leafHit": {
-          "leaf": "What changes there",
-          "similarity": 0.231
-        }
-      }
-    ],
-    "assessedBuckets": [
-      "systemContext",
-      "target",
-      "functional",
-      "nonFunctional",
-      "successCriterions",
-      "consequents"
-    ]
+    "leafCount": 40,
+    "presentLeafCount": 17,
+    "modelId": "jev-1.16.0"
   },
   "B-vague": {
     "task": "B",
     "state": "vague",
     "text": "Fix the account settings form in the Bean & Leaf shop.",
     "tops": {
-      "context": 0,
-      "changeReq": 0,
+      "context": 10,
+      "changeReq": 10,
       "successCriterions": 0
     },
-    "score": 0,
+    "score": 38,
     "level": "vague",
     "labels": {
-      "systemContext": [],
+      "systemContext": [
+        "Affected area"
+      ],
       "taskContext": [],
       "functional": [],
       "nonFunctional": [],
-      "target": [],
+      "target": [
+        "Surface",
+        "What changes there",
+        "Integration point or new-code bound"
+      ],
       "consequents": [],
       "successCriterions": []
     },
     "missingTop": [
       {
+        "leaf": "Named test or check",
+        "detail": "successCriterions",
+        "rank": 1
+      },
+      {
+        "leaf": "Outcome statement",
+        "detail": "successCriterions",
+        "rank": 2
+      },
+      {
+        "leaf": "Conditional behaviour with result",
+        "detail": "successCriterions",
+        "rank": 3
+      },
+      {
         "leaf": "Capability",
         "detail": "functional",
-        "rank": 1
+        "rank": 4
       },
       {
         "leaf": "Beneficiary or applicability",
         "detail": "functional",
-        "rank": 2
-      },
-      {
-        "leaf": "Input-output contract",
-        "detail": "functional",
-        "rank": 3
+        "rank": 5
       }
     ],
-    "parts": [
-      {
-        "text": "Fix the account settings form in the Bean & Leaf shop.",
-        "detail": "functional",
-        "similarity": 0.0389,
-        "leafHit": null
-      }
-    ],
-    "assessedBuckets": [
-      "functional"
-    ]
+    "leafCount": 40,
+    "presentLeafCount": 4,
+    "modelId": "jev-1.16.0"
   },
   "B-partial": {
     "task": "B",
     "state": "partial",
     "text": "Fix the account settings form in the Bean & Leaf shop. Show validation errors only after the user leaves a field, not while they are typing; for example, the email error appears after leaving an invalid email field. On Save, send a PATCH to /api/profile through the existing API helper in src/api.ts. After a successful save, show an inline \"✓ Saved\" message next to the Save button and remove it after about 3 seconds; do not use browser alerts or pop-ups. If saving fails, keep everything the user typed, show an inline error \"Couldn't save your changes.\" with a Retry button that retries the save, and do not use alerts. Never send an invalid form.",
     "tops": {
-      "context": 0,
-      "changeReq": 10,
+      "context": 20,
+      "changeReq": 15,
       "successCriterions": 20
     },
-    "score": 50,
-    "level": "vague",
+    "score": 88,
+    "level": "clear",
     "labels": {
-      "systemContext": [],
-      "taskContext": [],
-      "functional": [],
+      "systemContext": [
+        "Affected area"
+      ],
+      "taskContext": [
+        "Current behaviour or existing parts",
+        "Negative requirement or non-goal"
+      ],
+      "functional": [
+        "Capability",
+        "Beneficiary or applicability",
+        "Input-output contract",
+        "Worked example",
+        "Failure or exception behaviour"
+      ],
       "nonFunctional": [
-        "Security, privacy or safety obligation"
+        "Usability or output-limit obligation"
       ],
-      "target": [],
-      "consequents": [
-        "Rollback or migration path"
+      "target": [
+        "Surface",
+        "What changes there",
+        "Integration point or new-code bound"
       ],
+      "consequents": [],
       "successCriterions": [
-        "Named test or check"
+        "Outcome statement",
+        "Conditional behaviour with result"
       ]
     },
     "missingTop": [
       {
-        "leaf": "Capability",
-        "detail": "functional",
-        "rank": 1
-      },
-      {
-        "leaf": "Beneficiary or applicability",
-        "detail": "functional",
-        "rank": 2
-      },
-      {
-        "leaf": "Input-output contract",
-        "detail": "functional",
-        "rank": 3
-      },
-      {
         "leaf": "Named cross-component consequence",
         "detail": "consequents",
-        "rank": 4
+        "rank": 1
       },
       {
         "leaf": "Decision settled or delegated",
         "detail": "consequents",
+        "rank": 2
+      },
+      {
+        "leaf": "Work order",
+        "detail": "consequents",
+        "rank": 3
+      },
+      {
+        "leaf": "Source of truth",
+        "detail": "systemContext",
+        "rank": 4
+      },
+      {
+        "leaf": "Workflow position",
+        "detail": "systemContext",
         "rank": 5
       }
     ],
-    "parts": [
-      {
-        "text": "Fix the account settings form in the Bean & Leaf shop.",
-        "detail": "functional",
-        "similarity": 0.0389,
-        "leafHit": null
-      },
-      {
-        "text": "Show validation errors only after the user leaves a field, not while they are typing;",
-        "detail": "successCriterions",
-        "similarity": 0.1474,
-        "leafHit": {
-          "leaf": "Named test or check",
-          "similarity": 0.2379
-        }
-      },
-      {
-        "text": "for example, the email error appears after leaving an invalid email field.",
-        "detail": "successCriterions",
-        "similarity": 0.1624,
-        "leafHit": {
-          "leaf": "Named test or check",
-          "similarity": 0.2922
-        }
-      },
-      {
-        "text": "On Save, send a PATCH to /api/profile through the existing API helper in src/api.ts.",
-        "detail": "consequents",
-        "similarity": 0.1187,
-        "leafHit": {
-          "leaf": "Rollback or migration path",
-          "similarity": 0.2727
-        }
-      },
-      {
-        "text": "After a successful save, show an inline \"✓ Saved\" message next to the Save button and remove it after about 3 seconds;",
-        "detail": "consequents",
-        "similarity": 0.0688,
-        "leafHit": null
-      },
-      {
-        "text": "do not use browser alerts or pop-ups.",
-        "detail": "nonFunctional",
-        "similarity": 0.1383,
-        "leafHit": {
-          "leaf": "Security, privacy or safety obligation",
-          "similarity": 0.2296
-        }
-      },
-      {
-        "text": "If saving fails, keep everything the user typed, show an inline error \"Couldn't save your changes.\" with a Retry button that retries the save, and do not use alerts.",
-        "detail": "successCriterions",
-        "similarity": 0.1789,
-        "leafHit": {
-          "leaf": "Named test or check",
-          "similarity": 0.3378
-        }
-      },
-      {
-        "text": "Never send an invalid form.",
-        "detail": "nonFunctional",
-        "similarity": 0.168,
-        "leafHit": {
-          "leaf": "Security, privacy or safety obligation",
-          "similarity": 0.3245
-        }
-      }
-    ],
-    "assessedBuckets": [
-      "functional",
-      "successCriterions",
-      "consequents",
-      "nonFunctional"
-    ]
+    "leafCount": 40,
+    "presentLeafCount": 14,
+    "modelId": "jev-1.16.0"
   },
   "B-complete": {
     "task": "B",
     "state": "complete",
     "text": "Update the Bean & Leaf account settings form:\n- Field errors appear only after leaving the field (blur), never while typing.\n- Save sends only changed fields to the existing PATCH /api/profile endpoint in src/api.ts; untouched fields are omitted from the request body.\n- On success, display \"✓ Saved\" inline beside the Save button and hide it after roughly 3 seconds; no browser alerts.\n- On failure, keep the typed values, show the inline error \"Couldn't save your changes.\" and a Retry button that tries again; no alerts.\n- An invalid form is never sent.",
     "tops": {
-      "context": 0,
-      "changeReq": 10,
+      "context": 20,
+      "changeReq": 15,
       "successCriterions": 20
     },
-    "score": 50,
-    "level": "vague",
+    "score": 88,
+    "level": "clear",
     "labels": {
-      "systemContext": [],
-      "taskContext": [],
+      "systemContext": [
+        "Affected area"
+      ],
+      "taskContext": [
+        "Current behaviour or existing parts",
+        "Contextual invariant",
+        "Negative requirement or non-goal"
+      ],
       "functional": [
+        "Capability",
+        "Beneficiary or applicability",
+        "Input-output contract",
         "Failure or exception behaviour"
       ],
       "nonFunctional": [
-        "Accessibility obligation",
-        "Compatibility or portability obligation",
-        "Consistency or determinism obligation",
-        "Monitoring or observability obligation"
+        "Usability or output-limit obligation"
       ],
-      "target": [],
-      "consequents": [
-        "Rollback or migration path"
+      "target": [
+        "Surface",
+        "What changes there",
+        "Integration point or new-code bound"
       ],
+      "consequents": [],
       "successCriterions": [
-        "Named test or check"
+        "Outcome statement",
+        "Conditional behaviour with result"
       ]
     },
     "missingTop": [
       {
-        "leaf": "Capability",
-        "detail": "functional",
-        "rank": 1
-      },
-      {
-        "leaf": "Beneficiary or applicability",
-        "detail": "functional",
-        "rank": 2
-      },
-      {
-        "leaf": "Input-output contract",
-        "detail": "functional",
-        "rank": 3
-      },
-      {
         "leaf": "Named cross-component consequence",
         "detail": "consequents",
-        "rank": 4
+        "rank": 1
       },
       {
         "leaf": "Decision settled or delegated",
         "detail": "consequents",
+        "rank": 2
+      },
+      {
+        "leaf": "Work order",
+        "detail": "consequents",
+        "rank": 3
+      },
+      {
+        "leaf": "Source of truth",
+        "detail": "systemContext",
+        "rank": 4
+      },
+      {
+        "leaf": "Workflow position",
+        "detail": "systemContext",
         "rank": 5
       }
     ],
-    "parts": [
-      {
-        "text": "Update the Bean & Leaf account settings form:",
-        "detail": "consequents",
-        "similarity": 0.135,
-        "leafHit": {
-          "leaf": "Rollback or migration path",
-          "similarity": 0.2031
-        }
-      },
-      {
-        "text": "- Field errors appear only after leaving the field (blur), never while typing.",
-        "detail": "nonFunctional",
-        "similarity": 0.1119,
-        "leafHit": {
-          "leaf": "Accessibility obligation",
-          "similarity": 0.2027
-        }
-      },
-      {
-        "text": "- Save sends only changed fields to the existing PATCH /api/profile endpoint in src/api.ts;",
-        "detail": "consequents",
-        "similarity": 0.1695,
-        "leafHit": {
-          "leaf": "Rollback or migration path",
-          "similarity": 0.3743
-        }
-      },
-      {
-        "text": "untouched fields are omitted from the request body.",
-        "detail": "nonFunctional",
-        "similarity": 0.1385,
-        "leafHit": {
-          "leaf": "Compatibility or portability obligation",
-          "similarity": 0.2264
-        }
-      },
-      {
-        "text": "- On success, display \"✓ Saved\" inline beside the Save button and hide it after roughly 3 seconds;",
-        "detail": "successCriterions",
-        "similarity": 0.1791,
-        "leafHit": {
-          "leaf": "Named test or check",
-          "similarity": 0.2828
-        }
-      },
-      {
-        "text": "no browser alerts.",
-        "detail": "nonFunctional",
-        "similarity": 0.1494,
-        "leafHit": {
-          "leaf": "Compatibility or portability obligation",
-          "similarity": 0.2454
-        }
-      },
-      {
-        "text": "- On failure, keep the typed values, show the inline error \"Couldn't save your changes.\" and a Retry button that tries again;",
-        "detail": "nonFunctional",
-        "similarity": 0.2,
-        "leafHit": {
-          "leaf": "Consistency or determinism obligation",
-          "similarity": 0.306
-        }
-      },
-      {
-        "text": "no alerts.",
-        "detail": "nonFunctional",
-        "similarity": 0.1603,
-        "leafHit": {
-          "leaf": "Monitoring or observability obligation",
-          "similarity": 0.2642
-        }
-      },
-      {
-        "text": "- An invalid form is never sent.",
-        "detail": "functional",
-        "similarity": 0.2166,
-        "leafHit": {
-          "leaf": "Failure or exception behaviour",
-          "similarity": 0.4247
-        }
-      }
-    ],
-    "assessedBuckets": [
-      "consequents",
-      "nonFunctional",
-      "successCriterions",
-      "functional"
-    ]
+    "leafCount": 40,
+    "presentLeafCount": 14,
+    "modelId": "jev-1.16.0"
   },
   "B-enhanced": {
     "task": "B",
     "state": "enhanced",
     "text": "Context: The Bean & Leaf shop has an account settings form in src/components/ProfileForm.tsx with the fields display name, email, bio and newsletter. Validation rules live in src/validation.ts: display name 2–40 characters, valid email format, bio at most 160 characters. The mock already provides /api/profile, and src/api.ts already has the getProfile and updateProfile helpers.\nChange: Fix the form in src/components/ProfileForm.tsx, keeping the existing fields and the rules in src/validation.ts:\n- Show a field's validation error only after the user leaves that field, not while typing. For example, the email error appears after leaving an invalid email field.\n- On Save, send a PATCH to /api/profile through the existing helpers in src/api.ts, with only the fields that changed since the profile loaded. Do not send untouched fields.\n- Never send an invalid form.\n- After a successful save, show an inline \"✓ Saved\" message next to the Save button and remove it after about 3 seconds.\n- If saving fails, keep everything the user typed and show an inline error \"Couldn't save your changes.\" with a Retry button that retries the save.\n- Do not use browser alerts or pop-ups anywhere.\nSuccess criterions: Automated component tests cover that errors appear only after leaving a field; the PATCH body contains only changed fields; an inline \"✓ Saved\" appears and disappears after about 3 seconds with no alert; a failed save keeps the typed values and shows the inline error with a Retry button; and an invalid form is not sent.",
     "tops": {
-      "context": 0,
-      "changeReq": 10,
+      "context": 20,
+      "changeReq": 15,
       "successCriterions": 20
     },
-    "score": 50,
-    "level": "vague",
+    "score": 88,
+    "level": "clear",
     "labels": {
-      "systemContext": [],
-      "taskContext": [],
+      "systemContext": [
+        "Affected area"
+      ],
+      "taskContext": [
+        "Current behaviour or existing parts",
+        "Contextual invariant",
+        "Negative requirement or non-goal"
+      ],
       "functional": [
+        "Capability",
+        "Beneficiary or applicability",
+        "Input-output contract",
+        "Worked example",
         "Failure or exception behaviour"
       ],
       "nonFunctional": [
-        "Accessibility obligation",
-        "Security, privacy or safety obligation"
+        "Usability or output-limit obligation"
       ],
-      "target": [],
-      "consequents": [
-        "Rollback or migration path"
+      "target": [
+        "Surface",
+        "What changes there",
+        "Integration point or new-code bound",
+        "Enumerated places"
       ],
+      "consequents": [],
       "successCriterions": [
-        "Named test or check"
+        "Outcome statement",
+        "Conditional behaviour with result"
       ]
     },
     "missingTop": [
       {
-        "leaf": "Affected area",
-        "detail": "systemContext",
+        "leaf": "Named cross-component consequence",
+        "detail": "consequents",
         "rank": 1
+      },
+      {
+        "leaf": "Decision settled or delegated",
+        "detail": "consequents",
+        "rank": 2
+      },
+      {
+        "leaf": "Work order",
+        "detail": "consequents",
+        "rank": 3
       },
       {
         "leaf": "Source of truth",
         "detail": "systemContext",
-        "rank": 2
+        "rank": 4
       },
       {
         "leaf": "Workflow position",
         "detail": "systemContext",
-        "rank": 3
-      },
-      {
-        "leaf": "Current behaviour or existing parts",
-        "detail": "taskContext",
-        "rank": 4
-      },
-      {
-        "leaf": "Contextual invariant",
-        "detail": "taskContext",
         "rank": 5
       }
     ],
-    "parts": [
-      {
-        "text": "Context: The Bean & Leaf shop has an account settings form in src/components/ProfileForm.tsx with the fields display name, email, bio and newsletter.",
-        "detail": "systemContext",
-        "similarity": 0.1215,
-        "leafHit": null
-      },
-      {
-        "text": "Validation rules live in src/validation.ts: display name 2–40 characters, valid email format, bio at most 160 characters.",
-        "detail": "functional",
-        "similarity": 0.1277,
-        "leafHit": {
-          "leaf": "Failure or exception behaviour",
-          "similarity": 0.1537
-        }
-      },
-      {
-        "text": "The mock already provides /api/profile, and src/api.ts already has the getProfile and updateProfile helpers.",
-        "detail": "taskContext",
-        "similarity": 0.1003,
-        "leafHit": null
-      },
-      {
-        "text": "Change: Fix the form in src/components/ProfileForm.tsx, keeping the existing fields and the rules in src/validation.ts:",
-        "detail": "nonFunctional",
-        "similarity": 0.1067,
-        "leafHit": {
-          "leaf": "Accessibility obligation",
-          "similarity": 0.2368
-        }
-      },
-      {
-        "text": "- Show a field's validation error only after the user leaves that field, not while typing.",
-        "detail": "successCriterions",
-        "similarity": 0.0921,
-        "leafHit": {
-          "leaf": "Named test or check",
-          "similarity": 0.2276
-        }
-      },
-      {
-        "text": "For example, the email error appears after leaving an invalid email field.",
-        "detail": "successCriterions",
-        "similarity": 0.1624,
-        "leafHit": {
-          "leaf": "Named test or check",
-          "similarity": 0.2922
-        }
-      },
-      {
-        "text": "- On Save, send a PATCH to /api/profile through the existing helpers in src/api.ts, with only the fields that changed since the profile loaded.",
-        "detail": "consequents",
-        "similarity": 0.1745,
-        "leafHit": {
-          "leaf": "Rollback or migration path",
-          "similarity": 0.3638
-        }
-      },
-      {
-        "text": "Do not send untouched fields.",
-        "detail": "nonFunctional",
-        "similarity": 0.1103,
-        "leafHit": {
-          "leaf": "Security, privacy or safety obligation",
-          "similarity": 0.2417
-        }
-      },
-      {
-        "text": "- Never send an invalid form.",
-        "detail": "nonFunctional",
-        "similarity": 0.1759,
-        "leafHit": {
-          "leaf": "Security, privacy or safety obligation",
-          "similarity": 0.3285
-        }
-      },
-      {
-        "text": "- After a successful save, show an inline \"✓ Saved\" message next to the Save button and remove it after about 3 seconds.",
-        "detail": "consequents",
-        "similarity": 0.084,
-        "leafHit": {
-          "leaf": "Rollback or migration path",
-          "similarity": 0.184
-        }
-      },
-      {
-        "text": "- If saving fails, keep everything the user typed and show an inline error \"Couldn't save your changes.\" with a Retry button that retries the save.",
-        "detail": "consequents",
-        "similarity": 0.172,
-        "leafHit": {
-          "leaf": "Rollback or migration path",
-          "similarity": 0.2404
-        }
-      },
-      {
-        "text": "- Do not use browser alerts or pop-ups anywhere.",
-        "detail": "nonFunctional",
-        "similarity": 0.1094,
-        "leafHit": {
-          "leaf": "Security, privacy or safety obligation",
-          "similarity": 0.2129
-        }
-      },
-      {
-        "text": "Success criterions: Automated component tests cover that errors appear only after leaving a field;",
-        "detail": "successCriterions",
-        "similarity": 0.4339,
-        "leafHit": {
-          "leaf": "Named test or check",
-          "similarity": 0.4982
-        }
-      },
-      {
-        "text": "the PATCH body contains only changed fields;",
-        "detail": "consequents",
-        "similarity": 0.21,
-        "leafHit": {
-          "leaf": "Rollback or migration path",
-          "similarity": 0.3559
-        }
-      },
-      {
-        "text": "an inline \"✓ Saved\" appears and disappears after about 3 seconds with no alert;",
-        "detail": "systemContext",
-        "similarity": 0.0488,
-        "leafHit": null
-      },
-      {
-        "text": "a failed save keeps the typed values and shows the inline error with a Retry button;",
-        "detail": "successCriterions",
-        "similarity": 0.1731,
-        "leafHit": {
-          "leaf": "Named test or check",
-          "similarity": 0.281
-        }
-      },
-      {
-        "text": "and an invalid form is not sent.",
-        "detail": "functional",
-        "similarity": 0.2464,
-        "leafHit": {
-          "leaf": "Failure or exception behaviour",
-          "similarity": 0.3902
-        }
-      }
-    ],
-    "assessedBuckets": [
-      "systemContext",
-      "functional",
-      "taskContext",
-      "nonFunctional",
-      "successCriterions",
-      "consequents"
-    ]
+    "leafCount": 40,
+    "presentLeafCount": 16,
+    "modelId": "jev-1.16.0"
   }
 }
