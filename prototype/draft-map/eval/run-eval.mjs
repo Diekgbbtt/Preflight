@@ -3,10 +3,10 @@
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join, resolve } from "node:path";
-import { createTypeSafeProvider, MODEL_ID, QUESTION_SET_VERSION, ENDPOINT } from "../typesafe.mjs";
+import { createTypeSafeProvider, MODEL_ID, ENDPOINT } from "../typesafe.mjs";
 import {
   createDraftMapEngine, deriveTops, weightedTotal, rankMissingLeaves, countLeaves, perturbDraftMap,
-  ALL_LEAVES, LABEL_KEYS, RUBRIC_VERSION, DEFAULT_ENGINE_POLICY,
+  ALL_LEAVES, LABEL_KEYS, RUBRIC_VERSION,
 } from "../draft-map.mjs";
 import { createTriggerState, stepTrigger, isFresh, wordCount, DEFAULT_TRIGGER_POLICY } from "../trigger.mjs";
 
@@ -28,7 +28,6 @@ const K = 3;
 
 const normalize = (s) => String(s).trim().toLowerCase();
 const leafLabels = new Set(ALL_LEAVES.map((l) => l.label));
-const leafLabelToDetail = new Map(ALL_LEAVES.map((l) => [l.label, l.detail]));
 
 function parseRegex(source) {
   const m = /^\/(.*)\/([a-z]*)$/.exec(source);
@@ -107,6 +106,9 @@ function scoreMetrics(predictions, truthTops) {
   let correctPairs = 0;
   let sumAbsStep = 0;
   let sumWeightedAbs = 0;
+  for (let i = 0; i < predictions.length; i++) {
+    sumWeightedAbs += Math.abs(weightedTotal(predictions[i]) - weightedTotal(truthTops[i]));
+  }
   for (const name of topNames) {
     let correct = 0;
     let signed = 0;
@@ -121,7 +123,6 @@ function scoreMetrics(predictions, truthTops) {
       topPairs++;
       if (ok) correctPairs++;
       sumAbsStep += Math.abs(pred - truth) / 5;
-      sumWeightedAbs += Math.abs(weightedTotal(predictions[i]) - weightedTotal(truthTops[i]));
     }
     perTop[name] = {
       correctRate: correct / predictions.length,
@@ -171,23 +172,43 @@ function dirSizeBytes(dir) {
   return total;
 }
 
+const VARIANT = process.argv[2] ?? "fixed-40";
+const VARIANTS = ["fixed-40", "calibrated-40", "calibrated-47"];
+if (!VARIANTS.includes(VARIANT)) throw new Error(`unknown variant ${VARIANT}; expected ${VARIANTS.join(", ")}`);
+const calibratedPolicy = VARIANT === "fixed-40" ? null : loadJson(join(OUT_DIR, "calibrated-policy.json"));
+const provider = createTypeSafeProvider({ includeApplicability: VARIANT === "calibrated-47" });
+const enginePolicy = VARIANT === "fixed-40"
+  ? {}
+  : VARIANT === "calibrated-40"
+    ? { leafThresholds: calibratedPolicy.leafThresholds40 }
+    : {
+      leafThresholds: calibratedPolicy.leafThresholds47,
+      applicabilityThresholds: calibratedPolicy.applicabilityThresholds,
+    };
+const engine = createDraftMapEngine({ provider, policy: enginePolicy });
+
 const results = {
   meta: {
     generatedAt: new Date().toISOString(),
     mode: "live TypeSafe decision calls; mocked consumers; seeded fixtures",
+    variant: VARIANT,
     rubricVersion: RUBRIC_VERSION,
     modelId: MODEL_ID,
-    questionSetVersion: QUESTION_SET_VERSION,
-    leafPresentThreshold: DEFAULT_ENGINE_POLICY.leafPresentThreshold,
+    questionSetVersion: provider.questionSetVersion,
+    questionSetHash: provider.questionSetHash,
+    leafPresentThreshold: engine.policy.leafPresentThreshold,
+    calibratedPolicy: calibratedPolicy ? {
+      file: "eval/results/calibrated-policy.json",
+      selectionRule: calibratedPolicy.meta.selectionRule,
+      calibrationResultsSha256: calibratedPolicy.meta.calibrationResultsSha256,
+      thresholds: VARIANT === "calibrated-40" ? "leafThresholds40" : "leafThresholds47 + applicabilityThresholds",
+    } : null,
     fixtureDrafts: draftsDoc.drafts.length,
     seeds: [1, 2, 3],
     errorModes: ["detail_swap", "part_drop", "threshold_noise", "false_present"],
     degradationThreshold: CLAIMED_THRESHOLD,
   },
 };
-
-const provider = createTypeSafeProvider();
-const engine = createDraftMapEngine({ provider });
 
 // ---- clean maps on 8 study-kit drafts ----
 const cleanMaps = {};
@@ -627,7 +648,7 @@ function finish(state, effect, now) {
 results.triggerSimulation = {
   policy: DEFAULT_TRIGGER_POLICY,
   scenarios: triggerScenarios,
-  staleDeliveriesObserved: 0,
+  staleDeliveriesObserved: triggerScenarios.reduce((sum, row) => sum + (row.noStaleDelivery === false ? 1 : 0), 0),
   staleEditsAfterDelivered: triggerScenarios.reduce((s, r) => s + (r.counters?.staleEditsAfterDelivered ?? 0), 0),
 };
 
@@ -637,11 +658,14 @@ const inputTokens = providerStats.inputTokens;
 const outputTokens = providerStats.outputTokens;
 const providerCalls = providerStats.calls;
 results.provider = {
-  modelId: MODEL_ID,
-  questionSetVersion: QUESTION_SET_VERSION,
+  variant: VARIANT,
+  modelId: provider.modelId,
+  questionSetVersion: provider.questionSetVersion,
   questionSetHash: provider.questionSetHash,
   endpoint: ENDPOINT,
   leafPresentThreshold: engine.policy.leafPresentThreshold,
+  leafThresholdSource: calibratedPolicy ? (VARIANT === "calibrated-40" ? "leafThresholds40" : "leafThresholds47") : "default",
+  applicabilityThresholds: calibratedPolicy && VARIANT === "calibrated-47" ? calibratedPolicy.applicabilityThresholds : null,
   calls: providerCalls,
   failures: providerStats.failures,
   inputTokens,
@@ -683,6 +707,7 @@ results.complexity = {
   draftMapModuleBytes: statSync(resolve(HERE, "../draft-map.mjs")).size,
   providerModuleBytes: statSync(resolve(HERE, "../typesafe.mjs")).size,
   evalHarnessBytes: statSync(join(HERE, "run-eval.mjs")).size,
+  calibratedPolicyBytes: calibratedPolicy ? statSync(join(OUT_DIR, "calibrated-policy.json")).size : null,
   engineStats: beforeDispose,
   providerStats,
 };
@@ -704,7 +729,7 @@ results.gate = {
     deepQuestionsBeatOrMatch: treatDeep.meanPrecisionAt3 >= baseDeep.meanPrecisionAt3 && treatDeep.meanRecallAt3 >= baseDeep.meanRecallAt3,
     improvedSpecificityBeatOrMatch: treatSpec >= baseSpec,
     stressWithin20Percent: maxStressDrop <= CLAIMED_THRESHOLD,
-    noStaleDeliveries: triggerScenarios.every((r) => r.staleDeliveriesObserved === undefined) && results.triggerSimulation.staleDeliveriesObserved === 0,
+    noStaleDeliveries: results.triggerSimulation.staleDeliveriesObserved === 0,
   },
   dependencyRecorded: {
     directDependencies: Object.keys(protoPkg.dependencies ?? {}),
@@ -714,10 +739,11 @@ results.gate = {
 };
 results.gate.pass = Object.values(results.gate.checks).every(Boolean);
 
-const resultsFile = join(OUT_DIR, "results.json");
+const resultsFile = join(OUT_DIR, VARIANT === "fixed-40" ? "results.json" : `${VARIANT}-results.json`);
 writeFileSync(resultsFile, JSON.stringify(results, null, 2) + "\n");
 console.log(JSON.stringify({
   resultsFile,
+  variant: VARIANT,
   provider: results.provider,
   quickScoreAccuracy: {
     baseline: results.quickScoreAccuracy.baselineRecorded.perTop,

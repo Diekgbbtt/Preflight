@@ -47,6 +47,9 @@ export const leafKey = (leaf) => `${leaf.detail}::${leaf.label}`;
 
 export const DEFAULT_ENGINE_POLICY = {
   leafPresentThreshold: 0.7,
+  leafThresholds: null,
+  applicabilityThreshold: 0.7,
+  applicabilityThresholds: null,
 };
 
 const normalize = (s) => String(s).trim().toLowerCase();
@@ -151,6 +154,22 @@ export function createDraftMapEngine({ provider, policy = {} } = {}) {
     throw new Error("createDraftMapEngine needs a provider with classify(text)");
   }
   const cfg = { ...DEFAULT_ENGINE_POLICY, ...policy };
+  const isThreshold = (value) => typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 1;
+  if (!isThreshold(cfg.leafPresentThreshold)) throw new Error("leafPresentThreshold must be in [0, 1]");
+  if (!isThreshold(cfg.applicabilityThreshold)) throw new Error("applicabilityThreshold must be in [0, 1]");
+  const hasLeafThresholds = cfg.leafThresholds != null;
+  if (hasLeafThresholds) {
+    for (const leaf of ALL_LEAVES) {
+      const key = leafKey(leaf);
+      if (!isThreshold(cfg.leafThresholds[key])) throw new Error(`missing or invalid leaf threshold for ${key}`);
+    }
+  }
+  const hasApplicabilityThresholds = cfg.applicabilityThresholds != null;
+  if (hasApplicabilityThresholds) {
+    for (const bucket of LABEL_KEYS) {
+      if (!isThreshold(cfg.applicabilityThresholds[bucket])) throw new Error(`missing or invalid applicability threshold for ${bucket}`);
+    }
+  }
   const stats = {
     draftRuns: 0,
     providerCalls: 0,
@@ -173,21 +192,51 @@ export function createDraftMapEngine({ provider, policy = {} } = {}) {
       throw error;
     }
 
+    const hasApplicability = result.applicability != null;
+    if (hasApplicability && typeof result.applicability !== "object") {
+      throw new Error("provider returned invalid applicability probabilities");
+    }
+    if (hasApplicabilityThresholds && !hasApplicability) {
+      throw new Error("applicability thresholds configured but provider returned no applicability probabilities");
+    }
+    const applicability = {};
+    if (hasApplicability) {
+      for (const bucket of LABEL_KEYS) {
+        const probability = result.applicability[bucket];
+        if (!isThreshold(probability)) throw new Error(`missing or invalid applicability probability for ${bucket}`);
+        const threshold = hasApplicabilityThresholds ? cfg.applicabilityThresholds[bucket] : cfg.applicabilityThreshold;
+        applicability[bucket] = {
+          probability: Number(probability.toFixed(6)),
+          threshold,
+          passed: probability >= threshold,
+        };
+      }
+    }
+
     const labels = Object.fromEntries(LABEL_KEYS.map((k) => [k, []]));
     const leafEvidence = [];
     for (const leaf of ALL_LEAVES) {
-      const probability = result.probabilities?.[leafKey(leaf)];
+      const key = leafKey(leaf);
+      const probability = result.probabilities?.[key];
       if (typeof probability !== "number" || !Number.isFinite(probability)) {
         throw new Error(`missing leaf probability for ${leaf.detail}::${leaf.label}`);
       }
-      const present = probability >= cfg.leafPresentThreshold;
+      const threshold = hasLeafThresholds ? cfg.leafThresholds[key] : cfg.leafPresentThreshold;
+      const bucketApplicability = applicability[leaf.detail] ?? null;
+      const present = probability >= threshold && (!bucketApplicability || bucketApplicability.passed);
       if (present) labels[leaf.detail].push(leaf.label);
       leafEvidence.push({
         leaf: leaf.label,
         detail: leaf.detail,
         conditional: leaf.conditional,
         probability: Number(probability.toFixed(6)),
+        threshold,
         present,
+        ...(bucketApplicability ? {
+          applicabilityProbability: bucketApplicability.probability,
+          applicabilityThreshold: bucketApplicability.threshold,
+          applicabilityPassed: bucketApplicability.passed,
+        } : {}),
       });
     }
 
@@ -207,6 +256,7 @@ export function createDraftMapEngine({ provider, policy = {} } = {}) {
         latencyMs: result.latencyMs ?? null,
       },
       leafEvidence,
+      applicability: hasApplicability ? applicability : null,
       labels,
       details: counts.details,
       proofKinds: counts.proofKinds,
