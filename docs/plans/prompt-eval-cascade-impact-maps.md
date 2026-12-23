@@ -136,6 +136,7 @@ Contamination audit: the rewrite examples must be disjoint from the harness fixt
 
 ## Cross-map reconciliation
 
-All five maps converge on one coherent design: the layered model is the single rubric source; the weighted formula and the cross-check consume its reply; the deep lane and the rewriter adopt its vocabulary; the notes lexicon is the only rule-tier change.
+All five maps converge on one coherent design: the layered model is the single rubric source; the weighted formula and the cross-check consume its reply; the deep lane and the rewriter adopt its vocabulary; the notes lexicon is the only rule-tier change at the original scope.
 No component keeps a five-axis legacy after ticket 02 retires the flat contract.
+Rule-tier amendment (2026-12-23): the rule tier adopts the layered rubric and retires the four-dimension score, so the notes lexicon is no longer the only rule-tier change (ADR 0005; spec amendment).
 The three few-shot example sets (quick, deep, rewrite) are regenerated under one contamination audit with one matching key (normalized draft text) against the fixture set, the review corpus, the capture drafts and each other.

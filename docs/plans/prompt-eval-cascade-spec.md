@@ -20,6 +20,7 @@ The collective score weights the tops 25/50/25 on a 0-100 scale, so change requi
 The deep review adopts the same model as its checklist, targets the lowest-weighted top, discriminates irrelevant details, never re-asks what answers and documents settle, and coaches from the data-structures and algorithms level down.
 The rewrite improves the prompt from the clarifications gathered so far and the model's prompt-engineering knowledge, in light labeled sections, with no [placeholders] and no invented facts.
 The rule-tier notes read an exhaustive, literature-derived ambiguous-noun lexicon instead of a hand-picked vague-word list.
+The rule tier adopts the same layered rubric and keeps its free, instant, no-model-call contract.
 
 ## User Stories
 
@@ -96,7 +97,6 @@ Integration and e2e predicates live in their own tier and never enter the red/gr
 
 ## Out of Scope
 
-- The four rule-tier scoring dimensions: they stay as they are; only the ambiguous-word matching changes.
 - The legacy hook tier: unchanged.
 - The session context and manifest wiring: unchanged.
 - The study log schema: unchanged.
@@ -141,3 +141,19 @@ This is recorded as a deliberate addition to the light-sections decision.
 7. The flat rubric text and the placeholder mandate retire from the code and CLAUDE.md respectively.
 8. The lexicon's absence signals must not match the entry's own phrase; the shared signal constants extract where identical.
 9. The reject-rate metric counts accepted, flagged, cross-check-rejected and malformed runs.
+
+## Amendment: the rule tier adopts the layered rubric
+
+The throwaway draft-map prototypes failed their mock evaluation gates.
+The embedding MVP failed on leaf recall and quick score accuracy (`docs/measurements/draft-map-mvp-2026-12-22/results.md`).
+The TypeSafe MVP fixed leaf recall (86.05% micro recall, 75.51% precision) but failed the quick score accuracy gate (80.00% top-pair accuracy against the 95.56% baseline) through over-labelling in nonFunctional and target (`docs/measurements/draft-map-typesafe-2026-12-23/results.md`).
+The prototypes stay out of production, and the next approach is to re-anchor the deterministic rule tier to the layered rubric.
+This amendment replaces the Out of Scope bullet that kept the four rule-tier dimensions, extends implementation decision 14 beyond the ambiguous-word matching, and aligns Feature 3 of the feature descriptions.
+
+1. The four-dimension rule tier (Target, Action, Scope, Done) retires.
+The rule tier adopts the layered rubric (v3): three tops (context, changeReq, successCriterions), six details and the leaf attribute labels.
+2. The rule tier keeps its free, instant, deterministic, no-model-call contract.
+It shares the rubric vocabulary, count-derived bands and the 25/50/25 weighted collective score with the model rubric.
+3. The quick notes align to the layered rubric: each note names the leaf attribute it shadows, and the ambiguous-noun lexicon, the subjective-adjective note kind and the absence signals stay rule-side.
+4. The rules benchmark and the notes corpus test pin the rule-tier alignment before production wiring: the rule score uses the layered bands and weighted collective score, and each note names the leaf attribute it shadows.
+5. The rejected four-dimension rule tier and the rejected draft-map labellers are recorded in ADR 0005.

@@ -241,3 +241,7 @@ Operator final green light: obtained on 2026-12-11.
 Exit artifact: the green light closes Phase H and the cascade.
 
 ## Decisions (append-only, continued)
+
+- D31 (rule-tier alignment, 2026-12-23): the deterministic rule tier adopts the layered rubric; the four-dimension rule tier (Target, Action, Scope, Done) retires (ADR 0005; spec amendment).
+  The rule tier keeps its free, instant, no-model-call contract, and the quick notes align to the layered rubric.
+  This follows the failed draft-map embedding and TypeSafe labeller gates (`docs/measurements/draft-map-mvp-2026-12-22/results.md`, `docs/measurements/draft-map-typesafe-2026-12-23/results.md`); the prototypes stay out of production.
