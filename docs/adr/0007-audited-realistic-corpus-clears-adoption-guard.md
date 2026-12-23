@@ -1,6 +1,6 @@
 # The audited realistic corpus clears the full prototype gate and adoption guard
 
-Status: accepted (2026-12-23, measurement learned-tier-realistic-2026-12-23)
+Status: accepted (2026-12-23, measurement learned-tier-realistic-2026-12-23); production activation superseded by ADR 0008
 
 ADR 0006 left the learned heads inactive because the first realistic-corpus attempt resolved 0 percent of frozen evaluation drafts without fallback, held-out pure leaf micro F1 was 75.41 percent and the corpus had no consent or independent audit record.
 This delivery rebuilt the corpus as repository-authored realistic feature-brief prose, added consent and provenance validation, a strict leakage guard and an independent blind audit, and retrained the 49 shallow heads with recall-leaning per-leaf thresholds and draft-level confidence calibration.
@@ -42,3 +42,6 @@ The learned heads are still not wired into `core`, the extension or the hook in 
 - `docs/measurements/learned-tier-realistic-2026-12-23/results.md` records full metrics, segment analysis, audit outcomes, learnings and limitations.
 - The previous measurement `docs/measurements/learned-tier-2026-12-23/results.md` and ADR 0006 remain the historical baseline for the first synthetic corpus.
 - The next work is Phase 5 packaging and rollout hardening, a real deep-review or rewrite consumer trace, review of the eight audit boundary disagreements, and a consented human-audited real prompt corpus before general rollout.
+
+Follow-up: ADR 0008 and the fallback-boundary stress report `docs/measurements/learned-tier-boundary-stress-2026-12-23/results.md` show zero incremental quality benefit on frozen evaluation fixtures and reject production activation.
+The corpus and mechanical gate results in this record remain historical evidence.

@@ -409,3 +409,6 @@ This delivery therefore clears the adoption guard without wiring the learned hea
 ---
 
 *Results documented on 2026-12-23. Decision recorded in ADR 0007 on 2026-12-23.*
+
+Follow-up: the fallback-boundary stress report in `docs/measurements/learned-tier-boundary-stress-2026-12-23/results.md` and ADR 0008 show zero incremental quality benefit on frozen evaluation fixtures and reject production activation.
+The mechanical gate values above remain historical evidence for the audited corpus.

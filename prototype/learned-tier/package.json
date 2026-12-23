@@ -5,7 +5,8 @@
   "description": "Throwaway delivery prototype for the local embedding plus 49 shallow-heads draft-map labeller",
   "scripts": {
     "corpus": "node corpus/generate-corpus.mjs",
-    "eval": "node eval/run-eval.mjs"
+    "eval": "node eval/run-eval.mjs",
+    "stress-boundary": "node eval/stress-boundary.mjs"
   },
   "dependencies": {
     "@huggingface/transformers": "4.3.2"

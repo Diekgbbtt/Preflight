@@ -29,8 +29,10 @@ The evaluation harness makes no live generative model calls.
 | `corpus/audit/independent-labels-r1.json`, `audit-report-r1.json` | Pilot audit before the guide clarification |
 | `eval/train-labeller.mjs` | Corpus manifest and leakage check, feature augmentation, L2 selection, F-beta 2 per-leaf thresholds, draft-level confidence calibration and model serialization |
 | `eval/run-eval.mjs` | Mock evaluation harness with product baseline, rule-tier reference, pure and hybrid arms, stress, trigger, lifecycle, complexity, gate, adoption guard and corpus integrity checks |
+| `eval/stress-boundary.mjs` | Read-only fallback-boundary stress test: rule versus learned-only versus calibrated fallback versus oracle, threshold sweeps, held-out corpus parts and scenario drafts, paired bootstrap intervals and learned-benefit guard |
 | `eval/fixtures/part-corpus.json` | Frozen 10,072-row corpus: 6,824 train, 1,625 calibration, 1,623 test rows over 31 domains |
 | `eval/results/results.json` | Raw evaluation results |
+| `eval/results/boundary-stress.json` | Raw fallback-boundary stress results |
 | `model/learned-tier-model.json` | Serialized primary model and calibrated policy (113,711 bytes) |
 | `../shared/parts.mjs` | Shared deterministic part splitter with stable `pN` IDs and exact spans |
 | `../shared/parts.check.mjs` | Standalone splitter check |
@@ -47,6 +49,7 @@ node prototype/learned-tier/corpus/audit-sample.mjs
 # independent reviewer labels corpus/audit/blind-sample.json using label-guide.md
 node prototype/learned-tier/corpus/audit-report.mjs
 node prototype/learned-tier/eval/run-eval.mjs
+node prototype/learned-tier/eval/stress-boundary.mjs
 ```
 
 `generate-corpus.mjs` regenerates the frozen fixture and fails on duplicate ids, duplicate texts or missing consent.
@@ -63,9 +66,9 @@ The model artifact is generated from the training split and calibration policy o
 4. Feature choice: pure embedding plus 49 heads is primary; hybrid embedding plus 40 rule-leaf indicators is an ablation and is not selected.
 5. Fallback choice: deterministic rule tier on missing model, encoder or scoring failure, an empty prediction or calibrated low confidence; confidence mode and threshold are selected on calibration draft units.
 6. Threshold choice: F-beta 2 per-leaf thresholds on calibration leaf decisions, L2 selected on calibration leaf macro F1, min-fired draft confidence at 0.65 on calibration.
-7. Activation choice: the prototype gate reports `productionReady: true` with the original gate, stricter rule-tier gate, adoption guard and corpus integrity all passing; production wiring stays out of this delivery and Phase 5 hardening plus a real consumer trace come next.
+7. Activation choice: the mechanical prototype gate passes, but the fallback-boundary stress analysis shows zero incremental quality benefit on frozen evaluation fixtures and a failed learned-benefit guard; production integration is rejected by ADR 0008 and the deterministic rule tier remains the shipped path.
 
-See `docs/adr/0006-learned-tier-runtime-data-and-fallback.md`, `docs/adr/0007-audited-realistic-corpus-clears-adoption-guard.md` and `docs/measurements/learned-tier-realistic-2026-12-23/results.md`.
+See `docs/adr/0006-learned-tier-runtime-data-and-fallback.md`, `docs/adr/0007-audited-realistic-corpus-clears-adoption-guard.md`, `docs/adr/0008-fallback-boundary-analysis-rejects-activation.md`, `docs/measurements/learned-tier-realistic-2026-12-23/results.md` and `docs/measurements/learned-tier-boundary-stress-2026-12-23/results.md`.
 
 ## Result
 
@@ -75,5 +78,8 @@ Pure held-out leaf micro F1 is 83.43% and macro F1 is 83.72%, with zero zero-F1 
 The primary pure plus fallback system passes all original and stricter gate checks with quick suggestions 95.83% precision@3 and 39.21% recall@3, quick score 100% top-pair accuracy and 3.73 corrected weighted MAE, deep questions 100% precision@3 and 35.42% recall@3, specificity delta +0.20, stress max drop 8.70% and zero stale trigger deliveries.
 The adoption guard passes at 21.74% non-fallback share (4 cascade cases and 1 study draft), all five predictions exact on their three tops.
 The five non-fallback units are single-sentence vague drafts; every multi-part evaluation draft still falls back to the deterministic rule tier.
+The follow-up boundary stress test found 0 wins over the rule tier at every threshold, 23 of 23 calibrated leaf sets identical to the rule tier and a failed learned-benefit guard (0 improved, 0 distinct non-fallback outputs).
+On the held-out synthetic corpus test split the learned heads beat the rule tier (leaf micro F1 83.43% versus 49.03%), but that is in-distribution and the fallback lowers it to 75.22%.
+Production integration is therefore rejected in ADR 0008.
 The prototype dependency tree is 508 MB and the model cache is 23.7 MB, and the deep-review and rewrite consumers remain deterministic mocks.
-The deterministic rule tier remains the shipped path until Phase 5 packaging, rollout and real consumer checks complete.
+The deterministic rule tier remains the shipped path; the learned tier is a research artifact.
