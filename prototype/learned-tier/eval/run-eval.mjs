@@ -3,6 +3,7 @@
 // Reuses the draft-map fixtures, cascade cases, truth and gate by path, and adds
 // a stricter comparison against the deterministic rule-tier reference.
 import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync, readdirSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { dirname, join, resolve } from "node:path";
 import { createEmbedder, MODEL_ID, MODEL_DTYPE, EMBEDDING_DIM, RUNTIME_DEVICE } from "../embedder.mjs";
@@ -15,6 +16,7 @@ import { deepQuestionItems, quickSuggestionItems, specificityTriggered } from ".
 import { analyzeLayered } from "../../rule-tier/rule-tier.mjs";
 import { deriveTops, weightedTotal, ALL_LEAVES, LABEL_KEYS } from "../../rule-tier/rubric.mjs";
 import { createTriggerState, stepTrigger, isFresh, DEFAULT_TRIGGER_POLICY } from "../../rule-tier/trigger.mjs";
+import { validateRowConsent } from "../corpus/consent.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "../../..");
@@ -180,6 +182,11 @@ const referenceTexts = [
   ...Object.entries(recorded.deep).flatMap(([id, v]) => (v.questions ?? []).map((q, i) => ({ id: `deep:${id}:${i}`, text: q.question }))),
 ];
 const leakage = leakageCheck(corpus, referenceTexts);
+const corpusFixturePath = resolve(HERE, "fixtures", "part-corpus.json");
+const corpusFileSha256 = createHash("sha256").update(readFileSync(corpusFixturePath)).digest("hex");
+const auditReportPath = resolve(HERE, "../corpus/audit/audit-report.json");
+const auditReport = existsSync(auditReportPath) ? loadJson(auditReportPath) : null;
+const consentViolations = corpus.all.filter((row) => !validateRowConsent(row).valid).map((row) => row.id);
 
 const scoreTruth = fiveAxisCases.map((c) => v3hTruth.cases[c.id].top);
 const scoreTruthTotals = scoreTruth.map(weightedTotal);
@@ -282,7 +289,7 @@ const splitEmbeddings = {
 const embedMs = Date.now() - embedStarted;
 const embedderStatsAfterTraining = { ...embedder.stats };
 const trainingConfig = {
-  l2Grid: [0.0005, 0.001, 0.002],
+  l2Grid: [0.0001, 0.0002, 0.0005],
   epochs: 40,
   batchSize: 64,
   lr: 0.03,
@@ -704,8 +711,19 @@ const results = {
   },
   corpus: {
     path: "prototype/learned-tier/eval/fixtures/part-corpus.json",
+    fileSha256: corpusFileSha256,
     manifest: corpusManifest,
     leakageCheck: leakage,
+    leakageGuard: corpus.doc.meta.leakageGuard,
+    consentPolicy: corpus.doc.meta.consentPolicy,
+    consentViolations,
+    audit: auditReport ? {
+      path: "prototype/learned-tier/corpus/audit/audit-report.json",
+      meta: auditReport.meta,
+      summary: auditReport.summary,
+      bySplit: auditReport.bySplit,
+      disagreements: auditReport.disagreements.slice(0, 10),
+    } : null,
     labelSource: corpus.doc.meta.labelSource,
     note: corpus.doc.meta.metaNote,
   },
@@ -874,6 +892,23 @@ const adoptionGuard = {
   note: "Not part of the frozen mock gate. It blocks production activation of the learned heads when the gate only passes through rule-tier fallback.",
 };
 adoptionGuard.pass = Object.values(adoptionGuard.checks).every(Boolean);
+const corpusIntegrity = {
+  checks: {
+    zeroLeakage: leakage.passed,
+    manifestDisjoint: corpusManifest.disjoint,
+    consentValid: consentViolations.length === 0,
+    auditMatchesCorpus: !!auditReport && auditReport.meta.corpusSha256 === corpusFileSha256,
+    independentAuditPresent: !!auditReport && auditReport.summary.reviewedRows >= 100,
+    independentAuditExactSetAtLeast0_85: !!auditReport && auditReport.summary.exactSetRate >= 0.85,
+    independentAuditMicroF1AtLeast0_90: !!auditReport && auditReport.summary.micro.f1 >= 0.90,
+  },
+  consentViolations,
+  auditReviewedRows: auditReport?.summary.reviewedRows ?? 0,
+  auditExactSetRate: auditReport?.summary.exactSetRate ?? null,
+  auditMicroF1: auditReport?.summary.micro.f1 ?? null,
+  note: "Corpus provenance, leakage and independent audit checks. All are required before production activation.",
+};
+corpusIntegrity.pass = Object.values(corpusIntegrity.checks).every(Boolean);
 results.gate = {
   checks: originalChecks,
   stricterChecks,
@@ -881,7 +916,8 @@ results.gate = {
   originalGatePass: Object.values(originalChecks).every(Boolean),
   stricterGatePass: Object.values(stricterChecks).every(Boolean),
   adoptionGuard,
-  productionReady: Object.values(originalChecks).every(Boolean) && Object.values(stricterChecks).every(Boolean) && adoptionGuard.pass,
+  corpusIntegrity,
+  productionReady: Object.values(originalChecks).every(Boolean) && Object.values(stricterChecks).every(Boolean) && adoptionGuard.pass && corpusIntegrity.pass,
 };
 
 const resultsFile = join(OUT_DIR, "results.json");

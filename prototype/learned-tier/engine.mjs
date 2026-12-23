@@ -199,7 +199,7 @@ export function createLearnedTierEngine({
         return fallbackResult(text, "scoring-error", { modelConfidence: 0, modelDiagnostics: { error: String(error?.message ?? error) } });
       }
       stats.partsScored++;
-      const conf = partConfidence(scored);
+      const conf = partConfidence(scored, cfg.confidenceMode ?? "min-fired");
       for (const hit of scored.fired) {
         if (!labels[hit.detail].includes(hit.label)) labels[hit.detail].push(hit.label);
         evidence.push({

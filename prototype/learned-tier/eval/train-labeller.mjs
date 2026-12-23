@@ -4,17 +4,19 @@
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import {
-  HEAD_LAYOUT, LEAF_SPECS, DETAIL_KEYS, TOP_KEYS, DEFAULT_HEAD_POLICY, PROOF_KEY,
+  HEAD_LAYOUT, LEAF_SPECS, LEAF_SPEC_BY_LABEL, DETAIL_KEYS, TOP_KEYS, DEFAULT_HEAD_POLICY, PROOF_KEY,
   trainHeads, computeLogits, logitsToMap, scorePartFromLogits, scorePartFlatFromLogits,
-  augmentFeatureRows, partConfidence, evaluatePartSplit, sigmoid,
+  augmentFeatureRows, partConfidence, evaluatePartSplit, sigmoid, CONFIDENCE_MODES,
 } from "../heads.mjs";
 import { detectLeaves } from "../../rule-tier/detectors.mjs";
+import { sentencePieces, tokenKey, tokenSet, jaccard, normalize } from "../corpus/leakage-guard.mjs";
+import { deriveTops, LABEL_KEYS } from "../../rule-tier/rubric.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = resolve(HERE, "../../..");
 const CORPUS_PATH = join(HERE, "fixtures", "part-corpus.json");
-const normalize = (s) => String(s).trim().toLowerCase().replace(/\s+/g, " ");
 
 export function loadCorpus(path = CORPUS_PATH) {
   const doc = JSON.parse(readFileSync(path, "utf8"));
@@ -57,32 +59,23 @@ export function splitManifest(corpus) {
   };
 }
 
-function sentencePieces(text) {
-  return String(text).split(/\n|[.!?;](?:\s+|$)/).map((s) => s.trim()).filter(Boolean);
-}
-function tokenSet(s) {
-  return new Set(normalize(s).replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(Boolean));
-}
-function jaccard(a, b) {
-  if (!a.size || !b.size) return 0;
-  let inter = 0;
-  for (const t of a) if (b.has(t)) inter++;
-  return inter / (a.size + b.size - inter);
-}
-
 /** Verify that no corpus row overlaps the frozen evaluation drafts, cases or examples. */
 export function leakageCheck(corpus, referenceTexts) {
   const refPieces = [];
-  for (const ref of referenceTexts) for (const piece of sentencePieces(ref.text)) refPieces.push({ id: ref.id, piece });
+  for (const ref of referenceTexts) {
+    for (const piece of sentencePieces(ref.text)) {
+      refPieces.push({ id: ref.id, piece, key: tokenKey(piece), set: tokenSet(piece) });
+    }
+  }
   const exact = [];
   const near = [];
   for (const row of corpus.all) {
-    const rn = normalize(row.text);
+    const rn = tokenKey(row.text);
     const rt = tokenSet(row.text);
     for (const ref of refPieces) {
-      if (normalize(ref.piece) === rn) exact.push({ row: row.id, ref: ref.id, text: row.text });
+      if (ref.key === rn) exact.push({ row: row.id, ref: ref.id, text: row.text });
       else {
-        const j = jaccard(rt, tokenSet(ref.piece));
+        const j = jaccard(rt, ref.set);
         if (j >= 0.7) near.push({ row: row.id, ref: ref.id, jaccard: Number(j.toFixed(2)), text: row.text });
       }
     }
@@ -93,7 +86,7 @@ export function leakageCheck(corpus, referenceTexts) {
     exactMatches: exact,
     nearMatchesOver0_7: near.slice(0, 50),
     nearMatchCount: near.length,
-    passed: exact.length === 0,
+    passed: exact.length === 0 && near.length === 0,
   };
 }
 
@@ -188,12 +181,12 @@ function calibrateLeafThresholds(splits, rows, alphaDetail, alphaTop, globalThre
       }
       const precision = tp + fp > 0 ? tp / (tp + fp) : 0;
       const recall = tp + fn > 0 ? tp / (tp + fn) : 0;
-      const f1 = precision + recall > 0 ? (2 * precision * recall) / (precision + recall) : 0;
-      const closer = Math.abs(threshold - globalThreshold);
+      // Beta 2 favors recall on calibration; the fallback guards low confidence.
+      const fbeta = precision + recall > 0 ? (5 * precision * recall) / (4 * precision + recall) : 0;
       const better = !best
-        || f1 > best.f1 + 1e-12
-        || (Math.abs(f1 - best.f1) <= 1e-12 && closer < Math.abs(best.threshold - globalThreshold) - 1e-12);
-      if (better) best = { threshold, f1, precision, recall, support };
+        || fbeta > best.fbeta + 0.002
+        || (Math.abs(fbeta - best.fbeta) <= 0.002 && threshold < best.threshold);
+      if (better) best = { threshold, fbeta, precision, recall, support };
     }
     thresholds[spec.key] = best.threshold;
   }
@@ -220,73 +213,167 @@ function calibrateFlatThresholds(splits, rows) {
       }
       const precision = tp + fp > 0 ? tp / (tp + fp) : 0;
       const recall = tp + fn > 0 ? tp / (tp + fn) : 0;
-      const f1 = precision + recall > 0 ? (2 * precision * recall) / (precision + recall) : 0;
+      const fbeta = precision + recall > 0 ? (5 * precision * recall) / (4 * precision + recall) : 0;
       const better = !best
-        || f1 > best.f1 + 1e-12
-        || (Math.abs(f1 - best.f1) <= 1e-12 && threshold < best.threshold);
-      if (better) best = { threshold, f1, precision, recall, support };
+        || fbeta > best.fbeta + 0.002
+        || (Math.abs(fbeta - best.fbeta) <= 0.002 && threshold < best.threshold);
+      if (better) best = { threshold, fbeta, precision, recall, support };
     }
     thresholds[spec.key] = best?.threshold ?? 0.5;
   }
   return thresholds;
 }
 
-function rowF1(truthLabels, predLabels) {
-  const truth = new Set(truthLabels);
-  const pred = new Set(predLabels);
-  if (!truth.size && !pred.size) return 1;
-  let tp = 0;
-  for (const l of pred) if (truth.has(l)) tp++;
-  const p = pred.size ? tp / pred.size : 0;
-  const r = truth.size ? tp / truth.size : 0;
-  return p + r > 0 ? (2 * p * r) / (p + r) : 0;
+function labelsObjectFromSet(labelSet) {
+  const labels = Object.fromEntries(LABEL_KEYS.map((k) => [k, []]));
+  for (const label of labelSet) {
+    const spec = LEAF_SPEC_BY_LABEL.get(label);
+    if (!spec) throw new Error(`unknown label in calibration unit: ${label}`);
+    labels[spec.detail].push(label);
+  }
+  return labels;
 }
 
-/** Select the fallback confidence threshold from calibration rows only. */
-export function calibrateFallbackThreshold(splits, rows, policy) {
-  const grid = [0, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95];
-  const evaluations = [];
-  for (const threshold of grid) {
-    let kept = 0, exact = 0, f1Sum = 0, keptLeafTp = 0, keptLeafFp = 0, keptLeafFn = 0;
-    for (let n = 0; n < rows.length; n++) {
-      const scored = scorePartFromLogits({ headKeys: HEAD_LAYOUT.headKeys }, splits[n], policy);
-      const conf = partConfidence(scored).confidence;
-      if (conf < threshold) continue;
-      kept++;
-      const truth = new Set(rows[n].leaves);
-      const pred = new Set(scored.fired.map((f) => f.label));
-      if (truth.size === pred.size && [...truth].every((x) => pred.has(x))) exact++;
-      f1Sum += rowF1(rows[n].leaves, [...pred]);
-      for (const l of pred) if (truth.has(l)) keptLeafTp++; else keptLeafFp++;
-      for (const l of truth) if (!pred.has(l)) keptLeafFn++;
+function seededRandom(seed) {
+  let s = seed >>> 0;
+  return () => {
+    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+    return s / 0x100000000;
+  };
+}
+
+/** Build calibration draft units: scenario drafts plus a 40% singleton / 60% multi-part mix. */
+function buildCalibrationUnits(rows) {
+  const byDraft = new Map();
+  const byDomain = new Map();
+  for (let n = 0; n < rows.length; n++) {
+    const row = rows[n];
+    if (row.draftId) {
+      if (!byDraft.has(row.draftId)) byDraft.set(row.draftId, []);
+      byDraft.get(row.draftId).push(n);
+    } else {
+      if (!byDomain.has(row.domain)) byDomain.set(row.domain, []);
+      byDomain.get(row.domain).push(n);
     }
-    const coverage = rows.length ? kept / rows.length : 0;
-    const exactAccuracy = kept ? exact / kept : 0;
-    const meanRowF1 = kept ? f1Sum / kept : 0;
-    const microP = keptLeafTp + keptLeafFp > 0 ? keptLeafTp / (keptLeafTp + keptLeafFp) : 0;
-    const microR = keptLeafTp + keptLeafFn > 0 ? keptLeafTp / (keptLeafTp + keptLeafFn) : 0;
-    const microF1 = microP + microR > 0 ? (2 * microP * microR) / (microP + microR) : 0;
-    evaluations.push({
-      threshold, kept, coverage: Number(coverage.toFixed(4)),
-      exactAccuracy: Number(exactAccuracy.toFixed(4)),
-      meanRowF1: Number(meanRowF1.toFixed(4)),
-      keptLeafMicroF1: Number(microF1.toFixed(4)),
-    });
   }
-  // Require a minimum kept sample and a stricter reliability target for kept rows only.
-  const targetCoverage = 0.20;
-  const eligible = evaluations.filter((e) => e.coverage >= targetCoverage && e.exactAccuracy >= 0.85 && e.meanRowF1 >= 0.90 && e.keptLeafMicroF1 >= 0.90);
-  const fallbackChoice = evaluations
-    .filter((e) => e.coverage >= targetCoverage && e.kept > 0)
-    .sort((a, b) => b.exactAccuracy - a.exactAccuracy || b.meanRowF1 - a.meanRowF1 || a.threshold - b.threshold)[0]
-    ?? { threshold: 0.9 };
-  const selected = eligible.length ? eligible[0] : fallbackChoice;
+  const units = [];
+  for (const [id, indices] of byDraft) {
+    units.push({ id, kind: "multi-part", indices: [...indices].sort((a, b) => (rows[a].partIndex ?? 0) - (rows[b].partIndex ?? 0)) });
+  }
+  const rng = seededRandom(20261223);
+  const sizes = [3, 4, 5, 6, 7];
+  for (const [domain, list] of byDomain) {
+    const arr = [...list];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    const quota = Math.round(arr.length * 0.154);
+    let si = 0;
+    for (let i = 0; i < Math.min(quota, arr.length); i++) {
+      units.push({ id: `single-${domain}-${i}`, kind: "singleton", indices: [arr[i]] });
+    }
+    let pos = quota;
+    while (pos < arr.length) {
+      const size = Math.min(sizes[si % sizes.length], arr.length - pos);
+      si++;
+      const indices = arr.slice(pos, pos + size);
+      pos += size;
+      units.push({ id: `group-${domain}-${units.length}`, kind: size === 1 ? "singleton" : "multi-part", indices });
+    }
+  }
+  return units;
+}
+
+/**
+ * Select the fallback confidence mode and threshold on calibration draft units only.
+ * Units group scenario drafts and a realistic singleton/multi-part mix. A unit passes
+ * only when all three derived tops are within one step of its gold tops.
+ */
+export function calibrateFallbackThreshold(splits, rows, policy) {
+  const grid = Array.from({ length: 20 }, (_, i) => Number((i * 0.05).toFixed(2))).concat([0.97, 0.99]);
+  const scored = splits.map((split) => scorePartFromLogits({ headKeys: HEAD_LAYOUT.headKeys }, split, policy));
+  const partConfByMode = Object.fromEntries(
+    CONFIDENCE_MODES.map((mode) => [mode, scored.map((s) => partConfidence(s, mode).confidence)]),
+  );
+  const firedSets = scored.map((s) => new Set(s.fired.map((f) => f.label)));
+  const goldSets = rows.map((row) => new Set(row.leaves));
+  const units = buildCalibrationUnits(rows);
+  const unitData = units.map((unit) => {
+    const pred = new Set();
+    const gold = new Set();
+    for (const i of unit.indices) {
+      for (const l of firedSets[i]) pred.add(l);
+      for (const l of goldSets[i]) gold.add(l);
+    }
+    const predTops = deriveTops(labelsObjectFromSet(pred));
+    const goldTops = deriveTops(labelsObjectFromSet(gold));
+    const topTolerance = ["context", "changeReq", "successCriterions"].every((k) => Math.abs(predTops[k] - goldTops[k]) <= 5);
+    let exact = pred.size === gold.size;
+    if (exact) for (const l of pred) if (!gold.has(l)) exact = false;
+    const tp = [...pred].filter((l) => gold.has(l)).length;
+    const fp = pred.size - tp;
+    const fn = gold.size - tp;
+    const confs = Object.fromEntries(
+      CONFIDENCE_MODES.map((mode) => [mode, Math.min(...unit.indices.map((i) => partConfByMode[mode][i]))]),
+    );
+    return { unit, confs, topTolerance, exact, tp, fp, fn };
+  });
+
+  const resultsByMode = [];
+  for (const mode of CONFIDENCE_MODES) {
+    const evaluations = [];
+    for (const threshold of grid) {
+      let kept = 0, ok = 0, exact = 0, leafTp = 0, leafFp = 0, leafFn = 0, multiKept = 0;
+      for (const data of unitData) {
+        if (data.confs[mode] < threshold) continue;
+        kept++;
+        if (data.unit.kind !== "singleton") multiKept++;
+        if (data.topTolerance) ok++;
+        if (data.exact) exact++;
+        leafTp += data.tp; leafFp += data.fp; leafFn += data.fn;
+      }
+      const microP = leafTp + leafFp > 0 ? leafTp / (leafTp + leafFp) : 0;
+      const microR = leafTp + leafFn > 0 ? leafTp / (leafTp + leafFn) : 0;
+      const microF1 = microP + microR > 0 ? (2 * microP * microR) / (microP + microR) : 0;
+      evaluations.push({
+        threshold,
+        kept,
+        coverage: Number((units.length ? kept / units.length : 0).toFixed(4)),
+        topToleranceAccuracy: kept ? Number((ok / kept).toFixed(4)) : 0,
+        exactLeafAccuracy: kept ? Number((exact / kept).toFixed(4)) : 0,
+        keptLeafMicroF1: Number(microF1.toFixed(4)),
+        multiPartCoverage: Number((multiKept / Math.max(1, units.filter((u) => u.kind !== "singleton").length)).toFixed(4)),
+      });
+    }
+    const targetCoverage = 0.25;
+    const eligible = evaluations.filter((e) => e.coverage >= targetCoverage && e.topToleranceAccuracy >= 0.85 && e.keptLeafMicroF1 >= 0.85);
+    const selected = eligible.length
+      ? [...eligible].sort((a, b) => a.threshold - b.threshold)[0]
+      : [...evaluations.filter((e) => e.coverage >= targetCoverage && e.kept > 0)]
+        .sort((a, b) => b.topToleranceAccuracy - a.topToleranceAccuracy || b.coverage - a.coverage || a.threshold - b.threshold)[0]
+        ?? evaluations[evaluations.length - 1];
+    resultsByMode.push({ mode, threshold: selected.threshold, eligibleCount: eligible.length, selected, evaluations });
+  }
+  const best = [...resultsByMode].sort((a, b) =>
+    Number(b.eligibleCount > 0) - Number(a.eligibleCount > 0)
+    || b.selected.topToleranceAccuracy - a.selected.topToleranceAccuracy
+    || b.selected.coverage - a.selected.coverage
+    || a.threshold - b.threshold)[0];
   return {
-    threshold: selected.threshold,
-    selected,
-    eligibleCount: eligible.length,
-    evaluations,
-    criterion: "lowest threshold with coverage >= 0.20, exactAccuracy >= 0.85, meanRowF1 >= 0.90 and keptLeafMicroF1 >= 0.90; otherwise highest exact accuracy at coverage >= 0.20",
+    threshold: best.threshold,
+    confidenceMode: best.mode,
+    selected: best.selected,
+    eligibleCount: best.eligibleCount,
+    units: {
+      total: units.length,
+      singleton: units.filter((u) => u.kind === "singleton").length,
+      multiPart: units.filter((u) => u.kind !== "singleton").length,
+      scenario: units.filter((u) => u.indices.length > 1 && u.id.includes("-draft-")).length,
+    },
+    byMode: Object.fromEntries(resultsByMode.map((r) => [r.mode, { threshold: r.threshold, eligibleCount: r.eligibleCount, selected: r.selected }])),
+    evaluations: best.evaluations,
+    criterion: "draft-level units (40% singleton, 60% multi-part); per mode pick the lowest threshold with coverage >= 0.25, topToleranceAccuracy >= 0.85 and keptLeafMicroF1 >= 0.85; if none, pick highest topToleranceAccuracy at coverage >= 0.25; then pick the mode with the highest topToleranceAccuracy",
   };
 }
 
@@ -370,6 +457,7 @@ export function calibratePolicy({ model, calibFeatures, calibRows }) {
   const hierarchical = { ...hierarchicalCore, detailThreshold, topThreshold };
   const fallback = calibrateFallbackThreshold(splits, calibRows, hierarchical);
   hierarchical.fallbackThreshold = fallback.threshold;
+  hierarchical.confidenceMode = fallback.confidenceMode;
 
   const flatThresholds = calibrateFlatThresholds(splits, calibRows);
   const flat = {
@@ -381,6 +469,7 @@ export function calibratePolicy({ model, calibFeatures, calibRows }) {
     detailThreshold,
     topThreshold,
     fallbackThreshold: fallback.threshold,
+    confidenceMode: fallback.confidenceMode,
   };
   const flatLeafPreds = splits.map((s) => flatPredictionSet(s, flatThresholds, 0.5));
   const flatLeafScores = scoreLeafSets(flatLeafPreds, calibRows);

@@ -12,6 +12,10 @@ export function createEmbedder(options = {}) {
   const modelId = options.modelId ?? MODEL_ID;
   const dtype = options.dtype ?? MODEL_DTYPE;
   const device = options.device ?? RUNTIME_DEVICE;
+  // One text per model call. Batched MiniLM inference pads to the longest row,
+  // and the prototype's quantized runtime changes short-row vectors with padding.
+  // Single-text calls keep training, calibration and inference vectors identical.
+  const batchSize = 1;
   let extractorPromise = null;
   let disposed = false;
   const stats = { embedCalls: 0, textsEmbedded: 0, modelLoads: 0 };
@@ -28,7 +32,6 @@ export function createEmbedder(options = {}) {
   async function embed(texts) {
     if (!Array.isArray(texts) || texts.length === 0) return [];
     const extractor = await getExtractor();
-    const batchSize = 32;
     const out = [];
     for (let i = 0; i < texts.length; i += batchSize) {
       const batch = texts.slice(i, i + batchSize).map((t) => String(t));

@@ -1,0 +1,1740 @@
+{
+  "meta": {
+    "created": "2026-12-23",
+    "corpusPath": "prototype/learned-tier/eval/fixtures/part-corpus.json",
+    "corpusSha256": "7b2411b2d6b9497bb7a48c93e561aa05fa64d62f3f31dde3928d7c85a45f68b4",
+    "blindSampleSha256": "ca5ba68a52fb3a5e8b2bda6183a330c4e02a3701f9d9b1a69b7f07e40f987690",
+    "blindSampleRows": 121,
+    "reviewedRows": 121,
+    "missingReviews": [],
+    "reviewer": "independent blind reviewer agent",
+    "reviewScope": "Independent reviewer saw row ids, split and text only. It did not read generator templates, corpus labels, provenance or training code.",
+    "corpusSha256MatchesBlind": true
+  },
+  "summary": {
+    "reviewedRows": 121,
+    "exactSetMatches": 48,
+    "exactSetRate": 0.3967,
+    "micro": {
+      "tp": 163,
+      "fp": 66,
+      "fn": 38,
+      "precision": 0.7118,
+      "recall": 0.8109,
+      "f1": 0.7581
+    },
+    "macroF1": 0.8748,
+    "supportedLeaves": 40,
+    "disagreementCount": 73
+  },
+  "bySplit": {
+    "train": {
+      "rows": 61,
+      "exactMatches": 28,
+      "exactRate": 0.459,
+      "microF1": 0.7838
+    },
+    "calibration": {
+      "rows": 30,
+      "exactMatches": 10,
+      "exactRate": 0.3333,
+      "microF1": 0.7525
+    },
+    "test": {
+      "rows": 30,
+      "exactMatches": 10,
+      "exactRate": 0.3333,
+      "microF1": 0.7103
+    }
+  },
+  "perLeaf": {
+    "Affected area": {
+      "tp": 6,
+      "fp": 40,
+      "fn": 23,
+      "support": 29,
+      "precision": 0.1304,
+      "recall": 0.2069,
+      "f1": 0.16
+    },
+    "Source of truth": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Workflow position": {
+      "tp": 1,
+      "fp": 1,
+      "fn": 0,
+      "support": 1,
+      "precision": 0.5,
+      "recall": 1,
+      "f1": 0.6667
+    },
+    "Platform or environment fact": {
+      "tp": 1,
+      "fp": 1,
+      "fn": 0,
+      "support": 1,
+      "precision": 0.5,
+      "recall": 1,
+      "f1": 0.6667
+    },
+    "Scale or load fact": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Term definition": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Current behaviour or existing parts": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 1,
+      "support": 2,
+      "precision": 1,
+      "recall": 0.5,
+      "f1": 0.6667
+    },
+    "Contextual invariant": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 1,
+      "support": 4,
+      "precision": 1,
+      "recall": 0.75,
+      "f1": 0.8571
+    },
+    "Observed problem evidence": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "support": 2,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Stated assumption": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "support": 3,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Negative requirement or non-goal": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Capability": {
+      "tp": 30,
+      "fp": 11,
+      "fn": 2,
+      "support": 32,
+      "precision": 0.7317,
+      "recall": 0.9375,
+      "f1": 0.8219
+    },
+    "Beneficiary or applicability": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "support": 2,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Input-output contract": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "support": 3,
+      "precision": 1,
+      "recall": 0.6667,
+      "f1": 0.8
+    },
+    "Worked example": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Precedence or tie-break rule": {
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "support": 5,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Failure or exception behaviour": {
+      "tp": 4,
+      "fp": 1,
+      "fn": 1,
+      "support": 5,
+      "precision": 0.8,
+      "recall": 0.8,
+      "f1": 0.8
+    },
+    "Performance limit": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Security, privacy or safety obligation": {
+      "tp": 3,
+      "fp": 1,
+      "fn": 0,
+      "support": 3,
+      "precision": 0.75,
+      "recall": 1,
+      "f1": 0.8571
+    },
+    "Accessibility obligation": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "support": 3,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Usability or output-limit obligation": {
+      "tp": 2,
+      "fp": 1,
+      "fn": 0,
+      "support": 2,
+      "precision": 0.6667,
+      "recall": 1,
+      "f1": 0.8
+    },
+    "Compatibility or portability obligation": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "support": 3,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Consistency or determinism obligation": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "support": 2,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Scalability or capacity obligation": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Resource or cost limit": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "support": 2,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Monitoring or observability obligation": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Surface": {
+      "tp": 29,
+      "fp": 3,
+      "fn": 2,
+      "support": 31,
+      "precision": 0.9063,
+      "recall": 0.9355,
+      "f1": 0.9206
+    },
+    "What changes there": {
+      "tp": 19,
+      "fp": 1,
+      "fn": 0,
+      "support": 19,
+      "precision": 0.95,
+      "recall": 1,
+      "f1": 0.9744
+    },
+    "Integration point or new-code bound": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "support": 2,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Enumerated places": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Disambiguated reference": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "support": 2,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Named cross-component consequence": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Decision settled or delegated": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "support": 2,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Work order": {
+      "tp": 3,
+      "fp": 4,
+      "fn": 0,
+      "support": 3,
+      "precision": 0.4286,
+      "recall": 1,
+      "f1": 0.6
+    },
+    "Rollback or migration path": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Priority among asks": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "support": 2,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Agent conduct rule": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "support": 3,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Named test or check": {
+      "tp": 13,
+      "fp": 0,
+      "fn": 0,
+      "support": 13,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Outcome statement": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "support": 1,
+      "precision": 0,
+      "recall": 0,
+      "f1": 0
+    },
+    "Conditional behaviour with result": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 6,
+      "support": 8,
+      "precision": 1,
+      "recall": 0.25,
+      "f1": 0.4
+    }
+  },
+  "disagreements": [
+    {
+      "id": "train-media-leaf-20-1",
+      "split": "train",
+      "text": "Validation errors must be announced to screen readers in Frame Vault.",
+      "expected": [
+        "Accessibility obligation"
+      ],
+      "reviewed": [
+        "Accessibility obligation",
+        "Affected area"
+      ],
+      "missing": [],
+      "extra": [
+        "Affected area"
+      ]
+    },
+    {
+      "id": "train-reviewdesk-leaf-37-3",
+      "split": "train",
+      "text": "Wait for approval before running the migration in Draftline Review.",
+      "expected": [
+        "Agent conduct rule"
+      ],
+      "reviewed": [
+        "Affected area",
+        "Agent conduct rule"
+      ],
+      "missing": [],
+      "extra": [
+        "Affected area"
+      ]
+    },
+    {
+      "id": "train-recipes-leaf-30-3",
+      "split": "train",
+      "text": "The update applies to the list, the recipes page and the export view.",
+      "expected": [
+        "Enumerated places",
+        "Surface"
+      ],
+      "reviewed": [
+        "Enumerated places"
+      ],
+      "missing": [
+        "Surface"
+      ],
+      "extra": []
+    },
+    {
+      "id": "train-billing-leaf-40-3",
+      "split": "train",
+      "text": "When the date range is empty, download a header-only file in Ledgerly Billing.",
+      "expected": [
+        "Conditional behaviour with result"
+      ],
+      "reviewed": [
+        "Affected area",
+        "Conditional behaviour with result"
+      ],
+      "missing": [],
+      "extra": [
+        "Affected area"
+      ]
+    },
+    {
+      "id": "train-billing-leaf-22-2",
+      "split": "train",
+      "text": "Support importing invoices from the previous schema version.",
+      "expected": [
+        "Compatibility or portability obligation"
+      ],
+      "reviewed": [
+        "Capability",
+        "Compatibility or portability obligation"
+      ],
+      "missing": [],
+      "extra": [
+        "Capability"
+      ]
+    },
+    {
+      "id": "train-reviewdesk-leaf-21-1",
+      "split": "train",
+      "text": "The error message must name the field in plain language in Draftline Review.",
+      "expected": [
+        "Usability or output-limit obligation"
+      ],
+      "reviewed": [
+        "Affected area",
+        "Usability or output-limit obligation"
+      ],
+      "missing": [],
+      "extra": [
+        "Affected area"
+      ]
+    },
+    {
+      "id": "train-calendar-leaf-28-2",
+      "split": "train",
+      "text": "Make the import dialog survive calendar load.",
+      "expected": [
+        "Affected area",
+        "Capability",
+        "Surface",
+        "What changes there"
+      ],
+      "reviewed": [
+        "Capability",
+        "Surface",
+        "What changes there"
+      ],
+      "missing": [
+        "Affected area"
+      ],
+      "extra": []
+    },
+    {
+      "id": "train-settingsflow-directive-05-1",
+      "split": "train",
+      "text": "Fix the password panel so it supports update an email.",
+      "expected": [
+        "Affected area",
+        "Capability",
+        "Surface"
+      ],
+      "reviewed": [
+        "Capability",
+        "Surface",
+        "What changes there"
+      ],
+      "missing": [
+        "Affected area"
+      ],
+      "extra": [
+        "What changes there"
+      ]
+    },
+    {
+      "id": "train-promptbench-directive-12-1",
+      "split": "train",
+      "text": "Add a unit test for rewrite a draft.",
+      "expected": [
+        "Named test or check"
+      ],
+      "reviewed": [
+        "Affected area",
+        "Capability",
+        "Named test or check"
+      ],
+      "missing": [],
+      "extra": [
+        "Affected area",
+        "Capability"
+      ]
+    },
+    {
+      "id": "train-bookings-directive-56-2",
+      "split": "train",
+      "text": "Add a guest note to the reservation drawer that lists the existing reservations newest first and opens the selected reservation.",
+      "expected": [
+        "Affected area",
+        "Capability",
+        "Current behaviour or existing parts",
+        "Outcome statement",
+        "Precedence or tie-break rule",
+        "Surface",
+        "What changes there"
+      ],
+      "reviewed": [
+        "Capability",
+        "Precedence or tie-break rule",
+        "Surface",
+        "What changes there"
+      ],
+      "missing": [
+        "Affected area",
+        "Current behaviour or existing parts",
+        "Outcome statement"
+      ],
+      "extra": []
+    },
+    {
+      "id": "train-media-directive-21-2",
+      "split": "train",
+      "text": "Replace the filename input in the library page with a drop-down.",
+      "expected": [
+        "Affected area",
+        "Capability",
+        "Surface",
+        "What changes there"
+      ],
+      "reviewed": [
+        "Capability",
+        "Surface",
+        "What changes there"
+      ],
+      "missing": [
+        "Affected area"
+      ],
+      "extra": []
+    },
+    {
+      "id": "train-billing-directive-58-2",
+      "split": "train",
+      "text": "Add controls to the plan picker.",
+      "expected": [
+        "Affected area",
+        "Capability",
+        "Surface",
+        "What changes there"
+      ],
+      "reviewed": [
+        "Capability",
+        "Surface",
+        "What changes there"
+      ],
+      "missing": [
+        "Affected area"
+      ],
+      "extra": []
+    },
+    {
+      "id": "train-billing-directive-60-2",
+      "split": "train",
+      "text": "Add a tax line to the payment dialog with a unit test for the empty currency case.",
+      "expected": [
+        "Affected area",
+        "Capability",
+        "Named test or check",
+        "Surface",
+        "What changes there"
+      ],
+      "reviewed": [
+        "Capability",
+        "Named test or check",
+        "Surface",
+        "What changes there"
+      ],
+      "missing": [
+        "Affected area"
+      ],
+      "extra": []
+    },
+    {
+      "id": "train-inventory-directive-14-2",
+      "split": "train",
+      "text": "Remove the quantity column from the receiving dialog.",
+      "expected": [
+        "Affected area",
+        "Capability",
+        "Surface",
+        "What changes there"
+      ],
+      "reviewed": [
+        "Capability",
+        "Surface",
+        "What changes there"
+      ],
+      "missing": [
+        "Affected area"
+      ],
+      "extra": []
+    },
+    {
+      "id": "train-travel-directive-29-2",
+      "split": "train",
+      "text": "Make the expense summary survive trip opened.",
+      "expected": [
+        "Affected area",
+        "Capability",
+        "Surface",
+        "What changes there"
+      ],
+      "reviewed": [
+        "Capability",
+        "Surface",
+        "What changes there"
+      ],
+      "missing": [
+        "Affected area"
+      ],
+      "extra": []
+    },
+    {
+      "id": "train-docs-directive-59-1",
+      "split": "train",
+      "text": "Add a body control to the document outline.",
+      "expected": [
+        "Affected area",
+        "Capability",
+        "Surface",
+        "What changes there"
+      ],
+      "reviewed": [
+        "Capability",
+        "Surface",
+        "What changes there"
+      ],
+      "missing": [
+        "Affected area"
+      ],
+      "extra": []
+    },
+    {
+      "id": "train-settingsflow-directive-01-2",
+      "split": "train",
+      "text": "Fix the profile form on the password dialog.",
+      "expected": [
+        "Affected area",
+        "Capability",
+        "Surface"
+      ],
+      "reviewed": [
+        "Capability",
+        "Surface"
+      ],
+      "missing": [
+        "Affected area"
+      ],
+      "extra": []
+    },
+    {
+      "id": "train-chat-directive-60-1",
+      "split": "train",
+      "text": "Add a thread pin to the chat page with a unit test for the empty body case.",
+      "expected": [
+        "Affected area",
+        "Capability",
+        "Named test or check",
+        "Surface",
+        "What changes there"
+      ],
+      "reviewed": [
+        "Capability",
+        "Named test or check",
+        "Surface",
+        "What changes there"
+      ],
+      "missing": [
+        "Affected area"
+      ],
+      "extra": []
+    },
+    {
+      "id": "train-docs-directive-16-2",
+      "split": "train",
+      "text": "Show the body in the block editor header.",
+      "expected": [
+        "Affected area",
+        "Capability",
+        "Surface",
+        "What changes there"
+      ],
+      "reviewed": [
+        "Capability",
+        "Surface",
+        "What changes there"
+      ],
+      "missing": [
+        "Affected area"
+      ],
+      "extra": []
+    },
+    {
+      "id": "train-settingsflow-directive-21-2",
+      "split": "train",
+      "text": "Replace the display name input in the settings page with a drop-down.",
+      "expected": [
+        "Affected area",
+        "Capability",
+        "Surface",
+        "What changes there"
+      ],
+      "reviewed": [
+        "Capability",
+        "Surface",
+        "What changes there"
+      ],
+      "missing": [
+        "Affected area"
+      ],
+      "extra": []
+    },
+    {
+      "id": "train-reviewdesk-directive-49-2",
+      "split": "train",
+      "text": "Run npm test before merging the change in Draftline Review for the draft editor flow.",
+      "expected": [
+        "Named test or check"
+      ],
+      "reviewed": [
+        "Affected area",
+        "Named test or check",
+        "Work order"
+      ],
+      "missing": [],
+      "extra": [
+        "Affected area",
+        "Work order"
+      ]
+    },
+    {
+      "id": "train-tasks-directive-33-2",
+      "split": "train",
+      "text": "If saving fails, keep the typed values and show a retry button in Lane Tasks for the task card flow.",
+      "expected": [
+        "Conditional behaviour with result",
+        "Contextual invariant",
+        "Failure or exception behaviour"
+      ],
+      "reviewed": [
+        "Affected area",
+        "Failure or exception behaviour"
+      ],
+      "missing": [
+        "Conditional behaviour with result",
+        "Contextual invariant"
+      ],
+      "extra": [
+        "Affected area"
+      ]
+    },
+    {
+      "id": "train-bookings-directive-35-2",
+      "split": "train",
+      "text": "Never use browser alerts or pop-ups in Roost Bookings for the calendar sync panel flow.",
+      "expected": [
+        "Negative requirement or non-goal"
+      ],
+      "reviewed": [
+        "Affected area",
+        "Negative requirement or non-goal"
+      ],
+      "missing": [],
+      "extra": [
+        "Affected area"
+      ]
+    },
+    {
+      "id": "train-recipes-draft-perf-index-p5",
+      "split": "train",
+      "text": "The query must return the same order every time in Pantry Plate.",
+      "expected": [
+        "Consistency or determinism obligation"
+      ],
+      "reviewed": [
+        "Affected area",
+        "Consistency or determinism obligation"
+      ],
+      "missing": [],
+      "extra": [
+        "Affected area"
+      ]
+    },
+    {
+      "id": "train-taskdesk-draft-catalog-list-p5",
+      "split": "train",
+      "text": "Each row has a delete control for that task in Task Desk.",
+      "expected": [
+        "Capability"
+      ],
+      "reviewed": [
+        "Affected area",
+        "Outcome statement"
+      ],
+      "missing": [
+        "Capability"
+      ],
+      "extra": [
+        "Affected area",
+        "Outcome statement"
+      ]
+    },
+    {
+      "id": "train-maps-draft-sync-retry-p3",
+      "split": "train",
+      "text": "If the sync still fails, show a warning banner in Trail Atlas.",
+      "expected": [
+        "Conditional behaviour with result",
+        "Failure or exception behaviour"
+      ],
+      "reviewed": [
+        "Affected area",
+        "Failure or exception behaviour"
+      ],
+      "missing": [
+        "Conditional behaviour with result"
+      ],
+      "extra": [
+        "Affected area"
+      ]
+    },
+    {
+      "id": "train-inventory-draft-permissions-p1",
+      "split": "train",
+      "text": "Only warehouse clerks can use the new reorder button.",
+      "expected": [
+        "Beneficiary or applicability"
+      ],
+      "reviewed": [
+        "Beneficiary or applicability",
+        "Capability",
+        "Security, privacy or safety obligation",
+        "Surface"
+      ],
+      "missing": [],
+      "extra": [
+        "Capability",
+        "Security, privacy or safety obligation",
+        "Surface"
+      ]
+    },
+    {
+      "id": "train-taskdesk-draft-planning-p2",
+      "split": "train",
+      "text": "The team chose server-side filtering; that choice is settled in Task Desk.",
+      "expected": [
+        "Decision settled or delegated"
+      ],
+      "reviewed": [
+        "Affected area",
+        "Decision settled or delegated"
+      ],
+      "missing": [],
+      "extra": [
+        "Affected area"
+      ]
+    },
+    {
+      "id": "train-notes-draft-data-limits-p5",
+      "split": "train",
+      "text": "Saved notes must open in the previous release in Harbor Notes.",
+      "expected": [
+        "Compatibility or portability obligation"
+      ],
+      "reviewed": [
+        "Affected area",
+        "Compatibility or portability obligation"
+      ],
+      "missing": [],
+      "extra": [
+        "Affected area"
+      ]
+    },
+    {
+      "id": "train-fitness-draft-sync-retry-p3",
+      "split": "train",
+      "text": "If the sync still fails, show a warning banner in Stride Fit.",
+      "expected": [
+        "Conditional behaviour with result",
+        "Failure or exception behaviour"
+      ],
+      "reviewed": [
+        "Affected area",
+        "Failure or exception behaviour"
+      ],
+      "missing": [
+        "Conditional behaviour with result"
+      ],
+      "extra": [
+        "Affected area"
+      ]
+    },
+    {
+      "id": "train-tasks-draft-sync-retry-p3",
+      "split": "train",
+      "text": "If the sync still fails, show a warning banner in Lane Tasks.",
+      "expected": [
+        "Conditional behaviour with result",
+        "Failure or exception behaviour"
+      ],
+      "reviewed": [
+        "Affected area",
+        "Failure or exception behaviour"
+      ],
+      "missing": [
+        "Conditional behaviour with result"
+      ],
+      "extra": [
+        "Affected area"
+      ]
+    },
+    {
+      "id": "train-calendar-draft-catalog-list-p5",
+      "split": "train",
+      "text": "Each row has a delete control for that event.",
+      "expected": [
+        "Capability"
+      ],
+      "reviewed": [
+        "Outcome statement"
+      ],
+      "missing": [
+        "Capability"
+      ],
+      "extra": [
+        "Outcome statement"
+      ]
+    },
+    {
+      "id": "calibration-email-leaf-25-3",
+      "split": "calibration",
+      "text": "The component may allocate at most 2 MB of memory in Postmark Studio.",
+      "expected": [
+        "Resource or cost limit"
+      ],
+      "reviewed": [
+        "Affected area",
+        "Resource or cost limit"
+      ],
+      "missing": [],
+      "extra": [
+        "Affected area"
+      ]
+    },
+    {
+      "id": "calibration-support-leaf-28-1",
+      "split": "calibration",
+      "text": "Remove the status filter from the ticket view.",
+      "expected": [
+        "Affected area",
+        "Capability",
+        "Surface",
+        "What changes there"
+      ],
+      "reviewed": [
+        "Capability",
+        "Surface",
+        "What changes there"
+      ],
+      "missing": [
+        "Affected area"
+      ],
+      "extra": []
+    },
+    {
+      "id": "calibration-support-leaf-34-1",
+      "split": "calibration",
+      "text": "Run the benchmark first, then cut the worst offenders in Helpline Desk.",
+      "expected": [
+        "Work order"
+      ],
+      "reviewed": [
+        "Affected area",
+        "Work order"
+      ],
+      "missing": [],
+      "extra": [
+        "Affected area"
+      ]
+    },
+    {
+      "id": "calibration-forms-leaf-22-1",
+      "split": "calibration",
+      "text": "The app must work in Chrome, Firefox and Safari in Clipboard Forms.",
+      "expected": [
+        "Compatibility or portability obligation"
+      ],
+      "reviewed": [
+        "Affected area",
+        "Compatibility or portability obligation"
+      ],
+      "missing": [],
+      "extra": [
+        "Affected area"
+      ]
+    },
+    {
+      "id": "calibration-email-leaf-21-2",
+      "split": "calibration",
+      "text": "Label buttons with verbs, not jargon in Postmark Studio.",
+      "expected": [
+        "Usability or output-limit obligation"
+      ],
+      "reviewed": [
+        "Affected area",
+        "Usability or output-limit obligation"
+      ],
+      "missing": [],
+      "extra": [
+        "Affected area"
+      ]
+    },
+    {
+      "id": "calibration-email-leaf-36-3",
+      "split": "calibration",
+      "text": "Prioritize the export bug over the layout tweak in Postmark Studio.",
+      "expected": [
+        "Priority among asks"
+      ],
+      "reviewed": [
+        "Affected area",
+        "Priority among asks"
+      ],
+      "missing": [],
+      "extra": [
+        "Affected area"
+      ]
+    },
+    {
+      "id": "calibration-support-leaf-38-3",
+      "split": "calibration",
+      "text": "Add a unit test that covers filtering in Helpline Desk.",
+      "expected": [
+        "Named test or check"
+      ],
+      "reviewed": [
+        "Affected area",
+        "Capability",
+        "Named test or check"
+      ],
+      "missing": [],
+      "extra": [
+        "Affected area",
+        "Capability"
+      ]
+    },
+    {
+      "id": "calibration-forms-directive-11-2",
+      "split": "calibration",
+      "text": "Add a unit test for the field palette flow.",
+      "expected": [
+        "Named test or check"
+      ],
+      "reviewed": [
+        "Affected area",
+        "Capability",
+        "Named test or check"
+      ],
+      "missing": [],
+      "extra": [
+        "Affected area",
+        "Capability"
+      ]
+    },
+    {
+      "id": "calibration-support-directive-50-1",
+      "split": "calibration",
+      "text": "Run npm run typecheck and npm test before merging the change in Helpline Desk.",
+      "expected": [
+        "Named test or check"
+      ],
+      "reviewed": [
+        "Affected area",
+        "Named test or check",
+        "Work order"
+      ],
+      "missing": [],
+      "extra": [
+        "Affected area",
+        "Work order"
+      ]
+    },
+    {
+      "id": "calibration-support-directive-27-2",
+      "split": "calibration",
+      "text": "Change the sla banner on the queue page to use Postgres.",
+      "expected": [
+        "Affected area",
+        "Capability",
+        "Surface",
+        "What changes there"
+      ],
+      "reviewed": [
+        "Capability",
+        "Surface",
+        "What changes there"
+      ],
+      "missing": [
+        "Affected area"
+      ],
+      "extra": []
+    },
+    {
+      "id": "calibration-forms-directive-44-2",
+      "split": "calibration",
+      "text": "Keep the existing field type values when saving fails.",
+      "expected": [
+        "Conditional behaviour with result",
+        "Contextual invariant"
+      ],
+      "reviewed": [
+        "Contextual invariant",
+        "Failure or exception behaviour"
+      ],
+      "missing": [
+        "Conditional behaviour with result"
+      ],
+      "extra": [
+        "Failure or exception behaviour"
+      ]
+    },
+    {
+      "id": "calibration-discussions-directive-01-1",
+      "split": "calibration",
+      "text": "Fix the topic list on the post composer.",
+      "expected": [
+        "Affected area",
+        "Capability",
+        "Surface"
+      ],
+      "reviewed": [
+        "Capability",
+        "Surface"
+      ],
+      "missing": [
+        "Affected area"
+      ],
+      "extra": []
+    },
+    {
+      "id": "calibration-forms-directive-16-2",
+      "split": "calibration",
+      "text": "Show the field type in the field inspector header.",
+      "expected": [
+        "Affected area",
+        "Capability",
+        "Surface",
+        "What changes there"
+      ],
+      "reviewed": [
+        "Capability",
+        "Surface",
+        "What changes there"
+      ],
+      "missing": [
+        "Affected area"
+      ],
+      "extra": []
+    },
+    {
+      "id": "calibration-forms-directive-01-1",
+      "split": "calibration",
+      "text": "Fix the response table on the publish dialog.",
+      "expected": [
+        "Affected area",
+        "Capability",
+        "Surface"
+      ],
+      "reviewed": [
+        "Capability",
+        "Surface"
+      ],
+      "missing": [
+        "Affected area"
+      ],
+      "extra": []
+    },
+    {
+      "id": "calibration-files-directive-08-2",
+      "split": "calibration",
+      "text": "Add a version history to the upload dialog beside the share button.",
+      "expected": [
+        "Affected area",
+        "Capability",
+        "Surface",
+        "What changes there"
+      ],
+      "reviewed": [
+        "Capability",
+        "Surface",
+        "What changes there"
+      ],
+      "missing": [
+        "Affected area"
+      ],
+      "extra": []
+    },
+    {
+      "id": "calibration-email-directive-47-1",
+      "split": "calibration",
+      "text": "Migrate existing messages to the new read state format.",
+      "expected": [
+        "Rollback or migration path"
+      ],
+      "reviewed": [
+        "Capability",
+        "Rollback or migration path"
+      ],
+      "missing": [],
+      "extra": [
+        "Capability"
+      ]
+    },
+    {
+      "id": "calibration-support-draft-data-limits-p3",
+      "split": "calibration",
+      "text": "Each call may spend at most 800 tokens in Helpline Desk.",
+      "expected": [
+        "Resource or cost limit"
+      ],
+      "reviewed": [
+        "Affected area",
+        "Resource or cost limit"
+      ],
+      "missing": [],
+      "extra": [
+        "Affected area"
+      ]
+    },
+    {
+      "id": "calibration-files-draft-search-filter-p6",
+      "split": "calibration",
+      "text": "When nothing matches, show an empty-state message in Cloud Shelf.",
+      "expected": [
+        "Conditional behaviour with result"
+      ],
+      "reviewed": [
+        "Affected area",
+        "Conditional behaviour with result"
+      ],
+      "missing": [],
+      "extra": [
+        "Affected area"
+      ]
+    },
+    {
+      "id": "calibration-email-draft-perf-index-p2",
+      "split": "calibration",
+      "text": "Measure the query first, then add an index in Postmark Studio.",
+      "expected": [
+        "Work order"
+      ],
+      "reviewed": [
+        "Affected area",
+        "Work order"
+      ],
+      "missing": [],
+      "extra": [
+        "Affected area"
+      ]
+    },
+    {
+      "id": "calibration-email-draft-sync-retry-p5",
+      "split": "calibration",
+      "text": "Add a regression test for the retry path in Postmark Studio.",
+      "expected": [
+        "Named test or check"
+      ],
+      "reviewed": [
+        "Affected area",
+        "Capability",
+        "Named test or check"
+      ],
+      "missing": [],
+      "extra": [
+        "Affected area",
+        "Capability"
+      ]
+    },
+    {
+      "id": "test-benchmark-leaf-34-3",
+      "split": "test",
+      "text": "Finish the data layer before wiring the component in Rule Bench Tools.",
+      "expected": [
+        "Work order"
+      ],
+      "reviewed": [
+        "Affected area",
+        "Work order"
+      ],
+      "missing": [],
+      "extra": [
+        "Affected area"
+      ]
+    },
+    {
+      "id": "test-catalog-leaf-38-3",
+      "split": "test",
+      "text": "Add a unit test for the resumeTask helper.",
+      "expected": [
+        "Named test or check"
+      ],
+      "reviewed": [
+        "Capability",
+        "Named test or check"
+      ],
+      "missing": [],
+      "extra": [
+        "Capability"
+      ]
+    },
+    {
+      "id": "test-catalog-leaf-20-2",
+      "split": "test",
+      "text": "The error banner must have sufficient color contrast in Shelf Catalog.",
+      "expected": [
+        "Accessibility obligation"
+      ],
+      "reviewed": [
+        "Accessibility obligation",
+        "Affected area",
+        "Surface"
+      ],
+      "missing": [],
+      "extra": [
+        "Affected area",
+        "Surface"
+      ]
+    },
+    {
+      "id": "test-annotations-leaf-26-1",
+      "split": "test",
+      "text": "Log the reviewer id for every export in Margin Notes.",
+      "expected": [
+        "Monitoring or observability obligation"
+      ],
+      "reviewed": [
+        "Affected area",
+        "Monitoring or observability obligation"
+      ],
+      "missing": [],
+      "extra": [
+        "Affected area"
+      ]
+    },
+    {
+      "id": "test-annotations-leaf-33-1",
+      "split": "test",
+      "text": "The current route is the settled choice in Margin Notes.",
+      "expected": [
+        "Decision settled or delegated"
+      ],
+      "reviewed": [
+        "Affected area",
+        "Decision settled or delegated"
+      ],
+      "missing": [],
+      "extra": [
+        "Affected area"
+      ]
+    },
+    {
+      "id": "test-annotations-leaf-23-1",
+      "split": "test",
+      "text": "Two runs over the same data must give the same result in Margin Notes.",
+      "expected": [
+        "Consistency or determinism obligation"
+      ],
+      "reviewed": [
+        "Affected area",
+        "Consistency or determinism obligation"
+      ],
+      "missing": [],
+      "extra": [
+        "Affected area"
+      ]
+    },
+    {
+      "id": "test-catalog-leaf-36-3",
+      "split": "test",
+      "text": "Rank the import bug above the refactor in Shelf Catalog.",
+      "expected": [
+        "Priority among asks"
+      ],
+      "reviewed": [
+        "Affected area",
+        "Priority among asks"
+      ],
+      "missing": [],
+      "extra": [
+        "Affected area"
+      ]
+    },
+    {
+      "id": "test-account-leaf-07-3",
+      "split": "test",
+      "text": "The app already saves drafts in Postgres in Bean & Leaf Account.",
+      "expected": [
+        "Current behaviour or existing parts"
+      ],
+      "reviewed": [
+        "Affected area",
+        "Current behaviour or existing parts"
+      ],
+      "missing": [],
+      "extra": [
+        "Affected area"
+      ]
+    },
+    {
+      "id": "test-annotations-directive-50-1",
+      "split": "test",
+      "text": "Run npm run typecheck and npm test before merging the change in Margin Notes.",
+      "expected": [
+        "Named test or check"
+      ],
+      "reviewed": [
+        "Affected area",
+        "Named test or check",
+        "Work order"
+      ],
+      "missing": [],
+      "extra": [
+        "Affected area",
+        "Work order"
+      ]
+    },
+    {
+      "id": "test-shop-directive-50-2",
+      "split": "test",
+      "text": "Run npm run typecheck and npm test before merging the change in Bean & Leaf Shop for the product search flow.",
+      "expected": [
+        "Named test or check"
+      ],
+      "reviewed": [
+        "Affected area",
+        "Named test or check",
+        "Work order"
+      ],
+      "missing": [],
+      "extra": [
+        "Affected area",
+        "Work order"
+      ]
+    },
+    {
+      "id": "test-shop-directive-59-1",
+      "split": "test",
+      "text": "Add a category control to the cart drawer.",
+      "expected": [
+        "Affected area",
+        "Capability",
+        "Surface",
+        "What changes there"
+      ],
+      "reviewed": [
+        "Capability",
+        "Surface",
+        "What changes there"
+      ],
+      "missing": [
+        "Affected area"
+      ],
+      "extra": []
+    },
+    {
+      "id": "test-benchmark-directive-21-1",
+      "split": "test",
+      "text": "Replace the score input in the benchmark table with a drop-down.",
+      "expected": [
+        "Affected area",
+        "Capability",
+        "Surface",
+        "What changes there"
+      ],
+      "reviewed": [
+        "Capability",
+        "Surface",
+        "What changes there"
+      ],
+      "missing": [
+        "Affected area"
+      ],
+      "extra": []
+    },
+    {
+      "id": "test-annotations-directive-24-1",
+      "split": "test",
+      "text": "Revise the highlight layer to support export annotations as Markdown.",
+      "expected": [
+        "Affected area",
+        "Capability",
+        "Surface",
+        "What changes there"
+      ],
+      "reviewed": [
+        "Capability",
+        "Surface",
+        "Usability or output-limit obligation",
+        "What changes there"
+      ],
+      "missing": [
+        "Affected area"
+      ],
+      "extra": [
+        "Usability or output-limit obligation"
+      ]
+    },
+    {
+      "id": "test-benchmark-directive-05-2",
+      "split": "test",
+      "text": "Fix the clarify notes so it supports filter failing prompts.",
+      "expected": [
+        "Affected area",
+        "Capability",
+        "Surface"
+      ],
+      "reviewed": [
+        "Affected area",
+        "Capability"
+      ],
+      "missing": [
+        "Surface"
+      ],
+      "extra": []
+    },
+    {
+      "id": "test-benchmark-directive-17-2",
+      "split": "test",
+      "text": "Show the score table on the report page.",
+      "expected": [
+        "Affected area",
+        "Capability",
+        "Surface",
+        "What changes there"
+      ],
+      "reviewed": [
+        "Capability",
+        "Surface",
+        "What changes there"
+      ],
+      "missing": [
+        "Affected area"
+      ],
+      "extra": []
+    },
+    {
+      "id": "test-catalog-directive-12-2",
+      "split": "test",
+      "text": "Add a unit test for resume a saved task.",
+      "expected": [
+        "Named test or check"
+      ],
+      "reviewed": [
+        "Affected area",
+        "Capability",
+        "Named test or check"
+      ],
+      "missing": [],
+      "extra": [
+        "Affected area",
+        "Capability"
+      ]
+    },
+    {
+      "id": "test-catalog-draft-sync-retry-p5",
+      "split": "test",
+      "text": "Add a regression test for the retry path in Shelf Catalog.",
+      "expected": [
+        "Named test or check"
+      ],
+      "reviewed": [
+        "Affected area",
+        "Capability",
+        "Named test or check"
+      ],
+      "missing": [],
+      "extra": [
+        "Affected area",
+        "Capability"
+      ]
+    },
+    {
+      "id": "test-account-draft-form-save-p2",
+      "split": "test",
+      "text": "Show field errors after the user leaves a field in Bean & Leaf Account.",
+      "expected": [
+        "Conditional behaviour with result",
+        "Failure or exception behaviour"
+      ],
+      "reviewed": [
+        "Affected area",
+        "Capability",
+        "Workflow position"
+      ],
+      "missing": [
+        "Conditional behaviour with result",
+        "Failure or exception behaviour"
+      ],
+      "extra": [
+        "Affected area",
+        "Capability",
+        "Workflow position"
+      ]
+    },
+    {
+      "id": "test-account-draft-search-filter-p2",
+      "split": "test",
+      "text": "Let users search profiles by bio and newsletter.",
+      "expected": [
+        "Capability",
+        "Input-output contract"
+      ],
+      "reviewed": [
+        "Capability"
+      ],
+      "missing": [
+        "Input-output contract"
+      ],
+      "extra": []
+    },
+    {
+      "id": "test-annotations-draft-planning-p3",
+      "split": "test",
+      "text": "Ask the team before changing the production IndexedDB schema in Margin Notes.",
+      "expected": [
+        "Agent conduct rule"
+      ],
+      "reviewed": [
+        "Affected area",
+        "Agent conduct rule",
+        "Platform or environment fact"
+      ],
+      "missing": [],
+      "extra": [
+        "Affected area",
+        "Platform or environment fact"
+      ]
+    },
+    {
+      "id": "train-notes-leaf-18-1",
+      "split": "train",
+      "text": "The main view should load faster than 240 ms.",
+      "expected": [
+        "Performance limit"
+      ],
+      "reviewed": [
+        "Performance limit",
+        "Surface"
+      ],
+      "missing": [],
+      "extra": [
+        "Surface"
+      ]
+    }
+  ]
+}

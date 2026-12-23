@@ -357,15 +357,49 @@ export function scorePartFlatWithFeatures(model, features, policy = DEFAULT_HEAD
   return scorePartFlatFromLogits(model, logitsToMap(model, computeLogits(model, features)), policy);
 }
 
+export const CONFIDENCE_MODES = ["min-fired", "log-likelihood", "mean-margin", "mean-certainty"];
+
 /**
- * Confidence for one part: if leaves fired, the least-certain fired leaf; if none fired,
- * one minus the largest leaf probability (so an empty part is confident only when every leaf is low).
+ * Part confidence candidates. The engine uses the mode selected on calibration
+ * data (policy.confidenceMode). Draft confidence is the minimum part confidence.
+ * - min-fired: least-certain fired leaf, or one minus the largest leaf probability.
+ * - log-likelihood: mean log-probability of every leaf decision, mapped by exp.
+ * - mean-margin: mean threshold-normalized margin over all 40 leaf decisions.
+ * - mean-certainty: mean max(p, 1-p) over all 40 leaf decisions.
  */
-export function partConfidence(scored) {
+export function partConfidence(scored, mode = "min-fired") {
+  const leaves = Object.values(scored.leaves);
   const maxProb = scored.maxLeafGatedProb ?? 0;
-  if (!scored.fired.length) return { confidence: Number((1 - maxProb).toFixed(4)), maxProb: Number(maxProb.toFixed(4)), firedCount: 0 };
-  const minFired = Math.min(...scored.fired.map((f) => f.gatedProb));
-  return { confidence: Number(minFired.toFixed(4)), maxProb: Number(maxProb.toFixed(4)), firedCount: scored.fired.length };
+  // An empty prediction is never trusted: the draft falls back to the deterministic rule tier.
+  if (!scored.fired.length) {
+    return { confidence: 0, maxProb: Number(maxProb.toFixed(4)), firedCount: 0, mode };
+  }
+  let value;
+  if (mode === "min-fired") {
+    value = Math.min(...scored.fired.map((f) => f.gatedProb));
+  } else if (mode === "log-likelihood") {
+    let sum = 0;
+    for (const l of leaves) {
+      const p = clamp(l.gatedProb, 1e-6, 1 - 1e-6);
+      sum += Math.log(l.present ? p : 1 - p);
+    }
+    value = Math.exp(sum / leaves.length);
+  } else if (mode === "mean-margin") {
+    let sum = 0;
+    for (const l of leaves) {
+      const t = clamp(l.threshold, 1e-6, 1 - 1e-6);
+      const m = l.present ? (l.gatedProb - t) / (1 - t) : (t - l.gatedProb) / t;
+      sum += clamp(m, 0, 1);
+    }
+    value = sum / leaves.length;
+  } else if (mode === "mean-certainty") {
+    let sum = 0;
+    for (const l of leaves) sum += Math.max(l.gatedProb, 1 - l.gatedProb);
+    value = sum / leaves.length;
+  } else {
+    throw new Error(`unknown confidence mode: ${mode}`);
+  }
+  return { confidence: Number(value.toFixed(4)), maxProb: Number(maxProb.toFixed(4)), firedCount: scored.fired.length, mode };
 }
 
 function prf(tp, fp, fn) {
@@ -439,7 +473,7 @@ export function evaluatePartSplit({ model, features, rows, policy, mode = "hiera
       predLeaves: res.fired.map((f) => f.label),
       predLeafKeys: [...predLeaf],
       confidences: res.fired.map((f) => Number(f.gatedProb.toFixed(4))),
-      confidence: partConfidence(res).confidence,
+      confidence: partConfidence(res, policy?.confidenceMode ?? "min-fired").confidence,
     });
   }
 

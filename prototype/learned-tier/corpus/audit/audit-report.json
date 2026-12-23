@@ -1,0 +1,559 @@
+{
+  "meta": {
+    "created": "2026-12-23",
+    "corpusPath": "prototype/learned-tier/eval/fixtures/part-corpus.json",
+    "corpusSha256": "7b2411b2d6b9497bb7a48c93e561aa05fa64d62f3f31dde3928d7c85a45f68b4",
+    "blindSampleSha256": "ca5ba68a52fb3a5e8b2bda6183a330c4e02a3701f9d9b1a69b7f07e40f987690",
+    "blindSampleRows": 121,
+    "reviewedRows": 121,
+    "missingReviews": [],
+    "reviewer": "independent blind reviewer agent (explore), fresh context, guide revision 2",
+    "reviewScope": "Independent reviewer saw row ids, split and text only. It did not read generator templates, corpus labels, provenance or training code.",
+    "corpusSha256MatchesBlind": true
+  },
+  "summary": {
+    "reviewedRows": 121,
+    "exactSetMatches": 113,
+    "exactSetRate": 0.9339,
+    "micro": {
+      "tp": 199,
+      "fp": 9,
+      "fn": 2,
+      "precision": 0.9567,
+      "recall": 0.99,
+      "f1": 0.9731
+    },
+    "macroF1": 0.9825,
+    "supportedLeaves": 40,
+    "disagreementCount": 8
+  },
+  "bySplit": {
+    "train": {
+      "rows": 61,
+      "exactMatches": 57,
+      "exactRate": 0.9344,
+      "microF1": 0.9821
+    },
+    "calibration": {
+      "rows": 30,
+      "exactMatches": 27,
+      "exactRate": 0.9,
+      "microF1": 0.9677
+    },
+    "test": {
+      "rows": 30,
+      "exactMatches": 29,
+      "exactRate": 0.9667,
+      "microF1": 0.9565
+    }
+  },
+  "perLeaf": {
+    "Affected area": {
+      "tp": 29,
+      "fp": 0,
+      "fn": 0,
+      "support": 29,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Source of truth": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Workflow position": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Platform or environment fact": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Scale or load fact": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Term definition": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Current behaviour or existing parts": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "support": 2,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Contextual invariant": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "support": 4,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Observed problem evidence": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "support": 2,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Stated assumption": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "support": 3,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Negative requirement or non-goal": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Capability": {
+      "tp": 32,
+      "fp": 7,
+      "fn": 0,
+      "support": 32,
+      "precision": 0.8205,
+      "recall": 1,
+      "f1": 0.9014
+    },
+    "Beneficiary or applicability": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "support": 2,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Input-output contract": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "support": 3,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Worked example": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Precedence or tie-break rule": {
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "support": 5,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Failure or exception behaviour": {
+      "tp": 4,
+      "fp": 1,
+      "fn": 1,
+      "support": 5,
+      "precision": 0.8,
+      "recall": 0.8,
+      "f1": 0.8
+    },
+    "Performance limit": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Security, privacy or safety obligation": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "support": 3,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Accessibility obligation": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "support": 3,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Usability or output-limit obligation": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "support": 2,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Compatibility or portability obligation": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "support": 3,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Consistency or determinism obligation": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "support": 2,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Scalability or capacity obligation": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Resource or cost limit": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "support": 2,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Monitoring or observability obligation": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Surface": {
+      "tp": 31,
+      "fp": 0,
+      "fn": 0,
+      "support": 31,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "What changes there": {
+      "tp": 19,
+      "fp": 0,
+      "fn": 0,
+      "support": 19,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Integration point or new-code bound": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "support": 2,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Enumerated places": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Disambiguated reference": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "support": 2,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Named cross-component consequence": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Decision settled or delegated": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "support": 2,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Work order": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "support": 3,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Rollback or migration path": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Priority among asks": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "support": 2,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Agent conduct rule": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "support": 3,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Named test or check": {
+      "tp": 13,
+      "fp": 0,
+      "fn": 0,
+      "support": 13,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Outcome statement": {
+      "tp": 1,
+      "fp": 1,
+      "fn": 0,
+      "support": 1,
+      "precision": 0.5,
+      "recall": 1,
+      "f1": 0.6667
+    },
+    "Conditional behaviour with result": {
+      "tp": 7,
+      "fp": 0,
+      "fn": 1,
+      "support": 8,
+      "precision": 1,
+      "recall": 0.875,
+      "f1": 0.9333
+    }
+  },
+  "disagreements": [
+    {
+      "id": "train-tasks-directive-33-2",
+      "split": "train",
+      "text": "If saving fails, keep the typed values and show a retry button in Lane Tasks for the task card flow.",
+      "expected": [
+        "Conditional behaviour with result",
+        "Contextual invariant",
+        "Failure or exception behaviour"
+      ],
+      "reviewed": [
+        "Capability",
+        "Conditional behaviour with result",
+        "Contextual invariant",
+        "Failure or exception behaviour"
+      ],
+      "missing": [],
+      "extra": [
+        "Capability"
+      ]
+    },
+    {
+      "id": "train-maps-draft-sync-retry-p3",
+      "split": "train",
+      "text": "If the sync still fails, show a warning banner in Trail Atlas.",
+      "expected": [
+        "Conditional behaviour with result",
+        "Failure or exception behaviour"
+      ],
+      "reviewed": [
+        "Capability",
+        "Conditional behaviour with result",
+        "Failure or exception behaviour"
+      ],
+      "missing": [],
+      "extra": [
+        "Capability"
+      ]
+    },
+    {
+      "id": "train-fitness-draft-sync-retry-p3",
+      "split": "train",
+      "text": "If the sync still fails, show a warning banner in Stride Fit.",
+      "expected": [
+        "Conditional behaviour with result",
+        "Failure or exception behaviour"
+      ],
+      "reviewed": [
+        "Capability",
+        "Conditional behaviour with result",
+        "Failure or exception behaviour"
+      ],
+      "missing": [],
+      "extra": [
+        "Capability"
+      ]
+    },
+    {
+      "id": "train-tasks-draft-sync-retry-p3",
+      "split": "train",
+      "text": "If the sync still fails, show a warning banner in Lane Tasks.",
+      "expected": [
+        "Conditional behaviour with result",
+        "Failure or exception behaviour"
+      ],
+      "reviewed": [
+        "Capability",
+        "Conditional behaviour with result",
+        "Failure or exception behaviour"
+      ],
+      "missing": [],
+      "extra": [
+        "Capability"
+      ]
+    },
+    {
+      "id": "calibration-forms-directive-44-2",
+      "split": "calibration",
+      "text": "Keep the existing field type values when saving fails.",
+      "expected": [
+        "Conditional behaviour with result",
+        "Contextual invariant"
+      ],
+      "reviewed": [
+        "Conditional behaviour with result",
+        "Contextual invariant",
+        "Failure or exception behaviour"
+      ],
+      "missing": [],
+      "extra": [
+        "Failure or exception behaviour"
+      ]
+    },
+    {
+      "id": "calibration-files-draft-search-filter-p6",
+      "split": "calibration",
+      "text": "When nothing matches, show an empty-state message in Cloud Shelf.",
+      "expected": [
+        "Conditional behaviour with result"
+      ],
+      "reviewed": [
+        "Capability",
+        "Conditional behaviour with result"
+      ],
+      "missing": [],
+      "extra": [
+        "Capability"
+      ]
+    },
+    {
+      "id": "calibration-email-draft-perf-index-p2",
+      "split": "calibration",
+      "text": "Measure the query first, then add an index in Postmark Studio.",
+      "expected": [
+        "Work order"
+      ],
+      "reviewed": [
+        "Capability",
+        "Work order"
+      ],
+      "missing": [],
+      "extra": [
+        "Capability"
+      ]
+    },
+    {
+      "id": "test-account-draft-form-save-p2",
+      "split": "test",
+      "text": "Show field errors after the user leaves a field in Bean & Leaf Account.",
+      "expected": [
+        "Conditional behaviour with result",
+        "Failure or exception behaviour"
+      ],
+      "reviewed": [
+        "Capability",
+        "Outcome statement"
+      ],
+      "missing": [
+        "Conditional behaviour with result",
+        "Failure or exception behaviour"
+      ],
+      "extra": [
+        "Capability",
+        "Outcome statement"
+      ]
+    }
+  ]
+}

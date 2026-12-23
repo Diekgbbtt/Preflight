@@ -2,25 +2,36 @@
 
 This directory is a throwaway delivery prototype for the local embedding plus 49 shallow-head draft-map labeller.
 It is not production code and `core`, the extension and the hook are untouched.
-The prototype runs local MiniLM embeddings on CPU, trains the 49 heads locally from a frozen constructive corpus, and returns the same layered state contract as `prototype/rule-tier/`.
-It makes no live generative model calls.
+The prototype runs local MiniLM embeddings on CPU, trains the 49 heads locally from a frozen domain-disjoint realistic corpus, and returns the same layered state contract as `prototype/rule-tier/`.
+The evaluation harness makes no live generative model calls.
 
 ## What is here
 
 | File | Purpose |
 |---|---|
-| `engine.mjs` | `createLearnedTierEngine`: deterministic part splitter, lazy local part embeddings, 49-head scoring, calibrated per-leaf thresholds, exact layered state, deterministic rule-tier fallback and dispose lifecycle |
-| `heads.mjs` | 49-head layout (3 top, 6 detail, 40 leaf), three-state conditional targets, deterministic mini-batch Adam training, soft parent gating, per-leaf thresholds, confidence and part-level metrics |
-| `embedder.mjs` | Local `Xenova/all-MiniLM-L6-v2` q8 384-d encoder adapter over Transformers.js with explicit CPU device |
+| `engine.mjs` | `createLearnedTierEngine`: deterministic part splitter, lazy local part embeddings, 49-head scoring, calibrated per-leaf thresholds, calibrated confidence fallback and dispose lifecycle |
+| `heads.mjs` | 49-head layout (3 top, 6 detail, 40 leaf), three-state conditional targets, deterministic mini-batch Adam training, soft parent gating, per-leaf thresholds, confidence modes and part-level metrics |
+| `embedder.mjs` | Local `Xenova/all-MiniLM-L6-v2` q8 384-d encoder adapter over Transformers.js with explicit CPU device and one-text-per-call vector consistency |
 | `consumers.mjs` | Deterministic mock suggestion, deep-question and specificity consumers driven by the map |
-| `corpus/generate-corpus.mjs` | Regenerates the frozen 8,450-row corpus |
-| `corpus/domains.mjs` | 25 domain packs split into 15 train, 5 calibration and 5 test domains |
-| `corpus/templates.mjs` | Leaf, combo and realistic prompt templates |
-| `eval/train-labeller.mjs` | Corpus manifest and leakage check, feature augmentation, L2 selection, per-leaf threshold calibration, fallback confidence calibration, model serialization |
-| `eval/run-eval.mjs` | Mock evaluation harness with product baseline, deterministic rule-tier reference, pure and hybrid ablations, stress, trigger, lifecycle and complexity blocks |
-| `eval/fixtures/part-corpus.json` | Frozen 8,450-row corpus: 5,070 train, 1,690 calibration, 1,690 test rows |
+| `corpus/generate-corpus.mjs` | Regenerates the frozen 10,072-row realistic corpus |
+| `corpus/domains.mjs` | 31 domain packs split into 21 train, 5 calibration and 5 test domains |
+| `corpus/templates.mjs` | Leaf, directive, scenario and vague sentence frames with explicit constructive labels |
+| `corpus/consent.mjs` | Synthetic-owned consent records, real-consent validator, de-identification redaction and secret screen |
+| `corpus/leakage-guard.mjs` | Exact and 0.7 Jaccard near-match leakage guard shared by generator and harness |
+| `corpus/consent.check.mjs` | Standalone consent, redaction and secret-screen check |
+| `corpus/corpus.check.mjs` | Standalone corpus invariant check: counts, splits, consent, provenance, labels, support, duplicates and leakage guard metadata |
+| `corpus/audit-sample.mjs` | Deterministic stratified blind sample builder (121 rows, no labels or provenance) |
+| `corpus/audit-report.mjs` | Independent-label agreement report against the frozen corpus labels |
+| `corpus/audit/label-guide.md` | Canonical leaf definitions and decision conventions for the blind reviewer |
+| `corpus/audit/blind-sample.json` | 121-row blind sample: ids, split and text only |
+| `corpus/audit/independent-labels.json` | Final independent blind labels |
+| `corpus/audit/audit-report.json` | Final audit report: 113 / 121 exact sets, 97.31% micro F1, 98.25% macro F1, 8 disagreements |
+| `corpus/audit/independent-labels-r1.json`, `audit-report-r1.json` | Pilot audit before the guide clarification |
+| `eval/train-labeller.mjs` | Corpus manifest and leakage check, feature augmentation, L2 selection, F-beta 2 per-leaf thresholds, draft-level confidence calibration and model serialization |
+| `eval/run-eval.mjs` | Mock evaluation harness with product baseline, rule-tier reference, pure and hybrid arms, stress, trigger, lifecycle, complexity, gate, adoption guard and corpus integrity checks |
+| `eval/fixtures/part-corpus.json` | Frozen 10,072-row corpus: 6,824 train, 1,625 calibration, 1,623 test rows over 31 domains |
 | `eval/results/results.json` | Raw evaluation results |
-| `model/learned-tier-model.json` | Serialized primary model and calibrated policy (113,682 bytes) |
+| `model/learned-tier-model.json` | Serialized primary model and calibrated policy (113,711 bytes) |
 | `../shared/parts.mjs` | Shared deterministic part splitter with stable `pN` IDs and exact spans |
 | `../shared/parts.check.mjs` | Standalone splitter check |
 
@@ -29,28 +40,40 @@ It makes no live generative model calls.
 ```sh
 npm install --prefix prototype/learned-tier --no-audit --no-fund
 node prototype/shared/parts.check.mjs
+node prototype/learned-tier/corpus/consent.check.mjs
+node prototype/learned-tier/corpus/corpus.check.mjs
 node prototype/learned-tier/corpus/generate-corpus.mjs
+node prototype/learned-tier/corpus/audit-sample.mjs
+# independent reviewer labels corpus/audit/blind-sample.json using label-guide.md
+node prototype/learned-tier/corpus/audit-report.mjs
 node prototype/learned-tier/eval/run-eval.mjs
 ```
 
-`run-eval.mjs` embeds the corpus once, trains the pure and hybrid models, calibrates on the calibration split, evaluates the frozen fixtures, writes `eval/results/results.json` and updates `model/learned-tier-model.json`.
+`generate-corpus.mjs` regenerates the frozen fixture and fails on duplicate ids, duplicate texts or missing consent.
+The leakage guard removes exact and 0.7 Jaccard near matches against frozen evaluation references before freezing.
+`audit-sample.mjs` withholds labels, origin and provenance; an independent reviewer writes `independent-labels.json` from the blind rows and `label-guide.md`.
+`run-eval.mjs` embeds the corpus once with one text per call, trains the pure and hybrid models, calibrates on calibration draft units, evaluates the frozen fixtures, writes `eval/results/results.json` and updates `model/learned-tier-model.json`.
 The model artifact is generated from the training split and calibration policy only; the evaluation fixtures never enter training.
 
 ## Decisions
 
-1. Runtime choice: local in-process Node worker using ONNX Runtime CPU and quantized MiniLM q8 (384 dimensions); pinned local model cache, no network after model acquisition.
-2. Data choice: no real user data or study logs; frozen constructive corpus with domain-disjoint splits and zero leakage against frozen evaluation fixtures.
-3. Feature choice: pure embedding plus 49 heads is primary; hybrid embedding plus 40 rule-leaf indicators is an ablation.
-4. Fallback choice: deterministic rule tier on missing model, encoder/scoring failure or calibrated low confidence.
-5. Activation choice: do not wire the learned heads into production until the adoption guard passes; deterministic rule tier stays in production.
-6. Part handling: shared deterministic splitter with exact spans and part IDs; per-part evidence is kept; rule-tier lexicon gating stays unchanged.
+1. Runtime choice: local in-process Node worker using ONNX Runtime CPU and quantized MiniLM q8 (384 dimensions); pinned local model cache, no network after model acquisition; platform pruning is still required for packaging.
+2. Data choice: repository-authored synthetic realistic corpus over 31 domains with domain-disjoint splits, zero leakage, synthetic-owned consent records and no real user data; real-data consent validation and de-identification are implemented for future ingestion.
+3. Audit choice: deterministic 121-row blind sample labelled by a fresh independent reviewer agent that saw only row ids, split, text and the label guide; pilot guide ambiguity was fixed before the final blind round.
+4. Feature choice: pure embedding plus 49 heads is primary; hybrid embedding plus 40 rule-leaf indicators is an ablation and is not selected.
+5. Fallback choice: deterministic rule tier on missing model, encoder or scoring failure, an empty prediction or calibrated low confidence; confidence mode and threshold are selected on calibration draft units.
+6. Threshold choice: F-beta 2 per-leaf thresholds on calibration leaf decisions, L2 selected on calibration leaf macro F1, min-fired draft confidence at 0.65 on calibration.
+7. Activation choice: the prototype gate reports `productionReady: true` with the original gate, stricter rule-tier gate, adoption guard and corpus integrity all passing; production wiring stays out of this delivery and Phase 5 hardening plus a real consumer trace come next.
 
-See `docs/adr/0006-learned-tier-runtime-data-and-fallback.md` and `docs/measurements/learned-tier-2026-12-23/results.md`.
+See `docs/adr/0006-learned-tier-runtime-data-and-fallback.md`, `docs/adr/0007-audited-realistic-corpus-clears-adoption-guard.md` and `docs/measurements/learned-tier-realistic-2026-12-23/results.md`.
 
 ## Result
 
-The primary system (pure embeddings plus 49 heads plus rule-tier fallback) passes the frozen mock gate and the stricter rule-tier comparison.
-That pass comes entirely from fallback: all 15 cascade cases, 8 study-kit drafts and 4 QUICK_SYSTEM examples fall back on low confidence.
-The adoption guard fails with 0% non-fallback resolution, so production activation is rejected.
-Held-out synthetic test leaf micro F1 is 75.41% for pure and 79.53% for hybrid; the previous failed prototype was 51.78% micro with ten zero-F1 leaves.
-The 508 MB prototype dependency tree and 23.7 MB model cache remain packaging costs; the deterministic rule tier remains the shipped path.
+The frozen corpus has 10,072 rows over 31 domains, split 6,824 train / 1,625 calibration / 1,623 test, with 403 multi-part scenario drafts for draft-level calibration.
+The final independent blind audit has 113 / 121 exact label sets (93.39%), 95.67% micro precision, 99.00% micro recall, 97.31% micro F1, 98.25% macro F1 and 8 boundary disagreements.
+Pure held-out leaf micro F1 is 83.43% and macro F1 is 83.72%, with zero zero-F1 leaves; hybrid is 86.81% micro and 85.99% macro.
+The primary pure plus fallback system passes all original and stricter gate checks with quick suggestions 95.83% precision@3 and 39.21% recall@3, quick score 100% top-pair accuracy and 3.73 corrected weighted MAE, deep questions 100% precision@3 and 35.42% recall@3, specificity delta +0.20, stress max drop 8.70% and zero stale trigger deliveries.
+The adoption guard passes at 21.74% non-fallback share (4 cascade cases and 1 study draft), all five predictions exact on their three tops.
+The five non-fallback units are single-sentence vague drafts; every multi-part evaluation draft still falls back to the deterministic rule tier.
+The prototype dependency tree is 508 MB and the model cache is 23.7 MB, and the deep-review and rewrite consumers remain deterministic mocks.
+The deterministic rule tier remains the shipped path until Phase 5 packaging, rollout and real consumer checks complete.
