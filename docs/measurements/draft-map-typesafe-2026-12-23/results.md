@@ -321,7 +321,9 @@ The gate fails on quick score accuracy and weighted-score MAE. Treatment beats b
   The study-kit gold block corrected MAE for the TypeSafe treatment is 6.25.
   The gate outcome is unchanged: quick score accuracy still fails.
 - The stale-delivery count now comes from scenario outcomes instead of a hardcoded zero; it remains zero.
+- Gold fixture version 1.1 and the reconciled cascade truth supersede the study-kit leaf metrics and truth-band comparisons in this report.
 - Follow-up calibration iteration: `docs/measurements/draft-map-typesafe-calibration-2026-12-23/results.md`.
+- Follow-up reconciled evaluation: `docs/measurements/draft-map-typesafe-reconciled-2026-12-23/results.md`.
 
 ---
 

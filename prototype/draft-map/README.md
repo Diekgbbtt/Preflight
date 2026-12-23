@@ -25,17 +25,25 @@ The prototype measures:
 | `typesafe-request-contract.md` | Recorded TypeSafe request contract and decisions |
 | `typesafe-mvp-plan.md` | Plan followed for the TypeSafe prototype |
 | `typesafe-calibration-plan.md` | Plan followed for the calibration and applicability iteration |
-| `eval/run-eval.mjs` | Evaluation harness with live leaf calls and mocked consumers; accepts `fixed-40`, `calibrated-40` or `calibrated-47` |
-| `eval/run-calibration.mjs` | Live calibration runner for the frozen 490-row subset and both question contracts |
+| `typesafe-reconciled-plan.md` | Plan followed for truth reconciliation, repeated runs and whole-draft calibration |
+| `eval/build-reconciled-truth.mjs` | Builds the reconciled cascade truth overlay and case pools |
+| `eval/build-whole-draft-calibration.mjs` | Builds whole drafts from the pinned learned-tier v2 calibration split |
+| `eval/run-eval.mjs` | Evaluation harness with reconciled truth, gold validation, repeated-run median aggregation and live leaf calls |
+| `eval/run-calibration.mjs` | Live calibration runner for a frozen corpus and both question contracts |
 | `eval/calibrate-thresholds.mjs` | Offline threshold selector using the pre-registered grid and F1 rules |
-| `eval/select-calibration-subset.mjs` | Deterministic selector for the frozen calibration subset |
-| `eval/fixtures/` | Seeded study-kit drafts, gold annotations, baseline rule outputs, calibration examples and `calibration-subset.json` |
-| `eval/results/results.json` | Raw fixed-0.7 evaluation output |
+| `eval/select-calibration-subset.mjs` | Deterministic selector for the older 490-row calibration subset |
+| `eval/fixtures/` | Seeded study-kit drafts, gold annotations, baseline rule outputs, calibration examples, reconciled truth and whole-draft calibration corpus |
+| `eval/results/results.json` | Raw pre-reconciliation fixed-0.7 evaluation output |
 | `eval/results/probe.json` | One-draft live probe summary |
-| `eval/results/calibration-probabilities.json` | Raw calibration probabilities for both contracts |
-| `eval/results/calibrated-policy.json` | Frozen calibrated thresholds and selection metrics |
-| `eval/results/calibrated-40-results.json` | Gate output for Variant A |
-| `eval/results/calibrated-47-results.json` | Gate output for Variant B |
+| `eval/results/calibration-probabilities.json` | Raw partial-row calibration probabilities |
+| `eval/results/calibrated-policy.json` | Frozen partial-row calibrated thresholds |
+| `eval/results/calibrated-40-results.json` | Previous gate output for Variant A |
+| `eval/results/calibrated-47-results.json` | Previous gate output for Variant B |
+| `eval/results/whole-draft-calibration-probabilities.json` | Raw whole-draft calibration probabilities |
+| `eval/results/whole-draft-calibrated-policy.json` | Frozen whole-draft calibrated thresholds |
+| `eval/results/whole-draft-fixed-40-results.json` | Median-of-3 gate output for fixed-0.7 |
+| `eval/results/whole-draft-calibrated-40-results.json` | Median-of-3 gate output for Variant A |
+| `eval/results/whole-draft-calibrated-47-results.json` | Median-of-3 gate output for Variant B |
 
 ## Lifecycle and memory
 
@@ -60,9 +68,11 @@ Open `prototype/draft-map/logic-demo.html` by double-click for the interactive t
 
 ## Result
 
-The fixed-0.7 40-question gate and both calibrated variants fail on quick score accuracy.
-Variant A (calibrated 40) scores 75.56% top-pair accuracy against the 95.56% baseline; Variant B (calibrated 47) scores 68.89%.
-Leaf precision improves, but the calibrated thresholds shift the band scores and the 47-question applicability gate adds input tokens without fixing the gate.
-See `docs/measurements/draft-map-typesafe-calibration-2026-12-23/results.md` for the calibration report.
+After the gold label fix, reconciled truth, primary 11-case validated pool and median-of-3 aggregation, fixed-0.7 40-question is the first arm to pass the primary gate.
+It ties the baseline top-pair accuracy at 93.94% (31 / 33) and lowers weighted-score MAE to 8.91 against 9.82.
+It still fails the all-15 pool (88.89% against 95.56%) and the self-derived vague pool (75.00% against 100.00%).
+The calibrated-40 and calibrated-47 variants both fail the primary gate at 78.79% top-pair accuracy; the 47-question gate adds 18.42% input tokens without gain.
+See `docs/measurements/draft-map-typesafe-reconciled-2026-12-23/results.md` for the reconciled report.
+The earlier partial-row calibration report is `docs/measurements/draft-map-typesafe-calibration-2026-12-23/results.md`.
 The original fixed-threshold report is `docs/measurements/draft-map-typesafe-2026-12-23/results.md`.
 The previous embedding MVP result is recorded in `docs/measurements/draft-map-mvp-2026-12-22/results.md`.

@@ -494,6 +494,14 @@ Do not wire TypeSafe, per-leaf calibration or applicability gating into quick re
   The prototype reads the key from an explicit env-file path and never prints or copies it.
 - Prompt-injection probes were skipped per owner.
 
+### Errata (2026-12-23)
+
+- `gold.json` version 1.1 moves `A-partial` `Worked example` from `taskContext` to `functional`.
+  The leaf metrics table in this report used the invalid bucket and is superseded by the reconciled report.
+- `A-vague` and `B-vague` now include `What changes there` under the reconciled vague-draft standard.
+  Study-kit top-pair accuracy and suggestion gaps in this report predate that change and are superseded.
+- Follow-up reconciled report: `docs/measurements/draft-map-typesafe-reconciled-2026-12-23/results.md`.
+
 ---
 
 *Results documented on 2026-12-23. Decision recorded on 2026-12-23.*

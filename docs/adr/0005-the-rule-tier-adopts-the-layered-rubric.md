@@ -12,6 +12,7 @@ The TypeSafe MVP replaced embeddings with one decision request of 40 leaf Nouls.
 It raised leaf micro recall to 86.05% and micro precision to 75.51%, but it over-labelled `nonFunctional` and `target` and failed the quick score gate (top-pair accuracy 80.00% against the 95.56% baseline; weighted-score MAE 37.8 against 25.6).
 The full report is `docs/measurements/draft-map-typesafe-2026-12-23/results.md`.
 A calibration and 47-question applicability follow-up also failed quick score accuracy (75.56% and 68.89% against the 95.56% baseline); the report is `docs/measurements/draft-map-typesafe-calibration-2026-12-23/results.md`.
+After gold-label and truth reconciliation with median-of-3 repeats, fixed-0.7 ties the primary 11-case validated top-pair accuracy but still fails the all-15 and self-derived pools; the report is `docs/measurements/draft-map-typesafe-reconciled-2026-12-23/results.md`.
 Both labellers stay out of production and in `prototype/draft-map`.
 
 Decision: the four-dimension rule tier retires, and the deterministic rule tier adopts the layered rubric.

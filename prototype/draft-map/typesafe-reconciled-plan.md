@@ -1,7 +1,7 @@
 # TypeSafe reconciled evaluation plan (throwaway)
 
-Status: active, 2026-12-23.
-This plan governs the reconciliation and whole-draft calibration experiment after the critical harness audit.
+Status: completed, 2026-12-23. Outcome: fixed-0.7 passes the primary 11-case gate under median-of-3; both calibrated variants fail; see `docs/measurements/draft-map-typesafe-reconciled-2026-12-23/results.md`.
+This plan governed the reconciliation and whole-draft calibration experiment after the critical harness audit.
 
 ## Question
 
