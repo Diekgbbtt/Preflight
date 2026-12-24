@@ -3,6 +3,31 @@
 This directory is a throwaway prototype for the shared neurosymbolic draft-map algorithm.
 It is not production code and it is not wired into `core`, the extension or either review lane.
 
+## Live draft evaluation workbench
+
+The workbench shell comes from `feat/draft-map-workbench-backend`.
+Its backend is replaced with the local embedding plus shallow-head implementation from this branch.
+
+- `server.mjs`: zero-dependency local HTTP server with the workbench page, `GET /api/health` and stateless `POST /api/evaluate`.
+- `workbench-backend.mjs`: wraps `../learned-tier/engine.mjs` and the frozen `../learned-tier/model/learned-tier-model.json` artifact.
+  It runs local MiniLM q8 384-d embeddings and 49 shallow heads (3 top, 6 detail, 40 leaf) with calibrated per-leaf thresholds.
+  Rule-tier fallback is disabled in the workbench so every delivered map carries per-part leaf evidence.
+- `logic-demo.html`: live workbench page with the browser-owned lifecycle and the **Leaf Evidence** section.
+  Leaf Evidence lists all 40 attribute leaves and maps each present leaf to the draft parts whose shallow head cleared its threshold, with part ids, spans and probabilities.
+- `embedder.mjs`: single-text MiniLM adapter matching training and calibration vectors.
+
+Run the live workbench:
+
+```sh
+npm install --prefix prototype/draft-map --no-audit --no-fund
+node prototype/draft-map/server.mjs
+```
+
+Open `http://127.0.0.1:4317` in a browser.
+The backend exposes `GET /api/health`, `GET /` or `/logic-demo.html`, and `POST /api/evaluate` with `{ "text": "..." }`.
+Server shutdown disposes the engine and embedder.
+Run `node prototype/draft-map/workbench.check.mjs` for a headless smoke check of the backend and Leaf Evidence response.
+
 ## Prototype question
 
 Does a two-phase draft-map labeller match or beat the current product path on quick suggestions, quick score accuracy, deep-review questions and improved-prompt specificity at bounded complexity?
@@ -30,12 +55,24 @@ The prototype measures:
 | `embedder.mjs` | Real local encoder adapter over `@huggingface/transformers` and `Xenova/all-MiniLM-L6-v2` (q8, 384 dimensions) |
 | `trigger.mjs` | Pure trigger state machine: word delta, delay, coalescing, stale discard and dispose |
 | `rubric-snapshot.json` | Generated from `core/src/rubric.ts`; leaf labels, conditional flags, synonyms, definitions and bands |
-| `logic-demo.html` | Single double-clickable logic prototype: free play, state display and guided trigger walkthroughs |
+| `logic-demo.html` | Live workbench page with lifecycle controls, map summary and Leaf Evidence mapping attribute leaves to draft parts |
+| `server.mjs` | Local HTTP workbench server: static page, health endpoint and stateless evaluate endpoint |
+| `workbench-backend.mjs` | Embedding plus shallow-head workbench backend over the learned-tier engine and frozen model artifact |
 | `eval/train-labeller.mjs` | Corpus loader, split manifest, leakage check, L2 selection, calibration policy search and test evaluation |
 | `eval/fixtures/part-corpus.json` | Frozen 385-row part corpus: 220 train, 81 calibration, 84 test rows across ten synthetic domains |
 | `eval/run-eval.mjs` | Deterministic mocked evaluation harness with hierarchical treatment and flat ablation |
 | `eval/fixtures/` | Seeded study-kit drafts, gold annotations, baseline rule outputs, recorded QA baselines and calibration examples |
 | `eval/results/results.json` | Raw evaluation output |
+
+## Workbench backend contract
+
+`POST /api/evaluate` returns the learned-tier map plus:
+
+- `leafEvidence`: 40 canonical attribute leaves with `leaf`, `detail`, `conditional`, `probability`, `rawProbability`, `threshold`, `present` and `parts`.
+- `parts`: draft parts with stable ids, exact spans, confidence, top/detail probabilities and fired leaves.
+- `modelId`, `modelDtype`, `modelHash`, `labeller`, `provider.latencyMs` and `promptHash`.
+
+Each `leafEvidence[].parts` entry names the matched `partId` and carries its text, start and end offsets, raw probability, gated probability and threshold.
 
 ## Architecture decisions
 
@@ -86,5 +123,7 @@ The real encoder needs `@huggingface/transformers`. The installed prototype depe
 
 ## Result
 
-The evaluation gate fails. Quick score top-pair accuracy is 28.89% against the 95.56% baseline, and `part_drop` stress exceeds the 20 percent threshold at 28.57%.
-See `docs/measurements/draft-map-shallow-heads-2026-12-22/results.md` for the experiment report and `eval/results/results.json` for all raw outputs.
+The workbench is an inspection and evaluation UI only; it is not a production gate.
+The earlier standalone shallow-head MVP gate failed: quick score top-pair accuracy is 28.89% against the 95.56% baseline, and `part_drop` stress exceeds the 20 percent threshold at 28.57%.
+See `docs/measurements/draft-map-shallow-heads-2026-12-22/results.md` for the earlier experiment report and `eval/results/results.json` for its raw outputs.
+The learned-tier implementation that powers the workbench is documented in `prototype/learned-tier/README.md`; production integration remains rejected by ADR 0008 and ADR 0009.

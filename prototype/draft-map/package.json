@@ -4,7 +4,9 @@
   "type": "module",
   "description": "Throwaway MVP prototype for the shared draft-map algorithm",
   "scripts": {
-    "eval": "node eval/run-eval.mjs"
+    "eval": "node eval/run-eval.mjs",
+    "workbench": "node server.mjs",
+    "workbench-check": "node workbench.check.mjs"
   },
   "dependencies": {
     "@huggingface/transformers": "4.3.2"

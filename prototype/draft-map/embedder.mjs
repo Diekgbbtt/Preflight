@@ -1,15 +1,21 @@
-// Throwaway MVP embedding adapter. Real pretrained encoder, confined to the prototype.
-// Model weights live in the Transformers.js model cache (node_modules); this file holds no
-// embedding vectors. All vectors live in the draft-map engine's in-memory lifecycle.
+// Local embedding adapter for the learned-tier prototype.
+// Uses the real pretrained MiniLM encoder through Transformers.js. No network call
+// is made after the model cache exists. Vectors live only in the engine memory.
 import { pipeline } from "@huggingface/transformers";
 
 export const MODEL_ID = "Xenova/all-MiniLM-L6-v2";
 export const MODEL_DTYPE = "q8";
 export const EMBEDDING_DIM = 384;
+export const RUNTIME_DEVICE = "cpu";
 
 export function createEmbedder(options = {}) {
   const modelId = options.modelId ?? MODEL_ID;
   const dtype = options.dtype ?? MODEL_DTYPE;
+  const device = options.device ?? RUNTIME_DEVICE;
+  // One text per model call. Batched MiniLM inference pads to the longest row,
+  // and the prototype's quantized runtime changes short-row vectors with padding.
+  // Single-text calls keep training, calibration and inference vectors identical.
+  const batchSize = 1;
   let extractorPromise = null;
   let disposed = false;
   const stats = { embedCalls: 0, textsEmbedded: 0, modelLoads: 0 };
@@ -18,7 +24,7 @@ export function createEmbedder(options = {}) {
     if (disposed) throw new Error("embedder disposed");
     if (!extractorPromise) {
       stats.modelLoads++;
-      extractorPromise = pipeline("feature-extraction", modelId, { dtype });
+      extractorPromise = pipeline("feature-extraction", modelId, { dtype, device });
     }
     return extractorPromise;
   }
@@ -26,7 +32,6 @@ export function createEmbedder(options = {}) {
   async function embed(texts) {
     if (!Array.isArray(texts) || texts.length === 0) return [];
     const extractor = await getExtractor();
-    const batchSize = 16;
     const out = [];
     for (let i = 0; i < texts.length; i += batchSize) {
       const batch = texts.slice(i, i + batchSize).map((t) => String(t));
@@ -44,8 +49,15 @@ export function createEmbedder(options = {}) {
 
   async function dispose() {
     disposed = true;
+    const current = extractorPromise;
     extractorPromise = null;
+    if (current) {
+      try {
+        const extractor = await current;
+        if (typeof extractor?.dispose === "function") await extractor.dispose();
+      } catch { /* best effort */ }
+    }
   }
 
-  return { modelId, dtype, dimension: EMBEDDING_DIM, embed, dispose, stats };
+  return { modelId, dtype, device, dimension: EMBEDDING_DIM, embed, dispose, stats };
 }

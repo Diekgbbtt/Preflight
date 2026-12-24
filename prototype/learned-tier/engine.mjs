@@ -16,6 +16,7 @@ import {
 
 export const DEFAULT_ENGINE_POLICY = {
   maxCachedPartVectors: 64,
+  includeLeafScores: false,
   ...DEFAULT_HEAD_POLICY,
 };
 
@@ -217,12 +218,20 @@ export function createLearnedTierEngine({
         key: hit.key, detail: hit.detail, label: hit.label, conditional: hit.conditional,
         rawProb: Number(hit.rawProb.toFixed(4)), gatedProb: Number(hit.gatedProb.toFixed(4)), threshold: hit.threshold,
       }));
+      const leafScores = cfg.includeLeafScores
+        ? Object.fromEntries(Object.entries(scored.leaves).map(([key, leaf]) => [key, {
+            key, detail: leaf.detail, label: leaf.label, conditional: leaf.conditional,
+            rawProb: Number(leaf.rawProb.toFixed(4)), gatedProb: Number(leaf.gatedProb.toFixed(4)),
+            threshold: leaf.threshold, present: leaf.present,
+          }]))
+        : null;
       parts.push({
         id: part.id, text: part.text, start: part.start, end: part.end,
         confidence: conf.confidence, maxLeafProb: conf.maxProb, firedCount: conf.firedCount,
         topProb: Object.fromEntries(Object.entries(scored.topProb).map(([k, v]) => [k, Number(v.toFixed(4))])),
         detailProb: Object.fromEntries(Object.entries(scored.detailProb).map(([k, v]) => [k, Number(v.toFixed(4))])),
         firedLeaves: fired,
+        ...(leafScores ? { leafScores } : {}),
       });
     }
 
