@@ -13,6 +13,18 @@ const doc = JSON.parse(readFileSync(CORPUS_PATH, "utf8"));
 const canonical = new Set(ALL_LEAVES.map((l) => l.label));
 const labelDetail = new Map(ALL_LEAVES.map((l) => [l.label, l.detail]));
 
+const ruleSnapshotText = readFileSync(resolve(HERE, "../../rule-tier/rubric-snapshot.json"), "utf8");
+const draftSnapshotText = readFileSync(resolve(HERE, "../../draft-map/rubric-snapshot.json"), "utf8");
+assert.equal(draftSnapshotText, ruleSnapshotText, "rule-tier and draft-map rubric snapshots diverged");
+const guidePlain = readFileSync(resolve(HERE, "audit/label-guide.md"), "utf8").replace(/`/g, "");
+for (const leaf of ALL_LEAVES) {
+  assert.ok(leaf.definition && leaf.countWhen && leaf.exclude && leaf.boundaries, `leaf ${leaf.label} lacks the enriched v4 definition set`);
+  assert.ok(guidePlain.includes(`#### ${leaf.label}`), `label guide lacks section for ${leaf.label}`);
+  for (const field of ["definition", "countWhen", "exclude", "boundaries", ...(leaf.defectGuard ? ["defectGuard"] : [])]) {
+    assert.ok(guidePlain.includes(leaf[field]), `label guide drift for ${leaf.label} ${field}`);
+  }
+}
+
 assert.equal(doc.meta.version, "2.0");
 assert.equal(doc.meta.sourceVersion, "realistic-corpus-v2");
 assert.ok(doc.meta.consentPolicy);

@@ -16,7 +16,21 @@ export const FOOTPRINT_LABELS = [
   "Priority among asks",
 ];
 
-const detailGloss = (detail) => snapshot.DETAIL_BANDS[detail]?.gloss ?? detail;
+const detailGloss = (detail) => snapshot.DETAIL_BANDS[detail]?.gloss
+  ?? (detail === "successCriterions" ? "how done is proven" : detail);
+
+function leafPrototypeTexts(bucket, leaf) {
+  const gloss = detailGloss(bucket);
+  const synonyms = leaf.synonyms?.length ? ` (${leaf.synonyms.join("; ")})` : "";
+  return [
+    `${gloss}. ${leaf.label}${synonyms}`,
+    leaf.definition ? `${leaf.label}: ${leaf.definition}` : "",
+    leaf.countWhen ? `${leaf.label} counts when: ${leaf.countWhen}` : "",
+    leaf.exclude ? `${leaf.label} does not count: ${leaf.exclude}` : "",
+    leaf.boundaries ? `${leaf.label} boundaries: ${leaf.boundaries}` : "",
+    leaf.defectGuard ? `${leaf.label} defect guard: ${leaf.defectGuard}` : "",
+  ].filter((text) => text.trim());
+}
 
 export const LEAF_BUCKETS = LABEL_KEYS.map((bucket) => {
   const leaves = bucket === "successCriterions" ? snapshot.PROOF_LEAVES : snapshot.DETAIL_LEAVES[bucket];
@@ -35,10 +49,11 @@ export const LEAF_BUCKETS = LABEL_KEYS.map((bucket) => {
       conditional: !!leaf.conditional,
       synonyms: leaf.synonyms ?? [],
       definition: leaf.definition ?? "",
-      prototypeTexts: [
-        `${detailGloss(bucket)}. ${leaf.label}${leaf.synonyms?.length ? ` (${leaf.synonyms.join("; ")})` : ""}`,
-        `${leaf.label}: ${leaf.definition ?? ""}`,
-      ].filter((t) => t.trim()),
+      countWhen: leaf.countWhen ?? "",
+      exclude: leaf.exclude ?? "",
+      boundaries: leaf.boundaries ?? "",
+      defectGuard: leaf.defectGuard ?? "",
+      prototypeTexts: leafPrototypeTexts(bucket, leaf),
     })),
   };
 });
