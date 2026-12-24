@@ -1,13 +1,13 @@
 {
   "meta": {
-    "generatedAt": "2026-12-23T13:12:44.066Z",
+    "generatedAt": "2026-12-24T15:36:46.118Z",
     "mode": "read-only fallback-boundary stress analysis over the frozen model artifact and frozen fixtures; no training and no live generative model calls",
     "artifactPath": "prototype/learned-tier/model/learned-tier-model.json",
-    "modelHash": "453e2e83d4ea878c44231823ef31428d0ff29aaad4b083dda9b69647dd75dadf",
+    "modelHash": "b1cb5eb0d71cf4afe709f344b3cf743e6c7644301bf9e1cc3384054f81a426d3",
     "confidenceMode": "min-fired",
-    "fallbackThreshold": 0.65,
+    "fallbackThreshold": 0.6,
     "evalUnits": 23,
-    "testPartRows": 1623,
+    "testPartRows": 1624,
     "testScenarioDrafts": 65,
     "bootstrap": {
       "resamples": 2000,
@@ -77,52 +77,52 @@
     "learnedOnly": {
       "cascadeScore": {
         "n": 15,
-        "topPairAccuracy": 0.7111,
-        "allTopsWithinRate": 0.5333,
-        "exactTopsRate": 0.4,
-        "weightedScoreMAE": 25.5333,
-        "meanAbsoluteStepError": 1
+        "topPairAccuracy": 0.6,
+        "allTopsWithinRate": 0.2,
+        "exactTopsRate": 0,
+        "weightedScoreMAE": 37.6667,
+        "meanAbsoluteStepError": 1.3333
       },
       "studyScore": {
         "n": 8,
         "topPairAccuracy": 0.9167,
         "allTopsWithinRate": 0.75,
-        "exactTopsRate": 0.25,
-        "weightedScoreMAE": 14.125,
-        "meanAbsoluteStepError": 0.5417
+        "exactTopsRate": 0.375,
+        "weightedScoreMAE": 12.875,
+        "meanAbsoluteStepError": 0.5
       },
       "combinedScore": {
         "n": 23,
-        "topPairAccuracy": 0.7826,
-        "allTopsWithinRate": 0.6087,
-        "exactTopsRate": 0.3478,
-        "weightedScoreMAE": 21.5652,
-        "meanAbsoluteStepError": 0.8406
+        "topPairAccuracy": 0.7101,
+        "allTopsWithinRate": 0.3913,
+        "exactTopsRate": 0.1304,
+        "weightedScoreMAE": 29.0435,
+        "meanAbsoluteStepError": 1.0435
       },
       "studyLeaf": {
         "micro": {
-          "tp": 59,
-          "fp": 4,
-          "fn": 27,
-          "precision": 0.9365,
-          "recall": 0.686,
-          "f1": 0.7919
+          "tp": 49,
+          "fp": 2,
+          "fn": 37,
+          "precision": 0.9608,
+          "recall": 0.5698,
+          "f1": 0.7153
         },
-        "macroF1": 0.6555,
-        "exactRows": 2,
-        "exactRate": 0.25
+        "macroF1": 0.5446,
+        "exactRows": 0,
+        "exactRate": 0
       },
       "studyAux": {
         "suggestions": {
-          "meanPrecisionAt3": 0.9583,
-          "meanRecallAt3": 0.3921,
-          "hits": 23,
+          "meanPrecisionAt3": 0.75,
+          "meanRecallAt3": 0.3465,
+          "hits": 18,
           "slots": 24
         },
         "deep": {
-          "meanPrecisionAt3": 1,
-          "meanRecallAt3": 0.3542,
-          "hits": 6,
+          "meanPrecisionAt3": 0.6667,
+          "meanRecallAt3": 0.2431,
+          "hits": 4,
           "slots": 6
         },
         "specificity": {
@@ -134,46 +134,46 @@
     "calibratedFallback": {
       "cascadeScore": {
         "n": 15,
-        "topPairAccuracy": 1,
-        "allTopsWithinRate": 1,
-        "exactTopsRate": 0.4667,
-        "weightedScoreMAE": 3.7333,
-        "meanAbsoluteStepError": 0.2
+        "topPairAccuracy": 0.8667,
+        "allTopsWithinRate": 0.6667,
+        "exactTopsRate": 0.1333,
+        "weightedScoreMAE": 15.8,
+        "meanAbsoluteStepError": 0.5333
       },
       "studyScore": {
         "n": 8,
         "topPairAccuracy": 1,
         "allTopsWithinRate": 1,
-        "exactTopsRate": 0.875,
-        "weightedScoreMAE": 1.5,
-        "meanAbsoluteStepError": 0.0417
+        "exactTopsRate": 0.75,
+        "weightedScoreMAE": 3.125,
+        "meanAbsoluteStepError": 0.0833
       },
       "combinedScore": {
         "n": 23,
-        "topPairAccuracy": 1,
-        "allTopsWithinRate": 1,
-        "exactTopsRate": 0.6087,
-        "weightedScoreMAE": 2.9565,
-        "meanAbsoluteStepError": 0.1449
+        "topPairAccuracy": 0.913,
+        "allTopsWithinRate": 0.7826,
+        "exactTopsRate": 0.3478,
+        "weightedScoreMAE": 11.3913,
+        "meanAbsoluteStepError": 0.3768
       },
       "studyLeaf": {
         "micro": {
-          "tp": 85,
-          "fp": 27,
-          "fn": 1,
-          "precision": 0.7589,
-          "recall": 0.9884,
-          "f1": 0.8586
+          "tp": 81,
+          "fp": 20,
+          "fn": 5,
+          "precision": 0.802,
+          "recall": 0.9419,
+          "f1": 0.8663
         },
-        "macroF1": 0.8197,
-        "exactRows": 2,
-        "exactRate": 0.25
+        "macroF1": 0.826,
+        "exactRows": 1,
+        "exactRate": 0.125
       },
       "studyAux": {
         "suggestions": {
-          "meanPrecisionAt3": 0.9583,
-          "meanRecallAt3": 0.3921,
-          "hits": 23,
+          "meanPrecisionAt3": 0.9167,
+          "meanRecallAt3": 0.3832,
+          "hits": 22,
           "slots": 24
         },
         "deep": {
@@ -201,36 +201,36 @@
         "n": 8,
         "topPairAccuracy": 1,
         "allTopsWithinRate": 1,
-        "exactTopsRate": 0.875,
-        "weightedScoreMAE": 1.5,
-        "meanAbsoluteStepError": 0.0417
+        "exactTopsRate": 1,
+        "weightedScoreMAE": 0,
+        "meanAbsoluteStepError": 0
       },
       "combinedScore": {
         "n": 23,
         "topPairAccuracy": 1,
         "allTopsWithinRate": 1,
-        "exactTopsRate": 0.6087,
-        "weightedScoreMAE": 2.9565,
-        "meanAbsoluteStepError": 0.1449
+        "exactTopsRate": 0.6522,
+        "weightedScoreMAE": 2.4348,
+        "meanAbsoluteStepError": 0.1304
       },
       "studyLeaf": {
         "micro": {
-          "tp": 85,
-          "fp": 27,
-          "fn": 1,
-          "precision": 0.7589,
-          "recall": 0.9884,
-          "f1": 0.8586
+          "tp": 81,
+          "fp": 20,
+          "fn": 5,
+          "precision": 0.802,
+          "recall": 0.9419,
+          "f1": 0.8663
         },
-        "macroF1": 0.8197,
+        "macroF1": 0.7866,
         "exactRows": 2,
         "exactRate": 0.25
       },
       "studyAux": {
         "suggestions": {
-          "meanPrecisionAt3": 0.9583,
-          "meanRecallAt3": 0.3921,
-          "hits": 23,
+          "meanPrecisionAt3": 1,
+          "meanRecallAt3": 0.4234,
+          "hits": 24,
           "slots": 24
         },
         "deep": {
@@ -245,68 +245,14 @@
         }
       }
     },
-    "calibratedThreshold": 0.65,
-    "nonFallbackCount": 5,
-    "nonFallbackShare": 0.2174,
+    "calibratedThreshold": 0.6,
+    "nonFallbackCount": 8,
+    "nonFallbackShare": 0.3478,
     "nonFallbackUnits": [
       {
-        "id": "case:catalog-vague",
-        "kind": "cascade",
-        "confidence": 0.9979,
-        "ruleError": 0,
-        "learnedError": 0,
-        "ruleTops": {
-          "context": 10,
-          "changeReq": 10,
-          "successCriterions": 0
-        },
-        "learnedTops": {
-          "context": 10,
-          "changeReq": 10,
-          "successCriterions": 0
-        },
-        "truthTops": {
-          "context": 10,
-          "changeReq": 10,
-          "successCriterions": 0
-        },
-        "ruleTopWithin": true,
-        "learnedTopWithin": true,
-        "ruleLabelCount": 4,
-        "learnedLabelCount": 4,
-        "sameLeafSet": true
-      },
-      {
-        "id": "case:answers-vague",
-        "kind": "cascade",
-        "confidence": 0.9909,
-        "ruleError": 0,
-        "learnedError": 0,
-        "ruleTops": {
-          "context": 10,
-          "changeReq": 10,
-          "successCriterions": 0
-        },
-        "learnedTops": {
-          "context": 10,
-          "changeReq": 10,
-          "successCriterions": 0
-        },
-        "truthTops": {
-          "context": 10,
-          "changeReq": 10,
-          "successCriterions": 0
-        },
-        "ruleTopWithin": true,
-        "learnedTopWithin": true,
-        "ruleLabelCount": 4,
-        "learnedLabelCount": 4,
-        "sameLeafSet": true
-      },
-      {
         "id": "study:B-vague",
         "kind": "study",
-        "confidence": 0.9563,
+        "confidence": 0.976,
         "ruleError": 0,
         "learnedError": 0,
         "ruleTops": {
@@ -327,224 +273,13 @@
         "ruleTopWithin": true,
         "learnedTopWithin": true,
         "ruleLabelCount": 3,
-        "learnedLabelCount": 3,
-        "sameLeafSet": true
+        "learnedLabelCount": 1,
+        "sameLeafSet": false
       },
-      {
-        "id": "case:gaps-vague",
-        "kind": "cascade",
-        "confidence": 0.7307,
-        "ruleError": 0,
-        "learnedError": 0,
-        "ruleTops": {
-          "context": 10,
-          "changeReq": 10,
-          "successCriterions": 0
-        },
-        "learnedTops": {
-          "context": 10,
-          "changeReq": 10,
-          "successCriterions": 0
-        },
-        "truthTops": {
-          "context": 10,
-          "changeReq": 10,
-          "successCriterions": 0
-        },
-        "ruleTopWithin": true,
-        "learnedTopWithin": true,
-        "ruleLabelCount": 4,
-        "learnedLabelCount": 4,
-        "sameLeafSet": true
-      },
-      {
-        "id": "case:fewshot-vague",
-        "kind": "cascade",
-        "confidence": 0.6637,
-        "ruleError": 0,
-        "learnedError": 0,
-        "ruleTops": {
-          "context": 10,
-          "changeReq": 10,
-          "successCriterions": 0
-        },
-        "learnedTops": {
-          "context": 10,
-          "changeReq": 10,
-          "successCriterions": 0
-        },
-        "truthTops": {
-          "context": 10,
-          "changeReq": 10,
-          "successCriterions": 0
-        },
-        "ruleTopWithin": true,
-        "learnedTopWithin": true,
-        "ruleLabelCount": 4,
-        "learnedLabelCount": 4,
-        "sameLeafSet": true
-      }
-    ],
-    "leafSetAgreementWithRule": {
-      "totalIdentical": 7,
-      "totalUnits": 23,
-      "nonFallbackIdentical": 5,
-      "nonFallbackUnits": 5
-    },
-    "learnedBenefitAssessment": {
-      "checks": {
-        "improvesAtLeastOneEvaluationUnit": false,
-        "worsensNoEvaluationUnit": true,
-        "hasDistinctNonFallbackLeafOutput": false
-      },
-      "improvedUnits": 0,
-      "worsenedUnits": 0,
-      "tiedUnits": 23,
-      "calibratedLeafSetIdenticalUnits": 23,
-      "nonFallbackDistinctLeafUnits": 0,
-      "pass": false,
-      "note": "The mechanical gate can pass through fallback. This benefit guard requires at least one evaluation-unit improvement over the deterministic rule tier, no evaluation unit worsened, and at least one distinct non-fallback leaf output."
-    },
-    "unitsSortedByConfidence": [
       {
         "id": "case:catalog-vague",
         "kind": "cascade",
-        "confidence": 0.9979,
-        "ruleError": 0,
-        "learnedError": 0,
-        "ruleTops": {
-          "context": 10,
-          "changeReq": 10,
-          "successCriterions": 0
-        },
-        "learnedTops": {
-          "context": 10,
-          "changeReq": 10,
-          "successCriterions": 0
-        },
-        "truthTops": {
-          "context": 10,
-          "changeReq": 10,
-          "successCriterions": 0
-        },
-        "ruleTopWithin": true,
-        "learnedTopWithin": true,
-        "ruleLabelCount": 4,
-        "learnedLabelCount": 4,
-        "sameLeafSet": true
-      },
-      {
-        "id": "case:answers-vague",
-        "kind": "cascade",
-        "confidence": 0.9909,
-        "ruleError": 0,
-        "learnedError": 0,
-        "ruleTops": {
-          "context": 10,
-          "changeReq": 10,
-          "successCriterions": 0
-        },
-        "learnedTops": {
-          "context": 10,
-          "changeReq": 10,
-          "successCriterions": 0
-        },
-        "truthTops": {
-          "context": 10,
-          "changeReq": 10,
-          "successCriterions": 0
-        },
-        "ruleTopWithin": true,
-        "learnedTopWithin": true,
-        "ruleLabelCount": 4,
-        "learnedLabelCount": 4,
-        "sameLeafSet": true
-      },
-      {
-        "id": "study:B-vague",
-        "kind": "study",
-        "confidence": 0.9563,
-        "ruleError": 0,
-        "learnedError": 0,
-        "ruleTops": {
-          "context": 10,
-          "changeReq": 0,
-          "successCriterions": 0
-        },
-        "learnedTops": {
-          "context": 10,
-          "changeReq": 0,
-          "successCriterions": 0
-        },
-        "truthTops": {
-          "context": 10,
-          "changeReq": 0,
-          "successCriterions": 0
-        },
-        "ruleTopWithin": true,
-        "learnedTopWithin": true,
-        "ruleLabelCount": 3,
-        "learnedLabelCount": 3,
-        "sameLeafSet": true
-      },
-      {
-        "id": "case:gaps-vague",
-        "kind": "cascade",
-        "confidence": 0.7307,
-        "ruleError": 0,
-        "learnedError": 0,
-        "ruleTops": {
-          "context": 10,
-          "changeReq": 10,
-          "successCriterions": 0
-        },
-        "learnedTops": {
-          "context": 10,
-          "changeReq": 10,
-          "successCriterions": 0
-        },
-        "truthTops": {
-          "context": 10,
-          "changeReq": 10,
-          "successCriterions": 0
-        },
-        "ruleTopWithin": true,
-        "learnedTopWithin": true,
-        "ruleLabelCount": 4,
-        "learnedLabelCount": 4,
-        "sameLeafSet": true
-      },
-      {
-        "id": "case:fewshot-vague",
-        "kind": "cascade",
-        "confidence": 0.6637,
-        "ruleError": 0,
-        "learnedError": 0,
-        "ruleTops": {
-          "context": 10,
-          "changeReq": 10,
-          "successCriterions": 0
-        },
-        "learnedTops": {
-          "context": 10,
-          "changeReq": 10,
-          "successCriterions": 0
-        },
-        "truthTops": {
-          "context": 10,
-          "changeReq": 10,
-          "successCriterions": 0
-        },
-        "ruleTopWithin": true,
-        "learnedTopWithin": true,
-        "ruleLabelCount": 4,
-        "learnedLabelCount": 4,
-        "sameLeafSet": true
-      },
-      {
-        "id": "case:edit-vague",
-        "kind": "cascade",
-        "confidence": 0.6308,
+        "confidence": 0.9718,
         "ruleError": 0,
         "learnedError": 25,
         "ruleTops": {
@@ -569,18 +304,72 @@
         "sameLeafSet": false
       },
       {
+        "id": "case:answers-vague",
+        "kind": "cascade",
+        "confidence": 0.965,
+        "ruleError": 0,
+        "learnedError": 25,
+        "ruleTops": {
+          "context": 10,
+          "changeReq": 10,
+          "successCriterions": 0
+        },
+        "learnedTops": {
+          "context": 10,
+          "changeReq": 0,
+          "successCriterions": 0
+        },
+        "truthTops": {
+          "context": 10,
+          "changeReq": 10,
+          "successCriterions": 0
+        },
+        "ruleTopWithin": true,
+        "learnedTopWithin": false,
+        "ruleLabelCount": 4,
+        "learnedLabelCount": 2,
+        "sameLeafSet": false
+      },
+      {
+        "id": "case:fewshot-vague",
+        "kind": "cascade",
+        "confidence": 0.8665,
+        "ruleError": 0,
+        "learnedError": 25,
+        "ruleTops": {
+          "context": 10,
+          "changeReq": 10,
+          "successCriterions": 0
+        },
+        "learnedTops": {
+          "context": 10,
+          "changeReq": 0,
+          "successCriterions": 0
+        },
+        "truthTops": {
+          "context": 10,
+          "changeReq": 10,
+          "successCriterions": 0
+        },
+        "ruleTopWithin": true,
+        "learnedTopWithin": false,
+        "ruleLabelCount": 4,
+        "learnedLabelCount": 1,
+        "sameLeafSet": false
+      },
+      {
         "id": "case:fewshot-rewrite",
         "kind": "cascade",
-        "confidence": 0.5634,
+        "confidence": 0.7427,
         "ruleError": 7,
-        "learnedError": 63,
+        "learnedError": 69,
         "ruleTops": {
           "context": 20,
           "changeReq": 15,
           "successCriterions": 15
         },
         "learnedTops": {
-          "context": 20,
+          "context": 15,
           "changeReq": 0,
           "successCriterions": 0
         },
@@ -592,13 +381,116 @@
         "ruleTopWithin": true,
         "learnedTopWithin": false,
         "ruleLabelCount": 8,
-        "learnedLabelCount": 4,
+        "learnedLabelCount": 3,
         "sameLeafSet": false
       },
       {
-        "id": "study:A-vague",
+        "id": "study:B-partial",
         "kind": "study",
-        "confidence": 0.5539,
+        "confidence": 0.7337,
+        "ruleError": 0,
+        "learnedError": 13,
+        "ruleTops": {
+          "context": 20,
+          "changeReq": 15,
+          "successCriterions": 20
+        },
+        "learnedTops": {
+          "context": 20,
+          "changeReq": 10,
+          "successCriterions": 20
+        },
+        "truthTops": {
+          "context": 20,
+          "changeReq": 15,
+          "successCriterions": 20
+        },
+        "ruleTopWithin": true,
+        "learnedTopWithin": true,
+        "ruleLabelCount": 19,
+        "learnedLabelCount": 10,
+        "sameLeafSet": false
+      },
+      {
+        "id": "case:gaps-vague",
+        "kind": "cascade",
+        "confidence": 0.7262,
+        "ruleError": 0,
+        "learnedError": 25,
+        "ruleTops": {
+          "context": 10,
+          "changeReq": 10,
+          "successCriterions": 0
+        },
+        "learnedTops": {
+          "context": 10,
+          "changeReq": 0,
+          "successCriterions": 0
+        },
+        "truthTops": {
+          "context": 10,
+          "changeReq": 10,
+          "successCriterions": 0
+        },
+        "ruleTopWithin": true,
+        "learnedTopWithin": false,
+        "ruleLabelCount": 4,
+        "learnedLabelCount": 1,
+        "sameLeafSet": false
+      },
+      {
+        "id": "case:catalog-mid",
+        "kind": "cascade",
+        "confidence": 0.7137,
+        "ruleError": 0,
+        "learnedError": 19,
+        "ruleTops": {
+          "context": 15,
+          "changeReq": 15,
+          "successCriterions": 15
+        },
+        "learnedTops": {
+          "context": 10,
+          "changeReq": 10,
+          "successCriterions": 15
+        },
+        "truthTops": {
+          "context": 15,
+          "changeReq": 15,
+          "successCriterions": 15
+        },
+        "ruleTopWithin": true,
+        "learnedTopWithin": true,
+        "ruleLabelCount": 8,
+        "learnedLabelCount": 5,
+        "sameLeafSet": false
+      }
+    ],
+    "leafSetAgreementWithRule": {
+      "totalIdentical": 0,
+      "totalUnits": 23,
+      "nonFallbackIdentical": 0,
+      "nonFallbackUnits": 8
+    },
+    "learnedBenefitAssessment": {
+      "checks": {
+        "improvesAtLeastOneEvaluationUnit": false,
+        "worsensNoEvaluationUnit": false,
+        "hasDistinctNonFallbackLeafOutput": true
+      },
+      "improvedUnits": 0,
+      "worsenedUnits": 7,
+      "tiedUnits": 16,
+      "calibratedLeafSetIdenticalUnits": 15,
+      "nonFallbackDistinctLeafUnits": 8,
+      "pass": false,
+      "note": "The mechanical gate can pass through fallback. This benefit guard requires at least one evaluation-unit improvement over the deterministic rule tier, no evaluation unit worsened, and at least one distinct non-fallback leaf output."
+    },
+    "unitsSortedByConfidence": [
+      {
+        "id": "study:B-vague",
+        "kind": "study",
+        "confidence": 0.976,
         "ruleError": 0,
         "learnedError": 0,
         "ruleTops": {
@@ -619,24 +511,132 @@
         "ruleTopWithin": true,
         "learnedTopWithin": true,
         "ruleLabelCount": 3,
-        "learnedLabelCount": 3,
-        "sameLeafSet": true
+        "learnedLabelCount": 1,
+        "sameLeafSet": false
       },
       {
-        "id": "study:A-partial",
-        "kind": "study",
-        "confidence": 0.5539,
+        "id": "case:catalog-vague",
+        "kind": "cascade",
+        "confidence": 0.9718,
         "ruleError": 0,
-        "learnedError": 32,
+        "learnedError": 25,
+        "ruleTops": {
+          "context": 10,
+          "changeReq": 10,
+          "successCriterions": 0
+        },
+        "learnedTops": {
+          "context": 10,
+          "changeReq": 0,
+          "successCriterions": 0
+        },
+        "truthTops": {
+          "context": 10,
+          "changeReq": 10,
+          "successCriterions": 0
+        },
+        "ruleTopWithin": true,
+        "learnedTopWithin": false,
+        "ruleLabelCount": 4,
+        "learnedLabelCount": 2,
+        "sameLeafSet": false
+      },
+      {
+        "id": "case:answers-vague",
+        "kind": "cascade",
+        "confidence": 0.965,
+        "ruleError": 0,
+        "learnedError": 25,
+        "ruleTops": {
+          "context": 10,
+          "changeReq": 10,
+          "successCriterions": 0
+        },
+        "learnedTops": {
+          "context": 10,
+          "changeReq": 0,
+          "successCriterions": 0
+        },
+        "truthTops": {
+          "context": 10,
+          "changeReq": 10,
+          "successCriterions": 0
+        },
+        "ruleTopWithin": true,
+        "learnedTopWithin": false,
+        "ruleLabelCount": 4,
+        "learnedLabelCount": 2,
+        "sameLeafSet": false
+      },
+      {
+        "id": "case:fewshot-vague",
+        "kind": "cascade",
+        "confidence": 0.8665,
+        "ruleError": 0,
+        "learnedError": 25,
+        "ruleTops": {
+          "context": 10,
+          "changeReq": 10,
+          "successCriterions": 0
+        },
+        "learnedTops": {
+          "context": 10,
+          "changeReq": 0,
+          "successCriterions": 0
+        },
+        "truthTops": {
+          "context": 10,
+          "changeReq": 10,
+          "successCriterions": 0
+        },
+        "ruleTopWithin": true,
+        "learnedTopWithin": false,
+        "ruleLabelCount": 4,
+        "learnedLabelCount": 1,
+        "sameLeafSet": false
+      },
+      {
+        "id": "case:fewshot-rewrite",
+        "kind": "cascade",
+        "confidence": 0.7427,
+        "ruleError": 7,
+        "learnedError": 69,
+        "ruleTops": {
+          "context": 20,
+          "changeReq": 15,
+          "successCriterions": 15
+        },
+        "learnedTops": {
+          "context": 15,
+          "changeReq": 0,
+          "successCriterions": 0
+        },
+        "truthTops": {
+          "context": 15,
+          "changeReq": 20,
+          "successCriterions": 15
+        },
+        "ruleTopWithin": true,
+        "learnedTopWithin": false,
+        "ruleLabelCount": 8,
+        "learnedLabelCount": 3,
+        "sameLeafSet": false
+      },
+      {
+        "id": "study:B-partial",
+        "kind": "study",
+        "confidence": 0.7337,
+        "ruleError": 0,
+        "learnedError": 13,
         "ruleTops": {
           "context": 20,
           "changeReq": 15,
           "successCriterions": 20
         },
         "learnedTops": {
-          "context": 10,
+          "context": 20,
           "changeReq": 10,
-          "successCriterions": 15
+          "successCriterions": 20
         },
         "truthTops": {
           "context": 20,
@@ -644,25 +644,52 @@
           "successCriterions": 20
         },
         "ruleTopWithin": true,
+        "learnedTopWithin": true,
+        "ruleLabelCount": 19,
+        "learnedLabelCount": 10,
+        "sameLeafSet": false
+      },
+      {
+        "id": "case:gaps-vague",
+        "kind": "cascade",
+        "confidence": 0.7262,
+        "ruleError": 0,
+        "learnedError": 25,
+        "ruleTops": {
+          "context": 10,
+          "changeReq": 10,
+          "successCriterions": 0
+        },
+        "learnedTops": {
+          "context": 10,
+          "changeReq": 0,
+          "successCriterions": 0
+        },
+        "truthTops": {
+          "context": 10,
+          "changeReq": 10,
+          "successCriterions": 0
+        },
+        "ruleTopWithin": true,
         "learnedTopWithin": false,
-        "ruleLabelCount": 14,
-        "learnedLabelCount": 6,
+        "ruleLabelCount": 4,
+        "learnedLabelCount": 1,
         "sameLeafSet": false
       },
       {
         "id": "case:catalog-mid",
         "kind": "cascade",
-        "confidence": 0.5413,
+        "confidence": 0.7137,
         "ruleError": 0,
-        "learnedError": 0,
+        "learnedError": 19,
         "ruleTops": {
           "context": 15,
           "changeReq": 15,
           "successCriterions": 15
         },
         "learnedTops": {
-          "context": 15,
-          "changeReq": 15,
+          "context": 10,
+          "changeReq": 10,
           "successCriterions": 15
         },
         "truthTops": {
@@ -673,13 +700,13 @@
         "ruleTopWithin": true,
         "learnedTopWithin": true,
         "ruleLabelCount": 8,
-        "learnedLabelCount": 7,
+        "learnedLabelCount": 5,
         "sameLeafSet": false
       },
       {
         "id": "case:guessed-file",
         "kind": "cascade",
-        "confidence": 0.5282,
+        "confidence": 0.5925,
         "ruleError": 7,
         "learnedError": 7,
         "ruleTops": {
@@ -706,82 +733,82 @@
       {
         "id": "case:rules-vague",
         "kind": "cascade",
-        "confidence": 0.5078,
+        "confidence": 0.5886,
+        "ruleError": 0,
+        "learnedError": 25,
+        "ruleTops": {
+          "context": 10,
+          "changeReq": 10,
+          "successCriterions": 0
+        },
+        "learnedTops": {
+          "context": 10,
+          "changeReq": 0,
+          "successCriterions": 0
+        },
+        "truthTops": {
+          "context": 10,
+          "changeReq": 10,
+          "successCriterions": 0
+        },
+        "ruleTopWithin": true,
+        "learnedTopWithin": false,
+        "ruleLabelCount": 4,
+        "learnedLabelCount": 1,
+        "sameLeafSet": false
+      },
+      {
+        "id": "case:edit-vague",
+        "kind": "cascade",
+        "confidence": 0.5057,
+        "ruleError": 0,
+        "learnedError": 19,
+        "ruleTops": {
+          "context": 10,
+          "changeReq": 10,
+          "successCriterions": 0
+        },
+        "learnedTops": {
+          "context": 15,
+          "changeReq": 0,
+          "successCriterions": 0
+        },
+        "truthTops": {
+          "context": 10,
+          "changeReq": 10,
+          "successCriterions": 0
+        },
+        "ruleTopWithin": true,
+        "learnedTopWithin": false,
+        "ruleLabelCount": 4,
+        "learnedLabelCount": 2,
+        "sameLeafSet": false
+      },
+      {
+        "id": "study:A-vague",
+        "kind": "study",
+        "confidence": 0.4396,
         "ruleError": 0,
         "learnedError": 0,
         "ruleTops": {
           "context": 10,
-          "changeReq": 10,
+          "changeReq": 0,
           "successCriterions": 0
         },
         "learnedTops": {
           "context": 10,
-          "changeReq": 10,
+          "changeReq": 0,
           "successCriterions": 0
         },
         "truthTops": {
           "context": 10,
-          "changeReq": 10,
+          "changeReq": 0,
           "successCriterions": 0
         },
         "ruleTopWithin": true,
         "learnedTopWithin": true,
-        "ruleLabelCount": 4,
-        "learnedLabelCount": 4,
-        "sameLeafSet": true
-      },
-      {
-        "id": "study:A-complete",
-        "kind": "study",
-        "confidence": 0.4401,
-        "ruleError": 0,
-        "learnedError": 19,
-        "ruleTops": {
-          "context": 20,
-          "changeReq": 15,
-          "successCriterions": 20
-        },
-        "learnedTops": {
-          "context": 10,
-          "changeReq": 15,
-          "successCriterions": 15
-        },
-        "truthTops": {
-          "context": 20,
-          "changeReq": 15,
-          "successCriterions": 20
-        },
-        "ruleTopWithin": true,
-        "learnedTopWithin": false,
-        "ruleLabelCount": 15,
-        "learnedLabelCount": 7,
-        "sameLeafSet": false
-      },
-      {
-        "id": "study:B-partial",
-        "kind": "study",
-        "confidence": 0.3931,
-        "ruleError": 0,
-        "learnedError": 12,
-        "ruleTops": {
-          "context": 20,
-          "changeReq": 15,
-          "successCriterions": 20
-        },
-        "learnedTops": {
-          "context": 20,
-          "changeReq": 20,
-          "successCriterions": 20
-        },
-        "truthTops": {
-          "context": 20,
-          "changeReq": 15,
-          "successCriterions": 20
-        },
-        "ruleTopWithin": true,
-        "learnedTopWithin": true,
-        "ruleLabelCount": 19,
-        "learnedLabelCount": 13,
+        "ruleLabelCount": 3,
+        "learnedLabelCount": 1,
         "sameLeafSet": false
       },
       {
@@ -808,7 +835,7 @@
         "ruleTopWithin": true,
         "learnedTopWithin": false,
         "ruleLabelCount": 16,
-        "learnedLabelCount": 10,
+        "learnedLabelCount": 7,
         "sameLeafSet": false
       },
       {
@@ -835,7 +862,7 @@
         "ruleTopWithin": true,
         "learnedTopWithin": false,
         "ruleLabelCount": 12,
-        "learnedLabelCount": 4,
+        "learnedLabelCount": 5,
         "sameLeafSet": false
       },
       {
@@ -843,7 +870,7 @@
         "kind": "cascade",
         "confidence": 0,
         "ruleError": 6,
-        "learnedError": 38,
+        "learnedError": 63,
         "ruleTops": {
           "context": 20,
           "changeReq": 20,
@@ -851,7 +878,7 @@
         },
         "learnedTops": {
           "context": 20,
-          "changeReq": 10,
+          "changeReq": 0,
           "successCriterions": 0
         },
         "truthTops": {
@@ -862,7 +889,7 @@
         "ruleTopWithin": true,
         "learnedTopWithin": false,
         "ruleLabelCount": 10,
-        "learnedLabelCount": 6,
+        "learnedLabelCount": 4,
         "sameLeafSet": false
       },
       {
@@ -916,7 +943,7 @@
         "ruleTopWithin": true,
         "learnedTopWithin": false,
         "ruleLabelCount": 11,
-        "learnedLabelCount": 3,
+        "learnedLabelCount": 1,
         "sameLeafSet": false
       },
       {
@@ -924,15 +951,15 @@
         "kind": "cascade",
         "confidence": 0,
         "ruleError": 6,
-        "learnedError": 6,
+        "learnedError": 19,
         "ruleTops": {
           "context": 20,
           "changeReq": 20,
           "successCriterions": 15
         },
         "learnedTops": {
-          "context": 20,
-          "changeReq": 20,
+          "context": 10,
+          "changeReq": 15,
           "successCriterions": 15
         },
         "truthTops": {
@@ -943,7 +970,61 @@
         "ruleTopWithin": true,
         "learnedTopWithin": true,
         "ruleLabelCount": 10,
-        "learnedLabelCount": 9,
+        "learnedLabelCount": 6,
+        "sameLeafSet": false
+      },
+      {
+        "id": "study:A-partial",
+        "kind": "study",
+        "confidence": 0,
+        "ruleError": 0,
+        "learnedError": 32,
+        "ruleTops": {
+          "context": 20,
+          "changeReq": 15,
+          "successCriterions": 20
+        },
+        "learnedTops": {
+          "context": 10,
+          "changeReq": 10,
+          "successCriterions": 15
+        },
+        "truthTops": {
+          "context": 20,
+          "changeReq": 15,
+          "successCriterions": 20
+        },
+        "ruleTopWithin": true,
+        "learnedTopWithin": false,
+        "ruleLabelCount": 14,
+        "learnedLabelCount": 5,
+        "sameLeafSet": false
+      },
+      {
+        "id": "study:A-complete",
+        "kind": "study",
+        "confidence": 0,
+        "ruleError": 0,
+        "learnedError": 32,
+        "ruleTops": {
+          "context": 20,
+          "changeReq": 15,
+          "successCriterions": 20
+        },
+        "learnedTops": {
+          "context": 10,
+          "changeReq": 10,
+          "successCriterions": 15
+        },
+        "truthTops": {
+          "context": 20,
+          "changeReq": 15,
+          "successCriterions": 20
+        },
+        "ruleTopWithin": true,
+        "learnedTopWithin": false,
+        "ruleLabelCount": 15,
+        "learnedLabelCount": 5,
         "sameLeafSet": false
       },
       {
@@ -951,7 +1032,7 @@
         "kind": "study",
         "confidence": 0,
         "ruleError": 0,
-        "learnedError": 19,
+        "learnedError": 7,
         "ruleTops": {
           "context": 20,
           "changeReq": 15,
@@ -959,7 +1040,7 @@
         },
         "learnedTops": {
           "context": 15,
-          "changeReq": 10,
+          "changeReq": 15,
           "successCriterions": 20
         },
         "truthTops": {
@@ -970,7 +1051,7 @@
         "ruleTopWithin": true,
         "learnedTopWithin": true,
         "ruleLabelCount": 19,
-        "learnedLabelCount": 10,
+        "learnedLabelCount": 9,
         "sameLeafSet": false
       },
       {
@@ -1005,7 +1086,7 @@
         "kind": "study",
         "confidence": 0,
         "ruleError": 12,
-        "learnedError": 12,
+        "learnedError": 0,
         "ruleTops": {
           "context": 20,
           "changeReq": 20,
@@ -1013,7 +1094,7 @@
         },
         "learnedTops": {
           "context": 20,
-          "changeReq": 20,
+          "changeReq": 15,
           "successCriterions": 20
         },
         "truthTops": {
@@ -1024,7 +1105,7 @@
         "ruleTopWithin": true,
         "learnedTopWithin": true,
         "ruleLabelCount": 23,
-        "learnedLabelCount": 13,
+        "learnedLabelCount": 12,
         "sameLeafSet": false
       }
     ],
@@ -1033,44 +1114,44 @@
         "threshold": 0,
         "nonFallbackCount": 23,
         "nonFallbackShare": 1,
-        "cascadeAllTopsWithinRate": 0.5333,
-        "cascadeTopPairAccuracy": 0.7111,
-        "cascadeWeightedScoreMAE": 25.5333,
+        "cascadeAllTopsWithinRate": 0.2,
+        "cascadeTopPairAccuracy": 0.6,
+        "cascadeWeightedScoreMAE": 37.6667,
         "studyAllTopsWithinRate": 0.75,
-        "studyWeightedScoreMAE": 14.125,
-        "combinedAllTopsWithinRate": 0.6087,
-        "combinedExactTopsRate": 0.3478,
-        "combinedWeightedScoreMAE": 21.5652,
-        "suggestionsPrecisionAt3": 0.9583,
-        "suggestionsRecallAt3": 0.3921,
-        "deepPrecisionAt3": 1,
-        "deepRecallAt3": 0.3542,
+        "studyWeightedScoreMAE": 12.875,
+        "combinedAllTopsWithinRate": 0.3913,
+        "combinedExactTopsRate": 0.1304,
+        "combinedWeightedScoreMAE": 29.0435,
+        "suggestionsPrecisionAt3": 0.75,
+        "suggestionsRecallAt3": 0.3465,
+        "deepPrecisionAt3": 0.6667,
+        "deepRecallAt3": 0.2431,
         "specificityDelta": 0.2,
         "deltaVsRule": {
-          "combinedAllTopsWithinRate": -0.3913,
-          "combinedWeightedScoreMAE": 18.6087,
-          "cascadeWeightedScoreMAE": 21.8,
-          "studySuggestionsPrecisionAt3": 0,
-          "studySuggestionsRecallAt3": 0,
-          "deepPrecisionAt3": 0,
-          "deepRecallAt3": 0,
+          "combinedAllTopsWithinRate": -0.6087,
+          "combinedWeightedScoreMAE": 26.087,
+          "cascadeWeightedScoreMAE": 33.9334,
+          "studySuggestionsPrecisionAt3": -0.2083,
+          "studySuggestionsRecallAt3": -0.0456,
+          "deepPrecisionAt3": -0.3333,
+          "deepRecallAt3": -0.1111,
           "specificityDelta": 0
         },
         "winTieLossAll": {
-          "wins": 0,
-          "ties": 11,
-          "losses": 12,
+          "wins": 1,
+          "ties": 3,
+          "losses": 19,
           "topWins": 0,
-          "topTies": 14,
-          "topLosses": 9
+          "topTies": 9,
+          "topLosses": 14
         },
         "winTieLossUsedOnly": {
-          "wins": 0,
-          "ties": 11,
-          "losses": 12,
+          "wins": 1,
+          "ties": 3,
+          "losses": 19,
           "topWins": 0,
-          "topTies": 14,
-          "topLosses": 9
+          "topTies": 9,
+          "topLosses": 14
         },
         "nonFallbackIds": [
           "case:catalog-vague",
@@ -1100,46 +1181,46 @@
       },
       {
         "threshold": 0.1,
-        "nonFallbackCount": 14,
-        "nonFallbackShare": 0.6087,
-        "cascadeAllTopsWithinRate": 0.8667,
-        "cascadeTopPairAccuracy": 0.9333,
-        "cascadeWeightedScoreMAE": 9.1333,
-        "studyAllTopsWithinRate": 0.75,
-        "studyWeightedScoreMAE": 9.375,
-        "combinedAllTopsWithinRate": 0.8261,
-        "combinedExactTopsRate": 0.4348,
-        "combinedWeightedScoreMAE": 9.2174,
-        "suggestionsPrecisionAt3": 0.9583,
-        "suggestionsRecallAt3": 0.3921,
+        "nonFallbackCount": 12,
+        "nonFallbackShare": 0.5217,
+        "cascadeAllTopsWithinRate": 0.5333,
+        "cascadeTopPairAccuracy": 0.8222,
+        "cascadeWeightedScoreMAE": 18.7333,
+        "studyAllTopsWithinRate": 1,
+        "studyWeightedScoreMAE": 3.125,
+        "combinedAllTopsWithinRate": 0.6957,
+        "combinedExactTopsRate": 0.2609,
+        "combinedWeightedScoreMAE": 13.3043,
+        "suggestionsPrecisionAt3": 0.875,
+        "suggestionsRecallAt3": 0.3743,
         "deepPrecisionAt3": 1,
         "deepRecallAt3": 0.3542,
         "specificityDelta": 0.2,
         "deltaVsRule": {
-          "combinedAllTopsWithinRate": -0.1739,
-          "combinedWeightedScoreMAE": 6.2609,
-          "cascadeWeightedScoreMAE": 5.4,
-          "studySuggestionsPrecisionAt3": 0,
-          "studySuggestionsRecallAt3": 0,
+          "combinedAllTopsWithinRate": -0.3043,
+          "combinedWeightedScoreMAE": 10.3478,
+          "cascadeWeightedScoreMAE": 15,
+          "studySuggestionsPrecisionAt3": -0.0833,
+          "studySuggestionsRecallAt3": -0.0178,
           "deepPrecisionAt3": 0,
           "deepRecallAt3": 0,
           "specificityDelta": 0
         },
         "winTieLossAll": {
           "wins": 0,
-          "ties": 18,
-          "losses": 5,
+          "ties": 14,
+          "losses": 9,
           "topWins": 0,
-          "topTies": 19,
-          "topLosses": 4
+          "topTies": 16,
+          "topLosses": 7
         },
         "winTieLossUsedOnly": {
           "wins": 0,
-          "ties": 9,
-          "losses": 5,
+          "ties": 3,
+          "losses": 9,
           "topWins": 0,
-          "topTies": 10,
-          "topLosses": 4
+          "topTies": 5,
+          "topLosses": 7
         },
         "nonFallbackIds": [
           "case:catalog-vague",
@@ -1152,54 +1233,52 @@
           "case:rules-vague",
           "case:fewshot-vague",
           "study:A-vague",
-          "study:A-partial",
-          "study:A-complete",
           "study:B-vague",
           "study:B-partial"
         ]
       },
       {
         "threshold": 0.2,
-        "nonFallbackCount": 14,
-        "nonFallbackShare": 0.6087,
-        "cascadeAllTopsWithinRate": 0.8667,
-        "cascadeTopPairAccuracy": 0.9333,
-        "cascadeWeightedScoreMAE": 9.1333,
-        "studyAllTopsWithinRate": 0.75,
-        "studyWeightedScoreMAE": 9.375,
-        "combinedAllTopsWithinRate": 0.8261,
-        "combinedExactTopsRate": 0.4348,
-        "combinedWeightedScoreMAE": 9.2174,
-        "suggestionsPrecisionAt3": 0.9583,
-        "suggestionsRecallAt3": 0.3921,
+        "nonFallbackCount": 12,
+        "nonFallbackShare": 0.5217,
+        "cascadeAllTopsWithinRate": 0.5333,
+        "cascadeTopPairAccuracy": 0.8222,
+        "cascadeWeightedScoreMAE": 18.7333,
+        "studyAllTopsWithinRate": 1,
+        "studyWeightedScoreMAE": 3.125,
+        "combinedAllTopsWithinRate": 0.6957,
+        "combinedExactTopsRate": 0.2609,
+        "combinedWeightedScoreMAE": 13.3043,
+        "suggestionsPrecisionAt3": 0.875,
+        "suggestionsRecallAt3": 0.3743,
         "deepPrecisionAt3": 1,
         "deepRecallAt3": 0.3542,
         "specificityDelta": 0.2,
         "deltaVsRule": {
-          "combinedAllTopsWithinRate": -0.1739,
-          "combinedWeightedScoreMAE": 6.2609,
-          "cascadeWeightedScoreMAE": 5.4,
-          "studySuggestionsPrecisionAt3": 0,
-          "studySuggestionsRecallAt3": 0,
+          "combinedAllTopsWithinRate": -0.3043,
+          "combinedWeightedScoreMAE": 10.3478,
+          "cascadeWeightedScoreMAE": 15,
+          "studySuggestionsPrecisionAt3": -0.0833,
+          "studySuggestionsRecallAt3": -0.0178,
           "deepPrecisionAt3": 0,
           "deepRecallAt3": 0,
           "specificityDelta": 0
         },
         "winTieLossAll": {
           "wins": 0,
-          "ties": 18,
-          "losses": 5,
+          "ties": 14,
+          "losses": 9,
           "topWins": 0,
-          "topTies": 19,
-          "topLosses": 4
+          "topTies": 16,
+          "topLosses": 7
         },
         "winTieLossUsedOnly": {
           "wins": 0,
-          "ties": 9,
-          "losses": 5,
+          "ties": 3,
+          "losses": 9,
           "topWins": 0,
-          "topTies": 10,
-          "topLosses": 4
+          "topTies": 5,
+          "topLosses": 7
         },
         "nonFallbackIds": [
           "case:catalog-vague",
@@ -1212,54 +1291,52 @@
           "case:rules-vague",
           "case:fewshot-vague",
           "study:A-vague",
-          "study:A-partial",
-          "study:A-complete",
           "study:B-vague",
           "study:B-partial"
         ]
       },
       {
         "threshold": 0.3,
-        "nonFallbackCount": 14,
-        "nonFallbackShare": 0.6087,
-        "cascadeAllTopsWithinRate": 0.8667,
-        "cascadeTopPairAccuracy": 0.9333,
-        "cascadeWeightedScoreMAE": 9.1333,
-        "studyAllTopsWithinRate": 0.75,
-        "studyWeightedScoreMAE": 9.375,
-        "combinedAllTopsWithinRate": 0.8261,
-        "combinedExactTopsRate": 0.4348,
-        "combinedWeightedScoreMAE": 9.2174,
-        "suggestionsPrecisionAt3": 0.9583,
-        "suggestionsRecallAt3": 0.3921,
+        "nonFallbackCount": 12,
+        "nonFallbackShare": 0.5217,
+        "cascadeAllTopsWithinRate": 0.5333,
+        "cascadeTopPairAccuracy": 0.8222,
+        "cascadeWeightedScoreMAE": 18.7333,
+        "studyAllTopsWithinRate": 1,
+        "studyWeightedScoreMAE": 3.125,
+        "combinedAllTopsWithinRate": 0.6957,
+        "combinedExactTopsRate": 0.2609,
+        "combinedWeightedScoreMAE": 13.3043,
+        "suggestionsPrecisionAt3": 0.875,
+        "suggestionsRecallAt3": 0.3743,
         "deepPrecisionAt3": 1,
         "deepRecallAt3": 0.3542,
         "specificityDelta": 0.2,
         "deltaVsRule": {
-          "combinedAllTopsWithinRate": -0.1739,
-          "combinedWeightedScoreMAE": 6.2609,
-          "cascadeWeightedScoreMAE": 5.4,
-          "studySuggestionsPrecisionAt3": 0,
-          "studySuggestionsRecallAt3": 0,
+          "combinedAllTopsWithinRate": -0.3043,
+          "combinedWeightedScoreMAE": 10.3478,
+          "cascadeWeightedScoreMAE": 15,
+          "studySuggestionsPrecisionAt3": -0.0833,
+          "studySuggestionsRecallAt3": -0.0178,
           "deepPrecisionAt3": 0,
           "deepRecallAt3": 0,
           "specificityDelta": 0
         },
         "winTieLossAll": {
           "wins": 0,
-          "ties": 18,
-          "losses": 5,
+          "ties": 14,
+          "losses": 9,
           "topWins": 0,
-          "topTies": 19,
-          "topLosses": 4
+          "topTies": 16,
+          "topLosses": 7
         },
         "winTieLossUsedOnly": {
           "wins": 0,
-          "ties": 9,
-          "losses": 5,
+          "ties": 3,
+          "losses": 9,
           "topWins": 0,
-          "topTies": 10,
-          "topLosses": 4
+          "topTies": 5,
+          "topLosses": 7
         },
         "nonFallbackIds": [
           "case:catalog-vague",
@@ -1272,481 +1349,490 @@
           "case:rules-vague",
           "case:fewshot-vague",
           "study:A-vague",
-          "study:A-partial",
-          "study:A-complete",
           "study:B-vague",
           "study:B-partial"
         ]
       },
       {
         "threshold": 0.4,
-        "nonFallbackCount": 13,
-        "nonFallbackShare": 0.5652,
-        "cascadeAllTopsWithinRate": 0.8667,
-        "cascadeTopPairAccuracy": 0.9333,
-        "cascadeWeightedScoreMAE": 9.1333,
-        "studyAllTopsWithinRate": 0.75,
-        "studyWeightedScoreMAE": 7.875,
-        "combinedAllTopsWithinRate": 0.8261,
-        "combinedExactTopsRate": 0.4783,
-        "combinedWeightedScoreMAE": 8.6957,
-        "suggestionsPrecisionAt3": 0.9583,
-        "suggestionsRecallAt3": 0.3921,
-        "deepPrecisionAt3": 1,
-        "deepRecallAt3": 0.3542,
-        "specificityDelta": 0.2,
-        "deltaVsRule": {
-          "combinedAllTopsWithinRate": -0.1739,
-          "combinedWeightedScoreMAE": 5.7392,
-          "cascadeWeightedScoreMAE": 5.4,
-          "studySuggestionsPrecisionAt3": 0,
-          "studySuggestionsRecallAt3": 0,
-          "deepPrecisionAt3": 0,
-          "deepRecallAt3": 0,
-          "specificityDelta": 0
-        },
-        "winTieLossAll": {
-          "wins": 0,
-          "ties": 19,
-          "losses": 4,
-          "topWins": 0,
-          "topTies": 19,
-          "topLosses": 4
-        },
-        "winTieLossUsedOnly": {
-          "wins": 0,
-          "ties": 9,
-          "losses": 4,
-          "topWins": 0,
-          "topTies": 9,
-          "topLosses": 4
-        },
-        "nonFallbackIds": [
-          "case:catalog-vague",
-          "case:catalog-mid",
-          "case:edit-vague",
-          "case:fewshot-rewrite",
-          "case:guessed-file",
-          "case:answers-vague",
-          "case:gaps-vague",
-          "case:rules-vague",
-          "case:fewshot-vague",
-          "study:A-vague",
-          "study:A-partial",
-          "study:A-complete",
-          "study:B-vague"
-        ]
-      },
-      {
-        "threshold": 0.5,
         "nonFallbackCount": 12,
         "nonFallbackShare": 0.5217,
-        "cascadeAllTopsWithinRate": 0.8667,
-        "cascadeTopPairAccuracy": 0.9333,
-        "cascadeWeightedScoreMAE": 9.1333,
-        "studyAllTopsWithinRate": 0.875,
-        "studyWeightedScoreMAE": 5.5,
-        "combinedAllTopsWithinRate": 0.8696,
-        "combinedExactTopsRate": 0.5217,
-        "combinedWeightedScoreMAE": 7.8696,
-        "suggestionsPrecisionAt3": 0.9583,
-        "suggestionsRecallAt3": 0.3921,
-        "deepPrecisionAt3": 1,
-        "deepRecallAt3": 0.3542,
-        "specificityDelta": 0.2,
-        "deltaVsRule": {
-          "combinedAllTopsWithinRate": -0.1304,
-          "combinedWeightedScoreMAE": 4.9131,
-          "cascadeWeightedScoreMAE": 5.4,
-          "studySuggestionsPrecisionAt3": 0,
-          "studySuggestionsRecallAt3": 0,
-          "deepPrecisionAt3": 0,
-          "deepRecallAt3": 0,
-          "specificityDelta": 0
-        },
-        "winTieLossAll": {
-          "wins": 0,
-          "ties": 20,
-          "losses": 3,
-          "topWins": 0,
-          "topTies": 20,
-          "topLosses": 3
-        },
-        "winTieLossUsedOnly": {
-          "wins": 0,
-          "ties": 9,
-          "losses": 3,
-          "topWins": 0,
-          "topTies": 9,
-          "topLosses": 3
-        },
-        "nonFallbackIds": [
-          "case:catalog-vague",
-          "case:catalog-mid",
-          "case:edit-vague",
-          "case:fewshot-rewrite",
-          "case:guessed-file",
-          "case:answers-vague",
-          "case:gaps-vague",
-          "case:rules-vague",
-          "case:fewshot-vague",
-          "study:A-vague",
-          "study:A-partial",
-          "study:B-vague"
-        ]
-      },
-      {
-        "threshold": 0.55,
-        "nonFallbackCount": 9,
-        "nonFallbackShare": 0.3913,
-        "cascadeAllTopsWithinRate": 0.8667,
-        "cascadeTopPairAccuracy": 0.9333,
-        "cascadeWeightedScoreMAE": 9.1333,
-        "studyAllTopsWithinRate": 0.875,
-        "studyWeightedScoreMAE": 5.5,
-        "combinedAllTopsWithinRate": 0.8696,
-        "combinedExactTopsRate": 0.5217,
-        "combinedWeightedScoreMAE": 7.8696,
-        "suggestionsPrecisionAt3": 0.9583,
-        "suggestionsRecallAt3": 0.3921,
-        "deepPrecisionAt3": 1,
-        "deepRecallAt3": 0.3542,
-        "specificityDelta": 0.2,
-        "deltaVsRule": {
-          "combinedAllTopsWithinRate": -0.1304,
-          "combinedWeightedScoreMAE": 4.9131,
-          "cascadeWeightedScoreMAE": 5.4,
-          "studySuggestionsPrecisionAt3": 0,
-          "studySuggestionsRecallAt3": 0,
-          "deepPrecisionAt3": 0,
-          "deepRecallAt3": 0,
-          "specificityDelta": 0
-        },
-        "winTieLossAll": {
-          "wins": 0,
-          "ties": 20,
-          "losses": 3,
-          "topWins": 0,
-          "topTies": 20,
-          "topLosses": 3
-        },
-        "winTieLossUsedOnly": {
-          "wins": 0,
-          "ties": 6,
-          "losses": 3,
-          "topWins": 0,
-          "topTies": 6,
-          "topLosses": 3
-        },
-        "nonFallbackIds": [
-          "case:catalog-vague",
-          "case:edit-vague",
-          "case:fewshot-rewrite",
-          "case:answers-vague",
-          "case:gaps-vague",
-          "case:fewshot-vague",
-          "study:A-vague",
-          "study:A-partial",
-          "study:B-vague"
-        ]
-      },
-      {
-        "threshold": 0.6,
-        "nonFallbackCount": 6,
-        "nonFallbackShare": 0.2609,
-        "cascadeAllTopsWithinRate": 0.9333,
-        "cascadeTopPairAccuracy": 0.9778,
-        "cascadeWeightedScoreMAE": 5.4,
+        "cascadeAllTopsWithinRate": 0.5333,
+        "cascadeTopPairAccuracy": 0.8222,
+        "cascadeWeightedScoreMAE": 18.7333,
         "studyAllTopsWithinRate": 1,
-        "studyWeightedScoreMAE": 1.5,
-        "combinedAllTopsWithinRate": 0.9565,
-        "combinedExactTopsRate": 0.5652,
-        "combinedWeightedScoreMAE": 4.0435,
-        "suggestionsPrecisionAt3": 0.9583,
-        "suggestionsRecallAt3": 0.3921,
+        "studyWeightedScoreMAE": 3.125,
+        "combinedAllTopsWithinRate": 0.6957,
+        "combinedExactTopsRate": 0.2609,
+        "combinedWeightedScoreMAE": 13.3043,
+        "suggestionsPrecisionAt3": 0.875,
+        "suggestionsRecallAt3": 0.3743,
         "deepPrecisionAt3": 1,
         "deepRecallAt3": 0.3542,
         "specificityDelta": 0.2,
         "deltaVsRule": {
-          "combinedAllTopsWithinRate": -0.0435,
-          "combinedWeightedScoreMAE": 1.087,
-          "cascadeWeightedScoreMAE": 1.6667,
-          "studySuggestionsPrecisionAt3": 0,
-          "studySuggestionsRecallAt3": 0,
+          "combinedAllTopsWithinRate": -0.3043,
+          "combinedWeightedScoreMAE": 10.3478,
+          "cascadeWeightedScoreMAE": 15,
+          "studySuggestionsPrecisionAt3": -0.0833,
+          "studySuggestionsRecallAt3": -0.0178,
           "deepPrecisionAt3": 0,
           "deepRecallAt3": 0,
           "specificityDelta": 0
         },
         "winTieLossAll": {
           "wins": 0,
-          "ties": 22,
-          "losses": 1,
+          "ties": 14,
+          "losses": 9,
           "topWins": 0,
-          "topTies": 22,
-          "topLosses": 1
-        },
-        "winTieLossUsedOnly": {
-          "wins": 0,
-          "ties": 5,
-          "losses": 1,
-          "topWins": 0,
-          "topTies": 5,
-          "topLosses": 1
-        },
-        "nonFallbackIds": [
-          "case:catalog-vague",
-          "case:edit-vague",
-          "case:answers-vague",
-          "case:gaps-vague",
-          "case:fewshot-vague",
-          "study:B-vague"
-        ]
-      },
-      {
-        "threshold": 0.65,
-        "nonFallbackCount": 5,
-        "nonFallbackShare": 0.2174,
-        "cascadeAllTopsWithinRate": 1,
-        "cascadeTopPairAccuracy": 1,
-        "cascadeWeightedScoreMAE": 3.7333,
-        "studyAllTopsWithinRate": 1,
-        "studyWeightedScoreMAE": 1.5,
-        "combinedAllTopsWithinRate": 1,
-        "combinedExactTopsRate": 0.6087,
-        "combinedWeightedScoreMAE": 2.9565,
-        "suggestionsPrecisionAt3": 0.9583,
-        "suggestionsRecallAt3": 0.3921,
-        "deepPrecisionAt3": 1,
-        "deepRecallAt3": 0.3542,
-        "specificityDelta": 0.2,
-        "deltaVsRule": {
-          "combinedAllTopsWithinRate": 0,
-          "combinedWeightedScoreMAE": 0,
-          "cascadeWeightedScoreMAE": 0,
-          "studySuggestionsPrecisionAt3": 0,
-          "studySuggestionsRecallAt3": 0,
-          "deepPrecisionAt3": 0,
-          "deepRecallAt3": 0,
-          "specificityDelta": 0
-        },
-        "winTieLossAll": {
-          "wins": 0,
-          "ties": 23,
-          "losses": 0,
-          "topWins": 0,
-          "topTies": 23,
-          "topLosses": 0
-        },
-        "winTieLossUsedOnly": {
-          "wins": 0,
-          "ties": 5,
-          "losses": 0,
-          "topWins": 0,
-          "topTies": 5,
-          "topLosses": 0
-        },
-        "nonFallbackIds": [
-          "case:catalog-vague",
-          "case:answers-vague",
-          "case:gaps-vague",
-          "case:fewshot-vague",
-          "study:B-vague"
-        ]
-      },
-      {
-        "threshold": 0.7,
-        "nonFallbackCount": 4,
-        "nonFallbackShare": 0.1739,
-        "cascadeAllTopsWithinRate": 1,
-        "cascadeTopPairAccuracy": 1,
-        "cascadeWeightedScoreMAE": 3.7333,
-        "studyAllTopsWithinRate": 1,
-        "studyWeightedScoreMAE": 1.5,
-        "combinedAllTopsWithinRate": 1,
-        "combinedExactTopsRate": 0.6087,
-        "combinedWeightedScoreMAE": 2.9565,
-        "suggestionsPrecisionAt3": 0.9583,
-        "suggestionsRecallAt3": 0.3921,
-        "deepPrecisionAt3": 1,
-        "deepRecallAt3": 0.3542,
-        "specificityDelta": 0.2,
-        "deltaVsRule": {
-          "combinedAllTopsWithinRate": 0,
-          "combinedWeightedScoreMAE": 0,
-          "cascadeWeightedScoreMAE": 0,
-          "studySuggestionsPrecisionAt3": 0,
-          "studySuggestionsRecallAt3": 0,
-          "deepPrecisionAt3": 0,
-          "deepRecallAt3": 0,
-          "specificityDelta": 0
-        },
-        "winTieLossAll": {
-          "wins": 0,
-          "ties": 23,
-          "losses": 0,
-          "topWins": 0,
-          "topTies": 23,
-          "topLosses": 0
-        },
-        "winTieLossUsedOnly": {
-          "wins": 0,
-          "ties": 4,
-          "losses": 0,
-          "topWins": 0,
-          "topTies": 4,
-          "topLosses": 0
-        },
-        "nonFallbackIds": [
-          "case:catalog-vague",
-          "case:answers-vague",
-          "case:gaps-vague",
-          "study:B-vague"
-        ]
-      },
-      {
-        "threshold": 0.75,
-        "nonFallbackCount": 3,
-        "nonFallbackShare": 0.1304,
-        "cascadeAllTopsWithinRate": 1,
-        "cascadeTopPairAccuracy": 1,
-        "cascadeWeightedScoreMAE": 3.7333,
-        "studyAllTopsWithinRate": 1,
-        "studyWeightedScoreMAE": 1.5,
-        "combinedAllTopsWithinRate": 1,
-        "combinedExactTopsRate": 0.6087,
-        "combinedWeightedScoreMAE": 2.9565,
-        "suggestionsPrecisionAt3": 0.9583,
-        "suggestionsRecallAt3": 0.3921,
-        "deepPrecisionAt3": 1,
-        "deepRecallAt3": 0.3542,
-        "specificityDelta": 0.2,
-        "deltaVsRule": {
-          "combinedAllTopsWithinRate": 0,
-          "combinedWeightedScoreMAE": 0,
-          "cascadeWeightedScoreMAE": 0,
-          "studySuggestionsPrecisionAt3": 0,
-          "studySuggestionsRecallAt3": 0,
-          "deepPrecisionAt3": 0,
-          "deepRecallAt3": 0,
-          "specificityDelta": 0
-        },
-        "winTieLossAll": {
-          "wins": 0,
-          "ties": 23,
-          "losses": 0,
-          "topWins": 0,
-          "topTies": 23,
-          "topLosses": 0
+          "topTies": 16,
+          "topLosses": 7
         },
         "winTieLossUsedOnly": {
           "wins": 0,
           "ties": 3,
-          "losses": 0,
+          "losses": 9,
+          "topWins": 0,
+          "topTies": 5,
+          "topLosses": 7
+        },
+        "nonFallbackIds": [
+          "case:catalog-vague",
+          "case:catalog-mid",
+          "case:edit-vague",
+          "case:fewshot-rewrite",
+          "case:guessed-file",
+          "case:answers-vague",
+          "case:gaps-vague",
+          "case:rules-vague",
+          "case:fewshot-vague",
+          "study:A-vague",
+          "study:B-vague",
+          "study:B-partial"
+        ]
+      },
+      {
+        "threshold": 0.5,
+        "nonFallbackCount": 11,
+        "nonFallbackShare": 0.4783,
+        "cascadeAllTopsWithinRate": 0.5333,
+        "cascadeTopPairAccuracy": 0.8222,
+        "cascadeWeightedScoreMAE": 18.7333,
+        "studyAllTopsWithinRate": 1,
+        "studyWeightedScoreMAE": 3.125,
+        "combinedAllTopsWithinRate": 0.6957,
+        "combinedExactTopsRate": 0.2609,
+        "combinedWeightedScoreMAE": 13.3043,
+        "suggestionsPrecisionAt3": 0.9167,
+        "suggestionsRecallAt3": 0.3832,
+        "deepPrecisionAt3": 1,
+        "deepRecallAt3": 0.3542,
+        "specificityDelta": 0.2,
+        "deltaVsRule": {
+          "combinedAllTopsWithinRate": -0.3043,
+          "combinedWeightedScoreMAE": 10.3478,
+          "cascadeWeightedScoreMAE": 15,
+          "studySuggestionsPrecisionAt3": -0.0416,
+          "studySuggestionsRecallAt3": -0.0089,
+          "deepPrecisionAt3": 0,
+          "deepRecallAt3": 0,
+          "specificityDelta": 0
+        },
+        "winTieLossAll": {
+          "wins": 0,
+          "ties": 14,
+          "losses": 9,
+          "topWins": 0,
+          "topTies": 16,
+          "topLosses": 7
+        },
+        "winTieLossUsedOnly": {
+          "wins": 0,
+          "ties": 2,
+          "losses": 9,
+          "topWins": 0,
+          "topTies": 4,
+          "topLosses": 7
+        },
+        "nonFallbackIds": [
+          "case:catalog-vague",
+          "case:catalog-mid",
+          "case:edit-vague",
+          "case:fewshot-rewrite",
+          "case:guessed-file",
+          "case:answers-vague",
+          "case:gaps-vague",
+          "case:rules-vague",
+          "case:fewshot-vague",
+          "study:B-vague",
+          "study:B-partial"
+        ]
+      },
+      {
+        "threshold": 0.55,
+        "nonFallbackCount": 10,
+        "nonFallbackShare": 0.4348,
+        "cascadeAllTopsWithinRate": 0.6,
+        "cascadeTopPairAccuracy": 0.8444,
+        "cascadeWeightedScoreMAE": 17.4667,
+        "studyAllTopsWithinRate": 1,
+        "studyWeightedScoreMAE": 3.125,
+        "combinedAllTopsWithinRate": 0.7391,
+        "combinedExactTopsRate": 0.3043,
+        "combinedWeightedScoreMAE": 12.4783,
+        "suggestionsPrecisionAt3": 0.9167,
+        "suggestionsRecallAt3": 0.3832,
+        "deepPrecisionAt3": 1,
+        "deepRecallAt3": 0.3542,
+        "specificityDelta": 0.2,
+        "deltaVsRule": {
+          "combinedAllTopsWithinRate": -0.2609,
+          "combinedWeightedScoreMAE": 9.5218,
+          "cascadeWeightedScoreMAE": 13.7334,
+          "studySuggestionsPrecisionAt3": -0.0416,
+          "studySuggestionsRecallAt3": -0.0089,
+          "deepPrecisionAt3": 0,
+          "deepRecallAt3": 0,
+          "specificityDelta": 0
+        },
+        "winTieLossAll": {
+          "wins": 0,
+          "ties": 15,
+          "losses": 8,
+          "topWins": 0,
+          "topTies": 17,
+          "topLosses": 6
+        },
+        "winTieLossUsedOnly": {
+          "wins": 0,
+          "ties": 2,
+          "losses": 8,
+          "topWins": 0,
+          "topTies": 4,
+          "topLosses": 6
+        },
+        "nonFallbackIds": [
+          "case:catalog-vague",
+          "case:catalog-mid",
+          "case:fewshot-rewrite",
+          "case:guessed-file",
+          "case:answers-vague",
+          "case:gaps-vague",
+          "case:rules-vague",
+          "case:fewshot-vague",
+          "study:B-vague",
+          "study:B-partial"
+        ]
+      },
+      {
+        "threshold": 0.6,
+        "nonFallbackCount": 8,
+        "nonFallbackShare": 0.3478,
+        "cascadeAllTopsWithinRate": 0.6667,
+        "cascadeTopPairAccuracy": 0.8667,
+        "cascadeWeightedScoreMAE": 15.8,
+        "studyAllTopsWithinRate": 1,
+        "studyWeightedScoreMAE": 3.125,
+        "combinedAllTopsWithinRate": 0.7826,
+        "combinedExactTopsRate": 0.3478,
+        "combinedWeightedScoreMAE": 11.3913,
+        "suggestionsPrecisionAt3": 0.9167,
+        "suggestionsRecallAt3": 0.3832,
+        "deepPrecisionAt3": 1,
+        "deepRecallAt3": 0.3542,
+        "specificityDelta": 0.2,
+        "deltaVsRule": {
+          "combinedAllTopsWithinRate": -0.2174,
+          "combinedWeightedScoreMAE": 8.4348,
+          "cascadeWeightedScoreMAE": 12.0667,
+          "studySuggestionsPrecisionAt3": -0.0416,
+          "studySuggestionsRecallAt3": -0.0089,
+          "deepPrecisionAt3": 0,
+          "deepRecallAt3": 0,
+          "specificityDelta": 0
+        },
+        "winTieLossAll": {
+          "wins": 0,
+          "ties": 16,
+          "losses": 7,
+          "topWins": 0,
+          "topTies": 18,
+          "topLosses": 5
+        },
+        "winTieLossUsedOnly": {
+          "wins": 0,
+          "ties": 1,
+          "losses": 7,
           "topWins": 0,
           "topTies": 3,
-          "topLosses": 0
+          "topLosses": 5
+        },
+        "nonFallbackIds": [
+          "case:catalog-vague",
+          "case:catalog-mid",
+          "case:fewshot-rewrite",
+          "case:answers-vague",
+          "case:gaps-vague",
+          "case:fewshot-vague",
+          "study:B-vague",
+          "study:B-partial"
+        ]
+      },
+      {
+        "threshold": 0.65,
+        "nonFallbackCount": 8,
+        "nonFallbackShare": 0.3478,
+        "cascadeAllTopsWithinRate": 0.6667,
+        "cascadeTopPairAccuracy": 0.8667,
+        "cascadeWeightedScoreMAE": 15.8,
+        "studyAllTopsWithinRate": 1,
+        "studyWeightedScoreMAE": 3.125,
+        "combinedAllTopsWithinRate": 0.7826,
+        "combinedExactTopsRate": 0.3478,
+        "combinedWeightedScoreMAE": 11.3913,
+        "suggestionsPrecisionAt3": 0.9167,
+        "suggestionsRecallAt3": 0.3832,
+        "deepPrecisionAt3": 1,
+        "deepRecallAt3": 0.3542,
+        "specificityDelta": 0.2,
+        "deltaVsRule": {
+          "combinedAllTopsWithinRate": -0.2174,
+          "combinedWeightedScoreMAE": 8.4348,
+          "cascadeWeightedScoreMAE": 12.0667,
+          "studySuggestionsPrecisionAt3": -0.0416,
+          "studySuggestionsRecallAt3": -0.0089,
+          "deepPrecisionAt3": 0,
+          "deepRecallAt3": 0,
+          "specificityDelta": 0
+        },
+        "winTieLossAll": {
+          "wins": 0,
+          "ties": 16,
+          "losses": 7,
+          "topWins": 0,
+          "topTies": 18,
+          "topLosses": 5
+        },
+        "winTieLossUsedOnly": {
+          "wins": 0,
+          "ties": 1,
+          "losses": 7,
+          "topWins": 0,
+          "topTies": 3,
+          "topLosses": 5
+        },
+        "nonFallbackIds": [
+          "case:catalog-vague",
+          "case:catalog-mid",
+          "case:fewshot-rewrite",
+          "case:answers-vague",
+          "case:gaps-vague",
+          "case:fewshot-vague",
+          "study:B-vague",
+          "study:B-partial"
+        ]
+      },
+      {
+        "threshold": 0.7,
+        "nonFallbackCount": 8,
+        "nonFallbackShare": 0.3478,
+        "cascadeAllTopsWithinRate": 0.6667,
+        "cascadeTopPairAccuracy": 0.8667,
+        "cascadeWeightedScoreMAE": 15.8,
+        "studyAllTopsWithinRate": 1,
+        "studyWeightedScoreMAE": 3.125,
+        "combinedAllTopsWithinRate": 0.7826,
+        "combinedExactTopsRate": 0.3478,
+        "combinedWeightedScoreMAE": 11.3913,
+        "suggestionsPrecisionAt3": 0.9167,
+        "suggestionsRecallAt3": 0.3832,
+        "deepPrecisionAt3": 1,
+        "deepRecallAt3": 0.3542,
+        "specificityDelta": 0.2,
+        "deltaVsRule": {
+          "combinedAllTopsWithinRate": -0.2174,
+          "combinedWeightedScoreMAE": 8.4348,
+          "cascadeWeightedScoreMAE": 12.0667,
+          "studySuggestionsPrecisionAt3": -0.0416,
+          "studySuggestionsRecallAt3": -0.0089,
+          "deepPrecisionAt3": 0,
+          "deepRecallAt3": 0,
+          "specificityDelta": 0
+        },
+        "winTieLossAll": {
+          "wins": 0,
+          "ties": 16,
+          "losses": 7,
+          "topWins": 0,
+          "topTies": 18,
+          "topLosses": 5
+        },
+        "winTieLossUsedOnly": {
+          "wins": 0,
+          "ties": 1,
+          "losses": 7,
+          "topWins": 0,
+          "topTies": 3,
+          "topLosses": 5
+        },
+        "nonFallbackIds": [
+          "case:catalog-vague",
+          "case:catalog-mid",
+          "case:fewshot-rewrite",
+          "case:answers-vague",
+          "case:gaps-vague",
+          "case:fewshot-vague",
+          "study:B-vague",
+          "study:B-partial"
+        ]
+      },
+      {
+        "threshold": 0.75,
+        "nonFallbackCount": 4,
+        "nonFallbackShare": 0.1739,
+        "cascadeAllTopsWithinRate": 0.8,
+        "cascadeTopPairAccuracy": 0.9333,
+        "cascadeWeightedScoreMAE": 8.7333,
+        "studyAllTopsWithinRate": 1,
+        "studyWeightedScoreMAE": 1.5,
+        "combinedAllTopsWithinRate": 0.8696,
+        "combinedExactTopsRate": 0.4783,
+        "combinedWeightedScoreMAE": 6.2174,
+        "suggestionsPrecisionAt3": 0.9167,
+        "suggestionsRecallAt3": 0.3832,
+        "deepPrecisionAt3": 1,
+        "deepRecallAt3": 0.3542,
+        "specificityDelta": 0.2,
+        "deltaVsRule": {
+          "combinedAllTopsWithinRate": -0.1304,
+          "combinedWeightedScoreMAE": 3.2609,
+          "cascadeWeightedScoreMAE": 5,
+          "studySuggestionsPrecisionAt3": -0.0416,
+          "studySuggestionsRecallAt3": -0.0089,
+          "deepPrecisionAt3": 0,
+          "deepRecallAt3": 0,
+          "specificityDelta": 0
+        },
+        "winTieLossAll": {
+          "wins": 0,
+          "ties": 20,
+          "losses": 3,
+          "topWins": 0,
+          "topTies": 20,
+          "topLosses": 3
+        },
+        "winTieLossUsedOnly": {
+          "wins": 0,
+          "ties": 1,
+          "losses": 3,
+          "topWins": 0,
+          "topTies": 1,
+          "topLosses": 3
         },
         "nonFallbackIds": [
           "case:catalog-vague",
           "case:answers-vague",
+          "case:fewshot-vague",
           "study:B-vague"
         ]
       },
       {
         "threshold": 0.8,
-        "nonFallbackCount": 3,
-        "nonFallbackShare": 0.1304,
-        "cascadeAllTopsWithinRate": 1,
-        "cascadeTopPairAccuracy": 1,
-        "cascadeWeightedScoreMAE": 3.7333,
+        "nonFallbackCount": 4,
+        "nonFallbackShare": 0.1739,
+        "cascadeAllTopsWithinRate": 0.8,
+        "cascadeTopPairAccuracy": 0.9333,
+        "cascadeWeightedScoreMAE": 8.7333,
         "studyAllTopsWithinRate": 1,
         "studyWeightedScoreMAE": 1.5,
-        "combinedAllTopsWithinRate": 1,
-        "combinedExactTopsRate": 0.6087,
-        "combinedWeightedScoreMAE": 2.9565,
-        "suggestionsPrecisionAt3": 0.9583,
-        "suggestionsRecallAt3": 0.3921,
+        "combinedAllTopsWithinRate": 0.8696,
+        "combinedExactTopsRate": 0.4783,
+        "combinedWeightedScoreMAE": 6.2174,
+        "suggestionsPrecisionAt3": 0.9167,
+        "suggestionsRecallAt3": 0.3832,
         "deepPrecisionAt3": 1,
         "deepRecallAt3": 0.3542,
         "specificityDelta": 0.2,
         "deltaVsRule": {
-          "combinedAllTopsWithinRate": 0,
-          "combinedWeightedScoreMAE": 0,
-          "cascadeWeightedScoreMAE": 0,
-          "studySuggestionsPrecisionAt3": 0,
-          "studySuggestionsRecallAt3": 0,
+          "combinedAllTopsWithinRate": -0.1304,
+          "combinedWeightedScoreMAE": 3.2609,
+          "cascadeWeightedScoreMAE": 5,
+          "studySuggestionsPrecisionAt3": -0.0416,
+          "studySuggestionsRecallAt3": -0.0089,
           "deepPrecisionAt3": 0,
           "deepRecallAt3": 0,
           "specificityDelta": 0
         },
         "winTieLossAll": {
           "wins": 0,
-          "ties": 23,
-          "losses": 0,
+          "ties": 20,
+          "losses": 3,
           "topWins": 0,
-          "topTies": 23,
-          "topLosses": 0
+          "topTies": 20,
+          "topLosses": 3
         },
         "winTieLossUsedOnly": {
           "wins": 0,
-          "ties": 3,
-          "losses": 0,
+          "ties": 1,
+          "losses": 3,
           "topWins": 0,
-          "topTies": 3,
-          "topLosses": 0
+          "topTies": 1,
+          "topLosses": 3
         },
         "nonFallbackIds": [
           "case:catalog-vague",
           "case:answers-vague",
+          "case:fewshot-vague",
           "study:B-vague"
         ]
       },
       {
         "threshold": 0.85,
-        "nonFallbackCount": 3,
-        "nonFallbackShare": 0.1304,
-        "cascadeAllTopsWithinRate": 1,
-        "cascadeTopPairAccuracy": 1,
-        "cascadeWeightedScoreMAE": 3.7333,
+        "nonFallbackCount": 4,
+        "nonFallbackShare": 0.1739,
+        "cascadeAllTopsWithinRate": 0.8,
+        "cascadeTopPairAccuracy": 0.9333,
+        "cascadeWeightedScoreMAE": 8.7333,
         "studyAllTopsWithinRate": 1,
         "studyWeightedScoreMAE": 1.5,
-        "combinedAllTopsWithinRate": 1,
-        "combinedExactTopsRate": 0.6087,
-        "combinedWeightedScoreMAE": 2.9565,
-        "suggestionsPrecisionAt3": 0.9583,
-        "suggestionsRecallAt3": 0.3921,
+        "combinedAllTopsWithinRate": 0.8696,
+        "combinedExactTopsRate": 0.4783,
+        "combinedWeightedScoreMAE": 6.2174,
+        "suggestionsPrecisionAt3": 0.9167,
+        "suggestionsRecallAt3": 0.3832,
         "deepPrecisionAt3": 1,
         "deepRecallAt3": 0.3542,
         "specificityDelta": 0.2,
         "deltaVsRule": {
-          "combinedAllTopsWithinRate": 0,
-          "combinedWeightedScoreMAE": 0,
-          "cascadeWeightedScoreMAE": 0,
-          "studySuggestionsPrecisionAt3": 0,
-          "studySuggestionsRecallAt3": 0,
+          "combinedAllTopsWithinRate": -0.1304,
+          "combinedWeightedScoreMAE": 3.2609,
+          "cascadeWeightedScoreMAE": 5,
+          "studySuggestionsPrecisionAt3": -0.0416,
+          "studySuggestionsRecallAt3": -0.0089,
           "deepPrecisionAt3": 0,
           "deepRecallAt3": 0,
           "specificityDelta": 0
         },
         "winTieLossAll": {
           "wins": 0,
-          "ties": 23,
-          "losses": 0,
+          "ties": 20,
+          "losses": 3,
           "topWins": 0,
-          "topTies": 23,
-          "topLosses": 0
+          "topTies": 20,
+          "topLosses": 3
         },
         "winTieLossUsedOnly": {
           "wins": 0,
-          "ties": 3,
-          "losses": 0,
+          "ties": 1,
+          "losses": 3,
           "topWins": 0,
-          "topTies": 3,
-          "topLosses": 0
+          "topTies": 1,
+          "topLosses": 3
         },
         "nonFallbackIds": [
           "case:catalog-vague",
           "case:answers-vague",
+          "case:fewshot-vague",
           "study:B-vague"
         ]
       },
@@ -1754,44 +1840,44 @@
         "threshold": 0.9,
         "nonFallbackCount": 3,
         "nonFallbackShare": 0.1304,
-        "cascadeAllTopsWithinRate": 1,
-        "cascadeTopPairAccuracy": 1,
-        "cascadeWeightedScoreMAE": 3.7333,
+        "cascadeAllTopsWithinRate": 0.8667,
+        "cascadeTopPairAccuracy": 0.9556,
+        "cascadeWeightedScoreMAE": 7.0667,
         "studyAllTopsWithinRate": 1,
         "studyWeightedScoreMAE": 1.5,
-        "combinedAllTopsWithinRate": 1,
-        "combinedExactTopsRate": 0.6087,
-        "combinedWeightedScoreMAE": 2.9565,
-        "suggestionsPrecisionAt3": 0.9583,
-        "suggestionsRecallAt3": 0.3921,
+        "combinedAllTopsWithinRate": 0.913,
+        "combinedExactTopsRate": 0.5217,
+        "combinedWeightedScoreMAE": 5.1304,
+        "suggestionsPrecisionAt3": 0.9167,
+        "suggestionsRecallAt3": 0.3832,
         "deepPrecisionAt3": 1,
         "deepRecallAt3": 0.3542,
         "specificityDelta": 0.2,
         "deltaVsRule": {
-          "combinedAllTopsWithinRate": 0,
-          "combinedWeightedScoreMAE": 0,
-          "cascadeWeightedScoreMAE": 0,
-          "studySuggestionsPrecisionAt3": 0,
-          "studySuggestionsRecallAt3": 0,
+          "combinedAllTopsWithinRate": -0.087,
+          "combinedWeightedScoreMAE": 2.1739,
+          "cascadeWeightedScoreMAE": 3.3334,
+          "studySuggestionsPrecisionAt3": -0.0416,
+          "studySuggestionsRecallAt3": -0.0089,
           "deepPrecisionAt3": 0,
           "deepRecallAt3": 0,
           "specificityDelta": 0
         },
         "winTieLossAll": {
           "wins": 0,
-          "ties": 23,
-          "losses": 0,
+          "ties": 21,
+          "losses": 2,
           "topWins": 0,
-          "topTies": 23,
-          "topLosses": 0
+          "topTies": 21,
+          "topLosses": 2
         },
         "winTieLossUsedOnly": {
           "wins": 0,
-          "ties": 3,
-          "losses": 0,
+          "ties": 1,
+          "losses": 2,
           "topWins": 0,
-          "topTies": 3,
-          "topLosses": 0
+          "topTies": 1,
+          "topLosses": 2
         },
         "nonFallbackIds": [
           "case:catalog-vague",
@@ -1803,44 +1889,44 @@
         "threshold": 0.95,
         "nonFallbackCount": 3,
         "nonFallbackShare": 0.1304,
-        "cascadeAllTopsWithinRate": 1,
-        "cascadeTopPairAccuracy": 1,
-        "cascadeWeightedScoreMAE": 3.7333,
+        "cascadeAllTopsWithinRate": 0.8667,
+        "cascadeTopPairAccuracy": 0.9556,
+        "cascadeWeightedScoreMAE": 7.0667,
         "studyAllTopsWithinRate": 1,
         "studyWeightedScoreMAE": 1.5,
-        "combinedAllTopsWithinRate": 1,
-        "combinedExactTopsRate": 0.6087,
-        "combinedWeightedScoreMAE": 2.9565,
-        "suggestionsPrecisionAt3": 0.9583,
-        "suggestionsRecallAt3": 0.3921,
+        "combinedAllTopsWithinRate": 0.913,
+        "combinedExactTopsRate": 0.5217,
+        "combinedWeightedScoreMAE": 5.1304,
+        "suggestionsPrecisionAt3": 0.9167,
+        "suggestionsRecallAt3": 0.3832,
         "deepPrecisionAt3": 1,
         "deepRecallAt3": 0.3542,
         "specificityDelta": 0.2,
         "deltaVsRule": {
-          "combinedAllTopsWithinRate": 0,
-          "combinedWeightedScoreMAE": 0,
-          "cascadeWeightedScoreMAE": 0,
-          "studySuggestionsPrecisionAt3": 0,
-          "studySuggestionsRecallAt3": 0,
+          "combinedAllTopsWithinRate": -0.087,
+          "combinedWeightedScoreMAE": 2.1739,
+          "cascadeWeightedScoreMAE": 3.3334,
+          "studySuggestionsPrecisionAt3": -0.0416,
+          "studySuggestionsRecallAt3": -0.0089,
           "deepPrecisionAt3": 0,
           "deepRecallAt3": 0,
           "specificityDelta": 0
         },
         "winTieLossAll": {
           "wins": 0,
-          "ties": 23,
-          "losses": 0,
+          "ties": 21,
+          "losses": 2,
           "topWins": 0,
-          "topTies": 23,
-          "topLosses": 0
+          "topTies": 21,
+          "topLosses": 2
         },
         "winTieLossUsedOnly": {
           "wins": 0,
-          "ties": 3,
-          "losses": 0,
+          "ties": 1,
+          "losses": 2,
           "topWins": 0,
-          "topTies": 3,
-          "topLosses": 0
+          "topTies": 1,
+          "topLosses": 2
         },
         "nonFallbackIds": [
           "case:catalog-vague",
@@ -1850,8 +1936,8 @@
       },
       {
         "threshold": 0.99,
-        "nonFallbackCount": 2,
-        "nonFallbackShare": 0.087,
+        "nonFallbackCount": 0,
+        "nonFallbackShare": 0,
         "cascadeAllTopsWithinRate": 1,
         "cascadeTopPairAccuracy": 1,
         "cascadeWeightedScoreMAE": 3.7333,
@@ -1885,50 +1971,47 @@
         },
         "winTieLossUsedOnly": {
           "wins": 0,
-          "ties": 2,
+          "ties": 0,
           "losses": 0,
           "topWins": 0,
-          "topTies": 2,
+          "topTies": 0,
           "topLosses": 0
         },
-        "nonFallbackIds": [
-          "case:catalog-vague",
-          "case:answers-vague"
-        ]
+        "nonFallbackIds": []
       }
     ],
     "pairedBootstrap": {
       "calibratedVsRule": {
         "weightedScoreMAE": [
-          0,
-          0
+          3.0434,
+          14.913
         ],
         "allTopsWithinRate": [
-          0,
-          0
+          -0.3913,
+          -0.087
         ],
         "cascadeSubsetMAE": [
-          0,
-          0
+          4.2,
+          21.1334
         ],
         "studySubsetMAE": [
           0,
-          0
+          4.875
         ]
       },
       "learnedOnlyVsRule": {
         "weightedScoreMAE": [
-          9.826,
-          29.2174
+          17.3478,
+          35.8261
         ],
         "allTopsWithinRate": [
-          -0.6087,
-          -0.2174
+          -0.8261,
+          -0.4348
         ]
       },
       "oracleVsRule": {
         "weightedScoreMAE": [
-          0,
+          -1.5652,
           0
         ],
         "allTopsWithinRate": [
@@ -1940,27 +2023,27 @@
     "winTieLoss": {
       "calibratedVsRule": {
         "wins": 0,
-        "ties": 23,
-        "losses": 0,
+        "ties": 16,
+        "losses": 7,
         "topWins": 0,
-        "topTies": 23,
-        "topLosses": 0
+        "topTies": 18,
+        "topLosses": 5
       },
       "nonFallbackVsRule": {
         "wins": 0,
-        "ties": 5,
-        "losses": 0,
+        "ties": 1,
+        "losses": 7,
         "topWins": 0,
-        "topTies": 5,
-        "topLosses": 0
+        "topTies": 3,
+        "topLosses": 5
       },
       "learnedOnlyVsRule": {
-        "wins": 0,
-        "ties": 11,
-        "losses": 12,
+        "wins": 1,
+        "ties": 3,
+        "losses": 19,
         "topWins": 0,
-        "topTies": 14,
-        "topLosses": 9
+        "topTies": 9,
+        "topLosses": 14
       }
     }
   },
@@ -1969,223 +2052,223 @@
       "metrics": {
         "rule": {
           "micro": {
-            "tp": 2715,
-            "fp": 5184,
-            "fn": 461,
-            "precision": 0.3437,
-            "recall": 0.8548,
-            "f1": 0.4903
+            "tp": 1966,
+            "fp": 5944,
+            "fn": 375,
+            "precision": 0.2485,
+            "recall": 0.8398,
+            "f1": 0.3836
           },
-          "macroF1": 0.5382,
-          "exactRows": 178,
-          "exactRate": 0.1097
+          "macroF1": 0.5038,
+          "exactRows": 8,
+          "exactRate": 0.0049
         },
         "learnedOnly": {
           "micro": {
-            "tp": 2862,
-            "fp": 823,
-            "fn": 314,
-            "precision": 0.7767,
-            "recall": 0.9011,
-            "f1": 0.8343
+            "tp": 2125,
+            "fp": 610,
+            "fn": 216,
+            "precision": 0.777,
+            "recall": 0.9077,
+            "f1": 0.8373
           },
-          "macroF1": 0.8372,
-          "exactRows": 955,
-          "exactRate": 0.5884
+          "macroF1": 0.848,
+          "exactRows": 1008,
+          "exactRate": 0.6207
         },
         "gatedAtPolicy": {
           "micro": {
-            "tp": 2965,
-            "fp": 1743,
-            "fn": 211,
-            "precision": 0.6298,
-            "recall": 0.9336,
-            "f1": 0.7522
+            "tp": 2169,
+            "fp": 1357,
+            "fn": 172,
+            "precision": 0.6151,
+            "recall": 0.9265,
+            "f1": 0.7394
           },
-          "macroF1": 0.7518,
-          "exactRows": 858,
-          "exactRate": 0.5287
+          "macroF1": 0.7719,
+          "exactRows": 918,
+          "exactRate": 0.5653
         }
       },
       "thresholdSweep": [
         {
           "threshold": 0,
           "nonFallbackShare": 1,
-          "microF1": 0.8343,
-          "microPrecision": 0.7767,
-          "microRecall": 0.9011,
-          "macroF1": 0.8372,
-          "exactRate": 0.5884
+          "microF1": 0.8373,
+          "microPrecision": 0.777,
+          "microRecall": 0.9077,
+          "macroF1": 0.848,
+          "exactRate": 0.6207
         },
         {
           "threshold": 0.3,
-          "nonFallbackShare": 0.9279,
-          "microF1": 0.8155,
-          "microPrecision": 0.7233,
-          "microRecall": 0.9348,
-          "macroF1": 0.8169,
-          "exactRate": 0.5607
+          "nonFallbackShare": 0.9286,
+          "microF1": 0.8006,
+          "microPrecision": 0.7002,
+          "microRecall": 0.9346,
+          "macroF1": 0.8192,
+          "exactRate": 0.5887
         },
         {
           "threshold": 0.4,
-          "nonFallbackShare": 0.886,
-          "microF1": 0.8062,
-          "microPrecision": 0.7069,
-          "microRecall": 0.938,
-          "macroF1": 0.7995,
-          "exactRate": 0.5588
+          "nonFallbackShare": 0.8929,
+          "microF1": 0.7818,
+          "microPrecision": 0.6725,
+          "microRecall": 0.9334,
+          "macroF1": 0.8036,
+          "exactRate": 0.5831
         },
         {
           "threshold": 0.5,
-          "nonFallbackShare": 0.833,
-          "microF1": 0.7889,
-          "microPrecision": 0.6817,
-          "microRecall": 0.9361,
-          "macroF1": 0.7781,
-          "exactRate": 0.5527
+          "nonFallbackShare": 0.8541,
+          "microF1": 0.7577,
+          "microPrecision": 0.6403,
+          "microRecall": 0.9278,
+          "macroF1": 0.7853,
+          "exactRate": 0.5733
         },
         {
           "threshold": 0.6,
-          "nonFallbackShare": 0.7622,
-          "microF1": 0.7635,
-          "microPrecision": 0.6448,
-          "microRecall": 0.9358,
-          "macroF1": 0.757,
-          "exactRate": 0.5373
+          "nonFallbackShare": 0.8171,
+          "microF1": 0.7394,
+          "microPrecision": 0.6151,
+          "microRecall": 0.9265,
+          "macroF1": 0.7719,
+          "exactRate": 0.5653
         },
         {
           "threshold": 0.65,
-          "nonFallbackShare": 0.7289,
-          "microF1": 0.7522,
-          "microPrecision": 0.6298,
-          "microRecall": 0.9336,
-          "macroF1": 0.7518,
-          "exactRate": 0.5287
+          "nonFallbackShare": 0.7993,
+          "microF1": 0.7287,
+          "microPrecision": 0.6022,
+          "microRecall": 0.9223,
+          "macroF1": 0.7638,
+          "exactRate": 0.5585
         },
         {
           "threshold": 0.7,
-          "nonFallbackShare": 0.695,
-          "microF1": 0.739,
-          "microPrecision": 0.6132,
-          "microRecall": 0.9298,
-          "macroF1": 0.7429,
-          "exactRate": 0.52
+          "nonFallbackShare": 0.7679,
+          "microF1": 0.7123,
+          "microPrecision": 0.5804,
+          "microRecall": 0.9218,
+          "macroF1": 0.7518,
+          "exactRate": 0.5517
         },
         {
           "threshold": 0.8,
-          "nonFallbackShare": 0.6352,
-          "microF1": 0.7192,
-          "microPrecision": 0.5873,
-          "microRecall": 0.9276,
-          "macroF1": 0.7317,
-          "exactRate": 0.5077
+          "nonFallbackShare": 0.6933,
+          "microF1": 0.6698,
+          "microPrecision": 0.5277,
+          "microRecall": 0.9167,
+          "macroF1": 0.729,
+          "exactRate": 0.5209
         },
         {
           "threshold": 0.9,
-          "nonFallbackShare": 0.5102,
-          "microF1": 0.6714,
-          "microPrecision": 0.532,
-          "microRecall": 0.9096,
-          "macroF1": 0.7002,
-          "exactRate": 0.467
+          "nonFallbackShare": 0.564,
+          "microF1": 0.5962,
+          "microPrecision": 0.4457,
+          "microRecall": 0.9005,
+          "macroF1": 0.6858,
+          "exactRate": 0.4569
         },
         {
           "threshold": 0.95,
-          "nonFallbackShare": 0.382,
-          "microF1": 0.6204,
-          "microPrecision": 0.4748,
-          "microRecall": 0.8945,
-          "macroF1": 0.6631,
-          "exactRate": 0.4104
+          "nonFallbackShare": 0.4353,
+          "microF1": 0.5354,
+          "microPrecision": 0.384,
+          "microRecall": 0.8838,
+          "macroF1": 0.644,
+          "exactRate": 0.383
         }
       ],
       "fallbackSubset": {
-        "belowThresholdCount": 440,
-        "aboveThresholdCount": 1183,
+        "belowThresholdCount": 297,
+        "aboveThresholdCount": 1327,
         "belowRule": {
           "micro": {
-            "tp": 672,
-            "fp": 1316,
-            "fn": 141,
-            "precision": 0.338,
-            "recall": 0.8266,
-            "f1": 0.4798
+            "tp": 285,
+            "fp": 921,
+            "fn": 64,
+            "precision": 0.2363,
+            "recall": 0.8166,
+            "f1": 0.3666
           },
-          "macroF1": 0.4957,
-          "exactRows": 24,
-          "exactRate": 0.0545
+          "macroF1": 0.4486,
+          "exactRows": 2,
+          "exactRate": 0.0067
         },
         "belowLearned": {
           "micro": {
-            "tp": 569,
-            "fp": 396,
-            "fn": 244,
-            "precision": 0.5896,
-            "recall": 0.6999,
-            "f1": 0.64
+            "tp": 241,
+            "fp": 174,
+            "fn": 108,
+            "precision": 0.5807,
+            "recall": 0.6905,
+            "f1": 0.6309
           },
-          "macroF1": 0.7293,
-          "exactRows": 121,
-          "exactRate": 0.275
+          "macroF1": 0.7402,
+          "exactRows": 92,
+          "exactRate": 0.3098
         },
         "aboveRule": {
           "micro": {
-            "tp": 2043,
-            "fp": 3868,
-            "fn": 320,
-            "precision": 0.3456,
-            "recall": 0.8646,
-            "f1": 0.4938
+            "tp": 1681,
+            "fp": 5023,
+            "fn": 311,
+            "precision": 0.2507,
+            "recall": 0.8439,
+            "f1": 0.3866
           },
-          "macroF1": 0.5457,
-          "exactRows": 154,
-          "exactRate": 0.1302
+          "macroF1": 0.5047,
+          "exactRows": 6,
+          "exactRate": 0.0045
         },
         "aboveLearned": {
           "micro": {
-            "tp": 2293,
-            "fp": 427,
-            "fn": 70,
-            "precision": 0.843,
-            "recall": 0.9704,
-            "f1": 0.9022
+            "tp": 1884,
+            "fp": 436,
+            "fn": 108,
+            "precision": 0.8121,
+            "recall": 0.9458,
+            "f1": 0.8738
           },
-          "macroF1": 0.8771,
-          "exactRows": 834,
-          "exactRate": 0.705
+          "macroF1": 0.8649,
+          "exactRows": 916,
+          "exactRate": 0.6903
         }
       },
       "pairedBootstrap": {
         "gatedVsRuleMicroF1": [
-          0.2458,
-          0.2779
+          0.3393,
+          0.3731
         ],
         "learnedVsRuleMicroF1": [
-          0.326,
-          0.3623
+          0.4403,
+          0.4681
         ],
         "gatedVsLearnedMicroF1": [
-          -0.0964,
-          -0.0691
+          -0.1098,
+          -0.0862
         ]
       },
       "winTieLossGatedVsRule": {
-        "wins": 969,
-        "ties": 584,
-        "losses": 70
+        "wins": 1256,
+        "ties": 327,
+        "losses": 41
       },
       "derivedTops": {
         "rule": {
-          "allTopsWithinRate": 0.2834,
-          "weightedMAE": 26.4837
+          "allTopsWithinRate": 0.1632,
+          "weightedMAE": 30.2679
         },
         "learnedOnly": {
-          "allTopsWithinRate": 0.785,
-          "weightedMAE": 5.3876
+          "allTopsWithinRate": 0.811,
+          "weightedMAE": 3.5339
         },
         "gatedAtPolicy": {
-          "allTopsWithinRate": 0.711,
-          "weightedMAE": 8.9791
+          "allTopsWithinRate": 0.7469,
+          "weightedMAE": 6.6564
         }
       }
     },
@@ -2193,165 +2276,165 @@
       "metrics": {
         "rule": {
           "n": 65,
-          "meanWeightedError": 34.3538,
-          "topWithinRate": 0.3692,
+          "meanWeightedError": 42.3846,
+          "topWithinRate": 0.2923,
           "exactTopsRate": 0,
-          "leafMicroPrecision": 0.4749,
-          "leafMicroRecall": 0.9182,
-          "leafMicroF1": 0.626,
-          "leafTp": 359,
-          "leafFp": 397,
-          "leafFn": 32,
+          "leafMicroPrecision": 0.4411,
+          "leafMicroRecall": 0.925,
+          "leafMicroF1": 0.5973,
+          "leafTp": 333,
+          "leafFp": 422,
+          "leafFn": 27,
           "suggestionPrecisionAt3": 0.9744,
-          "suggestionRecallAt3": 0.236
+          "suggestionRecallAt3": 0.2249
         },
         "learnedOnly": {
           "n": 65,
-          "meanWeightedError": 8.2,
-          "topWithinRate": 0.8,
-          "exactTopsRate": 0.3846,
-          "leafMicroPrecision": 0.7849,
-          "leafMicroRecall": 0.9335,
-          "leafMicroF1": 0.8528,
-          "leafTp": 365,
-          "leafFp": 100,
-          "leafFn": 26,
-          "suggestionPrecisionAt3": 0.9795,
-          "suggestionRecallAt3": 0.2361
+          "meanWeightedError": 7.3077,
+          "topWithinRate": 0.6923,
+          "exactTopsRate": 0.5231,
+          "leafMicroPrecision": 0.8321,
+          "leafMicroRecall": 0.95,
+          "leafMicroF1": 0.8872,
+          "leafTp": 342,
+          "leafFp": 69,
+          "leafFn": 18,
+          "suggestionPrecisionAt3": 0.9897,
+          "suggestionRecallAt3": 0.2276
         },
         "gatedAtPolicy": {
           "n": 65,
-          "meanWeightedError": 23.2462,
-          "topWithinRate": 0.5692,
-          "exactTopsRate": 0.2,
-          "leafMicroPrecision": 0.5787,
-          "leafMicroRecall": 0.9309,
-          "leafMicroF1": 0.7137,
-          "leafTp": 364,
-          "leafFp": 265,
-          "leafFn": 27,
+          "meanWeightedError": 20.2,
+          "topWithinRate": 0.6,
+          "exactTopsRate": 0.3538,
+          "leafMicroPrecision": 0.6259,
+          "leafMicroRecall": 0.9389,
+          "leafMicroF1": 0.7511,
+          "leafTp": 338,
+          "leafFp": 202,
+          "leafFn": 22,
           "suggestionPrecisionAt3": 0.9795,
-          "suggestionRecallAt3": 0.2371
+          "suggestionRecallAt3": 0.2258
         }
       },
       "fallbackSubset": {
-        "belowThresholdCount": 38,
-        "aboveThresholdCount": 27,
+        "belowThresholdCount": 28,
+        "aboveThresholdCount": 37,
         "belowRule": {
-          "n": 38,
-          "meanWeightedError": 34.5526,
-          "topWithinRate": 0.3684,
+          "n": 28,
+          "meanWeightedError": 39.5357,
+          "topWithinRate": 0.3571,
           "exactTopsRate": 0,
-          "leafMicroPrecision": 0.4731,
-          "leafMicroRecall": 0.9134,
-          "leafMicroF1": 0.6233,
-          "leafTp": 211,
-          "leafFp": 235,
-          "leafFn": 20,
-          "suggestionPrecisionAt3": 0.9649,
-          "suggestionRecallAt3": 0.2337
+          "leafMicroPrecision": 0.4479,
+          "leafMicroRecall": 0.9342,
+          "leafMicroF1": 0.6055,
+          "leafTp": 142,
+          "leafFp": 175,
+          "leafFn": 10,
+          "suggestionPrecisionAt3": 0.9643,
+          "suggestionRecallAt3": 0.2266
         },
         "belowLearned": {
-          "n": 38,
-          "meanWeightedError": 8.8158,
-          "topWithinRate": 0.7632,
-          "exactTopsRate": 0.3158,
-          "leafMicroPrecision": 0.7518,
-          "leafMicroRecall": 0.9177,
-          "leafMicroF1": 0.8265,
-          "leafTp": 212,
-          "leafFp": 70,
-          "leafFn": 19,
-          "suggestionPrecisionAt3": 0.9649,
-          "suggestionRecallAt3": 0.2321
+          "n": 28,
+          "meanWeightedError": 9.6071,
+          "topWithinRate": 0.5714,
+          "exactTopsRate": 0.3929,
+          "leafMicroPrecision": 0.7766,
+          "leafMicroRecall": 0.9605,
+          "leafMicroF1": 0.8588,
+          "leafTp": 146,
+          "leafFp": 42,
+          "leafFn": 6,
+          "suggestionPrecisionAt3": 0.9881,
+          "suggestionRecallAt3": 0.2308
         },
         "aboveRule": {
-          "n": 27,
-          "meanWeightedError": 34.0741,
-          "topWithinRate": 0.3704,
+          "n": 37,
+          "meanWeightedError": 44.5405,
+          "topWithinRate": 0.2432,
           "exactTopsRate": 0,
-          "leafMicroPrecision": 0.4774,
-          "leafMicroRecall": 0.925,
-          "leafMicroF1": 0.6298,
-          "leafTp": 148,
-          "leafFp": 162,
-          "leafFn": 12,
-          "suggestionPrecisionAt3": 0.9877,
-          "suggestionRecallAt3": 0.2392
+          "leafMicroPrecision": 0.4361,
+          "leafMicroRecall": 0.9183,
+          "leafMicroF1": 0.5913,
+          "leafTp": 191,
+          "leafFp": 247,
+          "leafFn": 17,
+          "suggestionPrecisionAt3": 0.982,
+          "suggestionRecallAt3": 0.2236
         },
         "aboveLearned": {
-          "n": 27,
-          "meanWeightedError": 7.3333,
-          "topWithinRate": 0.8519,
-          "exactTopsRate": 0.4815,
-          "leafMicroPrecision": 0.8361,
-          "leafMicroRecall": 0.9563,
-          "leafMicroF1": 0.8921,
-          "leafTp": 153,
-          "leafFp": 30,
-          "leafFn": 7,
-          "suggestionPrecisionAt3": 1,
-          "suggestionRecallAt3": 0.2418
+          "n": 37,
+          "meanWeightedError": 5.5676,
+          "topWithinRate": 0.7838,
+          "exactTopsRate": 0.6216,
+          "leafMicroPrecision": 0.8789,
+          "leafMicroRecall": 0.9423,
+          "leafMicroF1": 0.9095,
+          "leafTp": 196,
+          "leafFp": 27,
+          "leafFn": 12,
+          "suggestionPrecisionAt3": 0.991,
+          "suggestionRecallAt3": 0.2251
         }
       },
       "pairedBootstrap": {
         "gatedVsRule": {
           "meanWeightedError": [
-            -16.2154,
-            -6.6615
+            -27.7538,
+            -16.7231
           ],
           "topWithinRate": [
-            0.0769,
-            0.3231
+            0.2,
+            0.4154
           ],
           "leafMicroF1": [
-            0.0567,
-            0.1248
+            0.1119,
+            0.1998
           ],
           "suggestionPrecisionAt3": [
-            0,
-            0.0154
+            -0.0103,
+            0.0205
           ],
           "suggestionRecallAt3": [
-            0,
-            0.0033
+            -0.0025,
+            0.0041
           ]
         },
         "learnedVsRule": {
           "meanWeightedError": [
-            -31.0923,
-            -21
+            -38.8923,
+            -30.9077
           ],
           "topWithinRate": [
-            0.2923,
-            0.5692
+            0.2769,
+            0.5077
           ],
           "leafMicroF1": [
-            0.1882,
-            0.2659
+            0.2582,
+            0.3227
           ]
         },
         "gatedVsLearned": {
           "meanWeightedError": [
-            10.2615,
-            19.8308
+            8.6769,
+            17.4308
           ],
           "leafMicroF1": [
-            -0.1772,
-            -0.1002
+            -0.1734,
+            -0.099
           ]
         }
       },
       "winTieLossGatedVsRule": {
-        "wins": 22,
-        "ties": 40,
-        "losses": 3
+        "wins": 37,
+        "ties": 28,
+        "losses": 0
       },
       "confidenceDistribution": {
         "min": 0,
-        "median": 0.572,
-        "max": 0.9696,
-        "atOrAboveThreshold": 27
+        "median": 0.6617,
+        "max": 0.9978,
+        "atOrAboveThreshold": 37
       }
     }
   }

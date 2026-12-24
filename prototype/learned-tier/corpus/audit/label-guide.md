@@ -68,7 +68,7 @@ Version: leaf-redefinitions-v4. The definitions below are validated and authorit
 - **Definition:** The part names a concrete authority that settles the requirement: ticket or issue ID, design document, specification, ADR, RFC, benchmark, requirements document or explicit rule reference, and states that the behavior follows, matches or is defined by it.
 - **Count when:** `Follow the rules in docs/notes-spec.md`; `Issue #142 settles the expected behavior`; `The acceptance rules come from the specification`; `The benchmark defines the target`.
 - **Exclude:** A code file path named as the place code lives; a test command or test name; a generic mention of documentation with no requirement authority; a statement of current behavior; a platform or framework name.
-- **Boundaries:** `Follow docs/notes-spec.md and add a regression test` counts Source of truth and Named test or check. A stack-trace path or helper path counts Observed problem evidence or Integration point or new-code bound instead. A spec citation does not also count Platform or environment fact.
+- **Boundaries:** `Follow docs/notes-spec.md and add a regression test` counts Source of truth, Named test or check and What changes there because it states a concrete test-code change. A stack-trace path or helper path counts Observed problem evidence or Integration point or new-code bound instead. A spec citation does not also count Platform or environment fact.
 
 #### Workflow position
 - **Bucket:** systemContext; not conditional.
@@ -288,7 +288,7 @@ Version: leaf-redefinitions-v4. The definitions below are validated and authorit
 - **Definition:** The part names another distinct component, service, consumer or module, upstream or downstream, and states the concrete effect that the change on one has on the other.
 - **Count when:** Two named units and an effect relationship (`Changing the entity schema also affects the export table`; `The new field must flow into the report`; `Deleting an entity leaves stale rows in the summary store`; `Adding this event means the refresh panel must update`).
 - **Exclude:** A standalone integration point with no named second unit or no effect; a generic `other systems` or `downstream` with no named unit; a normal dependency mention in a test command; a file path in a stack trace; a platform or framework statement.
-- **Boundaries:** A sentence that states both a migration and a cross-component consequence can co-label Rollback or migration path and Named cross-component consequence when both are explicit. `Changing the schema also affects the export consumer, and a migration backfills old entities` counts both. `Reuse the existing helper in src/lib.ts` counts Integration point or new-code bound only.
+- **Boundaries:** A sentence that states both a migration and a cross-component consequence can co-label Rollback or migration path and Named cross-component consequence when both are explicit. `Changing the schema also affects the export consumer, and a migration backfills old entities` counts both. `Reuse the existing helper in src/lib.ts` counts Integration point or new-code bound and Surface because src/lib.ts is a named code path, not Named cross-component consequence.
 
 #### Decision settled or delegated
 - **Bucket:** consequents; not conditional.

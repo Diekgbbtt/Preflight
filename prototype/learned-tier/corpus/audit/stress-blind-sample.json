@@ -3,7 +3,7 @@
     "created": "2026-12-23",
     "purpose": "Independent label audit of the realistic stress corpus (dev and confirm splits).",
     "corpusPath": "prototype/learned-tier/eval/fixtures/stress-prompts.json",
-    "corpusSha256": "62ba48577adc4a56118859a7b6e30a0061c5e66c035c5a1b2b3344be50466a7a",
+    "corpusSha256": "8502b8acaba33ae4740d65e10d5bb8698b6f9be25da594da4f8f7dada6ec131c",
     "blind": true,
     "contents": "Row ids, split and text only. Labels, origin, domain grouping and template provenance are withheld.",
     "labelGuide": "prototype/learned-tier/corpus/audit/label-guide.md",
@@ -22,7 +22,7 @@
     {
       "id": "stress-dev-fleet-directive-02",
       "split": "dev",
-      "text": "Add the arrival window filter control inside the driver roster."
+      "text": "Add arrival window filtering to the driver roster so users can narrow stops."
     },
     {
       "id": "stress-dev-studio-leaf-06-2-1",
@@ -132,7 +132,7 @@
     {
       "id": "stress-dev-fleet-leaf-28-2-1",
       "split": "dev",
-      "text": "Move the vehicle filter off the route board page."
+      "text": "Move the status validation logic into its own helper function."
     },
     {
       "id": "stress-dev-classroom-directive-05",
@@ -187,7 +187,7 @@
     {
       "id": "stress-dev-studio-leaf-15-1-2",
       "split": "dev",
-      "text": "Consider a search for \"rooftop\", which finds the asset named Rooftop Set in FrameRoom Studio."
+      "text": "Consider a search for \"alpha\", which finds the asset whose folder is \"alpha\" because the query matches that field."
     },
     {
       "id": "stress-dev-studio-draft-ticket-validation-p3",
@@ -255,9 +255,9 @@
       "text": "The pay run table lets clerks edit locked payslips."
     },
     {
-      "id": "stress-confirm-realty-leaf-39-2-1",
+      "id": "stress-confirm-payroll-draft-form-save-p6",
       "split": "confirm",
-      "text": "The header shows how many listings are selected."
+      "text": "The saved values appear in the list right away in WagePoint Payroll."
     },
     {
       "id": "stress-dev-fleet-leaf-01-2-2",

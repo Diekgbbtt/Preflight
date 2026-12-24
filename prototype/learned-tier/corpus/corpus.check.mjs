@@ -26,7 +26,7 @@ for (const leaf of ALL_LEAVES) {
 }
 
 assert.equal(doc.meta.version, "2.0");
-assert.equal(doc.meta.sourceVersion, "realistic-corpus-v2");
+assert.equal(doc.meta.sourceVersion, "realistic-corpus-v3");
 assert.ok(doc.meta.consentPolicy);
 assert.equal(doc.meta.consentPolicy.version, CONSENT_VERSION);
 assert.equal(doc.meta.consentPolicy.mode, "synthetic-owned");

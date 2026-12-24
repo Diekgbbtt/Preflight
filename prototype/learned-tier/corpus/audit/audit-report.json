@@ -2,57 +2,57 @@
   "meta": {
     "created": "2026-12-23",
     "corpusPath": "prototype/learned-tier/eval/fixtures/part-corpus.json",
-    "corpusSha256": "7b2411b2d6b9497bb7a48c93e561aa05fa64d62f3f31dde3928d7c85a45f68b4",
-    "blindSampleSha256": "ca5ba68a52fb3a5e8b2bda6183a330c4e02a3701f9d9b1a69b7f07e40f987690",
-    "blindSampleRows": 121,
-    "reviewedRows": 121,
+    "corpusSha256": "f4ce3b82d32ba467466689be5ca2bc37f38661d460cdd842d6f8a8d9e0f62675",
+    "blindSampleSha256": "ebdf6972bb361815f3915dd74fc65e6b52352c72f98eb5a906fd1d4e96072e01",
+    "blindSampleRows": 122,
+    "reviewedRows": 122,
     "missingReviews": [],
-    "reviewer": "independent blind reviewer agent (explore), fresh context, guide revision 2",
+    "reviewer": "independent general subagent (fresh context, blind sample and v4 label guide only)",
     "reviewScope": "Independent reviewer saw row ids, split and text only. It did not read generator templates, corpus labels, provenance or training code.",
     "corpusSha256MatchesBlind": true
   },
   "summary": {
-    "reviewedRows": 121,
-    "exactSetMatches": 113,
-    "exactSetRate": 0.9339,
+    "reviewedRows": 122,
+    "exactSetMatches": 111,
+    "exactSetRate": 0.9098,
     "micro": {
-      "tp": 199,
+      "tp": 153,
       "fp": 9,
-      "fn": 2,
-      "precision": 0.9567,
-      "recall": 0.99,
-      "f1": 0.9731
+      "fn": 4,
+      "precision": 0.9444,
+      "recall": 0.9745,
+      "f1": 0.9592
     },
-    "macroF1": 0.9825,
+    "macroF1": 0.956,
     "supportedLeaves": 40,
-    "disagreementCount": 8
+    "disagreementCount": 11
   },
   "bySplit": {
     "train": {
-      "rows": 61,
-      "exactMatches": 57,
-      "exactRate": 0.9344,
-      "microF1": 0.9821
+      "rows": 62,
+      "exactMatches": 56,
+      "exactRate": 0.9032,
+      "microF1": 0.9524
     },
     "calibration": {
       "rows": 30,
-      "exactMatches": 27,
-      "exactRate": 0.9,
-      "microF1": 0.9677
+      "exactMatches": 28,
+      "exactRate": 0.9333,
+      "microF1": 0.9737
     },
     "test": {
       "rows": 30,
-      "exactMatches": 29,
-      "exactRate": 0.9667,
-      "microF1": 0.9565
+      "exactMatches": 27,
+      "exactRate": 0.9,
+      "microF1": 0.96
     }
   },
   "perLeaf": {
     "Affected area": {
-      "tp": 29,
+      "tp": 26,
       "fp": 0,
       "fn": 0,
-      "support": 29,
+      "support": 26,
       "precision": 1,
       "recall": 1,
       "f1": 1
@@ -77,12 +77,12 @@
     },
     "Platform or environment fact": {
       "tp": 1,
-      "fp": 0,
+      "fp": 2,
       "fn": 0,
       "support": 1,
-      "precision": 1,
+      "precision": 0.3333,
       "recall": 1,
-      "f1": 1
+      "f1": 0.5
     },
     "Scale or load fact": {
       "tp": 1,
@@ -103,19 +103,19 @@
       "f1": 1
     },
     "Current behaviour or existing parts": {
-      "tp": 2,
+      "tp": 1,
       "fp": 0,
       "fn": 0,
-      "support": 2,
+      "support": 1,
       "precision": 1,
       "recall": 1,
       "f1": 1
     },
     "Contextual invariant": {
-      "tp": 4,
+      "tp": 5,
       "fp": 0,
       "fn": 0,
-      "support": 4,
+      "support": 5,
       "precision": 1,
       "recall": 1,
       "f1": 1
@@ -148,13 +148,13 @@
       "f1": 1
     },
     "Capability": {
-      "tp": 32,
-      "fp": 7,
-      "fn": 0,
-      "support": 32,
-      "precision": 0.8205,
-      "recall": 1,
-      "f1": 0.9014
+      "tp": 23,
+      "fp": 1,
+      "fn": 3,
+      "support": 26,
+      "precision": 0.9583,
+      "recall": 0.8846,
+      "f1": 0.92
     },
     "Beneficiary or applicability": {
       "tp": 2,
@@ -167,12 +167,12 @@
     },
     "Input-output contract": {
       "tp": 3,
-      "fp": 0,
+      "fp": 1,
       "fn": 0,
       "support": 3,
-      "precision": 1,
+      "precision": 0.75,
       "recall": 1,
-      "f1": 1
+      "f1": 0.8571
     },
     "Worked example": {
       "tp": 1,
@@ -193,13 +193,13 @@
       "f1": 1
     },
     "Failure or exception behaviour": {
-      "tp": 4,
-      "fp": 1,
+      "tp": 6,
+      "fp": 0,
       "fn": 1,
-      "support": 5,
-      "precision": 0.8,
-      "recall": 0.8,
-      "f1": 0.8
+      "support": 7,
+      "precision": 1,
+      "recall": 0.8571,
+      "f1": 0.9231
     },
     "Performance limit": {
       "tp": 1,
@@ -230,18 +230,18 @@
     },
     "Usability or output-limit obligation": {
       "tp": 2,
-      "fp": 0,
+      "fp": 1,
       "fn": 0,
       "support": 2,
-      "precision": 1,
+      "precision": 0.6667,
       "recall": 1,
-      "f1": 1
+      "f1": 0.8
     },
     "Compatibility or portability obligation": {
-      "tp": 3,
+      "tp": 4,
       "fp": 0,
       "fn": 0,
-      "support": 3,
+      "support": 4,
       "precision": 1,
       "recall": 1,
       "f1": 1
@@ -274,28 +274,28 @@
       "f1": 1
     },
     "Monitoring or observability obligation": {
-      "tp": 1,
+      "tp": 2,
       "fp": 0,
       "fn": 0,
-      "support": 1,
+      "support": 2,
       "precision": 1,
       "recall": 1,
       "f1": 1
     },
     "Surface": {
-      "tp": 31,
+      "tp": 8,
       "fp": 0,
       "fn": 0,
-      "support": 31,
+      "support": 8,
       "precision": 1,
       "recall": 1,
       "f1": 1
     },
     "What changes there": {
-      "tp": 19,
+      "tp": 11,
       "fp": 0,
       "fn": 0,
-      "support": 19,
+      "support": 11,
       "precision": 1,
       "recall": 1,
       "f1": 1
@@ -373,24 +373,33 @@
       "f1": 1
     },
     "Agent conduct rule": {
-      "tp": 3,
+      "tp": 2,
       "fp": 0,
       "fn": 0,
-      "support": 3,
+      "support": 2,
       "precision": 1,
       "recall": 1,
       "f1": 1
     },
     "Named test or check": {
-      "tp": 13,
+      "tp": 12,
       "fp": 0,
       "fn": 0,
-      "support": 13,
+      "support": 12,
       "precision": 1,
       "recall": 1,
       "f1": 1
     },
     "Outcome statement": {
+      "tp": 2,
+      "fp": 3,
+      "fn": 0,
+      "support": 2,
+      "precision": 0.4,
+      "recall": 1,
+      "f1": 0.5714
+    },
+    "Conditional behaviour with result": {
       "tp": 1,
       "fp": 1,
       "fn": 0,
@@ -398,161 +407,206 @@
       "precision": 0.5,
       "recall": 1,
       "f1": 0.6667
-    },
-    "Conditional behaviour with result": {
-      "tp": 7,
-      "fp": 0,
-      "fn": 1,
-      "support": 8,
-      "precision": 1,
-      "recall": 0.875,
-      "f1": 0.9333
     }
   },
   "disagreements": [
     {
-      "id": "train-tasks-directive-33-2",
+      "id": "train-travel-leaf-10-3",
       "split": "train",
-      "text": "If saving fails, keep the typed values and show a retry button in Lane Tasks for the task card flow.",
+      "text": "Presumably the Postgres already contains the traveller value.",
       "expected": [
-        "Conditional behaviour with result",
-        "Contextual invariant",
-        "Failure or exception behaviour"
+        "Stated assumption"
       ],
       "reviewed": [
-        "Capability",
-        "Conditional behaviour with result",
-        "Contextual invariant",
-        "Failure or exception behaviour"
+        "Platform or environment fact",
+        "Stated assumption"
       ],
       "missing": [],
       "extra": [
-        "Capability"
+        "Platform or environment fact"
       ]
     },
     {
-      "id": "train-maps-draft-sync-retry-p3",
+      "id": "train-billing-leaf-40-3",
       "split": "train",
-      "text": "If the sync still fails, show a warning banner in Trail Atlas.",
+      "text": "When the date range is empty, download a header-only file in Ledgerly Billing.",
       "expected": [
-        "Conditional behaviour with result",
-        "Failure or exception behaviour"
-      ],
-      "reviewed": [
         "Capability",
-        "Conditional behaviour with result",
         "Failure or exception behaviour"
-      ],
-      "missing": [],
-      "extra": [
-        "Capability"
-      ]
-    },
-    {
-      "id": "train-fitness-draft-sync-retry-p3",
-      "split": "train",
-      "text": "If the sync still fails, show a warning banner in Stride Fit.",
-      "expected": [
-        "Conditional behaviour with result",
-        "Failure or exception behaviour"
-      ],
-      "reviewed": [
-        "Capability",
-        "Conditional behaviour with result",
-        "Failure or exception behaviour"
-      ],
-      "missing": [],
-      "extra": [
-        "Capability"
-      ]
-    },
-    {
-      "id": "train-tasks-draft-sync-retry-p3",
-      "split": "train",
-      "text": "If the sync still fails, show a warning banner in Lane Tasks.",
-      "expected": [
-        "Conditional behaviour with result",
-        "Failure or exception behaviour"
-      ],
-      "reviewed": [
-        "Capability",
-        "Conditional behaviour with result",
-        "Failure or exception behaviour"
-      ],
-      "missing": [],
-      "extra": [
-        "Capability"
-      ]
-    },
-    {
-      "id": "calibration-forms-directive-44-2",
-      "split": "calibration",
-      "text": "Keep the existing field type values when saving fails.",
-      "expected": [
-        "Conditional behaviour with result",
-        "Contextual invariant"
-      ],
-      "reviewed": [
-        "Conditional behaviour with result",
-        "Contextual invariant",
-        "Failure or exception behaviour"
-      ],
-      "missing": [],
-      "extra": [
-        "Failure or exception behaviour"
-      ]
-    },
-    {
-      "id": "calibration-files-draft-search-filter-p6",
-      "split": "calibration",
-      "text": "When nothing matches, show an empty-state message in Cloud Shelf.",
-      "expected": [
-        "Conditional behaviour with result"
       ],
       "reviewed": [
         "Capability",
         "Conditional behaviour with result"
-      ],
-      "missing": [],
-      "extra": [
-        "Capability"
-      ]
-    },
-    {
-      "id": "calibration-email-draft-perf-index-p2",
-      "split": "calibration",
-      "text": "Measure the query first, then add an index in Postmark Studio.",
-      "expected": [
-        "Work order"
-      ],
-      "reviewed": [
-        "Capability",
-        "Work order"
-      ],
-      "missing": [],
-      "extra": [
-        "Capability"
-      ]
-    },
-    {
-      "id": "test-account-draft-form-save-p2",
-      "split": "test",
-      "text": "Show field errors after the user leaves a field in Bean & Leaf Account.",
-      "expected": [
-        "Conditional behaviour with result",
-        "Failure or exception behaviour"
-      ],
-      "reviewed": [
-        "Capability",
-        "Outcome statement"
       ],
       "missing": [
-        "Conditional behaviour with result",
         "Failure or exception behaviour"
       ],
       "extra": [
+        "Conditional behaviour with result"
+      ]
+    },
+    {
+      "id": "train-billing-directive-60-2",
+      "split": "train",
+      "text": "Add a tax line to the payment dialog with a unit test for the empty currency case.",
+      "expected": [
+        "Affected area",
+        "Capability",
+        "Named test or check",
+        "What changes there"
+      ],
+      "reviewed": [
+        "Affected area",
+        "Named test or check",
+        "What changes there"
+      ],
+      "missing": [
+        "Capability"
+      ],
+      "extra": []
+    },
+    {
+      "id": "train-chat-directive-60-1",
+      "split": "train",
+      "text": "Add a thread pin to the chat page with a unit test for the empty body case.",
+      "expected": [
+        "Affected area",
+        "Capability",
+        "Named test or check",
+        "What changes there"
+      ],
+      "reviewed": [
+        "Affected area",
+        "Named test or check",
+        "What changes there"
+      ],
+      "missing": [
+        "Capability"
+      ],
+      "extra": []
+    },
+    {
+      "id": "train-docs-directive-16-2",
+      "split": "train",
+      "text": "Show the body in the block editor header.",
+      "expected": [
+        "Affected area",
+        "Capability"
+      ],
+      "reviewed": [
+        "Affected area",
         "Capability",
         "Outcome statement"
+      ],
+      "missing": [],
+      "extra": [
+        "Outcome statement"
+      ]
+    },
+    {
+      "id": "calibration-forms-directive-16-2",
+      "split": "calibration",
+      "text": "Show the field type in the field inspector header.",
+      "expected": [
+        "Affected area",
+        "Capability"
+      ],
+      "reviewed": [
+        "Affected area",
+        "Capability",
+        "Outcome statement"
+      ],
+      "missing": [],
+      "extra": [
+        "Outcome statement"
+      ]
+    },
+    {
+      "id": "calibration-files-directive-08-2",
+      "split": "calibration",
+      "text": "Add a version history to the upload dialog beside the share button.",
+      "expected": [
+        "Affected area",
+        "Capability"
+      ],
+      "reviewed": [
+        "Affected area"
+      ],
+      "missing": [
+        "Capability"
+      ],
+      "extra": []
+    },
+    {
+      "id": "test-account-leaf-07-3",
+      "split": "test",
+      "text": "The app already saves drafts in Postgres in Bean & Leaf Account.",
+      "expected": [
+        "Current behaviour or existing parts"
+      ],
+      "reviewed": [
+        "Current behaviour or existing parts",
+        "Platform or environment fact"
+      ],
+      "missing": [],
+      "extra": [
+        "Platform or environment fact"
+      ]
+    },
+    {
+      "id": "test-annotations-directive-24-1",
+      "split": "test",
+      "text": "Revise the highlight layer to support export annotations as Markdown.",
+      "expected": [
+        "Affected area",
+        "Capability"
+      ],
+      "reviewed": [
+        "Affected area",
+        "Capability",
+        "Input-output contract"
+      ],
+      "missing": [],
+      "extra": [
+        "Input-output contract"
+      ]
+    },
+    {
+      "id": "test-benchmark-directive-17-2",
+      "split": "test",
+      "text": "Show the score table on the report page.",
+      "expected": [
+        "Affected area",
+        "Capability"
+      ],
+      "reviewed": [
+        "Affected area",
+        "Capability",
+        "Outcome statement"
+      ],
+      "missing": [],
+      "extra": [
+        "Outcome statement"
+      ]
+    },
+    {
+      "id": "train-notes-leaf-39-1",
+      "split": "train",
+      "text": "A successful save shows a short saved message.",
+      "expected": [
+        "Conditional behaviour with result",
+        "Outcome statement"
+      ],
+      "reviewed": [
+        "Capability",
+        "Conditional behaviour with result",
+        "Outcome statement",
+        "Usability or output-limit obligation"
+      ],
+      "missing": [],
+      "extra": [
+        "Capability",
+        "Usability or output-limit obligation"
       ]
     }
   ]

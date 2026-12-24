@@ -3,7 +3,7 @@
 // Real prompt rows require a validated consent record and pass de-identification.
 
 export const CONSENT_VERSION = "consent-v1";
-export const CORPUS_SOURCE_VERSION = "realistic-corpus-v2";
+export const CORPUS_SOURCE_VERSION = "realistic-corpus-v3";
 
 export const REQUIRED_CONSENT_FIELDS = Object.freeze([
   "subjectIdHash",

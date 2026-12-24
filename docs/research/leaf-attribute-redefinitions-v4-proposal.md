@@ -79,7 +79,7 @@ Production activation of the learned tier stays rejected while the frozen evalua
 - **Definition:** The part names a concrete authority that settles the requirement: ticket or issue ID, design document, specification, ADR, RFC, benchmark, requirements document or explicit rule reference, and states that the behavior follows, matches or is defined by it.
 - **Count when:** `Follow the rules in docs/notes-spec.md`; `Issue #142 settles the expected behavior`; `The acceptance rules come from the specification`; `The benchmark defines the target`.
 - **Exclude:** A code file path named as the place code lives; a test command or test name; a generic mention of documentation with no requirement authority; a statement of current behavior; a platform or framework name.
-- **Boundaries:** `Follow docs/notes-spec.md and add a regression test` counts Source of truth and Named test or check. A stack-trace path or helper path counts Observed problem evidence or Integration point or new-code bound instead. A spec citation does not also count Platform or environment fact.
+- **Boundaries:** `Follow docs/notes-spec.md and add a regression test` counts Source of truth, Named test or check and What changes there because it states a concrete test-code change. A stack-trace path or helper path counts Observed problem evidence or Integration point or new-code bound instead. A spec citation does not also count Platform or environment fact.
 
 ### Workflow position
 - **Bucket:** systemContext -> context; not conditional.
@@ -299,7 +299,7 @@ Production activation of the learned tier stays rejected while the frozen evalua
 - **Definition:** The part names another distinct component, service, consumer or module, upstream or downstream, and states the concrete effect that the change on one has on the other.
 - **Count when:** Two named units and an effect relationship (`Changing the entity schema also affects the export table`; `The new field must flow into the report`; `Deleting an entity leaves stale rows in the summary store`; `Adding this event means the refresh panel must update`).
 - **Exclude:** A standalone integration point with no named second unit or no effect; a generic `other systems` or `downstream` with no named unit; a normal dependency mention in a test command; a file path in a stack trace; a platform or framework statement.
-- **Boundaries:** A sentence that states both a migration and a cross-component consequence can co-label Rollback or migration path and Named cross-component consequence when both are explicit. `Changing the schema also affects the export consumer, and a migration backfills old entities` counts both. `Reuse the existing helper in src/lib.ts` counts Integration point or new-code bound only.
+- **Boundaries:** A sentence that states both a migration and a cross-component consequence can co-label Rollback or migration path and Named cross-component consequence when both are explicit. `Changing the schema also affects the export consumer, and a migration backfills old entities` counts both. `Reuse the existing helper in src/lib.ts` counts Integration point or new-code bound and Surface because src/lib.ts is a named code path, not Named cross-component consequence.
 
 ### Decision settled or delegated
 - **Bucket:** consequents -> changeReq; not conditional.
@@ -383,3 +383,16 @@ These are the expected part labels under this revision, for validation before an
 6. Worked example must unfold the mechanism: sample input or situation, the rule/process that runs and the expected result.
 7. A definite code reference such as `The page is src/App.tsx` counts Surface only; Integration point or new-code bound requires a wiring relation or an explicit new-code bound.
 8. Negative requirement or non-goal describes a tempting flawed implementation or scope exclusion; Contextual invariant states a broader project context invariant. A preservation statement phrased with negation is Contextual invariant.
+
+## Promotion and corpus repair record
+
+The operator approved the definitions on 2026-12-24.
+The definitions are promoted into the label guide, both rubric snapshots, `core/src/rubric.ts` and the prototype text generators.
+A fresh critical-thinking subagent audited the frozen labels against this text and found systemic old-convention defects: UI pages as Surface, generic What changes there, bare Fix and Add requests as Capability, failure branches with Conditional, missing test-code changes, negation preservation as Negative requirement, incomplete Worked examples and label-changing generator suffixes.
+Both template banks were repaired under deterministic v4 label guards in `prototype/learned-tier/corpus/v4-label-guard.mjs`.
+The repaired corpora were regenerated as source version `realistic-corpus-v3`: 10,073 part-corpus rows and 1,755 stress rows.
+Fresh independent blind audits report 111 / 122 exact label sets (90.98%) on the part corpus and 108 / 122 (88.52%) on the stress corpus.
+The 49 shallow heads were retrained and recalibrated.
+The frozen evaluation gate, adoption guard and learned-benefit guard still fail, so production activation remains rejected under ADR 0008 and ADR 0009.
+The deterministic rule tier remains the shipped path.
+See `docs/measurements/learned-tier-v4-relabel-2026-12-24/results.md` for the full measurement record.

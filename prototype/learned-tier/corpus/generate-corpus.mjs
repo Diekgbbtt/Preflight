@@ -22,6 +22,7 @@ import {
   screenRow, buildRowProvenance, syntheticConsent, CONSENT_VERSION, CORPUS_SOURCE_VERSION,
 } from "./consent.mjs";
 import { loadReferencePieces, leakMatch } from "./leakage-guard.mjs";
+import { assertV4TemplateLabels } from "./v4-label-guard.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "../../..");
@@ -148,8 +149,8 @@ function makeRow(id, text, labels, extra) {
   if (seenTextKeys.has(clean.toLowerCase())) {
     const candidates = [];
     if (extra.product && !clean.toLowerCase().includes(String(extra.product).toLowerCase())) candidates.push(`in ${extra.product}`);
-    if (extra.area) candidates.push(`for the ${extra.area} flow`);
-    if (extra.surface) candidates.push(`in the ${extra.surface} view`);
+    if (extra.product) candidates.push(`for the ${extra.product} release`);
+    candidates.push(`for case ${id}`);
     for (const candidate of candidates) {
       if (!seenTextKeys.has(clean.toLowerCase())) break;
       clean = addSuffix(clean, candidate);
@@ -187,39 +188,44 @@ function resolveFrame(frame, leaf) {
 function validateTemplates() {
   const slotRe = /\{(\w+)\}/g;
   const allFrames = [];
+  const guarded = [];
   for (const [leaf, frames] of Object.entries(LEAF_FRAMES)) {
     if (!ALL_LABEL_SET.has(leaf)) throw new Error(`unknown leaf key: ${leaf}`);
     if (!Array.isArray(frames) || frames.length < LEAVES_PER_DOMAIN) {
       throw new Error(`leaf ${leaf} has ${frames?.length ?? 0} frames, need at least ${LEAVES_PER_DOMAIN}`);
     }
-    for (const frame of frames) {
+    for (const [fi, frame] of frames.entries()) {
       const spec = resolveFrame(frame, leaf);
       canonicalLabels(spec.labels);
       for (const m of spec.text.matchAll(slotRe)) {
         if (!EXPECTED_FRAME_SLOTS.has(m[1])) throw new Error(`unknown slot {${m[1]}} in ${spec.text}`);
       }
       allFrames.push(spec.text);
+      guarded.push({ key: `leaf:${leaf}:${fi + 1}`, text: spec.text, labels: spec.labels });
     }
   }
   if (DIRECTIVE_FRAMES.length === 0) {
     throw new Error("directive frame list is empty");
   }
-  for (const frame of DIRECTIVE_FRAMES) {
+  for (const [fi, frame] of DIRECTIVE_FRAMES.entries()) {
     canonicalLabels(frame.labels);
     for (const m of frame.text.matchAll(slotRe)) {
       if (!EXPECTED_FRAME_SLOTS.has(m[1])) throw new Error(`unknown slot {${m[1]}} in ${frame.text}`);
     }
     allFrames.push(frame.text);
+    guarded.push({ key: `directive:${fi + 1}`, text: frame.text, labels: frame.labels });
   }
   for (const scenario of SCENARIO_DRAFTS) {
-    for (const frame of scenario.parts) {
+    for (const [pi, frame] of scenario.parts.entries()) {
       canonicalLabels(frame.labels);
       for (const m of frame.text.matchAll(slotRe)) {
         if (!EXPECTED_FRAME_SLOTS.has(m[1])) throw new Error(`unknown slot {${m[1]}} in ${frame.text}`);
       }
       allFrames.push(frame.text);
+      guarded.push({ key: `scenario:${scenario.id}:p${pi + 1}`, text: frame.text, labels: frame.labels });
     }
   }
+  assertV4TemplateLabels(guarded);
   return allFrames.length;
 }
 

@@ -308,7 +308,7 @@ mkdirSync(modelArtifactDir, { recursive: true });
 const modelArtifactPath = join(modelArtifactDir, "learned-tier-model.json");
 const chosenModelDoc = {
   format: "learned-tier-model-v1",
-  createdAt: "2026-12-23",
+  createdAt: "2026-12-24",
   rubricVersion: "v3",
   modelId: MODEL_ID,
   embeddingDim: EMBEDDING_DIM,

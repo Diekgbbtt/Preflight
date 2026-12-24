@@ -2,7 +2,7 @@
   "meta": {
     "version": "1.0",
     "created": "2026-12-23",
-    "sourceVersion": "realistic-corpus-v2-stress-v1",
+    "sourceVersion": "realistic-corpus-v3-stress-v1",
     "generator": "prototype/learned-tier/corpus/generate-stress-corpus.mjs",
     "splitPolicy": "Two novel stress splits: dev and confirm. Both use 4 new domains disjoint from the 31 v2 domains, and separate novel template banks disjoint from the v2 templates. Dev is for boundary iteration; confirm is the locked evaluation split.",
     "labelSource": "Constructive labels written under corpus/audit/label-guide.md with independent blind audit reported separately.",
@@ -61,8 +61,8 @@
     },
     "leafSupport": {
       "Affected area": {
-        "dev": 80,
-        "confirm": 71
+        "dev": 72,
+        "confirm": 55
       },
       "Source of truth": {
         "dev": 16,
@@ -90,7 +90,7 @@
       },
       "Contextual invariant": {
         "dev": 38,
-        "confirm": 34
+        "confirm": 42
       },
       "Observed problem evidence": {
         "dev": 21,
@@ -102,19 +102,19 @@
       },
       "Negative requirement or non-goal": {
         "dev": 28,
-        "confirm": 28
+        "confirm": 20
       },
       "Capability": {
-        "dev": 64,
-        "confirm": 71
+        "dev": 99,
+        "confirm": 88
       },
       "Beneficiary or applicability": {
         "dev": 21,
-        "confirm": 17
+        "confirm": 18
       },
       "Input-output contract": {
         "dev": 24,
-        "confirm": 24
+        "confirm": 32
       },
       "Worked example": {
         "dev": 16,
@@ -125,8 +125,8 @@
         "confirm": 17
       },
       "Failure or exception behaviour": {
-        "dev": 26,
-        "confirm": 35
+        "dev": 39,
+        "confirm": 40
       },
       "Performance limit": {
         "dev": 28,
@@ -134,7 +134,7 @@
       },
       "Security, privacy or safety obligation": {
         "dev": 28,
-        "confirm": 17
+        "confirm": 25
       },
       "Accessibility obligation": {
         "dev": 30,
@@ -161,16 +161,16 @@
         "confirm": 21
       },
       "Monitoring or observability obligation": {
-        "dev": 33,
+        "dev": 37,
         "confirm": 29
       },
       "Surface": {
-        "dev": 72,
-        "confirm": 83
+        "dev": 64,
+        "confirm": 40
       },
       "What changes there": {
-        "dev": 44,
-        "confirm": 47
+        "dev": 52,
+        "confirm": 61
       },
       "Integration point or new-code bound": {
         "dev": 24,
@@ -194,7 +194,7 @@
       },
       "Work order": {
         "dev": 18,
-        "confirm": 14
+        "confirm": 19
       },
       "Rollback or migration path": {
         "dev": 29,
@@ -202,7 +202,7 @@
       },
       "Priority among asks": {
         "dev": 10,
-        "confirm": 14
+        "confirm": 9
       },
       "Agent conduct rule": {
         "dev": 16,
@@ -214,11 +214,11 @@
       },
       "Outcome statement": {
         "dev": 20,
-        "confirm": 25
+        "confirm": 21
       },
       "Conditional behaviour with result": {
-        "dev": 51,
-        "confirm": 47
+        "dev": 12,
+        "confirm": 15
       }
     },
     "leakageGuard": {
@@ -230,7 +230,7 @@
       "novelty": {
         "dev": {
           "rows": 883,
-          "maxJaccardMedian": 0.3333,
+          "maxJaccardMedian": 0.3529,
           "maxJaccardP90": 0.5,
           "maxJaccardMax": 0.7,
           "exactMatches": 0,
@@ -239,7 +239,7 @@
         "confirm": {
           "rows": 872,
           "maxJaccardMedian": 0.3125,
-          "maxJaccardP90": 0.5333,
+          "maxJaccardP90": 0.5,
           "maxJaccardMax": 0.7273,
           "exactMatches": 0,
           "nearMatchesOver0_7": 3
@@ -5876,7 +5876,7 @@
       },
       {
         "id": "stress-dev-fleet-leaf-15-1-1",
-        "text": "Consider a search for \"north yard\", which finds the stop named North Yard Loop.",
+        "text": "Consider a search for \"alpha\", which finds the stop whose driver is \"alpha\" because the query matches that field.",
         "domain": "fleet",
         "split": "dev",
         "leaves": [
@@ -5902,7 +5902,7 @@
       },
       {
         "id": "stress-dev-fleet-leaf-15-1-2",
-        "text": "Consider a search for \"north yard\", which finds the stop named North Yard Loop in Fleetline Dispatch.",
+        "text": "Consider a search for \"alpha\", which finds the stop whose priority is \"alpha\" because the query matches that field.",
         "domain": "fleet",
         "split": "dev",
         "leaves": [
@@ -5928,7 +5928,7 @@
       },
       {
         "id": "stress-dev-clinic-leaf-15-1-1",
-        "text": "Consider a search for \"Dr. Patel\", which finds the visit named Morning clinic.",
+        "text": "Consider a search for \"alpha\", which finds the visit whose clinician is \"alpha\" because the query matches that field.",
         "domain": "clinic",
         "split": "dev",
         "leaves": [
@@ -5954,7 +5954,7 @@
       },
       {
         "id": "stress-dev-clinic-leaf-15-1-2",
-        "text": "Consider a search for \"Dr. Patel\", which finds the visit named Morning clinic in CareSlot Clinic.",
+        "text": "Consider a search for \"alpha\", which finds the visit whose patient name is \"alpha\" because the query matches that field.",
         "domain": "clinic",
         "split": "dev",
         "leaves": [
@@ -5980,7 +5980,7 @@
       },
       {
         "id": "stress-dev-studio-leaf-15-1-1",
-        "text": "Consider a search for \"rooftop\", which finds the asset named Rooftop Set.",
+        "text": "Consider a search for \"alpha\", which finds the asset whose review state is \"alpha\" because the query matches that field.",
         "domain": "studio",
         "split": "dev",
         "leaves": [
@@ -6006,7 +6006,7 @@
       },
       {
         "id": "stress-dev-studio-leaf-15-1-2",
-        "text": "Consider a search for \"rooftop\", which finds the asset named Rooftop Set in FrameRoom Studio.",
+        "text": "Consider a search for \"alpha\", which finds the asset whose folder is \"alpha\" because the query matches that field.",
         "domain": "studio",
         "split": "dev",
         "leaves": [
@@ -6032,7 +6032,7 @@
       },
       {
         "id": "stress-dev-classroom-leaf-15-1-1",
-        "text": "Consider a search for \"essay 2\", which finds the assignment named Essay Two.",
+        "text": "Consider a search for \"alpha\", which finds the assignment whose due date is \"alpha\" because the query matches that field.",
         "domain": "classroom",
         "split": "dev",
         "leaves": [
@@ -6058,7 +6058,7 @@
       },
       {
         "id": "stress-dev-classroom-leaf-15-1-2",
-        "text": "Consider a search for \"essay 2\", which finds the assignment named Essay Two in Chalkboard Classroom.",
+        "text": "Consider a search for \"alpha\", which finds the assignment whose course is \"alpha\" because the query matches that field.",
         "domain": "classroom",
         "split": "dev",
         "leaves": [
@@ -6084,7 +6084,7 @@
       },
       {
         "id": "stress-dev-fleet-leaf-15-2-1",
-        "text": "Example: a stop with a arrival window of 76,540 appears at the top of the list.",
+        "text": "Example: the stop whose arrival window is 5 ranks ahead of one whose arrival window is 9 because the sort is ascending.",
         "domain": "fleet",
         "split": "dev",
         "leaves": [
@@ -6110,7 +6110,7 @@
       },
       {
         "id": "stress-dev-fleet-leaf-15-2-2",
-        "text": "Example: a stop with a status of 190,920 appears at the top of the list.",
+        "text": "Example: the stop whose status is 5 ranks ahead of one whose status is 9 because the sort is ascending.",
         "domain": "fleet",
         "split": "dev",
         "leaves": [
@@ -6136,7 +6136,7 @@
       },
       {
         "id": "stress-dev-clinic-leaf-15-2-1",
-        "text": "Example: a visit with a room of 47,970 appears at the top of the list.",
+        "text": "Example: the visit whose room is 5 ranks ahead of one whose room is 9 because the sort is ascending.",
         "domain": "clinic",
         "split": "dev",
         "leaves": [
@@ -6162,7 +6162,7 @@
       },
       {
         "id": "stress-dev-clinic-leaf-15-2-2",
-        "text": "Example: a visit with a slot time of 102,500 appears at the top of the list.",
+        "text": "Example: the visit whose slot time is 5 ranks ahead of one whose slot time is 9 because the sort is ascending.",
         "domain": "clinic",
         "split": "dev",
         "leaves": [
@@ -6188,7 +6188,7 @@
       },
       {
         "id": "stress-dev-studio-leaf-15-2-1",
-        "text": "Example: a asset with a project of 388,600 appears at the top of the list.",
+        "text": "Example: the asset whose project is 5 ranks ahead of one whose project is 9 because the sort is ascending.",
         "domain": "studio",
         "split": "dev",
         "leaves": [
@@ -6214,7 +6214,7 @@
       },
       {
         "id": "stress-dev-studio-leaf-15-2-2",
-        "text": "Example: a asset with a filename of 258,100 appears at the top of the list.",
+        "text": "Example: the asset whose filename is 5 ranks ahead of one whose filename is 9 because the sort is ascending.",
         "domain": "studio",
         "split": "dev",
         "leaves": [
@@ -6240,7 +6240,7 @@
       },
       {
         "id": "stress-dev-classroom-leaf-15-2-1",
-        "text": "Example: a assignment with a points of 252,700 appears at the top of the list.",
+        "text": "Example: the assignment whose points is 5 ranks ahead of one whose points is 9 because the sort is ascending.",
         "domain": "classroom",
         "split": "dev",
         "leaves": [
@@ -6266,7 +6266,7 @@
       },
       {
         "id": "stress-dev-classroom-leaf-15-2-2",
-        "text": "Example: a assignment with a student of 88,920 appears at the top of the list.",
+        "text": "Example: the assignment whose student is 5 ranks ahead of one whose student is 9 because the sort is ascending.",
         "domain": "classroom",
         "split": "dev",
         "leaves": [
@@ -6712,8 +6712,8 @@
         "domain": "fleet",
         "split": "dev",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -6739,8 +6739,8 @@
         "domain": "fleet",
         "split": "dev",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -6766,8 +6766,8 @@
         "domain": "clinic",
         "split": "dev",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -6793,8 +6793,8 @@
         "domain": "clinic",
         "split": "dev",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -6820,8 +6820,8 @@
         "domain": "studio",
         "split": "dev",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -6847,8 +6847,8 @@
         "domain": "studio",
         "split": "dev",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -6874,8 +6874,8 @@
         "domain": "classroom",
         "split": "dev",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -6901,8 +6901,8 @@
         "domain": "classroom",
         "split": "dev",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -6928,8 +6928,8 @@
         "domain": "fleet",
         "split": "dev",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -6955,8 +6955,8 @@
         "domain": "fleet",
         "split": "dev",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -6982,8 +6982,8 @@
         "domain": "clinic",
         "split": "dev",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -7009,8 +7009,8 @@
         "domain": "studio",
         "split": "dev",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -7036,8 +7036,8 @@
         "domain": "classroom",
         "split": "dev",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -7063,6 +7063,7 @@
         "domain": "fleet",
         "split": "dev",
         "leaves": [
+          "Affected area",
           "Performance limit"
         ],
         "origin": "stress-leaf",
@@ -7089,6 +7090,7 @@
         "domain": "fleet",
         "split": "dev",
         "leaves": [
+          "Affected area",
           "Performance limit"
         ],
         "origin": "stress-leaf",
@@ -7115,6 +7117,7 @@
         "domain": "clinic",
         "split": "dev",
         "leaves": [
+          "Affected area",
           "Performance limit"
         ],
         "origin": "stress-leaf",
@@ -7141,6 +7144,7 @@
         "domain": "clinic",
         "split": "dev",
         "leaves": [
+          "Affected area",
           "Performance limit"
         ],
         "origin": "stress-leaf",
@@ -7167,6 +7171,7 @@
         "domain": "studio",
         "split": "dev",
         "leaves": [
+          "Affected area",
           "Performance limit"
         ],
         "origin": "stress-leaf",
@@ -7193,6 +7198,7 @@
         "domain": "studio",
         "split": "dev",
         "leaves": [
+          "Affected area",
           "Performance limit"
         ],
         "origin": "stress-leaf",
@@ -7219,6 +7225,7 @@
         "domain": "classroom",
         "split": "dev",
         "leaves": [
+          "Affected area",
           "Performance limit"
         ],
         "origin": "stress-leaf",
@@ -7245,6 +7252,7 @@
         "domain": "classroom",
         "split": "dev",
         "leaves": [
+          "Affected area",
           "Performance limit"
         ],
         "origin": "stress-leaf",
@@ -8567,7 +8575,7 @@
       },
       {
         "id": "stress-dev-fleet-leaf-22-1-1",
-        "text": "Users need the feature to function on Chrome 121, Safari 17, and Safari.",
+        "text": "Users need the feature to function on Chrome 121 and Safari 17.",
         "domain": "fleet",
         "split": "dev",
         "leaves": [
@@ -8593,7 +8601,7 @@
       },
       {
         "id": "stress-dev-fleet-leaf-22-1-2",
-        "text": "Users need the feature to function on Chrome 121, Safari 17, and Safari in Fleetline Dispatch.",
+        "text": "Users need the feature to function on Chrome 121 and Safari 17 in Fleetline Dispatch.",
         "domain": "fleet",
         "split": "dev",
         "leaves": [
@@ -8619,7 +8627,7 @@
       },
       {
         "id": "stress-dev-clinic-leaf-22-1-1",
-        "text": "Users need the feature to function on Chrome 121, Firefox 121, and Safari.",
+        "text": "Users need the feature to function on Chrome 121 and Firefox 121.",
         "domain": "clinic",
         "split": "dev",
         "leaves": [
@@ -8645,7 +8653,7 @@
       },
       {
         "id": "stress-dev-clinic-leaf-22-1-2",
-        "text": "Users need the feature to function on Chrome 121, Firefox 121, and Safari in CareSlot Clinic.",
+        "text": "Users need the feature to function on Chrome 121 and Firefox 121 in CareSlot Clinic.",
         "domain": "clinic",
         "split": "dev",
         "leaves": [
@@ -8671,7 +8679,7 @@
       },
       {
         "id": "stress-dev-studio-leaf-22-1-1",
-        "text": "Users need the feature to function on Safari 17, Chrome 121, and Safari.",
+        "text": "Users need the feature to function on Safari 17 and Chrome 121.",
         "domain": "studio",
         "split": "dev",
         "leaves": [
@@ -8697,7 +8705,7 @@
       },
       {
         "id": "stress-dev-studio-leaf-22-1-2",
-        "text": "Users need the feature to function on Safari 17, Chrome 121, and Safari in FrameRoom Studio.",
+        "text": "Users need the feature to function on Safari 17 and Chrome 121 in FrameRoom Studio.",
         "domain": "studio",
         "split": "dev",
         "leaves": [
@@ -8723,7 +8731,7 @@
       },
       {
         "id": "stress-dev-classroom-leaf-22-1-1",
-        "text": "Users need the feature to function on Chrome 121, Safari 17, and Safari in Chalkboard Classroom.",
+        "text": "Users need the feature to function on Chrome 121 and Safari 17 in Chalkboard Classroom.",
         "domain": "classroom",
         "split": "dev",
         "leaves": [
@@ -10465,7 +10473,7 @@
       },
       {
         "id": "stress-dev-fleet-leaf-27-1-1",
-        "text": "This work stays within the driver panel.",
+        "text": "This work stays within src/components/StopEditor.tsx.",
         "domain": "fleet",
         "split": "dev",
         "leaves": [
@@ -10491,7 +10499,7 @@
       },
       {
         "id": "stress-dev-fleet-leaf-27-1-2",
-        "text": "This work stays within the dispatch map view.",
+        "text": "This work stays within src/components/RouteBoard.tsx.",
         "domain": "fleet",
         "split": "dev",
         "leaves": [
@@ -10517,7 +10525,7 @@
       },
       {
         "id": "stress-dev-clinic-leaf-27-1-1",
-        "text": "This work stays within the patient form.",
+        "text": "This work stays within src/state/clinicStore.ts.",
         "domain": "clinic",
         "split": "dev",
         "leaves": [
@@ -10543,7 +10551,7 @@
       },
       {
         "id": "stress-dev-clinic-leaf-27-1-2",
-        "text": "This work stays within the check-in page.",
+        "text": "This work stays within src/components/AppointmentBoard.tsx.",
         "domain": "clinic",
         "split": "dev",
         "leaves": [
@@ -10569,7 +10577,7 @@
       },
       {
         "id": "stress-dev-studio-leaf-27-1-1",
-        "text": "This work stays within the export dialog.",
+        "text": "This work stays within src/components/ProjectGallery.tsx.",
         "domain": "studio",
         "split": "dev",
         "leaves": [
@@ -10595,7 +10603,7 @@
       },
       {
         "id": "stress-dev-studio-leaf-27-1-2",
-        "text": "This work stays within the shot editor.",
+        "text": "This work stays within src/components/ReviewBoard.tsx.",
         "domain": "studio",
         "split": "dev",
         "leaves": [
@@ -10621,7 +10629,7 @@
       },
       {
         "id": "stress-dev-classroom-leaf-27-1-1",
-        "text": "This work stays within the assignment page.",
+        "text": "This work stays within src/components/Gradebook.tsx.",
         "domain": "classroom",
         "split": "dev",
         "leaves": [
@@ -10647,7 +10655,7 @@
       },
       {
         "id": "stress-dev-classroom-leaf-27-1-2",
-        "text": "This work stays within the roster panel.",
+        "text": "This work stays within src/state/classStore.ts.",
         "domain": "classroom",
         "split": "dev",
         "leaves": [
@@ -10673,7 +10681,7 @@
       },
       {
         "id": "stress-dev-fleet-leaf-27-2-1",
-        "text": "The stop drawer is the screen where this work happens.",
+        "text": "The DriverRoster component is where this work happens.",
         "domain": "fleet",
         "split": "dev",
         "leaves": [
@@ -10699,7 +10707,7 @@
       },
       {
         "id": "stress-dev-fleet-leaf-27-2-2",
-        "text": "The route board page is the screen where this work happens.",
+        "text": "The fleetStore component is where this work happens.",
         "domain": "fleet",
         "split": "dev",
         "leaves": [
@@ -10725,7 +10733,7 @@
       },
       {
         "id": "stress-dev-clinic-leaf-27-2-1",
-        "text": "The waiting list view is the screen where this work happens.",
+        "text": "The PatientForm component is where this work happens.",
         "domain": "clinic",
         "split": "dev",
         "leaves": [
@@ -10751,7 +10759,7 @@
       },
       {
         "id": "stress-dev-clinic-leaf-27-2-2",
-        "text": "The appointment panel is the screen where this work happens.",
+        "text": "The CheckInDesk component is where this work happens.",
         "domain": "clinic",
         "split": "dev",
         "leaves": [
@@ -10777,7 +10785,7 @@
       },
       {
         "id": "stress-dev-studio-leaf-27-2-1",
-        "text": "The gallery page is the screen where this work happens.",
+        "text": "The studioStore component is where this work happens.",
         "domain": "studio",
         "split": "dev",
         "leaves": [
@@ -10803,7 +10811,7 @@
       },
       {
         "id": "stress-dev-studio-leaf-27-2-2",
-        "text": "The review panel is the screen where this work happens.",
+        "text": "The ShotList component is where this work happens.",
         "domain": "studio",
         "split": "dev",
         "leaves": [
@@ -10829,7 +10837,7 @@
       },
       {
         "id": "stress-dev-classroom-leaf-27-2-1",
-        "text": "The gradebook table is the screen where this work happens.",
+        "text": "The AssignmentList component is where this work happens.",
         "domain": "classroom",
         "split": "dev",
         "leaves": [
@@ -10855,7 +10863,7 @@
       },
       {
         "id": "stress-dev-classroom-leaf-27-2-2",
-        "text": "The quiz editor is the screen where this work happens.",
+        "text": "The CourseRoster component is where this work happens.",
         "domain": "classroom",
         "split": "dev",
         "leaves": [
@@ -10881,13 +10889,10 @@
       },
       {
         "id": "stress-dev-fleet-leaf-28-1-1",
-        "text": "Add a driver chip to the dispatch map view.",
+        "text": "Introduce a nullable priority column in the stop schema.",
         "domain": "fleet",
         "split": "dev",
         "leaves": [
-          "Affected area",
-          "Capability",
-          "Surface",
           "What changes there"
         ],
         "origin": "stress-leaf",
@@ -10910,13 +10915,10 @@
       },
       {
         "id": "stress-dev-fleet-leaf-28-1-2",
-        "text": "Add a stop badge to the driver panel.",
+        "text": "Introduce a nullable driver column in the stop schema.",
         "domain": "fleet",
         "split": "dev",
         "leaves": [
-          "Affected area",
-          "Capability",
-          "Surface",
           "What changes there"
         ],
         "origin": "stress-leaf",
@@ -10939,13 +10941,10 @@
       },
       {
         "id": "stress-dev-clinic-leaf-28-1-1",
-        "text": "Add a visit badge to the check-in page.",
+        "text": "Introduce a nullable patient name column in the visit schema.",
         "domain": "clinic",
         "split": "dev",
         "leaves": [
-          "Affected area",
-          "Capability",
-          "Surface",
           "What changes there"
         ],
         "origin": "stress-leaf",
@@ -10968,13 +10967,10 @@
       },
       {
         "id": "stress-dev-clinic-leaf-28-1-2",
-        "text": "Add a slot card to the patient form.",
+        "text": "Introduce a nullable clinician column in the visit schema.",
         "domain": "clinic",
         "split": "dev",
         "leaves": [
-          "Affected area",
-          "Capability",
-          "Surface",
           "What changes there"
         ],
         "origin": "stress-leaf",
@@ -10997,13 +10993,10 @@
       },
       {
         "id": "stress-dev-studio-leaf-28-1-1",
-        "text": "Add a proof badge to the shot editor.",
+        "text": "Introduce a nullable folder column in the asset schema.",
         "domain": "studio",
         "split": "dev",
         "leaves": [
-          "Affected area",
-          "Capability",
-          "Surface",
           "What changes there"
         ],
         "origin": "stress-leaf",
@@ -11026,13 +11019,10 @@
       },
       {
         "id": "stress-dev-studio-leaf-28-1-2",
-        "text": "Add a asset chip to the export dialog.",
+        "text": "Introduce a nullable review state column in the asset schema.",
         "domain": "studio",
         "split": "dev",
         "leaves": [
-          "Affected area",
-          "Capability",
-          "Surface",
           "What changes there"
         ],
         "origin": "stress-leaf",
@@ -11055,13 +11045,10 @@
       },
       {
         "id": "stress-dev-classroom-leaf-28-1-1",
-        "text": "Add a quiz card to the roster panel.",
+        "text": "Introduce a nullable course column in the assignment schema.",
         "domain": "classroom",
         "split": "dev",
         "leaves": [
-          "Affected area",
-          "Capability",
-          "Surface",
           "What changes there"
         ],
         "origin": "stress-leaf",
@@ -11084,13 +11071,10 @@
       },
       {
         "id": "stress-dev-classroom-leaf-28-1-2",
-        "text": "Add a grade badge to the assignment page.",
+        "text": "Introduce a nullable due date column in the assignment schema.",
         "domain": "classroom",
         "split": "dev",
         "leaves": [
-          "Affected area",
-          "Capability",
-          "Surface",
           "What changes there"
         ],
         "origin": "stress-leaf",
@@ -11113,13 +11097,10 @@
       },
       {
         "id": "stress-dev-fleet-leaf-28-2-1",
-        "text": "Move the vehicle filter off the route board page.",
+        "text": "Move the status validation logic into its own helper function.",
         "domain": "fleet",
         "split": "dev",
         "leaves": [
-          "Affected area",
-          "Capability",
-          "Surface",
           "What changes there"
         ],
         "origin": "stress-leaf",
@@ -11142,13 +11123,10 @@
       },
       {
         "id": "stress-dev-fleet-leaf-28-2-2",
-        "text": "Move the route card off the stop drawer.",
+        "text": "Move the arrival window validation logic into its own helper function.",
         "domain": "fleet",
         "split": "dev",
         "leaves": [
-          "Affected area",
-          "Capability",
-          "Surface",
           "What changes there"
         ],
         "origin": "stress-leaf",
@@ -11171,13 +11149,10 @@
       },
       {
         "id": "stress-dev-clinic-leaf-28-2-1",
-        "text": "Move the room filter off the appointment panel.",
+        "text": "Move the slot time validation logic into its own helper function.",
         "domain": "clinic",
         "split": "dev",
         "leaves": [
-          "Affected area",
-          "Capability",
-          "Surface",
           "What changes there"
         ],
         "origin": "stress-leaf",
@@ -11200,13 +11175,10 @@
       },
       {
         "id": "stress-dev-clinic-leaf-28-2-2",
-        "text": "Move the patient chip off the waiting list view.",
+        "text": "Move the room validation logic into its own helper function.",
         "domain": "clinic",
         "split": "dev",
         "leaves": [
-          "Affected area",
-          "Capability",
-          "Surface",
           "What changes there"
         ],
         "origin": "stress-leaf",
@@ -11229,13 +11201,10 @@
       },
       {
         "id": "stress-dev-studio-leaf-28-2-1",
-        "text": "Move the folder filter off the review panel.",
+        "text": "Move the filename validation logic into its own helper function.",
         "domain": "studio",
         "split": "dev",
         "leaves": [
-          "Affected area",
-          "Capability",
-          "Surface",
           "What changes there"
         ],
         "origin": "stress-leaf",
@@ -11258,13 +11227,10 @@
       },
       {
         "id": "stress-dev-studio-leaf-28-2-2",
-        "text": "Move the shot card off the gallery page.",
+        "text": "Move the project validation logic into its own helper function.",
         "domain": "studio",
         "split": "dev",
         "leaves": [
-          "Affected area",
-          "Capability",
-          "Surface",
           "What changes there"
         ],
         "origin": "stress-leaf",
@@ -11287,13 +11253,10 @@
       },
       {
         "id": "stress-dev-classroom-leaf-28-2-1",
-        "text": "Move the student chip off the quiz editor.",
+        "text": "Move the student validation logic into its own helper function.",
         "domain": "classroom",
         "split": "dev",
         "leaves": [
-          "Affected area",
-          "Capability",
-          "Surface",
           "What changes there"
         ],
         "origin": "stress-leaf",
@@ -11316,13 +11279,10 @@
       },
       {
         "id": "stress-dev-classroom-leaf-28-2-2",
-        "text": "Move the course filter off the gradebook table.",
+        "text": "Move the points validation logic into its own helper function.",
         "domain": "classroom",
         "split": "dev",
         "leaves": [
-          "Affected area",
-          "Capability",
-          "Surface",
           "What changes there"
         ],
         "origin": "stress-leaf",
@@ -11349,6 +11309,7 @@
         "domain": "fleet",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Integration point or new-code bound"
         ],
         "origin": "stress-leaf",
@@ -11375,6 +11336,7 @@
         "domain": "fleet",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Integration point or new-code bound"
         ],
         "origin": "stress-leaf",
@@ -11401,6 +11363,7 @@
         "domain": "clinic",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Integration point or new-code bound"
         ],
         "origin": "stress-leaf",
@@ -11427,6 +11390,7 @@
         "domain": "clinic",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Integration point or new-code bound"
         ],
         "origin": "stress-leaf",
@@ -11453,6 +11417,7 @@
         "domain": "studio",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Integration point or new-code bound"
         ],
         "origin": "stress-leaf",
@@ -11479,6 +11444,7 @@
         "domain": "studio",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Integration point or new-code bound"
         ],
         "origin": "stress-leaf",
@@ -11505,6 +11471,7 @@
         "domain": "classroom",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Integration point or new-code bound"
         ],
         "origin": "stress-leaf",
@@ -11531,6 +11498,7 @@
         "domain": "classroom",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Integration point or new-code bound"
         ],
         "origin": "stress-leaf",
@@ -11557,6 +11525,7 @@
         "domain": "fleet",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Integration point or new-code bound"
         ],
         "origin": "stress-leaf",
@@ -11583,6 +11552,7 @@
         "domain": "fleet",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Integration point or new-code bound"
         ],
         "origin": "stress-leaf",
@@ -11609,6 +11579,7 @@
         "domain": "clinic",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Integration point or new-code bound"
         ],
         "origin": "stress-leaf",
@@ -11635,6 +11606,7 @@
         "domain": "clinic",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Integration point or new-code bound"
         ],
         "origin": "stress-leaf",
@@ -11661,6 +11633,7 @@
         "domain": "studio",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Integration point or new-code bound"
         ],
         "origin": "stress-leaf",
@@ -11687,6 +11660,7 @@
         "domain": "studio",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Integration point or new-code bound"
         ],
         "origin": "stress-leaf",
@@ -11713,6 +11687,7 @@
         "domain": "classroom",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Integration point or new-code bound"
         ],
         "origin": "stress-leaf",
@@ -11739,6 +11714,7 @@
         "domain": "classroom",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Integration point or new-code bound"
         ],
         "origin": "stress-leaf",
@@ -11765,7 +11741,6 @@
         "domain": "fleet",
         "split": "dev",
         "leaves": [
-          "Surface",
           "Enumerated places"
         ],
         "origin": "stress-leaf",
@@ -11792,7 +11767,6 @@
         "domain": "fleet",
         "split": "dev",
         "leaves": [
-          "Surface",
           "Enumerated places"
         ],
         "origin": "stress-leaf",
@@ -11819,7 +11793,6 @@
         "domain": "clinic",
         "split": "dev",
         "leaves": [
-          "Surface",
           "Enumerated places"
         ],
         "origin": "stress-leaf",
@@ -11846,7 +11819,6 @@
         "domain": "clinic",
         "split": "dev",
         "leaves": [
-          "Surface",
           "Enumerated places"
         ],
         "origin": "stress-leaf",
@@ -11873,7 +11845,6 @@
         "domain": "studio",
         "split": "dev",
         "leaves": [
-          "Surface",
           "Enumerated places"
         ],
         "origin": "stress-leaf",
@@ -11900,7 +11871,6 @@
         "domain": "studio",
         "split": "dev",
         "leaves": [
-          "Surface",
           "Enumerated places"
         ],
         "origin": "stress-leaf",
@@ -11927,7 +11897,6 @@
         "domain": "classroom",
         "split": "dev",
         "leaves": [
-          "Surface",
           "Enumerated places"
         ],
         "origin": "stress-leaf",
@@ -11954,7 +11923,6 @@
         "domain": "classroom",
         "split": "dev",
         "leaves": [
-          "Surface",
           "Enumerated places"
         ],
         "origin": "stress-leaf",
@@ -11981,6 +11949,7 @@
         "domain": "fleet",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Enumerated places"
         ],
         "origin": "stress-leaf",
@@ -12007,6 +11976,7 @@
         "domain": "fleet",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Enumerated places"
         ],
         "origin": "stress-leaf",
@@ -12033,6 +12003,7 @@
         "domain": "clinic",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Enumerated places"
         ],
         "origin": "stress-leaf",
@@ -12059,6 +12030,7 @@
         "domain": "clinic",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Enumerated places"
         ],
         "origin": "stress-leaf",
@@ -12085,6 +12057,7 @@
         "domain": "studio",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Enumerated places"
         ],
         "origin": "stress-leaf",
@@ -12111,6 +12084,7 @@
         "domain": "studio",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Enumerated places"
         ],
         "origin": "stress-leaf",
@@ -12137,6 +12111,7 @@
         "domain": "classroom",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Enumerated places"
         ],
         "origin": "stress-leaf",
@@ -12163,6 +12138,7 @@
         "domain": "classroom",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Enumerated places"
         ],
         "origin": "stress-leaf",
@@ -12189,6 +12165,7 @@
         "domain": "fleet",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Disambiguated reference"
         ],
         "origin": "stress-leaf",
@@ -12215,6 +12192,7 @@
         "domain": "fleet",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Disambiguated reference"
         ],
         "origin": "stress-leaf",
@@ -12241,6 +12219,7 @@
         "domain": "clinic",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Disambiguated reference"
         ],
         "origin": "stress-leaf",
@@ -12267,6 +12246,7 @@
         "domain": "clinic",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Disambiguated reference"
         ],
         "origin": "stress-leaf",
@@ -12293,6 +12273,7 @@
         "domain": "studio",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Disambiguated reference"
         ],
         "origin": "stress-leaf",
@@ -12319,6 +12300,7 @@
         "domain": "studio",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Disambiguated reference"
         ],
         "origin": "stress-leaf",
@@ -12345,6 +12327,7 @@
         "domain": "classroom",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Disambiguated reference"
         ],
         "origin": "stress-leaf",
@@ -12371,6 +12354,7 @@
         "domain": "classroom",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Disambiguated reference"
         ],
         "origin": "stress-leaf",
@@ -12397,6 +12381,7 @@
         "domain": "fleet",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Disambiguated reference"
         ],
         "origin": "stress-leaf",
@@ -12423,6 +12408,7 @@
         "domain": "fleet",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Disambiguated reference"
         ],
         "origin": "stress-leaf",
@@ -12449,6 +12435,7 @@
         "domain": "clinic",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Disambiguated reference"
         ],
         "origin": "stress-leaf",
@@ -12475,6 +12462,7 @@
         "domain": "clinic",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Disambiguated reference"
         ],
         "origin": "stress-leaf",
@@ -12501,6 +12489,7 @@
         "domain": "studio",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Disambiguated reference"
         ],
         "origin": "stress-leaf",
@@ -12527,6 +12516,7 @@
         "domain": "studio",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Disambiguated reference"
         ],
         "origin": "stress-leaf",
@@ -12553,6 +12543,7 @@
         "domain": "classroom",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Disambiguated reference"
         ],
         "origin": "stress-leaf",
@@ -12579,6 +12570,7 @@
         "domain": "classroom",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Disambiguated reference"
         ],
         "origin": "stress-leaf",
@@ -14555,6 +14547,7 @@
         "domain": "fleet",
         "split": "dev",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-leaf",
@@ -14581,6 +14574,7 @@
         "domain": "fleet",
         "split": "dev",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-leaf",
@@ -14607,6 +14601,7 @@
         "domain": "clinic",
         "split": "dev",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-leaf",
@@ -14633,6 +14628,7 @@
         "domain": "clinic",
         "split": "dev",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-leaf",
@@ -14659,6 +14655,7 @@
         "domain": "studio",
         "split": "dev",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-leaf",
@@ -14685,6 +14682,7 @@
         "domain": "studio",
         "split": "dev",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-leaf",
@@ -14711,6 +14709,7 @@
         "domain": "classroom",
         "split": "dev",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-leaf",
@@ -14737,6 +14736,7 @@
         "domain": "classroom",
         "split": "dev",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-leaf",
@@ -15309,6 +15309,7 @@
         "domain": "fleet",
         "split": "dev",
         "leaves": [
+          "Capability",
           "Conditional behaviour with result"
         ],
         "origin": "stress-leaf",
@@ -15335,6 +15336,7 @@
         "domain": "fleet",
         "split": "dev",
         "leaves": [
+          "Capability",
           "Conditional behaviour with result"
         ],
         "origin": "stress-leaf",
@@ -15361,6 +15363,7 @@
         "domain": "clinic",
         "split": "dev",
         "leaves": [
+          "Capability",
           "Conditional behaviour with result"
         ],
         "origin": "stress-leaf",
@@ -15387,6 +15390,7 @@
         "domain": "clinic",
         "split": "dev",
         "leaves": [
+          "Capability",
           "Conditional behaviour with result"
         ],
         "origin": "stress-leaf",
@@ -15413,6 +15417,7 @@
         "domain": "studio",
         "split": "dev",
         "leaves": [
+          "Capability",
           "Conditional behaviour with result"
         ],
         "origin": "stress-leaf",
@@ -15439,6 +15444,7 @@
         "domain": "studio",
         "split": "dev",
         "leaves": [
+          "Capability",
           "Conditional behaviour with result"
         ],
         "origin": "stress-leaf",
@@ -15465,6 +15471,7 @@
         "domain": "classroom",
         "split": "dev",
         "leaves": [
+          "Capability",
           "Conditional behaviour with result"
         ],
         "origin": "stress-leaf",
@@ -15491,6 +15498,7 @@
         "domain": "classroom",
         "split": "dev",
         "leaves": [
+          "Capability",
           "Conditional behaviour with result"
         ],
         "origin": "stress-leaf",
@@ -15517,7 +15525,8 @@
         "domain": "fleet",
         "split": "dev",
         "leaves": [
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -15543,7 +15552,8 @@
         "domain": "fleet",
         "split": "dev",
         "leaves": [
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -15569,7 +15579,8 @@
         "domain": "clinic",
         "split": "dev",
         "leaves": [
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -15595,7 +15606,8 @@
         "domain": "clinic",
         "split": "dev",
         "leaves": [
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -15621,7 +15633,8 @@
         "domain": "studio",
         "split": "dev",
         "leaves": [
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -15647,7 +15660,8 @@
         "domain": "studio",
         "split": "dev",
         "leaves": [
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -15673,7 +15687,8 @@
         "domain": "classroom",
         "split": "dev",
         "leaves": [
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -15699,7 +15714,8 @@
         "domain": "classroom",
         "split": "dev",
         "leaves": [
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -15726,9 +15742,7 @@
         "split": "dev",
         "leaves": [
           "Affected area",
-          "Capability",
-          "Surface",
-          "What changes there"
+          "Capability"
         ],
         "origin": "stress-directive",
         "draftId": null,
@@ -15755,9 +15769,7 @@
         "split": "dev",
         "leaves": [
           "Affected area",
-          "Capability",
-          "Surface",
-          "What changes there"
+          "Capability"
         ],
         "origin": "stress-directive",
         "draftId": null,
@@ -15784,9 +15796,7 @@
         "split": "dev",
         "leaves": [
           "Affected area",
-          "Capability",
-          "Surface",
-          "What changes there"
+          "Capability"
         ],
         "origin": "stress-directive",
         "draftId": null,
@@ -15813,9 +15823,7 @@
         "split": "dev",
         "leaves": [
           "Affected area",
-          "Capability",
-          "Surface",
-          "What changes there"
+          "Capability"
         ],
         "origin": "stress-directive",
         "draftId": null,
@@ -15837,14 +15845,12 @@
       },
       {
         "id": "stress-dev-fleet-directive-02",
-        "text": "Add the arrival window filter control inside the driver roster.",
+        "text": "Add arrival window filtering to the driver roster so users can narrow stops.",
         "domain": "fleet",
         "split": "dev",
         "leaves": [
           "Affected area",
-          "Capability",
-          "Surface",
-          "What changes there"
+          "Capability"
         ],
         "origin": "stress-directive",
         "draftId": null,
@@ -15866,14 +15872,12 @@
       },
       {
         "id": "stress-dev-clinic-directive-02",
-        "text": "Add the clinician filter control inside the appointment board.",
+        "text": "Add clinician filtering to the appointment board so users can narrow visits.",
         "domain": "clinic",
         "split": "dev",
         "leaves": [
           "Affected area",
-          "Capability",
-          "Surface",
-          "What changes there"
+          "Capability"
         ],
         "origin": "stress-directive",
         "draftId": null,
@@ -15895,14 +15899,12 @@
       },
       {
         "id": "stress-dev-studio-directive-02",
-        "text": "Add the filename filter control inside the shot list.",
+        "text": "Add filename filtering to the shot list so users can narrow assets.",
         "domain": "studio",
         "split": "dev",
         "leaves": [
           "Affected area",
-          "Capability",
-          "Surface",
-          "What changes there"
+          "Capability"
         ],
         "origin": "stress-directive",
         "draftId": null,
@@ -15924,14 +15926,12 @@
       },
       {
         "id": "stress-dev-classroom-directive-02",
-        "text": "Add the course filter control inside the gradebook.",
+        "text": "Add course filtering to the gradebook so users can narrow assignments.",
         "domain": "classroom",
         "split": "dev",
         "leaves": [
           "Affected area",
-          "Capability",
-          "Surface",
-          "What changes there"
+          "Capability"
         ],
         "origin": "stress-directive",
         "draftId": null,
@@ -15959,9 +15959,7 @@
         "leaves": [
           "Affected area",
           "Capability",
-          "Accessibility obligation",
-          "Surface",
-          "What changes there"
+          "Accessibility obligation"
         ],
         "origin": "stress-directive",
         "draftId": null,
@@ -15989,9 +15987,7 @@
         "leaves": [
           "Affected area",
           "Capability",
-          "Accessibility obligation",
-          "Surface",
-          "What changes there"
+          "Accessibility obligation"
         ],
         "origin": "stress-directive",
         "draftId": null,
@@ -16019,9 +16015,7 @@
         "leaves": [
           "Affected area",
           "Capability",
-          "Accessibility obligation",
-          "Surface",
-          "What changes there"
+          "Accessibility obligation"
         ],
         "origin": "stress-directive",
         "draftId": null,
@@ -16049,9 +16043,7 @@
         "leaves": [
           "Affected area",
           "Capability",
-          "Accessibility obligation",
-          "Surface",
-          "What changes there"
+          "Accessibility obligation"
         ],
         "origin": "stress-directive",
         "draftId": null,
@@ -16181,8 +16173,8 @@
         "domain": "fleet",
         "split": "dev",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-directive",
         "draftId": null,
@@ -16208,8 +16200,8 @@
         "domain": "clinic",
         "split": "dev",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-directive",
         "draftId": null,
@@ -16235,8 +16227,8 @@
         "domain": "studio",
         "split": "dev",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-directive",
         "draftId": null,
@@ -16262,8 +16254,8 @@
         "domain": "classroom",
         "split": "dev",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-directive",
         "draftId": null,
@@ -16393,6 +16385,7 @@
         "domain": "fleet",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Integration point or new-code bound"
         ],
         "origin": "stress-directive",
@@ -16419,6 +16412,7 @@
         "domain": "clinic",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Integration point or new-code bound"
         ],
         "origin": "stress-directive",
@@ -16445,6 +16439,7 @@
         "domain": "studio",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Integration point or new-code bound"
         ],
         "origin": "stress-directive",
@@ -16471,6 +16466,7 @@
         "domain": "classroom",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Integration point or new-code bound"
         ],
         "origin": "stress-directive",
@@ -16497,6 +16493,7 @@
         "domain": "fleet",
         "split": "dev",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-directive",
@@ -16523,6 +16520,7 @@
         "domain": "clinic",
         "split": "dev",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-directive",
@@ -16549,6 +16547,7 @@
         "domain": "studio",
         "split": "dev",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-directive",
@@ -16575,6 +16574,7 @@
         "domain": "classroom",
         "split": "dev",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-directive",
@@ -16917,8 +16917,8 @@
         "domain": "fleet",
         "split": "dev",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-directive",
         "draftId": null,
@@ -16944,8 +16944,8 @@
         "domain": "clinic",
         "split": "dev",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-directive",
         "draftId": null,
@@ -16971,8 +16971,8 @@
         "domain": "studio",
         "split": "dev",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-directive",
         "draftId": null,
@@ -16998,8 +16998,8 @@
         "domain": "classroom",
         "split": "dev",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-directive",
         "draftId": null,
@@ -17052,8 +17052,7 @@
         "split": "dev",
         "leaves": [
           "Affected area",
-          "Capability",
-          "Surface"
+          "Capability"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-dev-fleet-draft-ticket-validation",
@@ -17105,6 +17104,7 @@
         "domain": "fleet",
         "split": "dev",
         "leaves": [
+          "Capability",
           "Conditional behaviour with result"
         ],
         "origin": "stress-scenario-part",
@@ -17131,7 +17131,8 @@
         "domain": "fleet",
         "split": "dev",
         "leaves": [
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-dev-fleet-draft-ticket-validation",
@@ -17157,6 +17158,7 @@
         "domain": "fleet",
         "split": "dev",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-scenario-part",
@@ -17210,8 +17212,7 @@
         "split": "dev",
         "leaves": [
           "Affected area",
-          "Capability",
-          "Surface"
+          "Capability"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-dev-clinic-draft-ticket-validation",
@@ -17263,6 +17264,7 @@
         "domain": "clinic",
         "split": "dev",
         "leaves": [
+          "Capability",
           "Conditional behaviour with result"
         ],
         "origin": "stress-scenario-part",
@@ -17289,7 +17291,8 @@
         "domain": "clinic",
         "split": "dev",
         "leaves": [
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-dev-clinic-draft-ticket-validation",
@@ -17315,6 +17318,7 @@
         "domain": "clinic",
         "split": "dev",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-scenario-part",
@@ -17368,8 +17372,7 @@
         "split": "dev",
         "leaves": [
           "Affected area",
-          "Capability",
-          "Surface"
+          "Capability"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-dev-studio-draft-ticket-validation",
@@ -17421,6 +17424,7 @@
         "domain": "studio",
         "split": "dev",
         "leaves": [
+          "Capability",
           "Conditional behaviour with result"
         ],
         "origin": "stress-scenario-part",
@@ -17447,7 +17451,8 @@
         "domain": "studio",
         "split": "dev",
         "leaves": [
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-dev-studio-draft-ticket-validation",
@@ -17473,6 +17478,7 @@
         "domain": "studio",
         "split": "dev",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-scenario-part",
@@ -17526,8 +17532,7 @@
         "split": "dev",
         "leaves": [
           "Affected area",
-          "Capability",
-          "Surface"
+          "Capability"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-dev-classroom-draft-ticket-validation",
@@ -17579,6 +17584,7 @@
         "domain": "classroom",
         "split": "dev",
         "leaves": [
+          "Capability",
           "Conditional behaviour with result"
         ],
         "origin": "stress-scenario-part",
@@ -17605,7 +17611,8 @@
         "domain": "classroom",
         "split": "dev",
         "leaves": [
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-dev-classroom-draft-ticket-validation",
@@ -17631,6 +17638,7 @@
         "domain": "classroom",
         "split": "dev",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-scenario-part",
@@ -17658,9 +17666,7 @@
         "split": "dev",
         "leaves": [
           "Affected area",
-          "Capability",
-          "Surface",
-          "What changes there"
+          "Capability"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-dev-fleet-draft-save-flow",
@@ -17712,6 +17718,7 @@
         "domain": "fleet",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Integration point or new-code bound"
         ],
         "origin": "stress-scenario-part",
@@ -17738,8 +17745,8 @@
         "domain": "fleet",
         "split": "dev",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-dev-fleet-draft-save-flow",
@@ -17818,9 +17825,7 @@
         "split": "dev",
         "leaves": [
           "Affected area",
-          "Capability",
-          "Surface",
-          "What changes there"
+          "Capability"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-dev-clinic-draft-save-flow",
@@ -17872,6 +17877,7 @@
         "domain": "clinic",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Integration point or new-code bound"
         ],
         "origin": "stress-scenario-part",
@@ -17898,8 +17904,8 @@
         "domain": "clinic",
         "split": "dev",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-dev-clinic-draft-save-flow",
@@ -17978,9 +17984,7 @@
         "split": "dev",
         "leaves": [
           "Affected area",
-          "Capability",
-          "Surface",
-          "What changes there"
+          "Capability"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-dev-studio-draft-save-flow",
@@ -18032,6 +18036,7 @@
         "domain": "studio",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Integration point or new-code bound"
         ],
         "origin": "stress-scenario-part",
@@ -18058,8 +18063,8 @@
         "domain": "studio",
         "split": "dev",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-dev-studio-draft-save-flow",
@@ -18138,9 +18143,7 @@
         "split": "dev",
         "leaves": [
           "Affected area",
-          "Capability",
-          "Surface",
-          "What changes there"
+          "Capability"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-dev-classroom-draft-save-flow",
@@ -18192,6 +18195,7 @@
         "domain": "classroom",
         "split": "dev",
         "leaves": [
+          "Surface",
           "Integration point or new-code bound"
         ],
         "origin": "stress-scenario-part",
@@ -18218,8 +18222,8 @@
         "domain": "classroom",
         "split": "dev",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-dev-classroom-draft-save-flow",
@@ -18299,9 +18303,7 @@
         "leaves": [
           "Affected area",
           "Capability",
-          "Accessibility obligation",
-          "Surface",
-          "What changes there"
+          "Accessibility obligation"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-dev-fleet-draft-keyboard-access",
@@ -18405,6 +18407,7 @@
         "domain": "fleet",
         "split": "dev",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-scenario-part",
@@ -18459,9 +18462,7 @@
         "leaves": [
           "Affected area",
           "Capability",
-          "Accessibility obligation",
-          "Surface",
-          "What changes there"
+          "Accessibility obligation"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-dev-clinic-draft-keyboard-access",
@@ -18565,6 +18566,7 @@
         "domain": "clinic",
         "split": "dev",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-scenario-part",
@@ -18619,9 +18621,7 @@
         "leaves": [
           "Affected area",
           "Capability",
-          "Accessibility obligation",
-          "Surface",
-          "What changes there"
+          "Accessibility obligation"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-dev-studio-draft-keyboard-access",
@@ -18725,6 +18725,7 @@
         "domain": "studio",
         "split": "dev",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-scenario-part",
@@ -18779,9 +18780,7 @@
         "leaves": [
           "Affected area",
           "Capability",
-          "Accessibility obligation",
-          "Surface",
-          "What changes there"
+          "Accessibility obligation"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-dev-classroom-draft-keyboard-access",
@@ -18885,6 +18884,7 @@
         "domain": "classroom",
         "split": "dev",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-scenario-part",
@@ -19677,6 +19677,7 @@
         "domain": "fleet",
         "split": "dev",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-scenario-part",
@@ -19833,6 +19834,7 @@
         "domain": "clinic",
         "split": "dev",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-scenario-part",
@@ -19989,6 +19991,7 @@
         "domain": "studio",
         "split": "dev",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-scenario-part",
@@ -20145,6 +20148,7 @@
         "domain": "classroom",
         "split": "dev",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-scenario-part",
@@ -20328,6 +20332,7 @@
         "domain": "fleet",
         "split": "dev",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-scenario-part",
@@ -20485,6 +20490,7 @@
         "domain": "clinic",
         "split": "dev",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-scenario-part",
@@ -20642,6 +20648,7 @@
         "domain": "studio",
         "split": "dev",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-scenario-part",
@@ -20799,6 +20806,7 @@
         "domain": "classroom",
         "split": "dev",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-scenario-part",
@@ -20905,8 +20913,7 @@
         "leaves": [
           "Affected area",
           "Capability",
-          "Surface",
-          "What changes there"
+          "Monitoring or observability obligation"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-dev-fleet-draft-telemetry",
@@ -20932,6 +20939,7 @@
         "domain": "fleet",
         "split": "dev",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-scenario-part",
@@ -21064,8 +21072,7 @@
         "leaves": [
           "Affected area",
           "Capability",
-          "Surface",
-          "What changes there"
+          "Monitoring or observability obligation"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-dev-clinic-draft-telemetry",
@@ -21091,6 +21098,7 @@
         "domain": "clinic",
         "split": "dev",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-scenario-part",
@@ -21223,8 +21231,7 @@
         "leaves": [
           "Affected area",
           "Capability",
-          "Surface",
-          "What changes there"
+          "Monitoring or observability obligation"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-dev-studio-draft-telemetry",
@@ -21250,6 +21257,7 @@
         "domain": "studio",
         "split": "dev",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-scenario-part",
@@ -21382,8 +21390,7 @@
         "leaves": [
           "Affected area",
           "Capability",
-          "Surface",
-          "What changes there"
+          "Monitoring or observability obligation"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-dev-classroom-draft-telemetry",
@@ -21409,6 +21416,7 @@
         "domain": "classroom",
         "split": "dev",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-scenario-part",
@@ -22113,9 +22121,7 @@
         "split": "dev",
         "leaves": [
           "Affected area",
-          "Capability",
-          "Surface",
-          "What changes there"
+          "Capability"
         ],
         "origin": "stress-brief-part",
         "draftId": "stress-dev-fleet-brief-brief-route-board",
@@ -22167,8 +22173,8 @@
         "domain": "fleet",
         "split": "dev",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-brief-part",
         "draftId": "stress-dev-fleet-brief-brief-route-board",
@@ -22194,6 +22200,7 @@
         "domain": "fleet",
         "split": "dev",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-brief-part",
@@ -22248,9 +22255,7 @@
         "split": "dev",
         "leaves": [
           "Affected area",
-          "Capability",
-          "Surface",
-          "What changes there"
+          "Capability"
         ],
         "origin": "stress-brief-part",
         "draftId": "stress-dev-clinic-brief-brief-checkin",
@@ -22302,6 +22307,7 @@
         "domain": "clinic",
         "split": "dev",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-brief-part",
@@ -22356,9 +22362,7 @@
         "split": "dev",
         "leaves": [
           "Affected area",
-          "Capability",
-          "Surface",
-          "What changes there"
+          "Capability"
         ],
         "origin": "stress-brief-part",
         "draftId": "stress-dev-studio-brief-brief-export",
@@ -22436,6 +22440,7 @@
         "domain": "studio",
         "split": "dev",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-brief-part",
@@ -22490,9 +22495,7 @@
         "split": "dev",
         "leaves": [
           "Affected area",
-          "Capability",
-          "Surface",
-          "What changes there"
+          "Capability"
         ],
         "origin": "stress-brief-part",
         "draftId": "stress-dev-classroom-brief-brief-due-date",
@@ -22544,7 +22547,8 @@
         "domain": "classroom",
         "split": "dev",
         "leaves": [
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-brief-part",
         "draftId": "stress-dev-classroom-brief-brief-due-date",
@@ -22570,6 +22574,7 @@
         "domain": "classroom",
         "split": "dev",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-brief-part",
@@ -27526,7 +27531,8 @@
         "domain": "realty",
         "split": "confirm",
         "leaves": [
-          "Negative requirement or non-goal"
+          "Negative requirement or non-goal",
+          "Security, privacy or safety obligation"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -27552,7 +27558,8 @@
         "domain": "realty",
         "split": "confirm",
         "leaves": [
-          "Negative requirement or non-goal"
+          "Negative requirement or non-goal",
+          "Security, privacy or safety obligation"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -27578,7 +27585,8 @@
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
-          "Negative requirement or non-goal"
+          "Negative requirement or non-goal",
+          "Security, privacy or safety obligation"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -27604,7 +27612,8 @@
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
-          "Negative requirement or non-goal"
+          "Negative requirement or non-goal",
+          "Security, privacy or safety obligation"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -27630,7 +27639,8 @@
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
-          "Negative requirement or non-goal"
+          "Negative requirement or non-goal",
+          "Security, privacy or safety obligation"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -27656,7 +27666,8 @@
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
-          "Negative requirement or non-goal"
+          "Negative requirement or non-goal",
+          "Security, privacy or safety obligation"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -27682,7 +27693,8 @@
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
-          "Negative requirement or non-goal"
+          "Negative requirement or non-goal",
+          "Security, privacy or safety obligation"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -27708,7 +27720,8 @@
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
-          "Negative requirement or non-goal"
+          "Negative requirement or non-goal",
+          "Security, privacy or safety obligation"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -27734,7 +27747,7 @@
         "domain": "realty",
         "split": "confirm",
         "leaves": [
-          "Negative requirement or non-goal"
+          "Contextual invariant"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -27760,7 +27773,7 @@
         "domain": "realty",
         "split": "confirm",
         "leaves": [
-          "Negative requirement or non-goal"
+          "Contextual invariant"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -27786,7 +27799,7 @@
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
-          "Negative requirement or non-goal"
+          "Contextual invariant"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -27812,7 +27825,7 @@
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
-          "Negative requirement or non-goal"
+          "Contextual invariant"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -27838,7 +27851,7 @@
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
-          "Negative requirement or non-goal"
+          "Contextual invariant"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -27864,7 +27877,7 @@
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
-          "Negative requirement or non-goal"
+          "Contextual invariant"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -27890,7 +27903,7 @@
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
-          "Negative requirement or non-goal"
+          "Contextual invariant"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -27916,7 +27929,7 @@
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
-          "Negative requirement or non-goal"
+          "Contextual invariant"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -29186,7 +29199,7 @@
       },
       {
         "id": "stress-confirm-realty-leaf-15-1-1",
-        "text": "Take a listing named \"14 Maple Street\"; the list shows it highlighted.",
+        "text": "Take the listing named \"14 Maple Street\"; the list shows it highlighted because its neighborhood matches the active filter.",
         "domain": "realty",
         "split": "confirm",
         "leaves": [
@@ -29212,7 +29225,7 @@
       },
       {
         "id": "stress-confirm-realty-leaf-15-1-2",
-        "text": "Take a listing named \"14 Maple Street\"; the list shows it highlighted in BrickLane Realty.",
+        "text": "Take the listing named \"14 Maple Street\"; the list shows it highlighted because its status matches the active filter.",
         "domain": "realty",
         "split": "confirm",
         "leaves": [
@@ -29238,7 +29251,7 @@
       },
       {
         "id": "stress-confirm-payroll-leaf-15-1-1",
-        "text": "Take a payslip named \"March Pay Run\"; the list shows it highlighted.",
+        "text": "Take the payslip named \"March Pay Run\"; the list shows it highlighted because its hours matches the active filter.",
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
@@ -29264,7 +29277,7 @@
       },
       {
         "id": "stress-confirm-payroll-leaf-15-1-2",
-        "text": "Take a payslip named \"March Pay Run\"; the list shows it highlighted in WagePoint Payroll.",
+        "text": "Take the payslip named \"March Pay Run\"; the list shows it highlighted because its gross pay matches the active filter.",
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
@@ -29290,7 +29303,7 @@
       },
       {
         "id": "stress-confirm-eventplan-leaf-15-1-1",
-        "text": "Take a booking named \"Autumn Gala\"; the list shows it highlighted.",
+        "text": "Take the booking named \"Autumn Gala\"; the list shows it highlighted because its budget cap matches the active filter.",
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
@@ -29316,7 +29329,7 @@
       },
       {
         "id": "stress-confirm-eventplan-leaf-15-1-2",
-        "text": "Take a booking named \"Autumn Gala\"; the list shows it highlighted in Marquee Events.",
+        "text": "Take the booking named \"Autumn Gala\"; the list shows it highlighted because its start time matches the active filter.",
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
@@ -29342,7 +29355,7 @@
       },
       {
         "id": "stress-confirm-publishing-leaf-15-1-1",
-        "text": "Take a manuscript named \"Winter Issue\"; the list shows it highlighted.",
+        "text": "Take the manuscript named \"Winter Issue\"; the list shows it highlighted because its title matches the active filter.",
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
@@ -29368,7 +29381,7 @@
       },
       {
         "id": "stress-confirm-publishing-leaf-15-1-2",
-        "text": "Take a manuscript named \"Winter Issue\"; the list shows it highlighted in Inkwell Publishing.",
+        "text": "Take the manuscript named \"Winter Issue\"; the list shows it highlighted because its reviewer matches the active filter.",
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
@@ -29394,7 +29407,7 @@
       },
       {
         "id": "stress-confirm-realty-leaf-15-2-1",
-        "text": "As an illustration, filtering by bedrooms leaves only the listing \"14 Maple Street\".",
+        "text": "As an illustration, filtering by bedrooms leaves only the listing named \"14 Maple Street\" because its bedrooms matches the chosen value.",
         "domain": "realty",
         "split": "confirm",
         "leaves": [
@@ -29420,7 +29433,7 @@
       },
       {
         "id": "stress-confirm-realty-leaf-15-2-2",
-        "text": "As an illustration, filtering by asking price leaves only the listing \"14 Maple Street\".",
+        "text": "As an illustration, filtering by asking price leaves only the listing named \"14 Maple Street\" because its asking price matches the chosen value.",
         "domain": "realty",
         "split": "confirm",
         "leaves": [
@@ -29446,7 +29459,7 @@
       },
       {
         "id": "stress-confirm-payroll-leaf-15-2-1",
-        "text": "As an illustration, filtering by cost center leaves only the payslip \"March Pay Run\".",
+        "text": "As an illustration, filtering by cost center leaves only the payslip named \"March Pay Run\" because its cost center matches the chosen value.",
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
@@ -29472,7 +29485,7 @@
       },
       {
         "id": "stress-confirm-payroll-leaf-15-2-2",
-        "text": "As an illustration, filtering by tax code leaves only the payslip \"March Pay Run\".",
+        "text": "As an illustration, filtering by tax code leaves only the payslip named \"March Pay Run\" because its tax code matches the chosen value.",
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
@@ -29498,7 +29511,7 @@
       },
       {
         "id": "stress-confirm-eventplan-leaf-15-2-1",
-        "text": "As an illustration, filtering by venue leaves only the booking \"Autumn Gala\".",
+        "text": "As an illustration, filtering by venue leaves only the booking named \"Autumn Gala\" because its venue matches the chosen value.",
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
@@ -29524,7 +29537,7 @@
       },
       {
         "id": "stress-confirm-eventplan-leaf-15-2-2",
-        "text": "As an illustration, filtering by headcount leaves only the booking \"Autumn Gala\".",
+        "text": "As an illustration, filtering by headcount leaves only the booking named \"Autumn Gala\" because its headcount matches the chosen value.",
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
@@ -29550,7 +29563,7 @@
       },
       {
         "id": "stress-confirm-publishing-leaf-15-2-1",
-        "text": "As an illustration, filtering by word count leaves only the manuscript \"Winter Issue\".",
+        "text": "As an illustration, filtering by word count leaves only the manuscript named \"Winter Issue\" because its word count matches the chosen value.",
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
@@ -29576,7 +29589,7 @@
       },
       {
         "id": "stress-confirm-publishing-leaf-15-2-2",
-        "text": "As an illustration, filtering by status leaves only the manuscript \"Winter Issue\".",
+        "text": "As an illustration, filtering by status leaves only the manuscript named \"Winter Issue\" because its status matches the chosen value.",
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
@@ -30152,8 +30165,7 @@
         "domain": "realty",
         "split": "confirm",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Failure or exception behaviour"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -30179,8 +30191,7 @@
         "domain": "realty",
         "split": "confirm",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Failure or exception behaviour"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -30206,8 +30217,7 @@
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Failure or exception behaviour"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -30233,8 +30243,7 @@
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Failure or exception behaviour"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -30260,8 +30269,7 @@
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Failure or exception behaviour"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -30287,8 +30295,7 @@
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Failure or exception behaviour"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -33638,7 +33645,7 @@
       },
       {
         "id": "stress-confirm-realty-leaf-27-1-1",
-        "text": "This update lives in the showing form.",
+        "text": "This update lives in src/components/OfferPanel.tsx.",
         "domain": "realty",
         "split": "confirm",
         "leaves": [
@@ -33664,7 +33671,7 @@
       },
       {
         "id": "stress-confirm-realty-leaf-27-1-2",
-        "text": "This update lives in the agent panel.",
+        "text": "This update lives in src/components/ListingGrid.tsx.",
         "domain": "realty",
         "split": "confirm",
         "leaves": [
@@ -33690,7 +33697,7 @@
       },
       {
         "id": "stress-confirm-payroll-leaf-27-1-1",
-        "text": "This update lives in the deduction drawer.",
+        "text": "This update lives in src/state/payrollStore.ts.",
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
@@ -33716,7 +33723,7 @@
       },
       {
         "id": "stress-confirm-payroll-leaf-27-1-2",
-        "text": "This update lives in the pay runs page.",
+        "text": "This update lives in src/components/EmployeeForm.tsx.",
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
@@ -33742,7 +33749,7 @@
       },
       {
         "id": "stress-confirm-eventplan-leaf-27-1-1",
-        "text": "This update lives in the budget table.",
+        "text": "This update lives in src/components/EventTimeline.tsx.",
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
@@ -33768,7 +33775,7 @@
       },
       {
         "id": "stress-confirm-eventplan-leaf-27-1-2",
-        "text": "This update lives in the timeline editor.",
+        "text": "This update lives in src/components/GuestList.tsx.",
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
@@ -33794,7 +33801,7 @@
       },
       {
         "id": "stress-confirm-publishing-leaf-27-1-1",
-        "text": "This update lives in the manuscript page.",
+        "text": "This update lives in src/components/ReviewQueue.tsx.",
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
@@ -33820,7 +33827,7 @@
       },
       {
         "id": "stress-confirm-publishing-leaf-27-1-2",
-        "text": "This update lives in the author form.",
+        "text": "This update lives in src/state/pubStore.ts.",
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
@@ -33846,7 +33853,7 @@
       },
       {
         "id": "stress-confirm-realty-leaf-27-2-1",
-        "text": "The target screen for this work is the offer drawer.",
+        "text": "The target source file for this work is src/state/realtyStore.ts.",
         "domain": "realty",
         "split": "confirm",
         "leaves": [
@@ -33872,7 +33879,7 @@
       },
       {
         "id": "stress-confirm-realty-leaf-27-2-2",
-        "text": "The target screen for this work is the listings page.",
+        "text": "The target source file for this work is src/components/ShowingCalendar.tsx.",
         "domain": "realty",
         "split": "confirm",
         "leaves": [
@@ -33898,7 +33905,7 @@
       },
       {
         "id": "stress-confirm-payroll-leaf-27-2-1",
-        "text": "The target screen for this work is the approval panel.",
+        "text": "The target source file for this work is src/components/PayRunTable.tsx.",
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
@@ -33924,7 +33931,7 @@
       },
       {
         "id": "stress-confirm-payroll-leaf-27-2-2",
-        "text": "The target screen for this work is the employee form.",
+        "text": "The target source file for this work is src/components/DeductionPanel.tsx.",
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
@@ -33950,7 +33957,7 @@
       },
       {
         "id": "stress-confirm-eventplan-leaf-27-2-1",
-        "text": "The target screen for this work is the event page.",
+        "text": "The target source file for this work is src/components/VendorList.tsx.",
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
@@ -33976,7 +33983,7 @@
       },
       {
         "id": "stress-confirm-eventplan-leaf-27-2-2",
-        "text": "The target screen for this work is the vendor panel.",
+        "text": "The target source file for this work is src/state/eventStore.ts.",
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
@@ -34002,7 +34009,7 @@
       },
       {
         "id": "stress-confirm-publishing-leaf-27-2-1",
-        "text": "The target screen for this work is the review panel.",
+        "text": "The target source file for this work is src/components/AuthorProfile.tsx.",
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
@@ -34028,7 +34035,7 @@
       },
       {
         "id": "stress-confirm-publishing-leaf-27-2-2",
-        "text": "The target screen for this work is the issue board.",
+        "text": "The target source file for this work is src/components/ManuscriptList.tsx.",
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
@@ -34054,13 +34061,10 @@
       },
       {
         "id": "stress-confirm-realty-leaf-28-1-1",
-        "text": "Relabel the agent chip on the agent panel as \"14 Maple Street\".",
+        "text": "Change the status field type from string to enum in the listing schema.",
         "domain": "realty",
         "split": "confirm",
         "leaves": [
-          "Affected area",
-          "Capability",
-          "Surface",
           "What changes there"
         ],
         "origin": "stress-leaf",
@@ -34083,13 +34087,10 @@
       },
       {
         "id": "stress-confirm-realty-leaf-28-1-2",
-        "text": "Relabel the price badge on the showing form as \"14 Maple Street\".",
+        "text": "Change the neighborhood field type from string to enum in the listing schema.",
         "domain": "realty",
         "split": "confirm",
         "leaves": [
-          "Affected area",
-          "Capability",
-          "Surface",
           "What changes there"
         ],
         "origin": "stress-leaf",
@@ -34112,13 +34113,10 @@
       },
       {
         "id": "stress-confirm-payroll-leaf-28-1-1",
-        "text": "Relabel the pay line on the pay runs page as \"March Pay Run\".",
+        "text": "Change the gross pay field type from string to enum in the payslip schema.",
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
-          "Affected area",
-          "Capability",
-          "Surface",
           "What changes there"
         ],
         "origin": "stress-leaf",
@@ -34141,13 +34139,10 @@
       },
       {
         "id": "stress-confirm-payroll-leaf-28-1-2",
-        "text": "Relabel the employee card on the deduction drawer as \"March Pay Run\".",
+        "text": "Change the hours field type from string to enum in the payslip schema.",
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
-          "Affected area",
-          "Capability",
-          "Surface",
           "What changes there"
         ],
         "origin": "stress-leaf",
@@ -34170,13 +34165,10 @@
       },
       {
         "id": "stress-confirm-eventplan-leaf-28-1-1",
-        "text": "Relabel the guest badge on the timeline editor as \"Autumn Gala\".",
+        "text": "Change the start time field type from string to enum in the booking schema.",
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
-          "Affected area",
-          "Capability",
-          "Surface",
           "What changes there"
         ],
         "origin": "stress-leaf",
@@ -34199,13 +34191,10 @@
       },
       {
         "id": "stress-confirm-eventplan-leaf-28-1-2",
-        "text": "Relabel the timeline slot on the budget table as \"Autumn Gala\".",
+        "text": "Change the budget cap field type from string to enum in the booking schema.",
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
-          "Affected area",
-          "Capability",
-          "Surface",
           "What changes there"
         ],
         "origin": "stress-leaf",
@@ -34228,13 +34217,10 @@
       },
       {
         "id": "stress-confirm-publishing-leaf-28-1-1",
-        "text": "Relabel the citation field on the author form as \"Winter Issue\".",
+        "text": "Change the reviewer field type from string to enum in the manuscript schema.",
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
-          "Affected area",
-          "Capability",
-          "Surface",
           "What changes there"
         ],
         "origin": "stress-leaf",
@@ -34257,13 +34243,10 @@
       },
       {
         "id": "stress-confirm-publishing-leaf-28-1-2",
-        "text": "Relabel the review card on the manuscript page as \"Winter Issue\".",
+        "text": "Change the title field type from string to enum in the manuscript schema.",
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
-          "Affected area",
-          "Capability",
-          "Surface",
           "What changes there"
         ],
         "origin": "stress-leaf",
@@ -34286,13 +34269,10 @@
       },
       {
         "id": "stress-confirm-realty-leaf-28-2-1",
-        "text": "On the listings page, swap the asking price text box for a drop-down.",
+        "text": "Swap the nested asking price lookup for a hash map keyed by the normalized value.",
         "domain": "realty",
         "split": "confirm",
         "leaves": [
-          "Affected area",
-          "Capability",
-          "Surface",
           "What changes there"
         ],
         "origin": "stress-leaf",
@@ -34315,13 +34295,10 @@
       },
       {
         "id": "stress-confirm-realty-leaf-28-2-2",
-        "text": "On the offer drawer, swap the bedrooms text box for a drop-down.",
+        "text": "Swap the nested bedrooms lookup for a hash map keyed by the normalized value.",
         "domain": "realty",
         "split": "confirm",
         "leaves": [
-          "Affected area",
-          "Capability",
-          "Surface",
           "What changes there"
         ],
         "origin": "stress-leaf",
@@ -34344,13 +34321,10 @@
       },
       {
         "id": "stress-confirm-payroll-leaf-28-2-1",
-        "text": "On the employee form, swap the tax code text box for a drop-down.",
+        "text": "Swap the nested tax code lookup for a hash map keyed by the normalized value.",
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
-          "Affected area",
-          "Capability",
-          "Surface",
           "What changes there"
         ],
         "origin": "stress-leaf",
@@ -34373,13 +34347,10 @@
       },
       {
         "id": "stress-confirm-payroll-leaf-28-2-2",
-        "text": "On the approval panel, swap the cost center text box for a drop-down.",
+        "text": "Swap the nested cost center lookup for a hash map keyed by the normalized value.",
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
-          "Affected area",
-          "Capability",
-          "Surface",
           "What changes there"
         ],
         "origin": "stress-leaf",
@@ -34402,13 +34373,10 @@
       },
       {
         "id": "stress-confirm-eventplan-leaf-28-2-1",
-        "text": "On the vendor panel, swap the headcount text box for a drop-down.",
+        "text": "Swap the nested headcount lookup for a hash map keyed by the normalized value.",
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
-          "Affected area",
-          "Capability",
-          "Surface",
           "What changes there"
         ],
         "origin": "stress-leaf",
@@ -34431,13 +34399,10 @@
       },
       {
         "id": "stress-confirm-eventplan-leaf-28-2-2",
-        "text": "On the event page, swap the venue text box for a drop-down.",
+        "text": "Swap the nested venue lookup for a hash map keyed by the normalized value.",
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
-          "Affected area",
-          "Capability",
-          "Surface",
           "What changes there"
         ],
         "origin": "stress-leaf",
@@ -34460,13 +34425,10 @@
       },
       {
         "id": "stress-confirm-publishing-leaf-28-2-1",
-        "text": "On the issue board, swap the status text box for a drop-down.",
+        "text": "Swap the nested status lookup for a hash map keyed by the normalized value.",
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
-          "Affected area",
-          "Capability",
-          "Surface",
           "What changes there"
         ],
         "origin": "stress-leaf",
@@ -34489,13 +34451,10 @@
       },
       {
         "id": "stress-confirm-publishing-leaf-28-2-2",
-        "text": "On the review panel, swap the word count text box for a drop-down.",
+        "text": "Swap the nested word count lookup for a hash map keyed by the normalized value.",
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
-          "Affected area",
-          "Capability",
-          "Surface",
           "What changes there"
         ],
         "origin": "stress-leaf",
@@ -34522,6 +34481,7 @@
         "domain": "realty",
         "split": "confirm",
         "leaves": [
+          "Surface",
           "Integration point or new-code bound"
         ],
         "origin": "stress-leaf",
@@ -34548,6 +34508,7 @@
         "domain": "realty",
         "split": "confirm",
         "leaves": [
+          "Surface",
           "Integration point or new-code bound"
         ],
         "origin": "stress-leaf",
@@ -34574,6 +34535,7 @@
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
+          "Surface",
           "Integration point or new-code bound"
         ],
         "origin": "stress-leaf",
@@ -34600,6 +34562,7 @@
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
+          "Surface",
           "Integration point or new-code bound"
         ],
         "origin": "stress-leaf",
@@ -34626,6 +34589,7 @@
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
+          "Surface",
           "Integration point or new-code bound"
         ],
         "origin": "stress-leaf",
@@ -34652,6 +34616,7 @@
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
+          "Surface",
           "Integration point or new-code bound"
         ],
         "origin": "stress-leaf",
@@ -34678,6 +34643,7 @@
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
+          "Surface",
           "Integration point or new-code bound"
         ],
         "origin": "stress-leaf",
@@ -34704,6 +34670,7 @@
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
+          "Surface",
           "Integration point or new-code bound"
         ],
         "origin": "stress-leaf",
@@ -34730,6 +34697,7 @@
         "domain": "realty",
         "split": "confirm",
         "leaves": [
+          "Surface",
           "Integration point or new-code bound"
         ],
         "origin": "stress-leaf",
@@ -34756,6 +34724,7 @@
         "domain": "realty",
         "split": "confirm",
         "leaves": [
+          "Surface",
           "Integration point or new-code bound"
         ],
         "origin": "stress-leaf",
@@ -34782,6 +34751,7 @@
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
+          "Surface",
           "Integration point or new-code bound"
         ],
         "origin": "stress-leaf",
@@ -34808,6 +34778,7 @@
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
+          "Surface",
           "Integration point or new-code bound"
         ],
         "origin": "stress-leaf",
@@ -34834,6 +34805,7 @@
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
+          "Surface",
           "Integration point or new-code bound"
         ],
         "origin": "stress-leaf",
@@ -34860,6 +34832,7 @@
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
+          "Surface",
           "Integration point or new-code bound"
         ],
         "origin": "stress-leaf",
@@ -34886,6 +34859,7 @@
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
+          "Surface",
           "Integration point or new-code bound"
         ],
         "origin": "stress-leaf",
@@ -34912,6 +34886,7 @@
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
+          "Surface",
           "Integration point or new-code bound"
         ],
         "origin": "stress-leaf",
@@ -34938,6 +34913,7 @@
         "domain": "realty",
         "split": "confirm",
         "leaves": [
+          "Surface",
           "Enumerated places"
         ],
         "origin": "stress-leaf",
@@ -34964,6 +34940,7 @@
         "domain": "realty",
         "split": "confirm",
         "leaves": [
+          "Surface",
           "Enumerated places"
         ],
         "origin": "stress-leaf",
@@ -34990,6 +34967,7 @@
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
+          "Surface",
           "Enumerated places"
         ],
         "origin": "stress-leaf",
@@ -35016,6 +34994,7 @@
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
+          "Surface",
           "Enumerated places"
         ],
         "origin": "stress-leaf",
@@ -35042,6 +35021,7 @@
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
+          "Surface",
           "Enumerated places"
         ],
         "origin": "stress-leaf",
@@ -35068,6 +35048,7 @@
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
+          "Surface",
           "Enumerated places"
         ],
         "origin": "stress-leaf",
@@ -35094,6 +35075,7 @@
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
+          "Surface",
           "Enumerated places"
         ],
         "origin": "stress-leaf",
@@ -35120,6 +35102,7 @@
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
+          "Surface",
           "Enumerated places"
         ],
         "origin": "stress-leaf",
@@ -35146,7 +35129,6 @@
         "domain": "realty",
         "split": "confirm",
         "leaves": [
-          "Surface",
           "Enumerated places"
         ],
         "origin": "stress-leaf",
@@ -35173,7 +35155,6 @@
         "domain": "realty",
         "split": "confirm",
         "leaves": [
-          "Surface",
           "Enumerated places"
         ],
         "origin": "stress-leaf",
@@ -35200,7 +35181,6 @@
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
-          "Surface",
           "Enumerated places"
         ],
         "origin": "stress-leaf",
@@ -35227,7 +35207,6 @@
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
-          "Surface",
           "Enumerated places"
         ],
         "origin": "stress-leaf",
@@ -35254,7 +35233,6 @@
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
-          "Surface",
           "Enumerated places"
         ],
         "origin": "stress-leaf",
@@ -35281,7 +35259,6 @@
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
-          "Surface",
           "Enumerated places"
         ],
         "origin": "stress-leaf",
@@ -35308,7 +35285,6 @@
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
-          "Surface",
           "Enumerated places"
         ],
         "origin": "stress-leaf",
@@ -35335,7 +35311,6 @@
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
-          "Surface",
           "Enumerated places"
         ],
         "origin": "stress-leaf",
@@ -35570,7 +35545,6 @@
         "domain": "realty",
         "split": "confirm",
         "leaves": [
-          "Surface",
           "Disambiguated reference"
         ],
         "origin": "stress-leaf",
@@ -35597,7 +35571,6 @@
         "domain": "realty",
         "split": "confirm",
         "leaves": [
-          "Surface",
           "Disambiguated reference"
         ],
         "origin": "stress-leaf",
@@ -35624,7 +35597,6 @@
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
-          "Surface",
           "Disambiguated reference"
         ],
         "origin": "stress-leaf",
@@ -35651,7 +35623,6 @@
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
-          "Surface",
           "Disambiguated reference"
         ],
         "origin": "stress-leaf",
@@ -35678,7 +35649,6 @@
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
-          "Surface",
           "Disambiguated reference"
         ],
         "origin": "stress-leaf",
@@ -35705,7 +35675,6 @@
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
-          "Surface",
           "Disambiguated reference"
         ],
         "origin": "stress-leaf",
@@ -35732,7 +35701,6 @@
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
-          "Surface",
           "Disambiguated reference"
         ],
         "origin": "stress-leaf",
@@ -35759,7 +35727,6 @@
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
-          "Surface",
           "Disambiguated reference"
         ],
         "origin": "stress-leaf",
@@ -37060,7 +37027,7 @@
         "domain": "realty",
         "split": "confirm",
         "leaves": [
-          "Priority among asks"
+          "Work order"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -37086,7 +37053,7 @@
         "domain": "realty",
         "split": "confirm",
         "leaves": [
-          "Priority among asks"
+          "Work order"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -37112,7 +37079,7 @@
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
-          "Priority among asks"
+          "Work order"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -37138,7 +37105,7 @@
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
-          "Priority among asks"
+          "Work order"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -37164,7 +37131,7 @@
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
-          "Priority among asks"
+          "Work order"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -37576,10 +37543,11 @@
       },
       {
         "id": "stress-confirm-realty-leaf-38-1-1",
-        "text": "The end-to-end test should cover the save flow.",
+        "text": "Write a complete end-to-end test covering the save flow.",
         "domain": "realty",
         "split": "confirm",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-leaf",
@@ -37602,10 +37570,11 @@
       },
       {
         "id": "stress-confirm-realty-leaf-38-1-2",
-        "text": "The end-to-end test should cover the save flow in BrickLane Realty.",
+        "text": "Write a complete end-to-end test covering the save flow in BrickLane Realty.",
         "domain": "realty",
         "split": "confirm",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-leaf",
@@ -37628,10 +37597,11 @@
       },
       {
         "id": "stress-confirm-payroll-leaf-38-1-1",
-        "text": "The end-to-end test should cover the save flow in WagePoint Payroll.",
+        "text": "Write a complete end-to-end test covering the save flow in WagePoint Payroll.",
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-leaf",
@@ -37654,10 +37624,11 @@
       },
       {
         "id": "stress-confirm-eventplan-leaf-38-1-1",
-        "text": "The end-to-end test should cover the save flow in Marquee Events.",
+        "text": "Write a complete end-to-end test covering the save flow in Marquee Events.",
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-leaf",
@@ -37680,10 +37651,11 @@
       },
       {
         "id": "stress-confirm-publishing-leaf-38-1-1",
-        "text": "The end-to-end test should cover the save flow in Inkwell Publishing.",
+        "text": "Write a complete end-to-end test covering the save flow in Inkwell Publishing.",
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-leaf",
@@ -37710,6 +37682,7 @@
         "domain": "realty",
         "split": "confirm",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-leaf",
@@ -37736,6 +37709,7 @@
         "domain": "realty",
         "split": "confirm",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-leaf",
@@ -37762,6 +37736,7 @@
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-leaf",
@@ -37788,6 +37763,7 @@
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-leaf",
@@ -37814,6 +37790,7 @@
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-leaf",
@@ -37840,6 +37817,7 @@
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-leaf",
@@ -37866,6 +37844,7 @@
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-leaf",
@@ -37892,6 +37871,7 @@
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-leaf",
@@ -38256,6 +38236,7 @@
         "domain": "realty",
         "split": "confirm",
         "leaves": [
+          "Capability",
           "Conditional behaviour with result"
         ],
         "origin": "stress-leaf",
@@ -38282,6 +38263,7 @@
         "domain": "realty",
         "split": "confirm",
         "leaves": [
+          "Capability",
           "Conditional behaviour with result"
         ],
         "origin": "stress-leaf",
@@ -38308,6 +38290,7 @@
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
+          "Capability",
           "Conditional behaviour with result"
         ],
         "origin": "stress-leaf",
@@ -38334,6 +38317,7 @@
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
+          "Capability",
           "Conditional behaviour with result"
         ],
         "origin": "stress-leaf",
@@ -38360,6 +38344,7 @@
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
+          "Capability",
           "Conditional behaviour with result"
         ],
         "origin": "stress-leaf",
@@ -38386,7 +38371,8 @@
         "domain": "realty",
         "split": "confirm",
         "leaves": [
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -38412,7 +38398,8 @@
         "domain": "realty",
         "split": "confirm",
         "leaves": [
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -38438,7 +38425,8 @@
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -38464,7 +38452,8 @@
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -38490,7 +38479,8 @@
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-leaf",
         "draftId": null,
@@ -38517,9 +38507,7 @@
         "split": "confirm",
         "leaves": [
           "Affected area",
-          "Capability",
-          "Surface",
-          "What changes there"
+          "Capability"
         ],
         "origin": "stress-directive",
         "draftId": null,
@@ -38546,9 +38534,7 @@
         "split": "confirm",
         "leaves": [
           "Affected area",
-          "Capability",
-          "Surface",
-          "What changes there"
+          "Capability"
         ],
         "origin": "stress-directive",
         "draftId": null,
@@ -38575,9 +38561,7 @@
         "split": "confirm",
         "leaves": [
           "Affected area",
-          "Capability",
-          "Surface",
-          "What changes there"
+          "Capability"
         ],
         "origin": "stress-directive",
         "draftId": null,
@@ -38604,9 +38588,7 @@
         "split": "confirm",
         "leaves": [
           "Affected area",
-          "Capability",
-          "Surface",
-          "What changes there"
+          "Capability"
         ],
         "origin": "stress-directive",
         "draftId": null,
@@ -38633,9 +38615,7 @@
         "split": "confirm",
         "leaves": [
           "Affected area",
-          "Capability",
-          "Surface",
-          "What changes there"
+          "Capability"
         ],
         "origin": "stress-directive",
         "draftId": null,
@@ -38662,9 +38642,7 @@
         "split": "confirm",
         "leaves": [
           "Affected area",
-          "Capability",
-          "Surface",
-          "What changes there"
+          "Capability"
         ],
         "origin": "stress-directive",
         "draftId": null,
@@ -38691,9 +38669,7 @@
         "split": "confirm",
         "leaves": [
           "Affected area",
-          "Capability",
-          "Surface",
-          "What changes there"
+          "Capability"
         ],
         "origin": "stress-directive",
         "draftId": null,
@@ -38720,9 +38696,7 @@
         "split": "confirm",
         "leaves": [
           "Affected area",
-          "Capability",
-          "Surface",
-          "What changes there"
+          "Capability"
         ],
         "origin": "stress-directive",
         "draftId": null,
@@ -38749,9 +38723,7 @@
         "split": "confirm",
         "leaves": [
           "Affected area",
-          "Capability",
-          "Surface",
-          "What changes there"
+          "Capability"
         ],
         "origin": "stress-directive",
         "draftId": null,
@@ -38778,9 +38750,7 @@
         "split": "confirm",
         "leaves": [
           "Affected area",
-          "Capability",
-          "Surface",
-          "What changes there"
+          "Capability"
         ],
         "origin": "stress-directive",
         "draftId": null,
@@ -38807,9 +38777,7 @@
         "split": "confirm",
         "leaves": [
           "Affected area",
-          "Capability",
-          "Surface",
-          "What changes there"
+          "Capability"
         ],
         "origin": "stress-directive",
         "draftId": null,
@@ -38836,9 +38804,7 @@
         "split": "confirm",
         "leaves": [
           "Affected area",
-          "Capability",
-          "Surface",
-          "What changes there"
+          "Capability"
         ],
         "origin": "stress-directive",
         "draftId": null,
@@ -38864,10 +38830,7 @@
         "domain": "realty",
         "split": "confirm",
         "leaves": [
-          "Affected area",
-          "Capability",
-          "Surface",
-          "What changes there"
+          "Affected area"
         ],
         "origin": "stress-directive",
         "draftId": null,
@@ -38893,10 +38856,7 @@
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
-          "Affected area",
-          "Capability",
-          "Surface",
-          "What changes there"
+          "Affected area"
         ],
         "origin": "stress-directive",
         "draftId": null,
@@ -38922,10 +38882,7 @@
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
-          "Affected area",
-          "Capability",
-          "Surface",
-          "What changes there"
+          "Affected area"
         ],
         "origin": "stress-directive",
         "draftId": null,
@@ -38951,10 +38908,7 @@
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
-          "Affected area",
-          "Capability",
-          "Surface",
-          "What changes there"
+          "Affected area"
         ],
         "origin": "stress-directive",
         "draftId": null,
@@ -39084,6 +39038,7 @@
         "domain": "realty",
         "split": "confirm",
         "leaves": [
+          "Capability",
           "Conditional behaviour with result"
         ],
         "origin": "stress-directive",
@@ -39110,6 +39065,7 @@
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
+          "Capability",
           "Conditional behaviour with result"
         ],
         "origin": "stress-directive",
@@ -39136,6 +39092,7 @@
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
+          "Capability",
           "Conditional behaviour with result"
         ],
         "origin": "stress-directive",
@@ -39162,6 +39119,7 @@
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
+          "Capability",
           "Conditional behaviour with result"
         ],
         "origin": "stress-directive",
@@ -39188,6 +39146,7 @@
         "domain": "realty",
         "split": "confirm",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-directive",
@@ -39214,6 +39173,7 @@
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-directive",
@@ -39240,6 +39200,7 @@
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-directive",
@@ -39266,6 +39227,7 @@
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-directive",
@@ -39839,8 +39801,7 @@
         "split": "confirm",
         "leaves": [
           "Affected area",
-          "Capability",
-          "Surface"
+          "Capability"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-confirm-realty-draft-list-filter",
@@ -39866,6 +39827,7 @@
         "domain": "realty",
         "split": "confirm",
         "leaves": [
+          "Capability",
           "Conditional behaviour with result"
         ],
         "origin": "stress-scenario-part",
@@ -39944,6 +39906,7 @@
         "domain": "realty",
         "split": "confirm",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-scenario-part",
@@ -39997,8 +39960,7 @@
         "split": "confirm",
         "leaves": [
           "Affected area",
-          "Capability",
-          "Surface"
+          "Capability"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-confirm-payroll-draft-list-filter",
@@ -40024,6 +39986,7 @@
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
+          "Capability",
           "Conditional behaviour with result"
         ],
         "origin": "stress-scenario-part",
@@ -40102,6 +40065,7 @@
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-scenario-part",
@@ -40155,8 +40119,7 @@
         "split": "confirm",
         "leaves": [
           "Affected area",
-          "Capability",
-          "Surface"
+          "Capability"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-confirm-eventplan-draft-list-filter",
@@ -40182,6 +40145,7 @@
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
+          "Capability",
           "Conditional behaviour with result"
         ],
         "origin": "stress-scenario-part",
@@ -40260,6 +40224,7 @@
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-scenario-part",
@@ -40313,8 +40278,7 @@
         "split": "confirm",
         "leaves": [
           "Affected area",
-          "Capability",
-          "Surface"
+          "Capability"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-confirm-publishing-draft-list-filter",
@@ -40340,6 +40304,7 @@
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
+          "Capability",
           "Conditional behaviour with result"
         ],
         "origin": "stress-scenario-part",
@@ -40418,6 +40383,7 @@
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-scenario-part",
@@ -40445,9 +40411,7 @@
         "split": "confirm",
         "leaves": [
           "Affected area",
-          "Capability",
-          "Surface",
-          "What changes there"
+          "Capability"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-confirm-realty-draft-form-save",
@@ -40473,8 +40437,8 @@
         "domain": "realty",
         "split": "confirm",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-confirm-realty-draft-form-save",
@@ -40526,8 +40490,8 @@
         "domain": "realty",
         "split": "confirm",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-confirm-realty-draft-form-save",
@@ -40606,9 +40570,7 @@
         "split": "confirm",
         "leaves": [
           "Affected area",
-          "Capability",
-          "Surface",
-          "What changes there"
+          "Capability"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-confirm-payroll-draft-form-save",
@@ -40634,8 +40596,8 @@
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-confirm-payroll-draft-form-save",
@@ -40687,8 +40649,8 @@
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-confirm-payroll-draft-form-save",
@@ -40767,9 +40729,7 @@
         "split": "confirm",
         "leaves": [
           "Affected area",
-          "Capability",
-          "Surface",
-          "What changes there"
+          "Capability"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-confirm-eventplan-draft-form-save",
@@ -40795,8 +40755,8 @@
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-confirm-eventplan-draft-form-save",
@@ -40848,8 +40808,8 @@
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-confirm-eventplan-draft-form-save",
@@ -40928,9 +40888,7 @@
         "split": "confirm",
         "leaves": [
           "Affected area",
-          "Capability",
-          "Surface",
-          "What changes there"
+          "Capability"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-confirm-publishing-draft-form-save",
@@ -40956,8 +40914,8 @@
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-confirm-publishing-draft-form-save",
@@ -41009,8 +40967,8 @@
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-confirm-publishing-draft-form-save",
@@ -41115,8 +41073,8 @@
         "domain": "realty",
         "split": "confirm",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-confirm-realty-draft-sync",
@@ -41142,8 +41100,8 @@
         "domain": "realty",
         "split": "confirm",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-confirm-realty-draft-sync",
@@ -41195,6 +41153,7 @@
         "domain": "realty",
         "split": "confirm",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-scenario-part",
@@ -41274,8 +41233,8 @@
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-confirm-payroll-draft-sync",
@@ -41301,8 +41260,8 @@
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-confirm-payroll-draft-sync",
@@ -41354,6 +41313,7 @@
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-scenario-part",
@@ -41433,8 +41393,8 @@
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-confirm-eventplan-draft-sync",
@@ -41460,8 +41420,8 @@
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-confirm-eventplan-draft-sync",
@@ -41513,6 +41473,7 @@
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-scenario-part",
@@ -41592,8 +41553,8 @@
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-confirm-publishing-draft-sync",
@@ -41619,8 +41580,8 @@
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-confirm-publishing-draft-sync",
@@ -41672,6 +41633,7 @@
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-scenario-part",
@@ -41726,9 +41688,7 @@
         "leaves": [
           "Affected area",
           "Capability",
-          "Accessibility obligation",
-          "Surface",
-          "What changes there"
+          "Accessibility obligation"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-confirm-realty-draft-accessibility",
@@ -41858,6 +41818,7 @@
         "domain": "realty",
         "split": "confirm",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-scenario-part",
@@ -41886,9 +41847,7 @@
         "leaves": [
           "Affected area",
           "Capability",
-          "Accessibility obligation",
-          "Surface",
-          "What changes there"
+          "Accessibility obligation"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-confirm-payroll-draft-accessibility",
@@ -42018,6 +41977,7 @@
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-scenario-part",
@@ -42046,9 +42006,7 @@
         "leaves": [
           "Affected area",
           "Capability",
-          "Accessibility obligation",
-          "Surface",
-          "What changes there"
+          "Accessibility obligation"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-confirm-eventplan-draft-accessibility",
@@ -42178,6 +42136,7 @@
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-scenario-part",
@@ -42206,9 +42165,7 @@
         "leaves": [
           "Affected area",
           "Capability",
-          "Accessibility obligation",
-          "Surface",
-          "What changes there"
+          "Accessibility obligation"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-confirm-publishing-draft-accessibility",
@@ -42338,6 +42295,7 @@
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-scenario-part",
@@ -42442,6 +42400,7 @@
         "domain": "realty",
         "split": "confirm",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-scenario-part",
@@ -42598,6 +42557,7 @@
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-scenario-part",
@@ -42754,6 +42714,7 @@
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-scenario-part",
@@ -42910,6 +42871,7 @@
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-scenario-part",
@@ -43665,9 +43627,7 @@
         "split": "confirm",
         "leaves": [
           "Affected area",
-          "Capability",
-          "Surface",
-          "What changes there"
+          "Capability"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-confirm-realty-draft-docs-source",
@@ -43693,6 +43653,7 @@
         "domain": "realty",
         "split": "confirm",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-scenario-part",
@@ -43826,9 +43787,7 @@
         "split": "confirm",
         "leaves": [
           "Affected area",
-          "Capability",
-          "Surface",
-          "What changes there"
+          "Capability"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-confirm-payroll-draft-docs-source",
@@ -43854,6 +43813,7 @@
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-scenario-part",
@@ -43987,9 +43947,7 @@
         "split": "confirm",
         "leaves": [
           "Affected area",
-          "Capability",
-          "Surface",
-          "What changes there"
+          "Capability"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-confirm-eventplan-draft-docs-source",
@@ -44015,6 +43973,7 @@
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-scenario-part",
@@ -44148,9 +44107,7 @@
         "split": "confirm",
         "leaves": [
           "Affected area",
-          "Capability",
-          "Surface",
-          "What changes there"
+          "Capability"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-confirm-publishing-draft-docs-source",
@@ -44176,6 +44133,7 @@
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-scenario-part",
@@ -44334,7 +44292,7 @@
         "domain": "realty",
         "split": "confirm",
         "leaves": [
-          "Outcome statement"
+          "Input-output contract"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-confirm-realty-draft-data-contract",
@@ -44360,8 +44318,8 @@
         "domain": "realty",
         "split": "confirm",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Input-output contract",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-confirm-realty-draft-data-contract",
@@ -44387,6 +44345,7 @@
         "domain": "realty",
         "split": "confirm",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-scenario-part",
@@ -44491,7 +44450,7 @@
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
-          "Outcome statement"
+          "Input-output contract"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-confirm-payroll-draft-data-contract",
@@ -44517,8 +44476,8 @@
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Input-output contract",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-confirm-payroll-draft-data-contract",
@@ -44544,6 +44503,7 @@
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-scenario-part",
@@ -44648,7 +44608,7 @@
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
-          "Outcome statement"
+          "Input-output contract"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-confirm-eventplan-draft-data-contract",
@@ -44674,8 +44634,8 @@
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Input-output contract",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-confirm-eventplan-draft-data-contract",
@@ -44701,6 +44661,7 @@
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-scenario-part",
@@ -44805,7 +44766,7 @@
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
-          "Outcome statement"
+          "Input-output contract"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-confirm-publishing-draft-data-contract",
@@ -44831,8 +44792,8 @@
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Input-output contract",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-scenario-part",
         "draftId": "stress-confirm-publishing-draft-data-contract",
@@ -44858,6 +44819,7 @@
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-scenario-part",
@@ -44912,9 +44874,7 @@
         "split": "confirm",
         "leaves": [
           "Affected area",
-          "Capability",
-          "Surface",
-          "What changes there"
+          "Capability"
         ],
         "origin": "stress-brief-part",
         "draftId": "stress-confirm-realty-brief-brief-showings",
@@ -44966,6 +44926,7 @@
         "domain": "realty",
         "split": "confirm",
         "leaves": [
+          "Capability",
           "Conditional behaviour with result"
         ],
         "origin": "stress-brief-part",
@@ -44992,6 +44953,7 @@
         "domain": "realty",
         "split": "confirm",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-brief-part",
@@ -45072,8 +45034,8 @@
         "split": "confirm",
         "leaves": [
           "Contextual invariant",
-          "Failure or exception behaviour",
-          "Conditional behaviour with result"
+          "Capability",
+          "Failure or exception behaviour"
         ],
         "origin": "stress-brief-part",
         "draftId": "stress-confirm-payroll-brief-brief-payrun",
@@ -45125,6 +45087,7 @@
         "domain": "payroll",
         "split": "confirm",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-brief-part",
@@ -45179,9 +45142,7 @@
         "split": "confirm",
         "leaves": [
           "Affected area",
-          "Capability",
-          "Surface",
-          "What changes there"
+          "Capability"
         ],
         "origin": "stress-brief-part",
         "draftId": "stress-confirm-eventplan-brief-brief-budget",
@@ -45259,6 +45220,7 @@
         "domain": "eventplan",
         "split": "confirm",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-brief-part",
@@ -45314,8 +45276,7 @@
         "leaves": [
           "Affected area",
           "Capability",
-          "Surface",
-          "What changes there"
+          "Beneficiary or applicability"
         ],
         "origin": "stress-brief-part",
         "draftId": "stress-confirm-publishing-brief-brief-review",
@@ -45341,6 +45302,7 @@
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
+          "Capability",
           "Conditional behaviour with result"
         ],
         "origin": "stress-brief-part",
@@ -45393,6 +45355,7 @@
         "domain": "publishing",
         "split": "confirm",
         "leaves": [
+          "What changes there",
           "Named test or check"
         ],
         "origin": "stress-brief-part",

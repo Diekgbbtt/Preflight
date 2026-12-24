@@ -2,69 +2,69 @@
   "meta": {
     "created": "2026-12-23",
     "corpusPath": "prototype/learned-tier/eval/fixtures/stress-prompts.json",
-    "corpusSha256": "62ba48577adc4a56118859a7b6e30a0061c5e66c035c5a1b2b3344be50466a7a",
-    "blindSampleSha256": "ff07760a4cf11734614dde25dc4c61c367db2a1d00529644726588c43576e279",
+    "corpusSha256": "8502b8acaba33ae4740d65e10d5bb8698b6f9be25da594da4f8f7dada6ec131c",
+    "blindSampleSha256": "5ca37a6770f67b7f9ef500cc5201caf34bab4d5962b2c346ecf430268aeffbc8",
     "blindSampleRows": 122,
     "reviewedRows": 122,
     "missingReviews": [],
-    "reviewer": "independent blind reviewer agent (explore), fresh context, guide revision 2",
+    "reviewer": "independent general subagent (fresh context, blind sample and v4 label guide only)",
     "reviewScope": "Independent reviewer saw row ids, split and text only. It did not read stress templates, corpus labels, provenance or training code.",
     "corpusSha256MatchesBlind": true
   },
   "summary": {
     "reviewedRows": 122,
-    "exactSetMatches": 103,
-    "exactSetRate": 0.8443,
+    "exactSetMatches": 108,
+    "exactSetRate": 0.8852,
     "micro": {
-      "tp": 157,
-      "fp": 15,
-      "fn": 7,
-      "precision": 0.9128,
-      "recall": 0.9573,
-      "f1": 0.9345
+      "tp": 151,
+      "fp": 12,
+      "fn": 3,
+      "precision": 0.9264,
+      "recall": 0.9805,
+      "f1": 0.9527
     },
-    "macroF1": 0.9766,
+    "macroF1": 0.9662,
     "supportedLeaves": 40,
-    "disagreementCount": 19
+    "disagreementCount": 14
   },
   "bySplit": {
     "dev": {
       "rows": 58,
-      "exactMatches": 48,
-      "exactRate": 0.8276,
-      "microF1": 0.939
+      "exactMatches": 55,
+      "exactRate": 0.9483,
+      "microF1": 0.9809
     },
     "confirm": {
       "rows": 64,
-      "exactMatches": 55,
-      "exactRate": 0.8594,
-      "microF1": 0.9302
+      "exactMatches": 53,
+      "exactRate": 0.8281,
+      "microF1": 0.925
     }
   },
   "byOrigin": {
     "stress-directive": {
       "rows": 24,
-      "exactMatches": 17,
-      "exactRate": 0.7083,
-      "microF1": 0.932
+      "exactMatches": 22,
+      "exactRate": 0.9167,
+      "microF1": 0.975
     },
     "stress-leaf": {
-      "rows": 50,
-      "exactMatches": 47,
-      "exactRate": 0.94,
-      "microF1": 0.9735
+      "rows": 49,
+      "exactMatches": 44,
+      "exactRate": 0.898,
+      "microF1": 0.9558
     },
     "stress-scenario-part": {
-      "rows": 24,
-      "exactMatches": 21,
-      "exactRate": 0.875,
-      "microF1": 0.9412
+      "rows": 25,
+      "exactMatches": 19,
+      "exactRate": 0.76,
+      "microF1": 0.8955
     },
     "stress-brief-part": {
       "rows": 16,
-      "exactMatches": 10,
-      "exactRate": 0.625,
-      "microF1": 0.8462
+      "exactMatches": 15,
+      "exactRate": 0.9375,
+      "microF1": 0.9825
     },
     "stress-vague-negative": {
       "rows": 8,
@@ -75,13 +75,13 @@
   },
   "perLeaf": {
     "Affected area": {
-      "tp": 14,
-      "fp": 0,
-      "fn": 5,
-      "support": 19,
-      "precision": 1,
-      "recall": 0.7368,
-      "f1": 0.8485
+      "tp": 17,
+      "fp": 1,
+      "fn": 1,
+      "support": 18,
+      "precision": 0.9444,
+      "recall": 0.9444,
+      "f1": 0.9444
     },
     "Source of truth": {
       "tp": 3,
@@ -94,21 +94,21 @@
     },
     "Workflow position": {
       "tp": 2,
-      "fp": 0,
+      "fp": 1,
       "fn": 0,
       "support": 2,
-      "precision": 1,
+      "precision": 0.6667,
       "recall": 1,
-      "f1": 1
+      "f1": 0.8
     },
     "Platform or environment fact": {
       "tp": 2,
-      "fp": 0,
+      "fp": 6,
       "fn": 0,
       "support": 2,
-      "precision": 1,
+      "precision": 0.25,
       "recall": 1,
-      "f1": 1
+      "f1": 0.4
     },
     "Scale or load fact": {
       "tp": 3,
@@ -130,12 +130,12 @@
     },
     "Current behaviour or existing parts": {
       "tp": 4,
-      "fp": 2,
+      "fp": 0,
       "fn": 0,
       "support": 4,
-      "precision": 0.6667,
+      "precision": 1,
       "recall": 1,
-      "f1": 0.8
+      "f1": 1
     },
     "Contextual invariant": {
       "tp": 8,
@@ -147,13 +147,13 @@
       "f1": 1
     },
     "Observed problem evidence": {
-      "tp": 2,
-      "fp": 0,
-      "fn": 1,
+      "tp": 3,
+      "fp": 2,
+      "fn": 0,
       "support": 3,
-      "precision": 1,
-      "recall": 0.6667,
-      "f1": 0.8
+      "precision": 0.6,
+      "recall": 1,
+      "f1": 0.75
     },
     "Stated assumption": {
       "tp": 1,
@@ -174,13 +174,13 @@
       "f1": 1
     },
     "Capability": {
-      "tp": 14,
-      "fp": 13,
-      "fn": 0,
-      "support": 14,
-      "precision": 0.5185,
-      "recall": 1,
-      "f1": 0.6829
+      "tp": 22,
+      "fp": 1,
+      "fn": 1,
+      "support": 23,
+      "precision": 0.9565,
+      "recall": 0.9565,
+      "f1": 0.9565
     },
     "Beneficiary or applicability": {
       "tp": 1,
@@ -219,13 +219,13 @@
       "f1": 1
     },
     "Failure or exception behaviour": {
-      "tp": 7,
+      "tp": 8,
       "fp": 0,
       "fn": 1,
-      "support": 8,
+      "support": 9,
       "precision": 1,
-      "recall": 0.875,
-      "f1": 0.9333
+      "recall": 0.8889,
+      "f1": 0.9412
     },
     "Performance limit": {
       "tp": 6,
@@ -309,19 +309,19 @@
       "f1": 1
     },
     "Surface": {
-      "tp": 13,
+      "tp": 4,
       "fp": 0,
       "fn": 0,
-      "support": 13,
+      "support": 4,
       "precision": 1,
       "recall": 1,
       "f1": 1
     },
     "What changes there": {
-      "tp": 11,
+      "tp": 10,
       "fp": 0,
       "fn": 0,
-      "support": 11,
+      "support": 10,
       "precision": 1,
       "recall": 1,
       "f1": 1
@@ -426,141 +426,84 @@
       "f1": 1
     },
     "Conditional behaviour with result": {
-      "tp": 12,
-      "fp": 0,
+      "tp": 3,
+      "fp": 1,
       "fn": 0,
-      "support": 12,
-      "precision": 1,
+      "support": 3,
+      "precision": 0.75,
       "recall": 1,
-      "f1": 1
+      "f1": 0.8571
     }
   },
   "disagreements": [
     {
-      "id": "stress-dev-classroom-directive-11",
-      "split": "dev",
-      "origin": "stress-directive",
-      "text": "The course roster must finish loading within 220 ms.",
-      "expected": [
-        "Affected area",
-        "Performance limit"
-      ],
-      "reviewed": [
-        "Performance limit"
-      ],
-      "missing": [
-        "Affected area"
-      ],
-      "extra": []
-    },
-    {
-      "id": "stress-dev-fleet-leaf-17-1-2",
-      "split": "dev",
-      "origin": "stress-leaf",
-      "text": "If the /api/stops request fails, show a retry button.",
-      "expected": [
-        "Conditional behaviour with result",
-        "Failure or exception behaviour"
-      ],
-      "reviewed": [
-        "Capability",
-        "Conditional behaviour with result",
-        "Failure or exception behaviour"
-      ],
-      "missing": [],
-      "extra": [
-        "Capability"
-      ]
-    },
-    {
-      "id": "stress-confirm-publishing-brief-brief-review-p1",
+      "id": "stress-confirm-publishing-draft-sync-p1",
       "split": "confirm",
-      "origin": "stress-brief-part",
-      "text": "The review queue currently assigns every manuscript to the editor.",
+      "origin": "stress-scenario-part",
+      "text": "Each time a manuscript is saved, copy it to Postgres.",
       "expected": [
-        "Affected area",
-        "Current behaviour or existing parts"
-      ],
-      "reviewed": [
-        "Current behaviour or existing parts"
-      ],
-      "missing": [
-        "Affected area"
-      ],
-      "extra": []
-    },
-    {
-      "id": "stress-dev-classroom-directive-05",
-      "split": "dev",
-      "origin": "stress-directive",
-      "text": "If the /api/rosters request times out, show an inline error.",
-      "expected": [
-        "Conditional behaviour with result",
-        "Failure or exception behaviour"
+        "Capability",
+        "Workflow position"
       ],
       "reviewed": [
         "Capability",
-        "Conditional behaviour with result",
-        "Failure or exception behaviour"
+        "Platform or environment fact",
+        "Workflow position"
       ],
       "missing": [],
       "extra": [
-        "Capability"
+        "Platform or environment fact"
       ]
     },
     {
-      "id": "stress-dev-studio-directive-05",
-      "split": "dev",
-      "origin": "stress-directive",
-      "text": "If the /api/projects request times out, show an inline error.",
-      "expected": [
-        "Conditional behaviour with result",
-        "Failure or exception behaviour"
-      ],
-      "reviewed": [
-        "Capability",
-        "Conditional behaviour with result",
-        "Failure or exception behaviour"
-      ],
-      "missing": [],
-      "extra": [
-        "Capability"
-      ]
-    },
-    {
-      "id": "stress-dev-fleet-brief-brief-route-board-p4",
-      "split": "dev",
-      "origin": "stress-brief-part",
-      "text": "If the depot feed is unavailable, show a short warning banner.",
-      "expected": [
-        "Conditional behaviour with result",
-        "Failure or exception behaviour"
-      ],
-      "reviewed": [
-        "Capability",
-        "Conditional behaviour with result",
-        "Failure or exception behaviour"
-      ],
-      "missing": [],
-      "extra": [
-        "Capability"
-      ]
-    },
-    {
-      "id": "stress-confirm-realty-brief-brief-showings-p4",
+      "id": "stress-confirm-publishing-draft-planning-p2",
       "split": "confirm",
-      "origin": "stress-brief-part",
-      "text": "If two showings overlap, show a warning on the calendar.",
+      "origin": "stress-scenario-part",
+      "text": "The team settled on storing drafts in Postgres in Inkwell Publishing.",
       "expected": [
-        "Conditional behaviour with result"
+        "Decision settled or delegated"
       ],
       "reviewed": [
-        "Capability",
-        "Conditional behaviour with result"
+        "Decision settled or delegated",
+        "Platform or environment fact"
       ],
       "missing": [],
       "extra": [
-        "Capability"
+        "Platform or environment fact"
+      ]
+    },
+    {
+      "id": "stress-dev-clinic-draft-permissions-p3",
+      "split": "dev",
+      "origin": "stress-scenario-part",
+      "text": "Encrypt the room before storing it in SQLite.",
+      "expected": [
+        "Security, privacy or safety obligation"
+      ],
+      "reviewed": [
+        "Platform or environment fact",
+        "Security, privacy or safety obligation"
+      ],
+      "missing": [],
+      "extra": [
+        "Platform or environment fact"
+      ]
+    },
+    {
+      "id": "stress-confirm-eventplan-directive-05",
+      "split": "confirm",
+      "origin": "stress-directive",
+      "text": "Do not touch the SQLite schema in this change.",
+      "expected": [
+        "Negative requirement or non-goal"
+      ],
+      "reviewed": [
+        "Negative requirement or non-goal",
+        "Platform or environment fact"
+      ],
+      "missing": [],
+      "extra": [
+        "Platform or environment fact"
       ]
     },
     {
@@ -573,86 +516,79 @@
         "Observed problem evidence"
       ],
       "reviewed": [
-        "Current behaviour or existing parts"
-      ],
-      "missing": [
-        "Affected area",
         "Observed problem evidence"
       ],
+      "missing": [
+        "Affected area"
+      ],
+      "extra": []
+    },
+    {
+      "id": "stress-confirm-payroll-draft-form-save-p1",
+      "split": "confirm",
+      "origin": "stress-scenario-part",
+      "text": "Add field validation to the approval panel.",
+      "expected": [
+        "Affected area",
+        "Capability"
+      ],
+      "reviewed": [
+        "Affected area"
+      ],
+      "missing": [
+        "Capability"
+      ],
+      "extra": []
+    },
+    {
+      "id": "stress-confirm-realty-leaf-32-2-1",
+      "split": "confirm",
+      "origin": "stress-leaf",
+      "text": "A deleted listing leaves stale rows in the realtyStore table.",
+      "expected": [
+        "Named cross-component consequence"
+      ],
+      "reviewed": [
+        "Named cross-component consequence",
+        "Observed problem evidence"
+      ],
+      "missing": [],
       "extra": [
-        "Current behaviour or existing parts"
+        "Observed problem evidence"
       ]
     },
     {
-      "id": "stress-confirm-payroll-directive-06",
+      "id": "stress-confirm-realty-directive-05",
       "split": "confirm",
       "origin": "stress-directive",
-      "text": "If more than one payslip is selected, show the bulk action bar.",
+      "text": "Do not touch the Postgres schema in this change.",
       "expected": [
-        "Conditional behaviour with result"
+        "Negative requirement or non-goal"
       ],
       "reviewed": [
-        "Capability",
-        "Conditional behaviour with result"
+        "Negative requirement or non-goal",
+        "Platform or environment fact"
       ],
       "missing": [],
       "extra": [
-        "Capability"
+        "Platform or environment fact"
       ]
     },
     {
-      "id": "stress-confirm-publishing-draft-sync-p2",
+      "id": "stress-confirm-realty-leaf-26-2-1",
       "split": "confirm",
-      "origin": "stress-scenario-part",
-      "text": "If the copy fails, retry twice before showing a warning in Inkwell Publishing.",
-      "expected": [
-        "Conditional behaviour with result",
-        "Failure or exception behaviour"
-      ],
-      "reviewed": [
-        "Capability",
-        "Conditional behaviour with result",
-        "Failure or exception behaviour"
-      ],
-      "missing": [],
-      "extra": [
-        "Capability"
-      ]
-    },
-    {
-      "id": "stress-confirm-payroll-draft-form-save-p4",
-      "split": "confirm",
-      "origin": "stress-scenario-part",
-      "text": "If saving fails, show an inline error with a retry action in WagePoint Payroll.",
-      "expected": [
-        "Conditional behaviour with result",
-        "Failure or exception behaviour"
-      ],
-      "reviewed": [
-        "Capability",
-        "Conditional behaviour with result",
-        "Failure or exception behaviour"
-      ],
-      "missing": [],
-      "extra": [
-        "Capability"
-      ]
-    },
-    {
-      "id": "stress-dev-studio-leaf-40-1-1",
-      "split": "dev",
       "origin": "stress-leaf",
-      "text": "When fewer than two characters are typed, display every asset.",
+      "text": "Record a trace event each time a asking price is rejected.",
       "expected": [
-        "Conditional behaviour with result"
+        "Monitoring or observability obligation"
       ],
       "reviewed": [
-        "Capability",
-        "Conditional behaviour with result"
+        "Monitoring or observability obligation",
+        "Workflow position"
       ],
       "missing": [],
       "extra": [
-        "Capability"
+        "Workflow position"
       ]
     },
     {
@@ -673,90 +609,37 @@
       ]
     },
     {
-      "id": "stress-confirm-eventplan-brief-brief-budget-p1",
-      "split": "confirm",
-      "origin": "stress-brief-part",
-      "text": "The budget sheet shows vendor deposits without a running total.",
-      "expected": [
-        "Affected area",
-        "Current behaviour or existing parts"
-      ],
-      "reviewed": [
-        "Current behaviour or existing parts"
-      ],
-      "missing": [
-        "Affected area"
-      ],
-      "extra": []
-    },
-    {
-      "id": "stress-dev-fleet-directive-05",
+      "id": "stress-dev-clinic-draft-permissions-p1",
       "split": "dev",
-      "origin": "stress-directive",
-      "text": "If the /api/stops request times out, show an inline error.",
+      "origin": "stress-scenario-part",
+      "text": "The new room filter is available to clinicians only.",
       "expected": [
-        "Conditional behaviour with result",
-        "Failure or exception behaviour"
+        "Beneficiary or applicability"
       ],
       "reviewed": [
-        "Capability",
-        "Conditional behaviour with result",
-        "Failure or exception behaviour"
+        "Affected area",
+        "Beneficiary or applicability"
       ],
       "missing": [],
       "extra": [
-        "Capability"
+        "Affected area"
       ]
     },
     {
-      "id": "stress-dev-classroom-brief-brief-due-date-p4",
+      "id": "stress-dev-fleet-leaf-19-1-1",
       "split": "dev",
-      "origin": "stress-brief-part",
-      "text": "When a student has no timezone saved, show the due date in UTC.",
+      "origin": "stress-leaf",
+      "text": "Encrypt the driver before writing it to Postgres.",
       "expected": [
-        "Conditional behaviour with result"
+        "Security, privacy or safety obligation"
       ],
       "reviewed": [
-        "Capability",
-        "Conditional behaviour with result"
+        "Platform or environment fact",
+        "Security, privacy or safety obligation"
       ],
       "missing": [],
       "extra": [
-        "Capability"
-      ]
-    },
-    {
-      "id": "stress-dev-fleet-directive-11",
-      "split": "dev",
-      "origin": "stress-directive",
-      "text": "The stop editor must finish loading within 220 ms.",
-      "expected": [
-        "Affected area",
-        "Performance limit"
-      ],
-      "reviewed": [
-        "Performance limit"
-      ],
-      "missing": [
-        "Affected area"
-      ],
-      "extra": []
-    },
-    {
-      "id": "stress-dev-clinic-directive-07",
-      "split": "dev",
-      "origin": "stress-directive",
-      "text": "Call the existing formatVisit in src/lib/patients.ts to do the work.",
-      "expected": [
-        "Integration point or new-code bound"
-      ],
-      "reviewed": [
-        "Current behaviour or existing parts",
-        "Integration point or new-code bound"
-      ],
-      "missing": [],
-      "extra": [
-        "Current behaviour or existing parts"
+        "Platform or environment fact"
       ]
     },
     {
@@ -765,7 +648,7 @@
       "origin": "stress-scenario-part",
       "text": "Display an error beside a field after the user tabs away from it in Marquee Events.",
       "expected": [
-        "Conditional behaviour with result",
+        "Capability",
         "Failure or exception behaviour"
       ],
       "reviewed": [
@@ -776,7 +659,24 @@
         "Failure or exception behaviour"
       ],
       "extra": [
-        "Capability"
+        "Conditional behaviour with result"
+      ]
+    },
+    {
+      "id": "stress-confirm-payroll-leaf-32-2-2",
+      "split": "confirm",
+      "origin": "stress-leaf",
+      "text": "A deleted payslip leaves stale rows in the DeductionPanel table.",
+      "expected": [
+        "Named cross-component consequence"
+      ],
+      "reviewed": [
+        "Named cross-component consequence",
+        "Observed problem evidence"
+      ],
+      "missing": [],
+      "extra": [
+        "Observed problem evidence"
       ]
     }
   ]

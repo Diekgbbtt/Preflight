@@ -27,8 +27,8 @@ export const STRESS_DEV_LEAF_FRAMES = {
     one("The {store} currently contains roughly {count} {entities}.", "Scale or load fact"),
   ],
   "Term definition": [
-    one('In this brief, "{term}" describes a {entity} that is ready for review.', "Term definition"),
-    one('We use "{term}" to mean a {entity} with a missing {field}.', "Term definition"),
+    one("In this brief, \"{term}\" describes a {entity} that is ready for review.", "Term definition"),
+    one("We use \"{term}\" to mean a {entity} with a missing {field}.", "Term definition"),
   ],
   "Current behaviour or existing parts": [
     one("At the moment, the {component} renders all {entities} in a single list.", "Current behaviour or existing parts"),
@@ -63,19 +63,19 @@ export const STRESS_DEV_LEAF_FRAMES = {
     one("The request body carries the changed {fields}, and the response echoes the saved {entity}.", "Input-output contract"),
   ],
   "Worked example": [
-    one('Consider a search for "{query}", which finds the {entity} named {sample}.', "Worked example"),
-    one("Example: a {entity} with a {field} of {count} appears at the top of the list.", "Worked example"),
+    one("Consider a search for \"alpha\", which finds the {entity} whose {field} is \"alpha\" because the query matches that field.", "Worked example"),
+    one("Example: the {entity} whose {field} is 5 ranks ahead of one whose {field} is 9 because the sort is ascending.", "Worked example"),
   ],
   "Precedence or tie-break rule": [
     one("If two {entities} have the same {field}, show the older one first.", "Precedence or tie-break rule"),
     one("Sort results by {field} ascending, then by title.", "Precedence or tie-break rule"),
   ],
   "Failure or exception behaviour": [
-    t("If the {endpoint} request fails, show a retry button.", ["Conditional behaviour with result", "Failure or exception behaviour"]),
-    t("When saving fails, display an inline error.", ["Conditional behaviour with result", "Failure or exception behaviour"]),
+    t("If the {endpoint} request fails, show a retry button.", ["Capability", "Failure or exception behaviour"]),
+    t("When saving fails, display an inline error.", ["Capability", "Failure or exception behaviour"]),
   ],
   "Performance limit": [
-    one("The {surface} must become interactive in under {ms} milliseconds.", "Performance limit"),
+    t("The {surface} must become interactive in under {ms} milliseconds.", ["Affected area", "Performance limit"]),
     one("Each call to {endpoint} may take no more than {ms} ms.", "Performance limit"),
   ],
   "Security, privacy or safety obligation": [
@@ -91,7 +91,7 @@ export const STRESS_DEV_LEAF_FRAMES = {
     one("Show at most {rows} rows per page in the table.", "Usability or output-limit obligation"),
   ],
   "Compatibility or portability obligation": [
-    one("Users need the feature to function on {browser}, {browser2}, and Safari.", "Compatibility or portability obligation"),
+    one("Users need the feature to function on {browser} and {browser2}.", "Compatibility or portability obligation"),
     one("Older saved {entities} have to keep opening after the upgrade.", "Compatibility or portability obligation"),
   ],
   "Consistency or determinism obligation": [
@@ -111,24 +111,24 @@ export const STRESS_DEV_LEAF_FRAMES = {
     one("Publish latency and error-rate metrics.", "Monitoring or observability obligation"),
   ],
   "Surface": [
-    one("This work stays within the {surface}.", "Surface"),
-    one("The {surface} is the screen where this work happens.", "Surface"),
+    one("This work stays within {componentPath}.", "Surface"),
+    one("The {component} component is where this work happens.", "Surface"),
   ],
   "What changes there": [
-    t("Add a {thing} to the {surface}.", ["Affected area", "Capability", "Surface", "What changes there"]),
-    t("Move the {thing} off the {surface}.", ["Affected area", "Capability", "Surface", "What changes there"]),
+    one("Introduce a nullable {field} column in the {entity} schema.", "What changes there"),
+    one("Move the {field} validation logic into its own helper function.", "What changes there"),
   ],
   "Integration point or new-code bound": [
-    one("Build on the existing {helper} code in {helperPath}.", "Integration point or new-code bound"),
-    one("Confine new code to {componentPath}.", "Integration point or new-code bound"),
+    t("Build on the existing {helper} code in {helperPath}.", ["Integration point or new-code bound", "Surface"]),
+    t("Confine new code to {componentPath}.", ["Integration point or new-code bound", "Surface"]),
   ],
   "Enumerated places": [
-    t("The update is required on both the {surface} and the {surface2}.", ["Enumerated places", "Surface"]),
-    one("Three modules need the patch: {component}, {component2}, and {helper}.", "Enumerated places"),
+    one("The update is required on both the {surface} and the {surface2}.", "Enumerated places"),
+    t("Three modules need the patch: {component}, {component2}, and {helper}.", ["Enumerated places", "Surface"]),
   ],
   "Disambiguated reference": [
-    one("Work in {component} rather than {component2}.", "Disambiguated reference"),
-    one("Make the change in {componentPath} rather than {componentPath2}.", "Disambiguated reference"),
+    t("Work in {component} rather than {component2}.", ["Disambiguated reference", "Surface"]),
+    t("Make the change in {componentPath} rather than {componentPath2}.", ["Disambiguated reference", "Surface"]),
   ],
   "Named cross-component consequence": [
     one("Changing the {entity} record also affects the {component} summary.", "Named cross-component consequence"),
@@ -155,7 +155,7 @@ export const STRESS_DEV_LEAF_FRAMES = {
     one("If the {field} format is unclear, stop and report the uncertainty.", "Agent conduct rule"),
   ],
   "Named test or check": [
-    one("Cover the blank {field} branch with a new test.", "Named test or check"),
+    t("Cover the blank {field} branch with a new test.", ["Named test or check", "What changes there"]),
     one("Execute npm test before the merge.", "Named test or check"),
   ],
   "Outcome statement": [
@@ -163,8 +163,8 @@ export const STRESS_DEV_LEAF_FRAMES = {
     one("The export file contains one row for each saved {entity}.", "Outcome statement"),
   ],
   "Conditional behaviour with result": [
-    one("When fewer than two characters are typed, display every {entity}.", "Conditional behaviour with result"),
-    one("When no {entities} match the filter, show an empty-state hint.", "Conditional behaviour with result"),
+    t("When fewer than two characters are typed, display every {entity}.", ["Capability", "Conditional behaviour with result"]),
+    t("When no {entities} match the filter, show an empty-state hint.", ["Capability", "Failure or exception behaviour"]),
   ],
 };
 
@@ -190,8 +190,8 @@ export const STRESS_CONFIRM_LEAF_FRAMES = {
     one("There are approximately {count} active {entities} in the database right now.", "Scale or load fact"),
   ],
   "Term definition": [
-    one('By "{term}", this document means the latest saved version of a {entity}.', "Term definition"),
-    one('A "{term}" is defined here as a {entity} that belongs to one workspace.', "Term definition"),
+    one("By \"{term}\", this document means the latest saved version of a {entity}.", "Term definition"),
+    one("A \"{term}\" is defined here as a {entity} that belongs to one workspace.", "Term definition"),
   ],
   "Current behaviour or existing parts": [
     one("As it stands, the form submits every {field} to {endpoint} right away.", "Current behaviour or existing parts"),
@@ -210,8 +210,8 @@ export const STRESS_CONFIRM_LEAF_FRAMES = {
     one("The design presumes that {store} already contains the {field} column.", "Stated assumption"),
   ],
   "Negative requirement or non-goal": [
-    one("Never display raw {field} values in error messages.", "Negative requirement or non-goal"),
-    one("This change must not rename the existing {component} export.", "Negative requirement or non-goal"),
+    t("Never display raw {field} values in error messages.", ["Negative requirement or non-goal", "Security, privacy or safety obligation"]),
+    one("This change must not rename the existing {component} export.", "Contextual invariant"),
   ],
   "Capability": [
     one("With this update, a user is able to {capability}.", "Capability"),
@@ -226,8 +226,8 @@ export const STRESS_CONFIRM_LEAF_FRAMES = {
     one("The API maps each {field} to the number of {entities} that use it.", "Input-output contract"),
   ],
   "Worked example": [
-    one('Take a {entity} named "{sample}"; the list shows it highlighted.', "Worked example"),
-    one('As an illustration, filtering by {field} leaves only the {entity} "{sample}".', "Worked example"),
+    one("Take the {entity} named \"{sample}\"; the list shows it highlighted because its {field} matches the active filter.", "Worked example"),
+    one("As an illustration, filtering by {field} leaves only the {entity} named \"{sample}\" because its {field} matches the chosen value.", "Worked example"),
   ],
   "Precedence or tie-break rule": [
     one("When a workspace rule and a global rule conflict, the workspace rule wins.", "Precedence or tie-break rule"),
@@ -235,7 +235,7 @@ export const STRESS_CONFIRM_LEAF_FRAMES = {
   ],
   "Failure or exception behaviour": [
     one("Reject an invalid {field} with a clear error message.", "Failure or exception behaviour"),
-    t("If the {store} is unreachable, queue the write for later.", ["Conditional behaviour with result", "Failure or exception behaviour"]),
+    one("If the {store} is unreachable, queue the write for later.", "Failure or exception behaviour"),
   ],
   "Performance limit": [
     one("Search results need to appear within {ms} ms.", "Performance limit"),
@@ -274,24 +274,24 @@ export const STRESS_CONFIRM_LEAF_FRAMES = {
     one("Record a trace event each time a {field} is rejected.", "Monitoring or observability obligation"),
   ],
   "Surface": [
-    one("This update lives in the {surface}.", "Surface"),
-    one("The target screen for this work is the {surface}.", "Surface"),
+    one("This update lives in {componentPath}.", "Surface"),
+    one("The target source file for this work is {componentPath}.", "Surface"),
   ],
   "What changes there": [
-    t('Relabel the {thing} on the {surface} as "{sample}".', ["Affected area", "Capability", "Surface", "What changes there"]),
-    t("On the {surface}, swap the {field} text box for a drop-down.", ["Affected area", "Capability", "Surface", "What changes there"]),
+    one("Change the {field} field type from string to enum in the {entity} schema.", "What changes there"),
+    one("Swap the nested {field} lookup for a hash map keyed by the normalized value.", "What changes there"),
   ],
   "Integration point or new-code bound": [
-    one("Route the new behavior via {component} in {componentPath}.", "Integration point or new-code bound"),
-    one("Implement this within {component} at {componentPath}.", "Integration point or new-code bound"),
+    t("Route the new behavior via {component} in {componentPath}.", ["Integration point or new-code bound", "Surface"]),
+    t("Implement this within {component} at {componentPath}.", ["Integration point or new-code bound", "Surface"]),
   ],
   "Enumerated places": [
-    one("Two components change: {component} and {component2}.", "Enumerated places"),
-    t("This update applies to both the {surface} and the {surface2}.", ["Enumerated places", "Surface"]),
+    t("Two components change: {component} and {component2}.", ["Enumerated places", "Surface"]),
+    one("This update applies to both the {surface} and the {surface2}.", "Enumerated places"),
   ],
   "Disambiguated reference": [
     one("This work applies to the new {field} picker, not the legacy input.", "Disambiguated reference"),
-    t("Point this work at the {surface} rather than the {surface2}.", ["Disambiguated reference", "Surface"]),
+    one("Point this work at the {surface} rather than the {surface2}.", "Disambiguated reference"),
   ],
   "Named cross-component consequence": [
     one("Adding this event means the {component} must refresh its cached count.", "Named cross-component consequence"),
@@ -310,7 +310,7 @@ export const STRESS_CONFIRM_LEAF_FRAMES = {
     one("Old {entities} need a one-time conversion to the new format.", "Rollback or migration path"),
   ],
   "Priority among asks": [
-    one("The accessibility fix comes before the color change.", "Priority among asks"),
+    one("The accessibility fix comes before the color change.", "Work order"),
     one("Mark the animation as optional and the security fix as required.", "Priority among asks"),
   ],
   "Agent conduct rule": [
@@ -318,42 +318,42 @@ export const STRESS_CONFIRM_LEAF_FRAMES = {
     one("When a credential is missing, report it instead of making one up.", "Agent conduct rule"),
   ],
   "Named test or check": [
-    one("The end-to-end test should cover the save flow.", "Named test or check"),
-    one("Write a focused test covering {helper}.", "Named test or check"),
+    t("Write a complete end-to-end test covering the save flow.", ["Named test or check", "What changes there"]),
+    t("Write a focused test covering {helper}.", ["Named test or check", "What changes there"]),
   ],
   "Outcome statement": [
     one("A short inline message confirms that the save succeeded.", "Outcome statement"),
     one("The header shows how many {entities} are selected.", "Outcome statement"),
   ],
   "Conditional behaviour with result": [
-    one("When the user cancels, return to the previous list.", "Conditional behaviour with result"),
-    one("If the list is empty, display a short help message.", "Conditional behaviour with result"),
+    t("When the user cancels, return to the previous list.", ["Capability", "Conditional behaviour with result"]),
+    t("If the list is empty, display a short help message.", ["Capability", "Failure or exception behaviour"]),
   ],
 };
 
 export const STRESS_DEV_DIRECTIVES = [
-  t("Update the {area} in {product} so users can {capability}.", ["Affected area", "Capability", "Surface", "What changes there"]),
-  t("Add the {field} filter control inside the {area}.", ["Affected area", "Capability", "Surface", "What changes there"]),
-  t("Make the {area} usable with a screen reader.", ["Accessibility obligation", "Affected area", "Capability", "Surface", "What changes there"]),
+  t("Update the {area} in {product} so users can {capability}.", ["Affected area", "Capability"]),
+  t("Add {field} filtering to the {area} so users can narrow {entities}.", ["Affected area", "Capability"]),
+  t("Make the {area} usable with a screen reader.", ["Accessibility obligation", "Affected area", "Capability"]),
   one("Do not show the {field} to {role} accounts.", "Negative requirement or non-goal"),
-  t("If the {endpoint} request times out, show an inline error.", ["Conditional behaviour with result", "Failure or exception behaviour"]),
+  t("If the {endpoint} request times out, show an inline error.", ["Capability", "Failure or exception behaviour"]),
   one("Send a PATCH request to {endpoint} carrying only the {fields} that changed.", "Input-output contract"),
-  one("Call the existing {helper} in {helperPath} to do the work.", "Integration point or new-code bound"),
-  one("Add a unit test for the empty {field} branch.", "Named test or check"),
+  t("Call the existing {helper} in {helperPath} to do the work.", ["Integration point or new-code bound", "Surface"]),
+  t("Add a unit test for the empty {field} branch.", ["Named test or check", "What changes there"]),
   one("Both {browser} and {browser2} must execute the feature correctly.", "Compatibility or portability obligation"),
   one("Record a log line for every failed {entity} save, including its id.", "Monitoring or observability obligation"),
   t("The {area} must finish loading within {ms} ms.", ["Affected area", "Performance limit"]),
-  t("Show an inline error if the {store} connection drops.", ["Conditional behaviour with result", "Failure or exception behaviour"]),
+  t("Show an inline error if the {store} connection drops.", ["Capability", "Failure or exception behaviour"]),
 ];
 
 export const STRESS_CONFIRM_DIRECTIVES = [
-  t("Change the {area} on the {surface} so it shows a {field} column.", ["Affected area", "Capability", "Surface", "What changes there"]),
-  t("Hide the {thing} from the {surface} header.", ["Affected area", "Capability", "Surface", "What changes there"]),
-  t('Rename the {control} on the {surface} to "Done".', ["Affected area", "Capability", "Surface", "What changes there"]),
-  t("Make the {area} quicker to scan.", ["Affected area", "Capability", "Surface", "What changes there"]),
+  t("Change the {area} on the {surface} so it shows a {field} column.", ["Affected area", "Capability"]),
+  t("Hide the {thing} from the {surface} header.", ["Affected area", "Capability"]),
+  t("Rename the {control} on the {surface} to \"Done\".", ["Affected area", "Capability"]),
+  one("Make the {area} quicker to scan.", "Affected area"),
   one("Do not touch the {store} schema in this change.", "Negative requirement or non-goal"),
-  one("If more than one {entity} is selected, show the bulk action bar.", "Conditional behaviour with result"),
-  one("Write a keyboard-focus test for the {surface}.", "Named test or check"),
+  t("If more than one {entity} is selected, show the bulk action bar.", ["Capability", "Conditional behaviour with result"]),
+  t("Write a keyboard-focus test for the {surface}.", ["Named test or check", "What changes there"]),
   one("Existing links to saved {entities} must keep working.", "Contextual invariant"),
   one("The {endpoint} must answer in at most {ms} ms.", "Performance limit"),
   one("Ask the owner before changing permissions for {role} accounts.", "Agent conduct rule"),
@@ -366,20 +366,20 @@ export const STRESS_DEV_SCENARIOS = [
     id: "ticket-validation",
     parts: [
       one("Saving with a missing {field} crashes with a TypeError.", "Observed problem evidence"),
-      t("Fix the {area} on the {surface} so users can {capability}.", ["Affected area", "Capability", "Surface"]),
+      t("Fix the {area} on the {surface} so users can {capability}.", ["Affected area", "Capability"]),
       one("Leave the {field} sort order as it is.", "Contextual invariant"),
-      one("Display just the first page once matches pass {count} {entities}.", "Conditional behaviour with result"),
-      one("When no {entities} match, display a short empty-state hint.", "Conditional behaviour with result"),
-      one("Write a test that exercises an empty {field}.", "Named test or check"),
+      t("Display just the first page once matches pass {count} {entities}.", ["Capability", "Conditional behaviour with result"]),
+      t("When no {entities} match, display a short empty-state hint.", ["Capability", "Failure or exception behaviour"]),
+      t("Write a test that exercises an empty {field}.", ["Named test or check", "What changes there"]),
     ],
   },
   {
     id: "save-flow",
     parts: [
-      t("Add validation for the {fields} on the {surface}.", ["Affected area", "Capability", "Surface", "What changes there"]),
+      t("Add validation for the {fields} on the {surface}.", ["Affected area", "Capability"]),
       one("Send a PATCH request to {endpoint} with both changed values.", "Input-output contract"),
-      one("Route the request through the existing {helper} in {helperPath}.", "Integration point or new-code bound"),
-      t("If the {endpoint} call fails, show an inline error with a retry button.", ["Conditional behaviour with result", "Failure or exception behaviour"]),
+      t("Route the request through the existing {helper} in {helperPath}.", ["Integration point or new-code bound", "Surface"]),
+      t("If the {endpoint} call fails, show an inline error with a retry button.", ["Capability", "Failure or exception behaviour"]),
       one("Do not submit the form while a save is already running.", "Negative requirement or non-goal"),
       one("A brief message confirms a successful save.", "Outcome statement"),
     ],
@@ -387,11 +387,11 @@ export const STRESS_DEV_SCENARIOS = [
   {
     id: "keyboard-access",
     parts: [
-      t("Enable full keyboard operation for the {surface}.", ["Accessibility obligation", "Affected area", "Capability", "Surface", "What changes there"]),
+      t("Enable full keyboard operation for the {surface}.", ["Accessibility obligation", "Affected area", "Capability"]),
       one("Every interactive control must have a name that screen readers can announce.", "Accessibility obligation"),
       one("Validation errors must be announced to assistive technology.", "Accessibility obligation"),
       one("The dialog must keep keyboard focus inside until it closes.", "Accessibility obligation"),
-      one("Add an end-to-end test for the tab order.", "Named test or check"),
+      t("Add an end-to-end test for the tab order.", ["Named test or check", "What changes there"]),
       one("Preserve the current {field} values as they are.", "Contextual invariant"),
     ],
   },
@@ -413,7 +413,7 @@ export const STRESS_DEV_SCENARIOS = [
       one("Require permission before showing the {field} to a viewer.", "Security, privacy or safety obligation"),
       one("Encrypt the {field} before storing it in {store}.", "Security, privacy or safety obligation"),
       one("Reject expired sessions on every request to {endpoint}.", "Security, privacy or safety obligation"),
-      one("Cover the permission-denied path in an automated test.", "Named test or check"),
+      t("Cover the permission-denied path in an automated test.", ["Named test or check", "What changes there"]),
       one("Changing the {store} schema is excluded from this task.", "Negative requirement or non-goal"),
     ],
   },
@@ -425,7 +425,7 @@ export const STRESS_DEV_SCENARIOS = [
       one("Keep a feature flag around so the change can be reversed.", "Rollback or migration path"),
       one("Existing {entities} must remain readable while the migration runs.", "Contextual invariant"),
       one("Write a restore script that undoes the migration.", "Rollback or migration path"),
-      one("Write a migration regression test.", "Named test or check"),
+      t("Write a migration regression test.", ["Named test or check", "What changes there"]),
     ],
   },
   {
@@ -434,8 +434,8 @@ export const STRESS_DEV_SCENARIOS = [
       one("Write a structured log entry for each failed save with the {entity} id.", "Monitoring or observability obligation"),
       one("Emit a counter metric for retries.", "Monitoring or observability obligation"),
       one("Fire an alert once errors pass {threshold} per minute.", "Monitoring or observability obligation"),
-      t("Display a chart of queue depth on the {surface}.", ["Affected area", "Capability", "Surface", "What changes there"]),
-      one("Add a test that checks the log event.", "Named test or check"),
+      t("Display a chart of queue depth on the {surface}.", ["Affected area", "Capability", "Monitoring or observability obligation"]),
+      t("Add a test that checks the log event.", ["Named test or check", "What changes there"]),
       one("Queue order has to stay stable.", "Contextual invariant"),
     ],
   },
@@ -457,20 +457,20 @@ export const STRESS_CONFIRM_SCENARIOS = [
     id: "list-filter",
     parts: [
       one("At present, the list shows every {entity} with no way to narrow it.", "Current behaviour or existing parts"),
-      t("Fix the {area} on the {surface} so users can {capability}.", ["Affected area", "Capability", "Surface"]),
-      one("Show the full list when the query has fewer than two characters.", "Conditional behaviour with result"),
+      t("Fix the {area} on the {surface} so users can {capability}.", ["Affected area", "Capability"]),
+      t("Show the full list when the query has fewer than two characters.", ["Capability", "Conditional behaviour with result"]),
       one("Keep the current {field} ordering unchanged.", "Contextual invariant"),
       one("Do not match rows using only the {field}.", "Negative requirement or non-goal"),
-      one("Cover the filter with a unit test.", "Named test or check"),
+      t("Cover the filter with a unit test.", ["Named test or check", "What changes there"]),
     ],
   },
   {
     id: "form-save",
     parts: [
-      t("Add field validation to the {surface}.", ["Affected area", "Capability", "Surface", "What changes there"]),
-      t("Display an error beside a field after the user tabs away from it.", ["Conditional behaviour with result", "Failure or exception behaviour"]),
+      t("Add field validation to the {surface}.", ["Affected area", "Capability"]),
+      t("Display an error beside a field after the user tabs away from it.", ["Capability", "Failure or exception behaviour"]),
       one("Post the changed {fields} to {endpoint}.", "Input-output contract"),
-      t("If saving fails, show an inline error with a retry action.", ["Conditional behaviour with result", "Failure or exception behaviour"]),
+      t("If saving fails, show an inline error with a retry action.", ["Capability", "Failure or exception behaviour"]),
       one("Never send the form while required fields are empty.", "Negative requirement or non-goal"),
       one("The saved values appear in the list right away.", "Outcome statement"),
     ],
@@ -479,22 +479,22 @@ export const STRESS_CONFIRM_SCENARIOS = [
     id: "sync",
     parts: [
       t("Each time a {entity} is saved, copy it to {store}.", ["Capability", "Workflow position"]),
-      t("If the copy fails, retry twice before showing a warning.", ["Conditional behaviour with result", "Failure or exception behaviour"]),
-      t("If the retry also fails, display a warning banner.", ["Conditional behaviour with result", "Failure or exception behaviour"]),
+      t("If the copy fails, retry twice before showing a warning.", ["Capability", "Failure or exception behaviour"]),
+      t("If the retry also fails, display a warning banner.", ["Capability", "Failure or exception behaviour"]),
       one("Items in the queue stay in sequence.", "Contextual invariant"),
-      one("Cover retry-queue behavior in a test.", "Named test or check"),
+      t("Cover retry-queue behavior in a test.", ["Named test or check", "What changes there"]),
       one("Record the {entity} id in a log line for every failed sync.", "Monitoring or observability obligation"),
     ],
   },
   {
     id: "accessibility",
     parts: [
-      t("Make the {surface} navigable with the keyboard alone.", ["Accessibility obligation", "Affected area", "Capability", "Surface", "What changes there"]),
+      t("Make the {surface} navigable with the keyboard alone.", ["Accessibility obligation", "Affected area", "Capability"]),
       one("Screen-reader users need a name announced for each control.", "Accessibility obligation"),
       one("Error messages must meet WCAG AA color contrast.", "Accessibility obligation"),
       one("Move focus to the dialog heading when the dialog opens.", "Accessibility obligation"),
       one("The focus ring must remain visible on every button.", "Accessibility obligation"),
-      one("Cover keyboard focus order in a test.", "Named test or check"),
+      t("Cover keyboard focus order in a test.", ["Named test or check", "What changes there"]),
     ],
   },
   {
@@ -503,7 +503,7 @@ export const STRESS_CONFIRM_SCENARIOS = [
       one("Treat the crash fix as required and the wording tweak as optional.", "Priority among asks"),
       one("The team settled on storing drafts in {store}.", "Decision settled or delegated"),
       one("Confirm with the owner before touching the production {store} schema.", "Agent conduct rule"),
-      one("Write a regression test for the crash.", "Named test or check"),
+      t("Write a regression test for the crash.", ["Named test or check", "What changes there"]),
       one("Reproduce the fault before writing the fix.", "Work order"),
       one("If the {field} behavior is unclear, stop and report the uncertainty.", "Agent conduct rule"),
     ],
@@ -524,8 +524,8 @@ export const STRESS_CONFIRM_SCENARIOS = [
     parts: [
       one("{doc} specifies how this must behave.", "Source of truth"),
       one("The form currently lists every {entity} without filters.", "Current behaviour or existing parts"),
-      t("Add filtering by {field} to the {surface}.", ["Affected area", "Capability", "Surface", "What changes there"]),
-      one("Write a test for the new filter.", "Named test or check"),
+      t("Add filtering by {field} to the {surface}.", ["Affected area", "Capability"]),
+      t("Write a test for the new filter.", ["Named test or check", "What changes there"]),
       one("Leave the saved {field} values as they are.", "Contextual invariant"),
       t("The list orders the existing {entities} newest first.", ["Current behaviour or existing parts", "Outcome statement", "Precedence or tie-break rule"]),
     ],
@@ -535,10 +535,10 @@ export const STRESS_CONFIRM_SCENARIOS = [
     parts: [
       one("{product} is hosted on {runtime} and written in {framework}.", "Platform or environment fact"),
       one("Requests to {endpoint} carry a {field} and receive matching {entities} in reply.", "Input-output contract"),
-      one('To illustrate, looking up "{query}" yields the {entity} titled "{sample}".', "Worked example"),
-      one("The response includes a total count for the matched {entities}.", "Outcome statement"),
-      t("If the request body is malformed, return a 400 with an error message.", ["Conditional behaviour with result", "Failure or exception behaviour"]),
-      one("Add a test for the empty result case.", "Named test or check"),
+      one("To illustrate, looking up \"{query}\" yields the {entity} titled \"{sample}\".", "Worked example"),
+      one("The response includes a total count for the matched {entities}.", "Input-output contract"),
+      t("If the request body is malformed, return a 400 with an error message.", ["Failure or exception behaviour", "Input-output contract"]),
+      t("Add a test for the empty result case.", ["Named test or check", "What changes there"]),
     ],
   },
 ];
@@ -548,39 +548,39 @@ export const STRESS_DEV_BRIEFS = [
     id: "brief-route-board",
     parts: [
       t("The status column on the route board sometimes shows yesterday's stops.", ["Affected area", "Observed problem evidence"]),
-      t("Add a live status refresh to the route board page.", ["Affected area", "Capability", "Surface", "What changes there"]),
+      t("Add a live status refresh to the route board page.", ["Affected area", "Capability"]),
       one("Keep the existing stop sort order unchanged.", "Contextual invariant"),
-      t("If the depot feed is unavailable, show a short warning banner.", ["Conditional behaviour with result", "Failure or exception behaviour"]),
-      one("Write a test covering the refresh flow.", "Named test or check"),
+      t("If the depot feed is unavailable, show a short warning banner.", ["Capability", "Failure or exception behaviour"]),
+      t("Write a test covering the refresh flow.", ["Named test or check", "What changes there"]),
     ],
   },
   {
     id: "brief-checkin",
     parts: [
       t("The check-in desk shows archived visits by default.", ["Affected area", "Current behaviour or existing parts"]),
-      t("Change the check-in page to show only visits scheduled for today.", ["Affected area", "Capability", "Surface", "What changes there"]),
+      t("Change the check-in page to show only visits scheduled for today.", ["Affected area", "Capability"]),
       one("Repeating that lookup always produces visits in one fixed order.", "Consistency or determinism obligation"),
-      one("Add a unit test for the today filter.", "Named test or check"),
+      t("Add a unit test for the today filter.", ["Named test or check", "What changes there"]),
     ],
   },
   {
     id: "brief-export",
     parts: [
       t("The export dialog currently saves assets with their original filenames.", ["Affected area", "Current behaviour or existing parts"]),
-      t("Update the export dialog to rename downloaded assets with the project prefix.", ["Affected area", "Capability", "Surface", "What changes there"]),
+      t("Update the export dialog to rename downloaded assets with the project prefix.", ["Affected area", "Capability"]),
       one("The filename list must contain at most {chars} characters.", "Usability or output-limit obligation"),
       one("Keep the existing download folder behavior unchanged.", "Contextual invariant"),
-      one("Add a regression test for filenames with spaces.", "Named test or check"),
+      t("Add a regression test for filenames with spaces.", ["Named test or check", "What changes there"]),
     ],
   },
   {
     id: "brief-due-date",
     parts: [
       t("Assignments in Chalkboard Classroom currently expire at midnight UTC.", ["Affected area", "Current behaviour or existing parts"]),
-      t("Change the assignment editor to show the due date in the student's local timezone.", ["Affected area", "Capability", "Surface", "What changes there"]),
+      t("Change the assignment editor to show the due date in the student's local timezone.", ["Affected area", "Capability"]),
       one("Only teachers can edit a due date.", "Beneficiary or applicability"),
-      one("When a student has no timezone saved, show the due date in UTC.", "Conditional behaviour with result"),
-      one("Add a unit test for the timezone conversion.", "Named test or check"),
+      t("When a student has no timezone saved, show the due date in UTC.", ["Capability", "Failure or exception behaviour"]),
+      t("Add a unit test for the timezone conversion.", ["Named test or check", "What changes there"]),
     ],
   },
 ];
@@ -590,10 +590,10 @@ export const STRESS_CONFIRM_BRIEFS = [
     id: "brief-showings",
     parts: [
       t("The showing calendar currently lists every listing in the neighborhood.", ["Affected area", "Current behaviour or existing parts"]),
-      t("Add a neighborhood filter to the listings page.", ["Affected area", "Capability", "Surface", "What changes there"]),
+      t("Add a neighborhood filter to the listings page.", ["Affected area", "Capability"]),
       one("Only agents can open the offer drawer.", "Beneficiary or applicability"),
-      t("If two showings overlap, show a warning on the calendar.", ["Conditional behaviour with result"]),
-      one("Add a test for overlapping showings.", "Named test or check"),
+      t("If two showings overlap, show a warning on the calendar.", ["Capability", "Conditional behaviour with result"]),
+      t("Add a test for overlapping showings.", ["Named test or check", "What changes there"]),
     ],
   },
   {
@@ -601,29 +601,29 @@ export const STRESS_CONFIRM_BRIEFS = [
     parts: [
       t("The pay run table lets clerks edit locked payslips.", ["Affected area", "Observed problem evidence"]),
       one("Locking a pay run must require manager approval.", "Security, privacy or safety obligation"),
-      t("If the approval is missing, keep the pay run open and show a status message.", ["Conditional behaviour with result", "Contextual invariant", "Failure or exception behaviour"]),
+      t("If the approval is missing, keep the pay run open and show a status message.", ["Capability", "Contextual invariant", "Failure or exception behaviour"]),
       one("The same pay run must produce identical totals on every recalculation.", "Consistency or determinism obligation"),
-      one("Add a regression test for locked payslips.", "Named test or check"),
+      t("Add a regression test for locked payslips.", ["Named test or check", "What changes there"]),
     ],
   },
   {
     id: "brief-budget",
     parts: [
       t("The budget sheet shows vendor deposits without a running total.", ["Affected area", "Current behaviour or existing parts"]),
-      t("Update the budget table to show a running total per vendor.", ["Affected area", "Capability", "Surface", "What changes there"]),
+      t("Update the budget table to show a running total per vendor.", ["Affected area", "Capability"]),
       one("Each booking may use at most {dollars} dollars of contingency.", "Resource or cost limit"),
       one("Keep the existing deposit rows unchanged.", "Contextual invariant"),
-      one("Add a unit test for the running total.", "Named test or check"),
+      t("Add a unit test for the running total.", ["Named test or check", "What changes there"]),
     ],
   },
   {
     id: "brief-review",
     parts: [
       t("The review queue currently assigns every manuscript to the editor.", ["Affected area", "Current behaviour or existing parts"]),
-      t("Change the review panel to let editors assign a reviewer.", ["Affected area", "Capability", "Surface", "What changes there"]),
-      one("When a reviewer declines, return the manuscript to the queue.", "Conditional behaviour with result"),
+      t("Change the review panel to let editors assign a reviewer.", ["Affected area", "Beneficiary or applicability", "Capability"]),
+      t("When a reviewer declines, return the manuscript to the queue.", ["Capability", "Conditional behaviour with result"]),
       one("Log each assignment with the reviewer id.", "Monitoring or observability obligation"),
-      one("Add an end-to-end test for reviewer assignment.", "Named test or check"),
+      t("Add an end-to-end test for reviewer assignment.", ["Named test or check", "What changes there"]),
     ],
   },
 ];

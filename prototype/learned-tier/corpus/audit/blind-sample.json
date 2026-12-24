@@ -3,7 +3,7 @@
     "created": "2026-12-23",
     "purpose": "Independent label audit of the realistic learned-tier corpus.",
     "corpusPath": "prototype/learned-tier/eval/fixtures/part-corpus.json",
-    "corpusSha256": "7b2411b2d6b9497bb7a48c93e561aa05fa64d62f3f31dde3928d7c85a45f68b4",
+    "corpusSha256": "f4ce3b82d32ba467466689be5ca2bc37f38661d460cdd842d6f8a8d9e0f62675",
     "blind": true,
     "contents": "Row ids, split and text only. Labels, origin and template provenance are withheld.",
     "labelGuide": "prototype/learned-tier/corpus/audit/label-guide.md",
@@ -29,7 +29,7 @@
         "vague-negative": 2
       }
     },
-    "totalRows": 121
+    "totalRows": 122
   },
   "rows": [
     {
@@ -45,7 +45,7 @@
     {
       "id": "train-library-leaf-27-1",
       "split": "train",
-      "text": "The change lives on the loan dialog."
+      "text": "The code location is src/components/MemberForm.tsx."
     },
     {
       "id": "train-reviewdesk-leaf-19-1",
@@ -100,7 +100,7 @@
     {
       "id": "train-taskdesk-leaf-27-3",
       "split": "train",
-      "text": "The target screen is the task view."
+      "text": "The target implementation file is src/components/TaskCatalog.tsx."
     },
     {
       "id": "train-travel-leaf-10-3",
@@ -115,7 +115,7 @@
     {
       "id": "train-media-leaf-29-1",
       "split": "train",
-      "text": "The change belongs in src/components/PreviewPane.tsx."
+      "text": "Keep the new code within src/components/PreviewPane.tsx."
     },
     {
       "id": "train-reviewdesk-leaf-01-3",
@@ -145,7 +145,7 @@
     {
       "id": "train-reviewdesk-leaf-27-1",
       "split": "train",
-      "text": "The work happens on the prompt panel."
+      "text": "The work happens in the ReviewPanel module."
     },
     {
       "id": "train-billing-leaf-22-2",
@@ -175,7 +175,7 @@
     {
       "id": "train-calendar-leaf-28-2",
       "split": "train",
-      "text": "Make the import dialog survive calendar load."
+      "text": "Replace the recursive event serializer with an iterative implementation."
     },
     {
       "id": "train-calendar-leaf-20-1",
@@ -200,7 +200,7 @@
     {
       "id": "train-bookings-directive-56-2",
       "split": "train",
-      "text": "Add a guest note to the reservation drawer that lists the existing reservations newest first and opens the selected reservation."
+      "text": "Add a guest note to the reservation drawer so it lists the existing reservations newest first and opens the selected reservation."
     },
     {
       "id": "train-media-directive-21-2",
@@ -225,12 +225,12 @@
     {
       "id": "train-inventory-directive-14-2",
       "split": "train",
-      "text": "Remove the quantity column from the receiving dialog."
+      "text": "Remove the quantity column from the item table schema."
     },
     {
       "id": "train-travel-directive-29-2",
       "split": "train",
-      "text": "Make the expense summary survive trip opened."
+      "text": "Make the expense summary let users split a trip cost."
     },
     {
       "id": "train-docs-directive-59-1",
@@ -260,17 +260,17 @@
     {
       "id": "train-reviewdesk-directive-49-2",
       "split": "train",
-      "text": "Run npm test before merging the change in Draftline Review for the draft editor flow."
+      "text": "Run npm test before merging the change in Draftline Review for the Draftline Review release."
     },
     {
       "id": "train-tasks-directive-33-2",
       "split": "train",
-      "text": "If saving fails, keep the typed values and show a retry button in Lane Tasks for the task card flow."
+      "text": "If saving fails, keep the typed values and show a retry button in Lane Tasks for the Lane Tasks release."
     },
     {
       "id": "train-bookings-directive-35-2",
       "split": "train",
-      "text": "Never use browser alerts or pop-ups in Roost Bookings for the calendar sync panel flow."
+      "text": "Never use browser alerts or pop-ups in Roost Bookings for the Roost Bookings release."
     },
     {
       "id": "train-recipes-draft-perf-index-p5",
@@ -355,7 +355,7 @@
     {
       "id": "calibration-support-leaf-28-1",
       "split": "calibration",
-      "text": "Remove the status filter from the ticket view."
+      "text": "Move the status formatting into a pure assignTicket function in src/lib/support.ts."
     },
     {
       "id": "calibration-support-leaf-29-1",
@@ -420,7 +420,7 @@
     {
       "id": "calibration-support-directive-27-2",
       "split": "calibration",
-      "text": "Change the sla banner on the queue page to use Postgres."
+      "text": "Change the sla banner so users can merge duplicate tickets."
     },
     {
       "id": "calibration-forms-directive-44-2",
@@ -525,7 +525,7 @@
     {
       "id": "test-benchmark-leaf-15-3",
       "split": "test",
-      "text": "For example, choosing Vague set saves that value."
+      "text": "For example, choosing Vague set saves that value because the save handler stores the selected option."
     },
     {
       "id": "test-annotations-leaf-26-1",
@@ -565,7 +565,7 @@
     {
       "id": "test-shop-directive-50-2",
       "split": "test",
-      "text": "Run npm run typecheck and npm test before merging the change in Bean & Leaf Shop for the product search flow."
+      "text": "Run npm run typecheck and npm test before merging the change in Bean & Leaf Shop for the Bean & Leaf Shop release."
     },
     {
       "id": "test-shop-directive-59-1",
@@ -603,24 +603,24 @@
       "text": "Add a unit test for resume a saved task."
     },
     {
-      "id": "test-catalog-draft-sync-retry-p5",
+      "id": "test-annotations-draft-data-limits-p5",
       "split": "test",
-      "text": "Add a regression test for the retry path in Shelf Catalog."
+      "text": "Saved annotations must open in the previous release."
     },
     {
-      "id": "test-account-draft-form-save-p2",
+      "id": "test-account-draft-telemetry-p1",
       "split": "test",
-      "text": "Show field errors after the user leaves a field in Bean & Leaf Account."
+      "text": "Log each failed save with the profile id in Bean & Leaf Account."
     },
     {
-      "id": "test-account-draft-search-filter-p2",
+      "id": "test-annotations-draft-sync-retry-p4",
       "split": "test",
-      "text": "Let users search profiles by bio and newsletter."
+      "text": "The queue must retain its order in Margin Notes."
     },
     {
-      "id": "test-annotations-draft-planning-p3",
+      "id": "test-benchmark-draft-search-filter-p2",
       "split": "test",
-      "text": "Ask the team before changing the production IndexedDB schema in Margin Notes."
+      "text": "Let users search prompts by pass rate and score."
     },
     {
       "id": "test-shop-vague-11",
@@ -636,6 +636,11 @@
       "id": "train-notes-leaf-18-1",
       "split": "train",
       "text": "The main view should load faster than 240 ms."
+    },
+    {
+      "id": "train-notes-leaf-39-1",
+      "split": "train",
+      "text": "A successful save shows a short saved message."
     }
   ]
 }

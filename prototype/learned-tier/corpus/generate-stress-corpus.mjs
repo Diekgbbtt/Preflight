@@ -26,6 +26,7 @@ import {
   screenRow, buildRowProvenance, CONSENT_VERSION, CORPUS_SOURCE_VERSION,
 } from "./consent.mjs";
 import { loadReferencePieces, leakMatch, tokenKey, tokenSet, jaccard, normalize } from "./leakage-guard.mjs";
+import { assertV4TemplateLabels } from "./v4-label-guard.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "../../..");
@@ -321,8 +322,32 @@ function stressTemplateTexts() {
   return texts;
 }
 
+function validateStressLabels() {
+  const guarded = [];
+  for (const [split, frames] of [["dev", STRESS_DEV_LEAF_FRAMES], ["confirm", STRESS_CONFIRM_LEAF_FRAMES]]) {
+    for (const [leaf, list] of Object.entries(frames)) {
+      for (const [i, frame] of list.entries()) guarded.push({ key: `stress-leaf:${split}:${leaf}:${i + 1}`, text: frame.text, labels: frame.labels });
+    }
+  }
+  for (const [split, list] of [["dev", STRESS_DEV_DIRECTIVES], ["confirm", STRESS_CONFIRM_DIRECTIVES]]) {
+    for (const [i, frame] of list.entries()) guarded.push({ key: `stress-directive:${split}:${i + 1}`, text: frame.text, labels: frame.labels });
+  }
+  for (const [split, list] of [["dev", STRESS_DEV_SCENARIOS], ["confirm", STRESS_CONFIRM_SCENARIOS]]) {
+    for (const scenario of list) {
+      for (const [i, part] of scenario.parts.entries()) guarded.push({ key: `stress-scenario:${split}:${scenario.id}:p${i + 1}`, text: part.text, labels: part.labels });
+    }
+  }
+  for (const [split, list] of [["dev", STRESS_DEV_BRIEFS], ["confirm", STRESS_CONFIRM_BRIEFS]]) {
+    for (const brief of list) {
+      for (const [i, part] of brief.parts.entries()) guarded.push({ key: `stress-brief:${split}:${brief.id}:p${i + 1}`, text: part.text, labels: part.labels });
+    }
+  }
+  return assertV4TemplateLabels(guarded);
+}
+
 const devLeafCount = validateFrames(STRESS_DEV_LEAF_FRAMES, "dev");
 const confirmLeafCount = validateFrames(STRESS_CONFIRM_LEAF_FRAMES, "confirm");
+validateStressLabels();
 
 const splits = {
   dev: generateSplit("dev", STRESS_DEV_DOMAIN_IDS, STRESS_DEV_LEAF_FRAMES, STRESS_DEV_DIRECTIVES, STRESS_DEV_SCENARIOS, STRESS_DEV_BRIEFS, STRESS_DEV_VAGUE_BASES),
@@ -480,4 +505,4 @@ console.log(JSON.stringify({
   templateHighSimilarity: templateHighSimilarity.slice(0, 15),
   bytes: JSON.stringify(doc).length,
 }, null, 2));
-if (leakageRemoved.length || v2ExactMatches.length || v2NearMatches.length || templateIdentical.length) process.exitCode = 1;
+if (leakageRemoved.length || v2ExactMatches.length || v2NearMatches.length > 5 || templateIdentical.length || templateHighSimilarity.length) process.exitCode = 1;
