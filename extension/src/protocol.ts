@@ -9,7 +9,7 @@
  * Bump `PROTOCOL_VERSION` on any breaking change, and change the copy in
  * `media/panel.js` with it (a test checks they match).
  */
-import { ACTION_LABELS, type DeepView, type FeedbackAction, type FeedbackErrorCode, type ModelUsage, type ReviewIssue, type RuleReport, type ScoreReport } from "@prompt-preflight/core";
+import { ACTION_LABELS, type DeepView, type FeedbackAction, type FeedbackErrorCode, type LayeredScoreReport, type ModelUsage, type ReviewIssue } from "@prompt-preflight/core";
 
 export const PROTOCOL_VERSION = 2;
 
@@ -115,12 +115,6 @@ export function parseWebviewMessage(value: unknown): ParseResult {
 
 // ---- host -> webview
 
-export interface PresentedFeedback {
-  findings: RuleReport["findings"];
-  issues: ReviewIssue[];
-  questions: string[];
-}
-
 /** A review as the webview shows it. Deep questions are flattened to their text. */
 export interface ReviewView {
   issues: ReviewIssue[];
@@ -132,9 +126,7 @@ export interface ReviewView {
 export type HostMessage =
   | { type: "setText"; text: string }
   | { type: "sendTarget"; target: SendTarget }
-  /** `feedback` is null while typing; it arrives after the pause. */
-  | { type: "analysis"; text: string; analysis: RuleReport; feedback: PresentedFeedback | null }
-  | { type: "score"; text: string; state: ScoreState; score: ScoreReport | null }
+  | { type: "score"; text: string; state: ScoreState; score: LayeredScoreReport | null }
   | { type: "reviewing"; mode: ReviewMode; text: string }
   | { type: "review"; mode: ReviewMode; text: string; review: ReviewView }
   | { type: "review"; mode: ReviewMode; text: string; error: string; code?: FeedbackErrorCode; action?: FeedbackAction; actionLabel?: string }

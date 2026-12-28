@@ -4,8 +4,8 @@ import {
   IMPROVE_EXAMPLES,
   IMPROVE_PROMPT_VERSION,
   IMPROVE_REPLY_SCHEMA,
-  RUBRIC_TEXT,
   buildImprovedPromptRequest,
+  detailChecklists,
   improvePrompt,
   parseImprovedPrompt,
   type DeepReview,
@@ -56,17 +56,28 @@ describe("buildImprovedPromptRequest", () => {
   const deep = review([{ question: "What should happen?", why: "Done needs a goal", options: ["Redirect", "Error"] }]);
   const prompt = "Fix the login bug";
 
-  it("asks for a rewrite with placeholders and never includes the rubric", () => {
+  it("asks for the single-responsibility rewrite and never includes the rubric", () => {
     const req = buildImprovedPromptRequest(prompt, deep, [], "sonnet");
-    expect(req.system).toContain("placeholder");
+    expect(req.system).toContain("clarification belongs to the deep review");
+    expect(req.system).toContain("never invent a file, a number or a behaviour");
+    expect(req.system).toContain("Context:");
+    expect(req.system).toContain("Change:");
+    expect(req.system).toContain("Success criterions:");
     expect(req.system).toContain(IMPROVE_REPLY_SCHEMA);
-    expect(req.system).not.toContain(RUBRIC_TEXT);
+    expect(req.system).not.toContain(detailChecklists());
     expect(req.user).toContain(`<prompt>\n${prompt}\n</prompt>`);
     expect(req.user).toContain("No expected result");
     expect(req.user).toContain("What should happen?");
     expect(req.user).toContain("The bug is in the client");
     expect(req.user).not.toContain("Context gaps");
     expect(req.user).toContain("No questions have been answered");
+  });
+
+  it("embeds the project documents as an instructions block and omits it when empty", () => {
+    const withDocs = buildImprovedPromptRequest(prompt, deep, [], "sonnet", "AGENTS.md says: npm test is the check command.");
+    expect(withDocs.user).toContain("<instructions>\nAGENTS.md says: npm test is the check command.\n</instructions>");
+    const without = buildImprovedPromptRequest(prompt, deep, [], "sonnet", "   ");
+    expect(without.user).not.toContain("<instructions>");
   });
 
   it("includes answered questions when present", () => {
@@ -126,6 +137,7 @@ describe("improvePrompt", () => {
 /** One entry per released rewrite prompt version: changing the text without a version bump fails here. */
 const IMPROVE_SYSTEM_HASHES: Record<string, string> = {
   v2: "d857f7abab9e94aa",
+  v3: "2aa5561da2639e3e",
 };
 
 describe("rewrite prompt examples (#88)", () => {
@@ -135,10 +147,12 @@ describe("rewrite prompt examples (#88)", () => {
     expect(IMPROVE_SYSTEM_HASHES[IMPROVE_PROMPT_VERSION]).toBe(createHash("sha256").update(system).digest("hex").slice(0, 16));
   });
 
-  it("carries two vague drafts with placeholders and two good drafts without", () => {
+  it("carries no placeholder in any example, and sections the multi-part ones", () => {
     expect(IMPROVE_EXAMPLES).toHaveLength(4);
-    const placeholders = IMPROVE_EXAMPLES.map((e) => /\[[^\]]+\]/.test(e.improved));
-    expect(placeholders).toEqual([true, true, false, false]);
+    for (const e of IMPROVE_EXAMPLES) expect(/\[[^\]]+\]/.test(e.improved)).toBe(false);
+    // Two low-information drafts and two strong drafts: the label balance of the set.
+    const sections = IMPROVE_EXAMPLES.map((e) => e.improved.includes("Context:"));
+    expect(sections).toEqual([true, true, false, true]);
   });
 
   it("puts every example in the system prompt as a reply the parser accepts", () => {
@@ -151,7 +165,7 @@ describe("rewrite prompt examples (#88)", () => {
   });
 
   it("shows an answer in the same form as the request and uses it in the reply", () => {
-    const answered = IMPROVE_EXAMPLES.find((e) => e.answers);
+    const answered = IMPROVE_EXAMPLES.find((e) => e.draft.startsWith("the export"));
     expect(system).toContain("Answers:\n- Which export? The CSV export on the reports page");
     expect(answered?.improved).toContain("the CSV export on the reports page");
   });

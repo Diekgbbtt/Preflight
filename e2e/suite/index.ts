@@ -10,7 +10,7 @@ import { DebugController } from "../../extension/src/debug/controller";
 import { NOOP_DEBUG_TRACE } from "../../extension/src/debug/types";
 import { JsonlRepository } from "../../extension/src/repository";
 import { prepareClaudeSession, sendPrompt } from "../../extension/src/send";
-import { PromptPanel } from "../../extension/src/panel";
+import { PromptPanel, type QuickReviewEngine } from "../../extension/src/panel";
 import { PROTOCOL_VERSION } from "../../extension/src/protocol";
 import { StudyLog } from "../../extension/src/studyLog";
 import type { WorkspaceIndex } from "../../extension/src/workspace";
@@ -42,6 +42,187 @@ const fixtureDir = (): string => path.join(repoRoot(), "extension", "test", "fix
 const env = (): NodeJS.ProcessEnv => process.env;
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+
+function e2eQuickEngine(): QuickReviewEngine {
+  return {
+    analyzeDraft: async (text: string) => ({
+      promptHash: hashPrompt(text),
+      rubricVersion: "v3",
+      labeller: "learned-shallow-heads",
+      featureMode: "embedding",
+      modelHash: "e2e-local-model",
+      fallbackUsed: false,
+      fallbackReason: null,
+      parts: [],
+      labels: {
+        systemContext: [], taskContext: [], functional: [], nonFunctional: [],
+        target: [], consequents: [], successCriterions: [],
+      },
+      evidence: [],
+      leafCounts: { systemContext: 0, taskContext: 0, functional: 0, nonFunctional: 0, target: 0, consequents: 0 },
+      details: { systemContext: 20, taskContext: 0, functional: 15, nonFunctional: 0, target: 15, consequents: 5, context: 20 },
+      proofKinds: [],
+      tops: { context: 20, changeReq: 15, successCriterions: 20 },
+      score: 88,
+      level: "clear",
+      assessedBuckets: ["systemContext", "taskContext", "functional", "nonFunctional", "target", "consequents", "successCriterions"],
+      missing: [],
+      modelConfidence: 1,
+      signals: { leafEvidenceCount: 0, bySignal: {} },
+      modelId: "Xenova/all-MiniLM-L6-v2",
+      modelDtype: "q8",
+      leafEvidence: [],
+      provider: { usage: null, latencyMs: 1 },
+    } as never),
+  };
+}
+
+test("W-cascade: the layered walkthrough - the weighted score persists and displays, the deep request targets on it and never re-asks, and the rewrite carries no placeholder", async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "preflight-e2e-wcascade-"));
+  // A stateful fake: the first deep round asks one question, the second answers ready; every request is captured.
+  const cli = path.join(dir, "fake-claude.mjs");
+  const quickReply = JSON.stringify({
+    dimensions: { context: 20, changeReq: 15, successCriterions: 20 },
+    detail: { systemContext: 15, taskContext: 0, functional: 15, nonFunctional: 0, target: 15, consequents: 0 },
+    attributes: {
+      systemContext: ["Affected area", "Source of truth", "Workflow position"],
+      taskContext: [],
+      functional: ["Capability", "Input-output contract"],
+      nonFunctional: [],
+      target: ["Surface", "What changes there"],
+      consequents: [],
+      successCriterions: ["Named test or check"],
+    },
+    confidence: 0.8,
+    issues: [],
+    questions: [],
+  });
+  await fs.writeFile(cli, `#!/usr/bin/env node
+import fs from "node:fs";
+const stateFile = ${JSON.stringify(path.join(dir, "deep-count"))};
+const captureFile = ${JSON.stringify(path.join(dir, "requests.jsonl"))};
+const systemIndex = process.argv.indexOf("--system-prompt");
+const system = systemIndex >= 0 ? process.argv[systemIndex + 1] : "";
+let user = "";
+process.stdin.setEncoding("utf8");
+process.stdin.on("data", (chunk) => { user += chunk; });
+process.stdin.on("end", () => {
+  fs.appendFileSync(captureFile, JSON.stringify({ system: system.slice(0, 400), user }) + "\\n");
+  let result;
+  if (system.includes("improvedPrompt")) {
+    result = { improvedPrompt: "Context: The login flow signs the user in.\\nChange: Fix the login bug.\\nSuccess criterions: A test reproduces the breakage and passes after the fix." };
+  } else if (user.includes("<manifest>")) {
+    const n = (fs.existsSync(stateFile) ? parseInt(fs.readFileSync(stateFile, "utf8") || "0", 10) : 0) + 1;
+    fs.writeFileSync(stateFile, String(n));
+    result = n === 1
+      ? { issues: [], questions: [{ question: "What should happen?", why: "Done needs a goal", options: ["Redirect", "Error"] }], assumptions: [], ready: false }
+      : { issues: [], questions: [], assumptions: [], ready: true };
+  } else {
+    result = ${quickReply};
+  }
+  process.stdout.write(JSON.stringify({ result: JSON.stringify(result), usage: { input_tokens: 10, output_tokens: 5 }, total_cost_usd: 0.001 }));
+});
+`, "utf8");
+  await fs.chmod(cli, 0o755);
+
+  const config = vscode.workspace.getConfiguration("promptPreflight");
+  const before = {
+    claudePath: config.get<string>("claudePath", "claude"),
+    deepModel: config.get<string>("deepModel", "haiku"),
+    provider: config.get<string>("provider", "claude"),
+    thinkingEffort: config.get<string>("thinkingEffort", "medium"),
+    gateSending: config.get<boolean>("gateSending", false),
+    sendTo: config.get<string>("sendTo", "terminal"),
+    debug: config.get<boolean>("debug", false),
+  };
+  try {
+    await config.update("provider", "claude", vscode.ConfigurationTarget.Global);
+    await config.update("deepModel", "haiku", vscode.ConfigurationTarget.Global);
+    await config.update("thinkingEffort", "medium", vscode.ConfigurationTarget.Global);
+    await config.update("gateSending", true, vscode.ConfigurationTarget.Global);
+    await config.update("sendTo", "clipboard", vscode.ConfigurationTarget.Global);
+    await config.update("claudePath", cli, vscode.ConfigurationTarget.Global);
+    await sleep(300);
+
+    const storage = vscode.Uri.file(dir);
+    const log = new StudyLog(storage);
+    const reviewsRepo = new JsonlRepository<DeepReviewRecord>(path.join(dir, "reviews.jsonl"));
+    const questionsRepo = new JsonlRepository<Question>(path.join(dir, "questions.jsonl"));
+    const panel = new PromptPanel(storage, { root: workspaceRoot(), context: () => ({}), notes: () => "", paths: () => [] } as unknown as WorkspaceIndex,
+      log, new JsonlRepository(path.join(dir, "sends.jsonl")), NOOP_DEBUG_TRACE, new AgentUsageRecovery({ storagePath: dir, log }), { reviews: reviewsRepo, questions: questionsRepo, consent: () => null },
+      new TaskService(new JsonlRepository(path.join(dir, "tasks.jsonl"))), e2eQuickEngine());
+    const posted: Array<Record<string, unknown>> = [];
+    let receive!: (message: unknown) => Promise<void>;
+    panel.resolveWebviewView({ webview: { options: {}, cspSource: "", asWebviewUri: () => "", postMessage: (m: unknown) => { posted.push(m as Record<string, unknown>); return Promise.resolve(true); }, onDidReceiveMessage: (fn: typeof receive) => { receive = fn; } }, onDidChangeVisibility: () => {} } as unknown as vscode.WebviewView);
+
+    // W1: the gated send refreshes the stale score through the quick lane; the score reaches the
+    // webview and the send record carries it (the always-on sinks; the score record itself is
+    // the opt-in study log's).
+    panel.setText("Change the button label from Save to Submit in src/form.ts and update the test; npm test must pass.");
+    await sleep(400);
+    await receive({ type: "send" });
+    await sleep(2000);
+    const scoreMessage = [...posted].reverse().find((m) => m.type === "score") as Record<string, unknown> | undefined;
+    assert.ok(scoreMessage, "the webview received a score message");
+    assert.equal(scoreMessage.state, "scored", "the score state");
+    const webviewScore = scoreMessage.score as Record<string, unknown> | null;
+    assert.ok(webviewScore, "the webview score carries the report");
+    assert.equal(webviewScore.score, 88, "the webview weighted total");
+    assert.equal(webviewScore.rubricVersion, "v3", "the layered rubric version");
+    const tops = webviewScore.dimensions as Record<string, number>;
+    assert.deepEqual(Object.keys(tops).sort(), ["changeReq", "context", "successCriterions"], "the panel receives the three tops");
+    const sendRecord = (await new JsonlRepository<Record<string, unknown>>(path.join(dir, "sends.jsonl")).list()).events.at(-1) as Record<string, unknown>;
+    assert.ok(sendRecord, "the gated send recorded the send");
+    assert.match(String(sendRecord.text), /Change the button label/, "the send record carries the exact sent draft");
+
+    // W2: the deep request targets on the fresh quick score; the answer settles the question; no re-ask.
+    await receive({ type: "deepReview" });
+    await sleep(500);
+    const deepReviews = (await reviewsRepo.list()).events.filter((r) => !("score" in (r as unknown as Record<string, unknown>)));
+    assert.equal(deepReviews.length, 1, "one deep review record");
+    const asked = (await questionsRepo.list()).events;
+    assert.equal(new Set(asked.map((q) => q.id)).size, 1, "one question asked");
+    const questionId = asked[0].id;
+    await receive({ type: "answers", draftId: (deepReviews[0] as unknown as Record<string, unknown>).draftId, answers: [{ id: questionId, option: 0 }] });
+    const afterAnswer = (await questionsRepo.list()).events;
+    assert.ok(afterAnswer.some((q) => q.id === questionId && q.answer?.option === 0), "the answer is recorded on the question");
+    await sleep(300);
+    await receive({ type: "deepReview" });
+    await sleep(500);
+    const afterRoundTwo = (await reviewsRepo.list()).events.filter((r) => !("score" in (r as unknown as Record<string, unknown>)));
+    assert.equal(afterRoundTwo.length, 2, "the second deep review ran");
+    const second = afterRoundTwo[1] as unknown as Record<string, unknown>;
+    assert.equal(second.ready, true, "the second round reports ready");
+    const totalQuestions = new Set((await questionsRepo.list()).events.map((q) => q.id)).size;
+    assert.equal(totalQuestions, 1, "the settled question was never re-asked");
+    const requests = (await fs.readFile(path.join(dir, "requests.jsonl"), "utf8")).split("\n").filter(Boolean).map((l) => JSON.parse(l) as { system: string; user: string });
+    const deepRequests = requests.filter((r) => r.user.includes("<manifest>"));
+    assert.equal(deepRequests.length, 2, "two deep requests captured");
+    assert.ok(deepRequests[0].user.includes("<quick-score>"), "the first deep request targets on the fresh quick score");
+    assert.ok(deepRequests[1].user.includes("<quick-score>"), "the second deep request still carries the quick score");
+    assert.ok(deepRequests[1].user.includes("<qa>"), "the second deep request carries the Q&A history");
+    assert.ok(deepRequests[1].user.includes("Redirect"), "the recorded answer reaches the next review");
+
+    // W3: the rewrite copies no placeholder and renders the labeled sections.
+    await receive({ type: "improve" });
+    await sleep(500);
+    const improvedMessage = [...posted].reverse().find((m) => m.type === "improved") as Record<string, unknown> | undefined;
+    assert.ok(improvedMessage, "the rewrite reached the webview");
+    const improved = improvedMessage.improved as string;
+    assert.doesNotMatch(improved, /\[[^\]]+\]/, "the rewrite carries no placeholder");
+    for (const section of ["Context:", "Change:", "Success criterions:"]) {
+      assert.ok(improved.includes(section), `the ${section} section renders`);
+    }
+  } finally {
+    await config.update("claudePath", before.claudePath, vscode.ConfigurationTarget.Global);
+    await config.update("deepModel", before.deepModel, vscode.ConfigurationTarget.Global);
+    await config.update("provider", before.provider, vscode.ConfigurationTarget.Global);
+    await config.update("thinkingEffort", before.thinkingEffort, vscode.ConfigurationTarget.Global);
+    await config.update("gateSending", before.gateSending, vscode.ConfigurationTarget.Global);
+    await config.update("sendTo", before.sendTo, vscode.ConfigurationTarget.Global);
+    await config.update("debug", before.debug, vscode.ConfigurationTarget.Global);
+  }
+});
 
 test("mounts the built extension and declares its commands", async () => {
   const extension = vscode.extensions.getExtension("prompt-preflight.prompt-preflight");
@@ -78,15 +259,16 @@ test("E1: explicit @ file context reaches the bundle without an active editor", 
 test("E2: deep review has no score or improved prompt, and the separate action rewrites", async () => {
   const cli = await createFakeCli();
   const quick = await quickReview("Fix the login bug", cli);
-  assert.equal(quick.score?.score, 90, "quick score");
-  assert.equal("source" in (quick.score ?? {}), false, "score has no source field");
+  assert.equal(quick?.score, 88, "quick score");
+  assert.equal("source" in (quick ?? {}), false, "score has no source field");
   const deep = await deepReview("Fix the login bug", cli);
   assert.equal(deep.questions.length, 1);
   assert.equal("score" in deep, false, "deep review must not score");
   assert.equal("improvedPrompt" in deep, false, "deep review must not carry the improved prompt");
   const improved = await improvedPrompt("Fix the login bug", deep, cli);
   assert.ok(improved, "improved prompt missing");
-  assert.match(improved.text, /\[expected result\]/);
+  assert.doesNotMatch(improved.text, /\[[^\]]+\]/, "the rewrite carries no placeholder");
+  assert.match(improved.text, /Success criterions:/);
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), "preflight-e2e-reviews-"));
   const reviews = repository<Record<string, unknown>>(path.join(dir, "reviews.jsonl"));
   await reviews.append({
@@ -287,7 +469,7 @@ fs.writeFileSync(path.join(${JSON.stringify(transcriptDir)}, sessionId + '.jsonl
     const storage = vscode.Uri.file(dir);
     const log = new StudyLog(storage);
     const panel = new PromptPanel(storage, { root: cwd, context: () => ({}), notes: () => "", paths: () => [] } as unknown as WorkspaceIndex, log, new JsonlRepository(path.join(dir, "sends.jsonl")), NOOP_DEBUG_TRACE, new AgentUsageRecovery({ storagePath: dir, log, homeDir: home }), { reviews: new JsonlRepository(path.join(dir, "reviews.jsonl")), questions: new JsonlRepository(path.join(dir, "questions.jsonl")), consent: () => null },
-      new TaskService(new JsonlRepository(path.join(dir, "tasks.jsonl"))));
+      new TaskService(new JsonlRepository(path.join(dir, "tasks.jsonl"))), e2eQuickEngine());
     panel.resolveWebviewView({ webview: { options: {}, cspSource: "", asWebviewUri: () => "", postMessage: () => Promise.resolve(true), onDidReceiveMessage: (fn: typeof receive) => { receive = fn; } }, onDidChangeVisibility: () => {} } as unknown as vscode.WebviewView);
     const text = "Explain greet in src/greet.ts in one sentence";
     panel.setText(text);
@@ -382,7 +564,7 @@ test("E14: debug tracing writes OTel spans and full LLM packets for a real panel
       const log = new StudyLog(storage);
       const panel = new PromptPanel(storage, { root: workspaceRoot(), context: () => ({}), notes: () => "", paths: () => [] } as unknown as WorkspaceIndex,
         log, new JsonlRepository(path.join(dir, "sends.jsonl")), debug, new AgentUsageRecovery({ storagePath: dir, log }), { reviews: new JsonlRepository(path.join(dir, "reviews.jsonl")), questions: new JsonlRepository(path.join(dir, "questions.jsonl")), consent: () => null },
-        new TaskService(new JsonlRepository(path.join(dir, "tasks.jsonl"))));
+        new TaskService(new JsonlRepository(path.join(dir, "tasks.jsonl"))), e2eQuickEngine());
       let receive!: (message: unknown) => Promise<void>;
       panel.resolveWebviewView({ webview: { options: {}, cspSource: "", asWebviewUri: () => "", postMessage: () => Promise.resolve(true), onDidReceiveMessage: (fn: typeof receive) => { receive = fn; } }, onDidChangeVisibility: () => {} } as unknown as vscode.WebviewView);
       panel.setText("Explain greet in src/greet.ts in one sentence");
@@ -464,7 +646,7 @@ test("E15: a missing CLI fails closed in the panel and the terminal send", async
     const panel = new PromptPanel(storage, { root: workspaceRoot(), context: () => ({}), notes: () => "", paths: () => [] } as unknown as WorkspaceIndex,
       log, new JsonlRepository(path.join(dir, "sends.jsonl")), NOOP_DEBUG_TRACE, new AgentUsageRecovery({ storagePath: dir, log }),
       { reviews: new JsonlRepository(path.join(dir, "reviews.jsonl")), questions: new JsonlRepository(path.join(dir, "questions.jsonl")), consent: () => null },
-      new TaskService(new JsonlRepository(path.join(dir, "tasks.jsonl"))));
+      new TaskService(new JsonlRepository(path.join(dir, "tasks.jsonl"))), e2eQuickEngine());
     const posted: Array<Record<string, unknown>> = [];
     let receive!: (message: unknown) => Promise<void>;
     panel.resolveWebviewView({ webview: { options: {}, cspSource: "", asWebviewUri: () => "", postMessage: (m: unknown) => { posted.push(m as Record<string, unknown>); return Promise.resolve(true); }, onDidReceiveMessage: (fn: typeof receive) => { receive = fn; } }, onDidChangeVisibility: () => {} } as unknown as vscode.WebviewView);
@@ -528,7 +710,7 @@ test("E16: a task survives a send, and a reload lands on a placeholder (#92)", a
       const panel = new PromptPanel(storage, { root: workspaceRoot(), context: () => ({}), notes: () => "", paths: () => [] } as unknown as WorkspaceIndex,
         log, new JsonlRepository(path.join(dir, "sends.jsonl")), NOOP_DEBUG_TRACE, new AgentUsageRecovery({ storagePath: dir, log }),
         { reviews: new JsonlRepository(path.join(dir, "reviews.jsonl")), questions: new JsonlRepository(path.join(dir, "questions.jsonl")), consent: () => null },
-        service);
+        service, e2eQuickEngine());
       const posted: Array<Record<string, unknown>> = [];
       let receive!: (message: unknown) => Promise<void>;
       panel.resolveWebviewView({ webview: { options: {}, cspSource: "", asWebviewUri: () => "", postMessage: (m: unknown) => { posted.push(m as Record<string, unknown>); return Promise.resolve(true); }, onDidReceiveMessage: (fn: typeof receive) => { receive = fn; } }, onDidChangeVisibility: () => {} } as unknown as vscode.WebviewView);
@@ -591,7 +773,7 @@ function buildTaskPanel(dir: string, log: StudyLog): { panel: PromptPanel; poste
   const panel = new PromptPanel(vscode.Uri.file(dir), { root: workspaceRoot(), context: () => ({}), notes: () => "", paths: () => [] } as unknown as WorkspaceIndex,
     log, new JsonlRepository(path.join(dir, "sends.jsonl")), NOOP_DEBUG_TRACE, new AgentUsageRecovery({ storagePath: dir, log }),
     { reviews, questions, consent: () => null },
-    service);
+    service, e2eQuickEngine());
   const posted: Array<Record<string, unknown>> = [];
   let receive!: (message: unknown) => Promise<void>;
   panel.resolveWebviewView({ webview: { options: {}, cspSource: "", asWebviewUri: () => "", postMessage: (m: unknown) => { posted.push(m as Record<string, unknown>); return Promise.resolve(true); }, onDidReceiveMessage: (fn: typeof receive) => { receive = fn; } }, onDidChangeVisibility: () => {} } as unknown as vscode.WebviewView);
@@ -634,7 +816,7 @@ test("E17: the catalog lists tasks newest first and resume restores the chosen o
     assert.equal(view.view.state, "ready");
     assert.deepEqual(view.view.qaHistory, [{ id: deepA.view.openQuestions[0].id, question: "What should happen?", answer: "Redirect", skipped: false }]);
     const improved = posted.find(m => m.type === "improved") as { improved: string };
-    assert.equal(improved.improved, "Fix the login bug so that [expected result]");
+    assert.equal(improved.improved, "Context: The login flow signs the user in.\nChange: Fix the login bug.\nSuccess criterions: A test reproduces the breakage and passes after the fix.");
     assert.equal((posted.filter(m => m.type === "taskCatalog").at(-1) as { current: string | null }).current, catalog.tasks[1].taskId);
   } finally {
     await config.update("claudePath", before.claudePath, vscode.ConfigurationTarget.Global);
@@ -740,7 +922,7 @@ test("E19: after a reload the catalog restores the chosen task's draft and Q&A (
     assert.equal(view.view.state, "ready");
     assert.deepEqual(view.view.qaHistory, [{ id: deepA.view.openQuestions[0].id, question: "What should happen?", answer: "Redirect", skipped: false }]);
     const improved = second.posted.find(m => m.type === "improved") as { improved: string };
-    assert.equal(improved.improved, "Fix the login bug so that [expected result]");
+    assert.equal(improved.improved, "Context: The login flow signs the user in.\nChange: Fix the login bug.\nSuccess criterions: A test reproduces the breakage and passes after the fix.");
     await second.receive({ type: "send" });
     const sends = (await fs.readFile(path.join(dir, "sends.jsonl"), "utf8")).trim().split("\n").map(line => JSON.parse(line));
     assert.equal(sends.length, 1);

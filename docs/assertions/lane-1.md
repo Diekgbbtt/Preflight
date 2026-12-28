@@ -15,7 +15,7 @@ The new contracts are:
 - Deep review has no score and no improved prompt.
 - The improved prompt is a separate action.
 - Thinking effort is provider-native.
-- The issue and question ceilings are 20.
+- The quick review issue and question ceilings are 20.
 - Context files are explicit `@` references.
 - Language access is an agent tool layer over LSP types with a text-search fallback.
 - Codex events use the real `item_completed` and `custom_tool_call` formats.
@@ -26,15 +26,15 @@ The new contracts are:
 |---|---|---|---|---|---|
 | C1 | `ModelProfile` -> `buildClaudeArgs` | success | profile effort `"xhigh"` | args contain `--effort xhigh`; `validateProfile` returns `{ ok: true }` | `core/test/claudeCli.test.ts` "maps effort xhigh to the --effort argument" |
 | C2 | `ModelProfile` -> `validateClaudeProfile` | malformed | effort `"   "` | `{ ok: false }`, no throw | `core/test/model.test.ts` "rejects an empty thinking effort" |
-| C3 | `parseScore` | success | dimensions `20/25/15/20`, model total `99` | score `80`, level `clear`, no `source` field, prompt hash is the known vector | `core/test/review.test.ts` "sums the four dimensions and records versions" |
-| C4 | `parseQuickReview` | outlier | 21 issues and 21 questions, one empty problem and one non-string question | 20 issues, 20 questions, empty problem dropped | `core/test/review.test.ts` "caps issues and questions at 20 and drops empty problems" |
+| C3 | `parseLayeredScore` | success | a quiet layered reply with zero tops, one issue quoting `the app`, and one question | score `0`, level `vague`, the issue keeps its quote and range, the question is kept, and the known prompt hash is recorded | `core/test/review.test.ts` "keeps score, issues and questions from a valid reply" |
+| C4 | `parseLayeredScore` | outlier | 21 issues and 21 questions, one empty problem and one non-string question | 20 issues, 20 questions, empty problem dropped | `core/test/review.test.ts` "caps issues and questions at 20 and drops empty problems" |
 | C5 | `parseDeepReview` | success | reply with dimensions, confidence, `improvedPrompt`, one issue and one question | `DeepReview` has the issue and question; it has no `score` and no `improvedPrompt` | `core/test/review.test.ts` "builds a full DeepReview with versions and injected usage" |
 | C6 | `parseDeepReview` | outlier | 21 questions, one empty question, options `["a",1,"b","c","d"]` | 20 questions; first options `["a","b","c"]`; empty question dropped | `core/test/review.test.ts` "caps questions at 20, options at 3, and keeps only string options" |
 | C7 | `improvePrompt` | empty-valid | deep review with 0 questions | calls the model and returns the rewrite (`canImprove` removed in #89) | `core/test/improve.test.ts` "rewrites a draft whose review has no questions" |
 | C8 | `parseImprovedPrompt` | success and degradation | fenced `{"improvedPrompt":"Keep [which page?]"}`; then malformed, missing, empty, non-string | first returns the text with injected usage, latency, version; the rest return `null` | `core/test/improve.test.ts` `parseImprovedPrompt` cases |
-| C9 | `buildImprovedPromptRequest` | success | prompt, issue, question, assumptions, no answers | request includes the prompt, issue, question, assumptions, the placeholder instruction, and no rubric, and no context gaps section (#91) | `core/test/improve.test.ts` "asks for a rewrite with placeholders and never includes the rubric" |
+| C9 | `buildImprovedPromptRequest` | success | prompt, issue, question, assumptions, no answers | system carries the single-responsibility rewrite and the omit-never-invent rules, never the rubric; user carries the prompt, issue, question, assumptions and "No questions have been answered", and no context gaps section (#91) | `core/test/improve.test.ts` "asks for the single-responsibility rewrite and never includes the rubric" |
 | C10 | `buildImprovedPromptRequest` | duplicate-replay | one answered question | the answer appears; the "No questions have been answered" sentence does not | `core/test/improve.test.ts` "includes answered questions when present" |
-| C11 | `improvePrompt` | gating | deep review with 0 questions | runner is not called; result is `null` | `core/test/improve.test.ts` "does not call the model when no deep question exists" |
+| C11 | `deepReviewView` | empty-valid (#89) | a stored review with no questions and an empty question list | `canImprove` is true | `core/test/deepView.test.ts` "offers the rewrite after a review without questions (#89)" |
 | C12 | `improvePrompt` | success | fake runner returns `{"improvedPrompt":"Fix [which bug?]"}`; clock advances 25 ms | result usage `{3,4,0.01}`, latency `25`, version `IMPROVE_PROMPT_VERSION` | `core/test/improve.test.ts` "calls the model and returns the parsed rewrite with measured latency" |
 | C13 | `SOURCE_PRIORITIES` | success | the reserved source ids | `prompt-files` is 80; `selection`, `active-editor`, and `open-editors` are absent | `core/test/context.test.ts` priority and manifest cases |
 | C14 | `shouldInclude` | success and outlier | `off`, `prompt-files` with two referenced paths, `workspace` | `off` rejects every kind; `prompt-files` admits only the two; `workspace` admits every non-excluded path | `extension/test/privacy.test.ts` `shouldInclude` cases |

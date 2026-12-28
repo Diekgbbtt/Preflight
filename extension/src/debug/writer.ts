@@ -48,11 +48,13 @@ export class JsonlTraceWriter {
     });
   }
 
-  /** Appends one record. The write is serialized behind earlier records. */
+  /** Appends one record. Serialization and the disk write stay behind the queue. */
   write(record: JsonRecord): Promise<void> {
     if (this.closed) return Promise.reject(new Error("debug trace writer is closed"));
-    const line = JSON.stringify(record, traceReplacer) + "\n";
-    const next = this.queue.then(() => this.writeLine(line));
+    const next = this.queue.then(() => {
+      const line = JSON.stringify(record, traceReplacer) + "\n";
+      return this.writeLine(line);
+    });
     this.queue = next.catch(() => undefined);
     return next;
   }

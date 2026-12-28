@@ -2,17 +2,13 @@ import { describe, expect, it } from "vitest";
 // Schema-first import: this file's first import evaluates schema.ts before review.ts.
 // It reproduces the D1 schema/review import cycle: before extractJson moved into schema.ts
 // this file failed with "ReferenceError: Cannot access 'RUBRIC_TEXT' before initialization".
-import { DEEP_REPLY_SCHEMA, QUICK_REPLY_SCHEMA, RUBRIC_TEXT, hashPrompt, parseScore } from "../src/schema";
-import { analyze, buildImprovedPromptRequest, buildReviewRequest, extractJson, parseCliOutput, parseDeepReview, parseQuickReview, type ModelRunner, type ModelUsage, type ScoreMeta } from "../src";
+import { DEEP_REPLY_SCHEMA, LAYERED_REPLY_SCHEMA, hashPrompt } from "../src/schema";
+import { DETAIL_BANDS, analyze, buildImprovedPromptRequest, buildReviewRequest, detailChecklists, extractJson, parseCliOutput, parseDeepReview, parseLayeredScore, type ModelRunner, type ModelUsage, type ScoreMeta } from "../src";
 
 describe("schema module standalone import", () => {
   it("exposes the rubric, hash and parser without review.ts evaluating first", () => {
-    expect(RUBRIC_TEXT).toContain("target (where): 0 = no target at all");
+    expect(detailChecklists()).toContain("target (where it lives)");
     expect(hashPrompt("hello")).toBe("2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824");
-    const s = parseScore('{"dimensions":{"target":25,"action":25,"scope":25,"done":25}}', "p", {
-      provider: "p", model: "m", thinkingEffort: "low", scoredAt: "2026-01-01T00:00:00.000Z",
-    });
-    expect(s?.score).toBe(100);
   });
 });
 
@@ -27,80 +23,33 @@ describe("hashPrompt", () => {
   });
 });
 
-describe("parseScore", () => {
-  const prompt = "Add a test for login";
-  const meta: ScoreMeta = { provider: "stub", model: "sonnet", thinkingEffort: "low", scoredAt: "2026-01-01T00:00:00.000Z" };
-  const res = (json: string) => json;
-
-  it("sums the four dimensions and records versions", () => {
-    const text = res('{"dimensions":{"target":20,"action":25,"scope":15,"done":20},"verdict":"ready","score":99}');
-    const s = parseScore(text, prompt, meta);
-    expect(s?.dimensions).toEqual({ target: 20, action: 25, scope: 15, done: 20 });
-    expect(s?.score).toBe(80);
-    expect(s?.level).toBe("clear");
-    expect(s?.provider).toBe("stub");
-    expect(s?.model).toBe("sonnet");
-    expect(s?.thinkingEffort).toBe("low");
-    expect(s?.rubricVersion).toBe("v1");
-    expect(s?.scoredAt).toBe("2026-01-01T00:00:00.000Z");
-    expect(s?.promptHash).toBe(hashPrompt(prompt));
-  });
-
-  it("ignores the model total and verdict", () => {
-    const text = res('{"dimensions":{"target":5,"action":5,"scope":5,"done":5},"score":100,"verdict":"ready"}');
-    const s = parseScore(text, prompt, meta);
-    expect(s?.score).toBe(20);
-    expect(s?.level).toBe("vague");
-  });
-
-  it.each([
-    ["missing dimension", '{"dimensions":{"target":20,"action":25,"scope":15}}'],
-    ["string number", '{"dimensions":{"target":"20","action":25,"scope":15,"done":20}}'],
-    ["float", '{"dimensions":{"target":5.5,"action":25,"scope":15,"done":20}}'],
-    ["negative", '{"dimensions":{"target":-5,"action":25,"scope":15,"done":20}}'],
-    ["out of range", '{"dimensions":{"target":30,"action":25,"scope":15,"done":20}}'],
-    ["not multiple of 5", '{"dimensions":{"target":22,"action":25,"scope":15,"done":20}}'],
-    ["dimensions not an object", '{"dimensions":[20,25,15,20]}'],
-    ["dimensions missing", '{"issues":[]}'],
-    ["two JSON objects", '{"dimensions":{"target":20,"action":25,"scope":15,"done":20}} {"dimensions":{"target":5,"action":5,"scope":5,"done":5}}'],
-    ["malformed JSON", '{"dimensions":{"target":20,'],
-  ])("rejects %s", (_name, text) => {
-    expect(parseScore(text, prompt, meta)).toBeNull();
-  });
-
-  it("ignores extra dimension keys and keeps confidence only in 0..1", () => {
-    const good = res('{"dimensions":{"target":20,"action":25,"scope":15,"done":20,"style":25},"confidence":0.8}');
-    expect(parseScore(good, prompt, meta)?.confidence).toBe(0.8);
-    const badConfidence = res('{"dimensions":{"target":20,"action":25,"scope":15,"done":20},"confidence":1.5}');
-    expect(parseScore(badConfidence, prompt, meta)?.confidence).toBeUndefined();
-  });
-});
-
-describe("parseQuickReview", () => {
+describe("parseLayeredScore issues and questions", () => {
   const prompt = "Improve the app";
   const meta: ScoreMeta = { provider: "stub", model: "sonnet", thinkingEffort: "low", scoredAt: "2026-01-01T00:00:00.000Z" };
+  /** Tops and labels that agree with the count-derived bands, so the cross-check stays out of the way. */
+  const quietReply = (extra: Record<string, unknown>) => JSON.stringify({
+    dimensions: { context: 0, changeReq: 0, successCriterions: 0 },
+    detail: { systemContext: 0, taskContext: 0, functional: 0, nonFunctional: 0, target: 0, consequents: 0 },
+    attributes: { systemContext: [], taskContext: [], functional: [], nonFunctional: [], target: [], consequents: [], successCriterions: [] },
+    ...extra,
+  });
 
   it("keeps score, issues and questions from a valid reply", () => {
-    const text = JSON.stringify({
-      dimensions: { target: 5, action: 10, scope: 15, done: 5 },
-      confidence: 0.9,
+    const r = parseLayeredScore(quietReply({
       issues: [{ quote: "the app", problem: "Too broad", suggestion: "Name a page" }],
       questions: ["Which page?"],
-    });
-    const r = parseQuickReview(text, prompt, meta);
-    expect(r.score?.score).toBe(35);
-    expect(r.score?.level).toBe("vague");
-    expect(r.issues).toEqual([{ quote: "the app", range: { start: 8, end: 15 }, problem: "Too broad", suggestion: "Name a page" }]);
-    expect(r.questions).toEqual(["Which page?"]);
+    }), prompt, meta);
+    expect(r?.score).toBe(0);
+    expect(r?.level).toBe("vague");
+    expect(r?.issues).toEqual([{ quote: "the app", range: { start: 8, end: 15 }, problem: "Too broad", suggestion: "Name a page" }]);
+    expect(r?.questions).toEqual(["Which page?"]);
   });
 
   it("drops a quote that is not a substring of the prompt but keeps the issue", () => {
-    const text = JSON.stringify({
-      dimensions: { target: 25, action: 25, scope: 25, done: 25 },
+    const r = parseLayeredScore(quietReply({
       issues: [{ quote: "not in the prompt", problem: "Missing", suggestion: "Fix" }],
-    });
-    const r = parseQuickReview(text, prompt, meta);
-    expect(r.issues[0]).toEqual({ quote: undefined, range: undefined, problem: "Missing", suggestion: "Fix" });
+    }), prompt, meta);
+    expect(r?.issues[0]).toEqual({ quote: undefined, range: undefined, problem: "Missing", suggestion: "Fix" });
   });
 
   it("caps issues and questions at 20 and drops empty problems", () => {
@@ -109,41 +58,35 @@ describe("parseQuickReview", () => {
     issues.splice(1, 0, issue(""));
     const questions: Array<string | number> = Array.from({ length: 22 }, (_, i) => `q${i}`);
     questions.splice(1, 0, 2);
-    const text = JSON.stringify({
-      dimensions: { target: 25, action: 25, scope: 25, done: 25 },
-      issues,
-      questions,
-    });
-    const r = parseQuickReview(text, prompt, meta);
-    expect(r.issues.map((i) => i.problem)).toEqual(Array.from({ length: 20 }, (_, i) => `i${i}`));
-    expect(r.questions).toEqual(Array.from({ length: 20 }, (_, i) => `q${i}`));
+    const r = parseLayeredScore(quietReply({ issues, questions }), prompt, meta);
+    expect(r?.issues.map((i) => i.problem)).toEqual(Array.from({ length: 20 }, (_, i) => `i${i}`));
+    expect(r?.questions).toEqual(Array.from({ length: 20 }, (_, i) => `q${i}`));
   });
 
-  it("returns score null and empty lists without throwing on malformed text", () => {
-    for (const text of ["sorry, no", '{"dimensions":{"target":30}}', "{", '{"dimensions":null}', '{"dimensions":{"target":20,"action":25,"scope":15,"done":20}} {"verdict":"ready"}']) {
-      const r = parseQuickReview(text, prompt, meta);
-      expect(r, text).toEqual({ score: null, issues: [], questions: [] });
+  it("yields no score without throwing on malformed text", () => {
+    for (const text of ["sorry, no", "{", '{"dimensions":null}', '{"dimensions":{"context":20,"changeReq":0,"successCriterions":0}} {"verdict":"ready"}']) {
+      expect(parseLayeredScore(text, prompt, meta), text).toBeNull();
     }
   });
 
-  it("keeps issues when only the score is invalid", () => {
+  it("rejects the whole reply when a top breaks shape, and keeps nothing partial", () => {
     const text = JSON.stringify({
-      dimensions: { target: "25", action: 25, scope: 25, done: 25 },
+      dimensions: { context: "25", changeReq: 0, successCriterions: 0 },
+      detail: { systemContext: 0, taskContext: 0, functional: 0, nonFunctional: 0, target: 0, consequents: 0 },
       issues: [{ problem: "Still an issue", suggestion: "Fix" }],
       questions: ["What?"],
     });
-    const r = parseQuickReview(text, prompt, meta);
-    expect(r.score).toBeNull();
-    expect(r.issues.map((i) => i.problem)).toEqual(["Still an issue"]);
-    expect(r.questions).toEqual(["What?"]);
+    expect(parseLayeredScore(text, prompt, meta)).toBeNull();
   });
 
   it("reads fenced JSON wrapped in prose and keeps duplicate quotes", () => {
-    const text = 'Here you go:\n```json\n{"dimensions":{"target":25,"action":25,"scope":25,"done":25},"issues":[{"quote":"the app","problem":"First","suggestion":"Fix"},{"quote":"the app","problem":"Second","suggestion":"Fix"}]}\n```\nHope that helps!';
-    const r = parseQuickReview(text, prompt, meta);
-    expect(r.score?.score).toBe(100);
-    expect(r.issues.map((i) => i.problem)).toEqual(["First", "Second"]);
-    expect(r.issues[0].range).toEqual({ start: 8, end: 15 });
+    const text = 'Here you go:\n```json\n' + quietReply({
+      issues: [{ quote: "the app", problem: "First", suggestion: "Fix" }, { quote: "the app", problem: "Second", suggestion: "Fix" }],
+    }) + '\n```\nHope that helps!';
+    const r = parseLayeredScore(text, prompt, meta);
+    expect(r?.score).toBe(0);
+    expect(r?.issues.map((i) => i.problem)).toEqual(["First", "Second"]);
+    expect(r?.issues[0].range).toEqual({ start: 8, end: 15 });
   });
 });
 
@@ -154,13 +97,14 @@ describe("parseDeepReview", () => {
 
   it("builds a full DeepReview with versions and injected usage", () => {
     const text = JSON.stringify({
-      dimensions: { target: 25, action: 20, scope: 20, done: 15 },
+      dimensions: { context: 20, changeReq: 20, target: 20, scope: 20, successCriterions: 20 },
       confidence: 0.7,
       issues: [{ quote: "login bug", problem: "No expected result", suggestion: "Describe what should happen" }],
       questions: [{ question: "What should happen?", why: "Done needs a goal", options: ["Redirect", "Error message", ""] }],
       improvedPrompt: "Fix [which bug?]",
       assumptions: ["The bug is in the client"],
       contextGaps: ["No error text"],
+      ready: false,
     });
     const r = parseDeepReview(text, prompt, meta);
     expect(r).not.toHaveProperty("score");
@@ -169,14 +113,32 @@ describe("parseDeepReview", () => {
     expect(r.questions).toEqual([{ question: "What should happen?", why: "Done needs a goal", options: ["Redirect", "Error message", ""] }]);
     expect(r.assumptions).toEqual(["The bug is in the client"]);
     expect(r).not.toHaveProperty("contextGaps");
+    expect(r.ready).toBe(false);
     expect(r.usage).toEqual(usage);
     expect(r.latency).toBe(42);
     expect(r.promptVersion).toBe("v1");
   });
 
+  it("keeps ready only when it is a boolean", () => {
+    const withReady = (ready: unknown) => JSON.stringify({ questions: [], ready });
+    expect(parseDeepReview(withReady(true), prompt, meta).ready).toBe(true);
+    expect(parseDeepReview(withReady("yes"), prompt, meta).ready).toBeUndefined();
+    expect(parseDeepReview(withReady(1), prompt, meta).ready).toBeUndefined();
+    expect(parseDeepReview(JSON.stringify({ questions: [] }), prompt, meta).ready).toBeUndefined();
+  });
+
+  it("caps deep issues at 3 and keeps every assumption", () => {
+    const text = JSON.stringify({
+      issues: Array.from({ length: 5 }, (_, i) => ({ problem: `i${i}`, suggestion: "Fix" })),
+      assumptions: Array.from({ length: 6 }, (_, i) => `a${i}`),
+    });
+    const r = parseDeepReview(text, prompt, meta);
+    expect(r.issues.map((i) => i.problem)).toEqual(["i0", "i1", "i2"]);
+    expect(r.assumptions).toHaveLength(6);
+  });
+
   it("drops a question with empty text and fills missing why and options", () => {
     const text = JSON.stringify({
-      dimensions: { target: 25, action: 25, scope: 25, done: 25 },
       questions: [{ question: "", why: "x" }, { question: "Keep me" }, { why: "no question" }, "flat string"],
     });
     const r = parseDeepReview(text, prompt, meta);
@@ -186,7 +148,6 @@ describe("parseDeepReview", () => {
   it("caps questions at 20, options at 3, and keeps only string options", () => {
     const q = (n: number) => ({ question: `q${n}`, options: ["a", 1, "b", "c", "d"] });
     const text = JSON.stringify({
-      dimensions: { target: 25, action: 25, scope: 25, done: 25 },
       questions: Array.from({ length: 21 }, (_, i) => q(i)),
     });
     const r = parseDeepReview(text, prompt, meta);
@@ -205,14 +166,14 @@ describe("parseDeepReview", () => {
   });
 
   it("returns a safe empty review without throwing on malformed text", () => {
-    for (const text of ["sorry, no", '{"dimensions":{"target":5.5}}', "[]", '{"questions":"no"}', '{"dimensions":{"target":25,"action":25,"scope":25,"done":25}} {"dimensions":{"target":5,"action":5,"scope":5,"done":5}}']) {
+    for (const text of ["sorry, no", '{"context":5.5}', "[]", '{"questions":"no"}', '{"context":20,"changeReq":15,"target":15,"scope":15,"successCriterions":15} {"context":5,"changeReq":5,"target":5,"scope":5,"successCriterions":5}']) {
       const r = parseDeepReview(text, prompt, meta);
       expect(r, text).toEqual({ issues: [], questions: [], assumptions: [], usage, latency: 42, promptVersion: "v1" });
     }
   });
 
   it("ignores dimensions and keeps issues", () => {
-    const text = JSON.stringify({ dimensions: { target: 30, action: 25, scope: 25, done: 25 }, issues: [{ problem: "Still here", suggestion: "Fix" }] });
+    const text = JSON.stringify({ dimensions: { context: 30, changeReq: 20, target: 20, scope: 20, successCriterions: 20 }, issues: [{ problem: "Still here", suggestion: "Fix" }] });
     const r = parseDeepReview(text, prompt, meta);
     expect(r).not.toHaveProperty("score");
     expect(r.issues.map((i) => i.problem)).toEqual(["Still here"]);
@@ -228,15 +189,16 @@ describe("extractJson", () => {
 describe("buildReviewRequest", () => {
   const prompt = "Improve the app";
 
-  it("includes the shared rubric and the quick reply schema once in the system prompt", () => {
+  it("includes the detail checklists and the layered reply schema once in the system prompt", () => {
     const req = buildReviewRequest(prompt, "sonnet");
-    expect(req.system.match(new RegExp(RUBRIC_TEXT.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g"))).toHaveLength(1);
-    expect(req.system.match(new RegExp(QUICK_REPLY_SCHEMA.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g"))).toHaveLength(1);
+    const checklists = detailChecklists();
+    expect(req.system.match(new RegExp(checklists.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g"))).toHaveLength(1);
+    expect(req.system.match(new RegExp(LAYERED_REPLY_SCHEMA.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g"))).toHaveLength(1);
   });
 
   it("keeps the rubric out of the user message", () => {
     const req = buildReviewRequest(prompt, "sonnet");
-    expect(req.user).not.toContain(RUBRIC_TEXT);
+    expect(req.user).not.toContain(detailChecklists());
     expect(req.user).toContain(`<prompt>\n${prompt}\n</prompt>`);
   });
 
@@ -269,26 +231,27 @@ describe("buildReviewRequest", () => {
 });
 
 describe("rubric and reply schemas", () => {
-  it("gives each dimension line all six anchor numbers", () => {
-    const lines = RUBRIC_TEXT.split("\n").filter((l) => /^(target|action|scope|done)\b/.test(l));
-    expect(lines).toHaveLength(4);
+  it("gives each detail line its declared anchor numbers", () => {
+    const lines = detailChecklists().split("\n");
+    expect(lines).toHaveLength(6);
     for (const line of lines) {
-      const dimension = line.split(/\s/)[0];
-      for (const anchor of [0, 5, 10, 15, 20, 25]) {
-        expect(line.match(new RegExp(`(^|[:;] )${anchor} =`)), `${dimension} anchor ${anchor}`).toBeTruthy();
-      }
+      const detail = line.replace(/^- /, "").split(/\s/)[0] as keyof typeof DETAIL_BANDS;
+      // The band text is the single source of the anchors; each line renders it verbatim.
+      expect(line).toContain(DETAIL_BANDS[detail].bands);
+      expect(line).toContain("0 = ");
+      expect(line).toContain("20 = ");
     }
   });
 
-  it("pins the quick reply schema", () => {
-    expect(QUICK_REPLY_SCHEMA).toMatchInlineSnapshot(
-      `"{"dimensions":{"target":0-25,"action":0-25,"scope":0-25,"done":0-25},"confidence":0-1,"issues":[{"quote":"exact words from the prompt or empty","problem":"max 15 words","suggestion":"max 20 words"}],"questions":["max 20 short questions to the user"]}"`,
+  it("pins the layered reply schema", () => {
+    expect(LAYERED_REPLY_SCHEMA).toMatchInlineSnapshot(
+      `"{"dimensions":{"context":0-20,"changeReq":0-20,"successCriterions":0-20},"detail":{"systemContext":0-20,"taskContext":0-20,"functional":0-20,"nonFunctional":0-20,"target":0-20,"consequents":0-20},"attributes":{"systemContext":["labels"],"taskContext":["labels"],"functional":["labels"],"nonFunctional":["labels"],"target":["labels"],"consequents":["labels"],"successCriterions":["labels"]},"confidence":0-1,"issues":[{"quote":"exact words from the prompt or empty","problem":"max 15 words","suggestion":"max 20 words"}],"questions":["max 20 short questions to the user"]}"`,
     );
   });
 
   it("pins the deep reply schema", () => {
     expect(DEEP_REPLY_SCHEMA).toMatchInlineSnapshot(
-      `"{"issues":[{"quote":"exact words from the prompt or empty","problem":"what is missing and why it matters","suggestion":"how to fix it"}],"questions":[{"question":"...","why":"why the agent needs it","options":["max 3 choices"]}],"assumptions":["..."]}"`,
+      `"{"issues":[{"quote":"exact words from the prompt or empty","problem":"what is missing and why it matters","suggestion":"how to fix it"}],"questions":[{"question":"...","why":"why the agent needs it","options":["max 3 choices"]}],"assumptions":["..."],"ready":true|false}"`,
     );
   });
 });

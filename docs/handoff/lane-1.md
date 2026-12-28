@@ -42,11 +42,11 @@ Lane base for ticket #38: `d34bd22`.
 | Area | Old contract | New contract |
 |---|---|---|
 | Thinking effort | `"low" \| "medium" \| "high"` | Provider-native `string`, passed to `--effort` unchanged |
-| Issue ceiling | 3 | 20 |
-| Question ceiling | 3 | 20 |
+| Quick issue ceiling | 3 | 20 |
+| Quick question ceiling | 3 | 20 |
 | Deep score | `DeepReview.score` | Removed; score is quick-only and asynchronous |
 | Deep improved prompt | `DeepReview.improvedPrompt` | Removed; separate `ImprovedPrompt` action |
-| Improved prompt trigger | Always present in the deep reply | Enabled only after a deep review with at least one question |
+| Improved prompt trigger | Always present in the deep reply | Offered for every current deep review, with or without questions (#89) |
 | Active editor, selection, open editors | First-class context sources | Removed; explicit `@` file references only |
 | Context source | `selection` 80, `active-editor` 70, `open-editors` 60 | `prompt-files` 80 |
 | Include code | `off \| active-file \| workspace` | `off \| prompt-files \| workspace`; legacy `active-file` reads as `prompt-files` |
@@ -78,11 +78,11 @@ When this document conflicts with a per-ticket section, this section wins.
 - `DeepReview` fields: `issues`, `questions`, `assumptions`, `usage`, `latency`, `promptVersion` (`contextGaps` removed in #91).
 - `DeepReview` has no `score` and no `improvedPrompt`.
 - `ImprovedPrompt` fields: `text`, `usage`, `latency`, `promptVersion`.
-- `IMPROVE_PROMPT_VERSION = "v2"` (v2 adds the four `IMPROVE_EXAMPLES` few-shot pairs, #88).
+- `IMPROVE_PROMPT_VERSION = "v3"` (v2 added the four `IMPROVE_EXAMPLES` few-shot pairs, #88; v3 removed the placeholders and added the single-responsibility template, #05).
 - `IMPROVE_REPLY_SCHEMA` is the separate rewrite schema.
 - `parseImprovedPrompt(text, usage, latency)` returns `ImprovedPrompt | null`.
 - `canImprove` was removed in #89: the rewrite is offered for every current deep review, with or without questions.
-- `buildImprovedPromptRequest(prompt, review, qa, model)` includes the prompt, issues, questions, answers, assumptions, and the placeholder instruction. It never includes the rubric.
+- `buildImprovedPromptRequest(prompt, review, qa, model, instructions?)` includes the prompt, issues, questions, answers, assumptions, and the omit-never-invent rule. It never includes the rubric.
 - `improvePrompt(prompt, review, qa, run, model, clock, signal?)` returns `ImprovedPrompt | null` (`null` when the reply is not valid).
 - `MAX_ISSUES = 20`, `MAX_QUESTIONS = 20`, `MAX_OPTIONS = 3`.
 - `LEGACY_DEEP_REPLY_SCHEMA` and the legacy `Review` path were removed in #113 (see Legacy path).
@@ -324,7 +324,7 @@ if (improved) panel.showImprovedPrompt(improved.text);
 
 - The action is available for every deep review of the current draft (#89).
 - The request includes the original prompt, issues, questions, answers, and assumptions.
-- Unanswered details stay as `[placeholders]`.
+- Unanswered details are omitted, never invented.
 - `improved` has `text`, `usage`, `latency`, and `promptVersion`.
 - The improved prompt is never stored inside the deep review event.
 

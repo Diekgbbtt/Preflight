@@ -1,0 +1,246 @@
+\documentclass[sigconf]{acmart}
+
+% Add the ACM rights-management information supplied after completing
+% the ACM rights form. Do not reuse the example values from the template.
+%
+% Example:
+% \setcopyright{acmlicensed}
+% \copyrightyear{20XX}
+% \acmYear{20XX}
+% \acmDOI{XXXXXXX.XXXXXXX}
+% \acmConference[CHI '27]{CHI Conference on Human Factors in Computing Systems}
+%   {May 2027}{City, Country}
+% \acmISBN{978-1-4503-XXXX-X/2027/05}
+
+% Paper metadata remains a placeholder until the author and venue details are confirmed.
+\title{Your Paper Title}
+
+% Author and affiliation metadata
+% Duplicate the author and affiliation commands as needed.
+\author{Author Name}
+\affiliation{%
+  \institution{Institution Name}
+  \city{City}
+  \country{Country}%
+}
+\email{author@example.com}
+
+% Optional: shorten the author list used in page headers.
+% \renewcommand{\shortauthors}{Surname et al.}
+
+% REC identifiers are temporary links to the internal literature corpus.
+% Replace them and the author-year text with verified BibTeX citations before submission.
+\newcommand{\rec}[1]{\texttt{#1}}
+
+\begin{document}
+
+\begin{abstract}
+\end{abstract}
+
+\keywords{}
+
+\maketitle
+
+\section{Introduction}
+\label{sec:introduction}
+
+\subsection{Problem, scope and objective}
+
+A coding agent can begin changing files from a short natural-language request.
+That request has to carry the developer's intent, even when nobody has written a formal specification.
+
+Table~\ref{tab:notation} defines the twelve symbols used throughout this section, following the shared research ontology.
+
+\begin{table}[t]
+  \caption{Notation used in Section~\ref{sec:introduction}.}
+  \label{tab:notation}
+  \centering
+  \small
+  \begin{tabular}{@{}ll@{}}
+    \hline
+    Symbol & Entity \\
+    \hline
+    $I$ & Developer Intent \\
+    $D$ & Prompt Draft \\
+    $G$ & Coding Agent \\
+    $A$ & Specification Attribute \\
+    $C$ & Workspace Context \\
+    $S$ & Layered Specification Score \\
+    $Q$ & Disambiguation Question Set \\
+    $D'$ & Rewritten Specification \\
+    $T$ & User Template \\
+    $V$ & Version Snapshot Sequence \\
+    $B$ & Attention Budget \\
+    $W$ & Rework Cost \\
+    \hline
+  \end{tabular}
+  \Description{The table maps twelve symbols to their entity names.}
+\end{table}
+
+Appendix~\ref{app:ontology} holds the detailed definitions, relations and axioms.
+
+A developer may know the change they want, but the Prompt Draft ($D$) often leaves part of the Developer Intent ($I$) unstated.
+Some drafts omit a task-relevant Specification Attribute ($A$), leaving the Coding Agent ($G$) to fill the gap.
+Developers also tend to draft as they work, rather than settle every detail first (Zamfirescu-Pereira et al., 2023; Nguyen et al., 2024; Edwards et al., 2026).
+
+When a Prompt Draft ($D$) leaves a requirement unstated, a Coding Agent ($G$) may infer it instead of asking.
+One study found that silent guesses covered only 41.1\% of omitted requirements (\rec{REC-D8}).
+It also found that underspecified prompts were twice as likely to regress after a model or prompt change.
+Code models may follow an invalid package reference instead of correcting it (\rec{REC-C10}).
+These findings describe risks; they do not prove that the Layered Specification Score ($S$) predicts working code.
+
+Eight computer science students described the same pattern in our formative interviews (P0 to P5, P7, P8).
+They spoke about lost context, vague boundaries and iterations spent repairing assumptions.
+Those repairs cost time and tokens, which we call Rework Cost ($W$).
+P8 recalled: ``It just took assumptions on how things should be and these assumptions then didn’t match.''
+The students also wanted prompt help that would not slow a simple task.
+P2 asked for feedback on what to change in a prompt, which gives us a reason to examine learning.
+It does not show that a version menu will teach anyone.
+
+We study simple feature changes where the developer already knows the goal.
+We do not study goal discovery, missing technical knowledge, external identifier checks, long-task clarification or post-send code verification.
+The legacy Claude Code hook is not part of this assessment.
+Our aim is to improve the prompt before it reaches the agent, without spending more of the developer's Attention Budget ($B$) than the task warrants.
+We assess prompts, not the code that an agent later produces.
+
+\subsection{Theoretical background and related work}
+
+Requirements engineering gives us a practical test: is the request complete, clear, singular and verifiable? (\rec{REC-A1}, \rec{REC-A2}).
+In one code-generation study, light formatting reduced hidden-test failures by 8.7\%.
+Explicit behavioural obligations reduced them by 47.2\% (\rec{REC-A10}).
+The gap between those results favours content over formatting in that study.
+
+Scope matters too.
+Requirements practice treats atomicity as a constraint (\rec{REC-A8}).
+In one coding-agent benchmark, all 12 evaluated models solved fewer tasks as scope grew (\rec{REC-A7}).
+A score that counts stated details can still reward a prompt that asks for too much at once.
+
+Prompt-engineering work connects code-generation quality to Context, Specificity and Verification (\rec{REC-A4}).
+Input-output examples and tests can help (\rec{REC-C7}, \rec{REC-C8}), but piling on constraints can have diminishing returns (\rec{REC-C9}).
+Models react to small wording changes (\rec{REC-A6}) and sometimes accept invalid package references (\rec{REC-C10}).
+PEEM proposes prompt-quality metrics, and PromptDoctor lints and repairs developer prompts (\rec{REC-E1}, \rec{REC-E2}).
+Our search did not find a study of repository-grounded, pre-send feedback for coding-agent prompts.
+That is a gap in our search, not proof that no such tool exists.
+
+The human-AI interaction evidence points in both directions.
+A good question can stop an agent from guessing, but an unnecessary one costs attention (\rec{REC-D1}, \rec{REC-D3}).
+Studies support short question budgets and stopping when another answer adds little (\rec{REC-D5}, \rec{REC-D6}).
+Clarification can also make users less likely to scrutinise the answer they receive (\rec{REC-D7}).
+So we test selective help rather than assume that more help is better.
+
+Checklist-based judging can make a score easier to inspect (\rec{REC-A9}, \rec{REC-B5}).
+Finer labels can also make a judge less accurate: one study fell from 0.66 accuracy at four classes to 0.42 at 27 (\rec{REC-H6}).
+Scores shift across runs and models (\rec{REC-B12}, \rec{REC-E7}).
+They also align poorly with execution results in some code studies (\rec{REC-C2}, \rec{REC-C3}).
+We therefore treat agreement with attribute truth as measurement fidelity, not as evidence of code success.
+
+The literature supports checking prompt content, grounding advice in evidence and limiting interruptions.
+It does not tell us that a particular Preflight interface will improve agent outcomes.
+
+\subsection{Candidate solution hypotheses and research questions}
+
+The literature motivates H1 to H3 as intervention types, not screen layouts.
+P2's request for prompt feedback motivates exploratory H4, but it does not show that version history teaches.
+Section~3 maps the hypotheses to Preflight features, and Section~4 describes the tests.
+
+\begin{description}
+  \item[H1, attribute assessment.] Structured feedback on Specification Attributes ($A$), with targeted questions in $Q$, will increase relevant attribute coverage in Rewritten Specification ($D'$) compared with the original Prompt Draft ($D$).
+  \item[H2, workspace grounding.] Adding verified Workspace Context ($C$) to feedback and rewriting will increase correct project facts in $D'$, compared with otherwise similar help without $C$.
+  Unsupported identifiers should not increase.
+  \item[H3, selective assistance.] Selective help within the Attention Budget ($B$) will reduce false alarms and question volume compared with less selective help.
+  We will also measure review time and adoption.
+  \item[H4, retrospective learning, exploratory.] Greater inspection of Version Snapshot Sequence ($V$) will be associated with better recognition of omitted Specification Attributes ($A$) and higher coverage in later unassisted Prompt Drafts ($D$).
+  Without controls for practice and self-selection, any such pattern is an association, not a causal effect.
+\end{description}
+
+The User Template ($T$) belongs to the developer.
+Changing $T$ must not change the Layered Specification Score ($S$) or Disambiguation Question Set ($Q$).
+We test that as a design invariant, not as evidence that the assistance works.
+
+These questions guide the evaluation:
+
+\begin{description}
+  \item[RQ1, specification completeness and grounding.] How do structured attribute checks and verified Workspace Context ($C$) change coverage and factual grounding in Rewritten Specification ($D'$)?
+  \item[RQ2, workflow synergy and signal-to-noise.] What happens to false alarms, question burden, review time and adoption when assistance becomes more selective?
+  \item[RQ3, retrospective learning.] Is inspecting $V$ associated with better detection of omissions and higher attribute coverage in later, unassisted Prompt Drafts ($D$)?
+\end{description}
+
+RQ1 covers H1 and H2, RQ2 covers H3, and RQ3 covers exploratory H4.
+We compare $S$ with factual attribute labels, never with downstream code success.
+
+\subsection{Contributions and paper structure}
+
+This paper contributes in three ways:
+
+\begin{enumerate}
+  \item A formative account of eight students' experiences, including seven problem themes and six in-scope pre-send requirements (R1 to R5, R7).
+  \item The Prompt Preflight design, which combines a layered rubric, local rules, context-grounded review, configurable rewriting and prompt-version history.
+  \item An evaluation plan that pairs offline prompt and multi-LLM benchmarks with an online user study, and states the limits of each.
+\end{enumerate}
+
+Section~2 reports the interviews and requirements.
+Section~3 describes the system and links its features to the hypotheses.
+Section~4 covers the offline and online evaluations.
+Section~5 discusses the findings, limitations and validity.
+
+\begin{acks}
+\end{acks}
+
+% TODO: Create references.bib and replace internal REC markers with verified citations.
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+% The full domain model is kept in an appendix, not the Introduction.
+\appendix
+
+\section{Full domain ontology and governing axioms}
+\label{app:ontology}
+% TODO: Verify the formal relations and source provenance before submission.
+
+\subsection{Entities}
+
+\begin{description}
+  \item[$I$, Developer Intent.] The clear mental model of the desired software change held by the developer before prompting (HAI; scope assumption).
+  \item[$D$, Prompt Draft.] The initial natural-language text authored by the developer to instruct the coding agent (PE4Code; \texttt{FeatureRequestDraft}).
+  \item[$G$, Coding Agent.] The autonomous language-model system that executes code changes from the submitted prompt (agentic coding; \rec{REC-C1}).
+  \item[$A$, Specification Attribute.] A countable, decidable semantic property of a software change across context, change obligations and verification (\rec{REC-A1}, \rec{REC-A9}, \rec{REC-B5}).
+  \item[$C$, Workspace Context.] Verified repository artefacts, including instruction files, design documents, referenced code, diffs, diagnostics and session history (\rec{REC-A4}, \rec{REC-C10}).
+  \item[$S$, Layered Specification Score.] The evaluation vector that maps detected attributes to detail bands, top dimensions and a weighted gate total (\rec{REC-H1}, \rec{REC-H11}).
+  \item[$Q$, Disambiguation Question Set.] A bounded set of targeted questions and explicit assumptions that address missing attributes (\rec{REC-D1}, \rec{REC-D5}, \rec{REC-D6}).
+  \item[$D'$, Rewritten Specification.] A revised prompt formed from the initial draft, developer answers to $Q$, and verified workspace context $C$ (\rec{REC-A10}, \rec{REC-C8}).
+  \item[$T$, User Template.] The developer-configured structure and section order used only to render $D'$ (Delta 1; CR-6; AX9).
+  \item[$V$, Version Snapshot Sequence.] The ordered history of raw draft and rewrite snapshots $(D_1, D_2, \dots, D_k)$ captured for one task (HAI; scaffolded learning).
+  \item[$B$, Attention Budget.] The cognitive load, interaction steps and time a developer will spend before bypassing assistance (\rec{REC-D3}, \rec{REC-D5}).
+  \item[$W$, Rework Cost.] The tokens, time and iterations spent correcting a mismatch between the intended and implemented change (\rec{REC-C4}, \rec{REC-C5}, \rec{REC-C6}; formative interviews).
+\end{description}
+
+\subsection{Typed relations}
+
+\begin{description}
+  \item[\texttt{elaborates-partially} ($D \rightarrow I$).] A Prompt Draft ($D$) expresses only part of the Developer Intent ($I$), leaving assumptions unstated.
+  \item[\texttt{omits-attribute} ($D \rightarrow A$).] A Prompt Draft ($D$) lacks one or more Specification Attributes ($A$), which can lead the Coding Agent ($G$) to guess (\rec{REC-D2}, \rec{REC-D8}).
+  \item[\texttt{causes-execution} ($D \rightarrow G \rightarrow \mathrm{outcome}$).] The Coding Agent ($G$) executes the Prompt Draft ($D$), producing a downstream outcome (\rec{REC-C4}, \rec{REC-C5}, \rec{REC-C6}).
+  \item[\texttt{grounds-attribute} ($C \rightarrow A$).] Workspace Context ($C$) supplies evidence for an attribute used in a question ($Q$) or Rewritten Specification ($D'$) (\rec{REC-C10}).
+  \item[\texttt{contributes-to-score} ($A \rightarrow S$).] The Layered Specification Score ($S$) reflects detected Specification Attributes ($A$) through the rubric's aggregation rules (\rec{REC-A9}, \rec{REC-B5}).
+  \item[\texttt{supplies-answers-to-rewrite} ($Q \rightarrow D'$).] Developer answers to questions in $Q$ provide content for the Rewritten Specification ($D'$) (\rec{REC-D1}; rewrite contract).
+  \item[\texttt{renders-structure} ($T \rightarrow D'$).] The User Template ($T$) controls the structure used to render $D'$, not its assessment (AX9).
+  \item[\texttt{consumes-attention} ($Q \cup S \rightarrow B$).] Questions, score inspection and surfaced feedback consume the developer's Attention Budget ($B$) (\rec{REC-D3}, \rec{REC-D5}).
+  \item[\texttt{exposes-delta} ($V \rightarrow A$).] Comparing snapshots in $V$ shows which attributes were added or which ambiguous phrases were removed.
+  \item[\texttt{incurs-rework-cost} ($D \rightarrow G \rightarrow W$).] When omissions in $D$ lead the Coding Agent ($G$) to produce a mismatched change, corrective iterations add Rework Cost ($W$) (\rec{REC-C4}, \rec{REC-C5}, \rec{REC-C6}).
+\end{description}
+
+\subsection{Governing axioms}
+
+\begin{description}
+  \item[AX1, specification completeness.] Explicit behavioural obligations, target bounds and verification criteria can reduce coding-agent failures more than surface formatting (\rec{REC-A8}, \rec{REC-A10}, \rec{REC-C8}).
+  \item[AX2, checklist decomposition.] Countable, presence-checked attributes can improve evaluator agreement and auditability over holistic ratings (\rec{REC-A9}, \rec{REC-B5}, \rec{REC-E5}).
+  \item[AX3, deterministic aggregation.] The judge should identify attributes without producing reasoning traces; deterministic code should calculate bands and totals (\rec{REC-B7}, \rec{REC-H2}, \rec{REC-H11}).
+  \item[AX4, attention-bounded clarification.] Clarification should use a small question budget and a stopping rule that avoids low-value interruptions (\rec{REC-D3}, \rec{REC-D5}, \rec{REC-D6}).
+  \item[AX5, grounded rewriting.] Questions and rewrites should use verified workspace evidence and developer input, and should omit unknown details rather than invent them (\rec{REC-C10}, \rec{REC-D8}).
+  \item[AX6, fidelity is not prediction.] Agreement between the score ($S$) and attribute ground truth measures fidelity, not prediction of downstream execution outcomes (\rec{REC-C1}, \rec{REC-C2}, \rec{REC-C3}).
+  \item[AX7, granularity and stability.] More leaf attributes can improve diagnostic detail while increasing single-run variation (\rec{REC-B12}, \rec{REC-H3}, \rec{REC-H6}).
+  \item[AX8, scope and breadth.] More attributes in a bundled prompt do not mean the task is easier for an agent; solve rates can fall as task breadth grows (\rec{REC-A7}, \rec{REC-A8}).
+  \item[AX9, template sovereignty.] The User Template ($T$) controls only the rendering of $D'$; the score ($S$) and question set ($Q$) must not change when $T$ changes (\rec{REC-A10}).
+\end{description}
+
+\end{document}

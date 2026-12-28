@@ -14,20 +14,19 @@ import {
   parseAnswersMessage,
   qaFrom,
   recordedQuestions,
-  QUICK_PROMPT_VERSION,
   improvePrompt,
   type DeepReview,
   type DeepReviewRecord,
   type DeepView,
   type FeedbackAction,
+  type MissingLeafAttributeInput,
   type ModelUsage,
   type Question,
   hashPrompt,
   isFreshScore,
   GatePolicy,
-  presentFeedback,
-  type ScoreReport,
-  type QuickReview,
+  SessionService,
+  type LayeredScoreReport,
   type SendRecord,
   type RuleReport,
   CODEX_TIMEOUT_MS,
@@ -57,6 +56,7 @@ import { readModelConfig } from "./modelSettings";
 import { prepareClaudeSession, sendPrompt } from "./send";
 import type { StudyLog } from "./studyLog";
 import type { WorkspaceIndex } from "./workspace";
+import type { LearnedQuickMap } from "./learned/types";
 import { parseWebviewMessage, type HostMessage } from "./protocol";
 import { INITIAL_STATE, transition, type PanelEvent, type PanelState } from "./panelState";
 import { TASK_TITLE_CHARS, type TaskState, TaskService } from "@prompt-preflight/core";
@@ -84,9 +84,60 @@ interface Draft {
   usedImproved: boolean;
 }
 
-/** Default pause before highlights and notes update (#86); promptPreflight.feedbackPauseMs overrides it. */
-export const FEEDBACK_PAUSE_MS = 800;
+/** Quick-review trigger policy. */
+export const QUICK_REVIEW_DELAY_MS = 1200;
+export const QUICK_REVIEW_MIN_WORDS = 4;
+export const QUICK_REVIEW_MIN_DELTA = 3;
+
+export interface QuickReviewEngine {
+  analyzeDraft(text: string): Promise<LearnedQuickMap>;
+}
+
+interface QuickSnapshot {
+  text: string;
+  hash: string;
+  words: number;
+}
+
+interface QuickInFlight extends QuickSnapshot {
+  id: number;
+  draft: Draft;
+  promise: Promise<LayeredScoreReport | null>;
+}
+
+const countWords = (text: string): number => {
+  const trimmed = text.trim();
+  return trimmed ? trimmed.split(/\s+/).length : 0;
+};
+
 const newDraft = (): Draft => ({ id: randomUUID(), sendId: randomUUID(), quickReviews: 0, deepReviews: 0, inputTokens: 0, outputTokens: 0, costUsd: 0, usedImproved: false });
+
+function quickScoreReport(map: LearnedQuickMap, scoredAt = new Date()): LayeredScoreReport {
+  return {
+    dimensions: map.tops,
+    details: {
+      systemContext: map.details.systemContext,
+      taskContext: map.details.taskContext,
+      functional: map.details.functional,
+      nonFunctional: map.details.nonFunctional,
+      target: map.details.target,
+      consequents: map.details.consequents,
+    },
+    labels: map.labels,
+    score: map.score,
+    level: map.level,
+    provider: "local",
+    model: map.modelId,
+    thinkingEffort: "none",
+    rubricVersion: map.rubricVersion,
+    promptHash: map.promptHash,
+    scoredAt: scoredAt.toISOString(),
+    confidence: map.modelConfidence,
+    crossCheck: { status: "ok" },
+    issues: [],
+    questions: [],
+  };
+}
 
 export class PromptPanel implements vscode.WebviewViewProvider {
   static readonly viewId = "promptPreflight.panel";
@@ -94,13 +145,16 @@ export class PromptPanel implements vscode.WebviewViewProvider {
   private view?: vscode.WebviewView;
   private text = "";
   private analysis?: RuleReport;
-  private score: ScoreReport | null = null;
-  private quick?: QuickReview;
-  private quickText = "";
+  private score: LayeredScoreReport | null = null;
   private sending = false;
   private enhancing = false;
   private revision = 0;
-  private quickPending?: { text: string; promise: Promise<ScoreReport | null> };
+  private quickTimer?: NodeJS.Timeout;
+  private quickPending?: QuickSnapshot & { dueAt: number };
+  private quickInFlight?: QuickInFlight;
+  private quickRunId = 0;
+  private quickLastCompletedWords: number | null = null;
+  private quickDisposed = false;
   private readonly feedback = new FeedbackService({ now: Date.now });
   private improved?: string;
   private deep?: { text: string; review: DeepReview };
@@ -108,7 +162,6 @@ export class PromptPanel implements vscode.WebviewViewProvider {
   /** One Submit at a time, so two quick clicks never store the answers twice. */
   private submitting = false;
   private draft = newDraft();
-  private pauseTimer?: NodeJS.Timeout;
   private running: Partial<Record<ReviewMode, AbortController>> = {};
   private state: PanelState = INITIAL_STATE;
   /** The task the panel works in; undefined for the ephemeral placeholder (#92). */
@@ -125,6 +178,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     private readonly usageRecovery: AgentUsageRecovery,
     private readonly store: DeepStore,
     private readonly tasks: TaskService,
+    private readonly quickEngine: QuickReviewEngine,
   ) {}
 
   resolveWebviewView(view: vscode.WebviewView): void {
@@ -136,7 +190,10 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     const settings = vscode.workspace.onDidChangeConfiguration?.(event => {
       if (event.affectsConfiguration("promptPreflight.sendTo")) this.postSendTarget();
     });
-    view.onDidDispose?.(() => settings?.dispose());
+    view.onDidDispose?.(() => {
+      settings?.dispose();
+      this.cancelQuickWork();
+    });
   }
 
   /** Put text into the prompt box, e.g. from an editor selection. */
@@ -144,7 +201,15 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     // The textarea exposes LF even when editor selections use CRLF.
     text = text.replace(/\r\n?/g, "\n");
     this.post({ type: "setText", text });
-    this.onInput(text, true);
+    this.onInput(text);
+  }
+
+  /** Stops timers and background state owned by the panel. */
+  dispose(): void {
+    this.quickDisposed = true;
+    this.cancelQuickWork();
+    this.running.deep?.abort();
+    delete this.running.deep;
   }
 
   private post(msg: HostMessage): void {
@@ -164,9 +229,9 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     }, "debug");
   }
 
-  /** The score message always follows the state machine. */
+  /** The score view keeps the last delivered review during a pending run. */
   private postScore(text = this.text): void {
-    this.post({ type: "score", text, state: this.state.score, score: this.state.score === "scored" ? this.score : null });
+    this.post({ type: "score", text, state: this.state.score, score: this.score });
   }
 
   private cfg() {
@@ -195,7 +260,7 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       case "ready":
         this.postSendTarget();
         if (this.text) this.post({ type: "setText", text: this.text });
-        this.onInput(this.text, true);
+        this.onInput(this.text);
         if (this.task) this.post({ type: "taskTitle", title: this.task.title });
         if (this.deepView) this.post(this.deepView);
         await this.postCatalog();
@@ -261,9 +326,8 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     }
   }
 
-  // Local rules run on every input. Models run only for an explicit enhancement.
-  /** settle: show the local notes now (new text from the host); typing waits for a pause (#86). */
-  private onInput(text: string, settle = false): void {
+  // Local rules still feed the send gate; quick scoring runs in the local worker.
+  private onInput(text: string): void {
     const changed = this.text !== text;
     if (changed) this.revision++;
     this.text = text;
@@ -277,23 +341,195 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     this.analysis = analyzeRules(text, this.workspace.context());
     this.debug.event("ui.input", {
       "prompt_preflight.prompt_chars": text.length,
-      "prompt_preflight.words": text.trim().split(/\s+/).filter(Boolean).length,
+      "prompt_preflight.words": countWords(text),
       "prompt_preflight.findings": this.analysis.findings.length,
       "prompt_preflight.questions": this.analysis.questions.length,
       "prompt_preflight.prompt_hash": hashPrompt(text),
     }, "debug");
+    clearTimeout(this.quickTimer);
+    this.quickTimer = undefined;
+    if (!text.trim()) {
+      this.quickPending = undefined;
+      this.score = null;
+      this.quickLastCompletedWords = null;
+      this.dispatch({ type: "input", changed, fresh: false, hasScore: false });
+      this.postScore(text);
+      return;
+    }
     this.dispatch({ type: "input", changed, fresh: isFreshScore(this.score, text), hasScore: !!this.score });
     this.postScore(text);
-    clearTimeout(this.pauseTimer);
-    const abortedQuick = this.running.quick;
-    if (abortedQuick && !abortedQuick.signal.aborted) {
-      abortedQuick.abort();
-      this.post({ type: "reviewCancelled", mode: "quick" });
+    this.scheduleQuickReview(text);
+  }
+
+  private cancelQuickWork(): void {
+    clearTimeout(this.quickTimer);
+    this.quickTimer = undefined;
+    this.quickPending = undefined;
+    this.quickInFlight = undefined;
+  }
+
+  private scheduleQuickReview(text: string): void {
+    const words = countWords(text);
+    const last = this.quickLastCompletedWords;
+    const wants = last === null
+      ? words >= QUICK_REVIEW_MIN_WORDS
+      : Math.abs(words - last) >= QUICK_REVIEW_MIN_DELTA;
+    clearTimeout(this.quickTimer);
+    this.quickTimer = undefined;
+    if (!wants) {
+      this.quickPending = undefined;
+      return;
     }
-    if (abortedQuick && this.running.quick === abortedQuick) delete this.running.quick;
-    // Highlights and notes settle together after a pause, so typing does not flicker (#86); typing never schedules inference.
-    if (settle) this.postFeedback();
-    else this.pauseTimer = setTimeout(() => this.postFeedback(), Math.max(100, this.cfg().get<number>("feedbackPauseMs", FEEDBACK_PAUSE_MS)));
+    const pending = { text, hash: hashPrompt(text), words, dueAt: Date.now() + QUICK_REVIEW_DELAY_MS };
+    this.quickPending = pending;
+    this.quickTimer = setTimeout(() => {
+      this.quickTimer = undefined;
+      void this.startPendingQuick();
+    }, QUICK_REVIEW_DELAY_MS);
+  }
+
+  private async startPendingQuick(): Promise<void> {
+    if (this.quickDisposed || this.quickInFlight) return;
+    const pending = this.quickPending;
+    if (!pending) return;
+    const remaining = pending.dueAt - Date.now();
+    if (remaining > 0) {
+      clearTimeout(this.quickTimer);
+      this.quickTimer = setTimeout(() => {
+        this.quickTimer = undefined;
+        void this.startPendingQuick();
+      }, remaining);
+      return;
+    }
+    this.quickPending = undefined;
+    await this.launchQuick({ text: pending.text, hash: pending.hash, words: pending.words }, this.draft);
+  }
+
+  private afterQuickFinished(): void {
+    if (this.quickDisposed || this.quickInFlight) return;
+    if (this.quickPending) void this.startPendingQuick();
+  }
+
+  private launchQuick(snapshot: QuickSnapshot, draft: Draft): Promise<LayeredScoreReport | null> {
+    const id = ++this.quickRunId;
+    const started = Date.now();
+    this.dispatch({ type: "reviewStarted", mode: "quick" });
+    this.postScore();
+    let run!: QuickInFlight;
+    const promise = this.quickEngine.analyzeDraft(snapshot.text).then(
+      (map) => this.handleQuickMap(snapshot, draft, map, started),
+      (error) => this.handleQuickError(snapshot, draft, error, started),
+    );
+    run = { id, ...snapshot, draft, promise };
+    this.quickInFlight = run;
+    void promise.finally(() => {
+      if (this.quickInFlight === run) this.quickInFlight = undefined;
+      this.afterQuickFinished();
+    });
+    return promise;
+  }
+
+  private handleQuickMap(snapshot: QuickSnapshot, draft: Draft, map: LearnedQuickMap, started: number): LayeredScoreReport | null {
+    const latencyMs = map.provider?.latencyMs ?? Date.now() - started;
+    const current = !this.quickDisposed
+      && draft === this.draft
+      && snapshot.text === this.text
+      && snapshot.hash === hashPrompt(this.text);
+    if (!current) {
+      this.debug.quickEvaluation({ status: "stale_discarded", promptHash: snapshot.hash, latencyMs, evaluation: map });
+      if (draft === this.draft && !this.quickDisposed) {
+        this.dispatch({ type: "input", changed: false, fresh: false, hasScore: !!this.score });
+        this.postScore();
+      }
+      return null;
+    }
+    const report = quickScoreReport(map);
+    this.score = report;
+    this.quickLastCompletedWords = snapshot.words;
+    if (draft.firstScore === undefined) draft.firstScore = report.score;
+    draft.quickReviews++;
+    this.dispatch({ type: "reviewDone", mode: "quick", scored: true });
+    this.postScore();
+    this.debug.quickEvaluation({ status: "delivered", promptHash: map.promptHash, latencyMs, evaluation: map });
+    const metadata = {
+      provider: "local",
+      model: map.modelId,
+      thinkingEffort: "none",
+      latencyMs,
+      contextManifestHash: null,
+      tokens: { inputTokens: 0, outputTokens: 0, costUsd: 0 },
+      cost: 0,
+      promptHash: hashPrompt(snapshot.text),
+    };
+    const links = { ...this.links(draft), reviewId: randomUUID() };
+    void this.record("score", links, {
+      ...metadata,
+      scoreSource: "quick",
+      promptVersion: `learned-tier:${map.modelHash}`,
+      scoreAvailable: true,
+      score: report,
+    });
+    void this.record("review", links, { ...metadata, mode: "quick", issueCount: 0 });
+    return report;
+  }
+
+  private handleQuickError(snapshot: QuickSnapshot, draft: Draft, error: unknown, started: number): null {
+    const latencyMs = Date.now() - started;
+    const message = String((error as Error)?.message ?? error);
+    const current = !this.quickDisposed
+      && draft === this.draft
+      && snapshot.text === this.text
+      && snapshot.hash === hashPrompt(this.text);
+    if (!current) {
+      this.debug.quickEvaluation({ status: "stale_discarded", promptHash: snapshot.hash, latencyMs, error: message });
+      if (draft === this.draft && !this.quickDisposed) {
+        this.dispatch({ type: "input", changed: false, fresh: false, hasScore: !!this.score });
+        this.postScore();
+      }
+      return null;
+    }
+    this.score = null;
+    this.dispatch({ type: "reviewFailed", mode: "quick" });
+    this.postScore();
+    this.debug.quickEvaluation({ status: "error", promptHash: snapshot.hash, latencyMs, error: message });
+    return null;
+  }
+
+  private quickForGate(text: string, signal?: AbortSignal): Promise<LayeredScoreReport | null> {
+    if (signal?.aborted || this.quickDisposed) return Promise.resolve(null);
+    clearTimeout(this.quickTimer);
+    this.quickTimer = undefined;
+    this.quickPending = undefined;
+    const snapshot: QuickSnapshot = { text, hash: hashPrompt(text), words: countWords(text) };
+    const wait = (promise: Promise<LayeredScoreReport | null>): Promise<LayeredScoreReport | null> => new Promise((resolve) => {
+      let settled = false;
+      const finish = (value: LayeredScoreReport | null): void => {
+        if (settled) return;
+        settled = true;
+        signal?.removeEventListener("abort", abort);
+        resolve(value);
+      };
+      const abort = (): void => finish(null);
+      if (!signal) {
+        void promise.then(finish, () => finish(null));
+        return;
+      }
+      if (signal.aborted) {
+        finish(null);
+        return;
+      }
+      signal.addEventListener("abort", abort, { once: true });
+      void promise.then(finish, () => finish(null));
+    });
+    if (this.quickInFlight) {
+      const active = this.quickInFlight;
+      if (active.text === text && active.draft === this.draft) return wait(active.promise);
+      return wait(active.promise.then(() => {
+        if (signal?.aborted || this.quickDisposed || text !== this.text) return null;
+        return this.launchQuick(snapshot, this.draft);
+      }));
+    }
+    return wait(this.launchQuick(snapshot, this.draft));
   }
 
   /** Persists the current draft into its task once the typing is quiet (#92). */
@@ -327,9 +563,9 @@ export class PromptPanel implements vscode.WebviewViewProvider {
 
   /** Cancels the running reviews of the work the panel is leaving. */
   private leaveRunningWork(): void {
-    this.running.quick?.abort(); this.running.deep?.abort();
-    delete this.running.quick;
+    this.running.deep?.abort();
     delete this.running.deep;
+    this.cancelQuickWork();
   }
 
   /** Deletes one task atomically; deleting the working task lands on a placeholder (#92). */
@@ -363,7 +599,10 @@ export class PromptPanel implements vscode.WebviewViewProvider {
 
   /** Clears every view and value the previous task's work produced. */
   private dropTaskViews(): void {
-    this.score = null; this.quick = undefined; this.quickText = ""; this.improved = undefined;
+    this.cancelQuickWork();
+    this.score = null;
+    this.quickLastCompletedWords = null;
+    this.improved = undefined;
     this.deep = undefined; this.deepView = undefined;
   }
 
@@ -392,9 +631,9 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     if (!state) return;
     if (this.taskId === taskId) return this.postCatalog();
     await this.tasks.flush().catch(() => {});
-    this.running.quick?.abort(); this.running.deep?.abort();
-    delete this.running.quick;
+    this.running.deep?.abort();
     delete this.running.deep;
+    this.cancelQuickWork();
     this.post({ type: "taskSwitched" });
     this.draft = newDraft();
     this.draft.id = state.draftId;
@@ -446,13 +685,6 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     });
     const pending = this.ensuring;
     return this.ensuring;
-  }
-
-  private postFeedback(): void {
-    clearTimeout(this.pauseTimer);
-    if (!this.analysis) return;
-    const current = this.quickText === this.text ? this.quick : undefined;
-    this.post({ type: "analysis", text: this.text, analysis: this.analysis, feedback: presentFeedback(this.analysis, current) });
   }
 
   private links(draft = this.draft): StudyLinks { return { draftId: draft.id, sendId: draft.sendId, sessionId: null }; }
@@ -587,95 +819,9 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     } finally { this.submitting = false; }
   }
 
-  private runReview(mode: ReviewMode, attempt = 0, signal?: AbortSignal): Promise<ScoreReport | null> {
+  private runReview(mode: ReviewMode, attempt = 0, signal?: AbortSignal): Promise<LayeredScoreReport | null> {
     if (mode === "deep") return this.performDeepReview(attempt, signal);
-    if (this.quickPending?.text === this.text && !this.running.quick?.signal.aborted) {
-      const active = this.running.quick;
-      const abort = () => active?.abort();
-      const promise = this.quickPending.promise;
-      signal?.addEventListener("abort", abort, { once: true });
-      return promise.finally(() => signal?.removeEventListener("abort", abort));
-    }
-    const text = this.text;
-    const promise = this.performReview(mode, attempt, signal);
-    this.quickPending = { text, promise };
-    void promise.finally(() => { if (this.quickPending?.promise === promise) this.quickPending = undefined; });
-    return promise;
-  }
-
-  // Execution reports provider failures on the explicit review path.
-  private async performReview(mode: ReviewMode, attempt = 0, signal?: AbortSignal): Promise<ScoreReport | null> {
-    const text = this.text;
-    const draft = this.draft;
-    if (!text.trim() || signal?.aborted) return null;
-    this.running[mode]?.abort();
-    const ctrl = new AbortController();
-    const abort = () => ctrl.abort();
-    signal?.addEventListener("abort", abort, { once: true });
-    this.running[mode] = ctrl;
-    const started = Date.now();
-    this.dispatch({ type: "reviewStarted", mode });
-    this.post({ type: "reviewing", mode, text });
-    if (mode === "quick") this.postScore(text);
-    let trace: ReviewTrace | undefined;
-    let providerId: ProviderId | undefined;
-    try {
-      const config = readModelConfig();
-      const profile = resolveProfile(config, mode);
-      providerId = profile.provider;
-      trace = this.debug.startReview({ mode, attempt, prompt: text, profile });
-      const provider = createProvider(profile, config, { cwd: this.workspace.root,
-        trace: trace.llm({ mode, generationMethod: "cli", timeoutMs: profile.provider === "codex" ? CODEX_TIMEOUT_MS : CLAUDE_TIMEOUT_MS }) });
-      const validation = provider.validateProfile(profile);
-      if (!validation.ok) throw new Error(validation.message);
-      const run = provider.complete;
-      const context = { analysis: this.analysis, projectNotes: this.workspace.notes() };
-      const quick = await this.feedback.quick(text, run, profile, context, ctrl.signal);
-      if (ctrl.signal.aborted || text !== this.text || draft !== this.draft) return null;
-      const usage = quick.usage;
-      const latencyMs = Date.now() - started;
-      draft[mode === "quick" ? "quickReviews" : "deepReviews"]++;
-      draft.inputTokens += usage.inputTokens;
-      draft.outputTokens += usage.outputTokens;
-      draft.costUsd += usage.costUsd;
-      const reviewId = randomUUID();
-      const links = { ...this.links(draft), reviewId };
-      const metadata = { ...profile, latencyMs, contextManifestHash: null, tokens: usage, cost: usage.costUsd, promptHash: hashPrompt(text) };
-      if (mode === "quick") {
-        trace.parsed(quick);
-        this.quick = quick!;
-        this.quickText = text;
-        this.score = this.quick.score;
-        if (draft.firstScore === undefined && this.score) draft.firstScore = this.score.score;
-        this.dispatch({ type: "reviewDone", mode, scored: !!this.score });
-        this.postScore(text);
-        this.postFeedback();
-        const feedback = presentFeedback(this.analysis!, this.quick);
-        this.post({ type: "review", mode, text, review: { issues: feedback.issues, questions: [], usage } });
-        await this.record("score", links, { ...metadata, scoreSource: "quick", promptVersion: QUICK_PROMPT_VERSION, scoreAvailable: !!quick!.score, score: quick!.score });
-      }
-      await this.record("review", links, { ...metadata, mode, issueCount: quick?.issues.length });
-      return quick?.score ?? null;
-    } catch (e) {
-      const error = mapError(e);
-      trace?.error(e, { code: error.code, action: error.action, retryable: error.retryable });
-      trace?.end("error");
-      if (ctrl.signal.aborted || text !== this.text || draft !== this.draft) return null;
-      if (isRetryable(error) && attempt === 0 && !signal) return this.performReview(mode, 1);
-      this.reportError(mode, text, error, providerId);
-      return null;
-    } finally {
-      trace?.end(ctrl.signal.aborted || text !== this.text || draft !== this.draft ? "error" : "ok");
-      signal?.removeEventListener("abort", abort);
-      if (this.running[mode] === ctrl) {
-        delete this.running[mode];
-        if (ctrl.signal.aborted) {
-          this.dispatch({ type: "reviewCancelled", mode });
-          this.post({ type: "reviewCancelled", mode });
-          if (mode === "quick" && text === this.text) this.postScore(text);
-        }
-      }
-    }
+    return this.quickForGate(this.text, signal);
   }
 
   /**
@@ -713,7 +859,21 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       const includeCode = consentedIncludeCode(this.cfg().get<IncludeCode>("context.includeCode", "prompt-files"), this.store.consent());
       const folders = vscode.workspace.workspaceFolders ?? [];
       const sends = (await this.sends.list()).events;
-      const result = await this.feedback.deep({ draftId: draft.id, draft: text, folders: folders.map(f => f.uri.toString()) }, {
+      let missingLeafAttributes: MissingLeafAttributeInput[] | undefined;
+      try {
+        const map = await this.quickEngine.analyzeDraft(text);
+        const entries = map.missing.map((item) => ({
+          detail: item.detail,
+          leaf: item.leaf,
+          sentences: item.targetSentences ?? [],
+        }));
+        if (entries.length > 0) missingLeafAttributes = entries;
+      } catch (error) {
+        console.error("Preflight could not prepare learned-tier missing leaf attributes", error);
+      }
+      const result = await this.feedback.deep({ draftId: draft.id, draft: text, folders: folders.map(f => f.uri.toString()),
+        ...(this.score && isFreshScore(this.score, text) ? { quickScore: { score: this.score.score, context: this.score.dimensions.context, changeReq: this.score.dimensions.changeReq, successCriterions: this.score.dimensions.successCriterions } } : {}),
+        ...(missingLeafAttributes ? { missingLeafAttributes } : {}) }, {
         provider,
         model: profile.model,
         ids: randomUUID,
@@ -794,7 +954,12 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       if (!validation.ok) throw new Error(validation.message);
       const run = provider.complete;
       const qa = qaFrom((await loadDeepSession(draft.id, this.store)).questions);
-      const improved = await improvePrompt(text, deep.review, qa, run, profile.model, { now: Date.now }, ctrl.signal);
+      // The rewrite copies relevant facts from the project documents when the provider can carry them (#18).
+      const includeCode = consentedIncludeCode(this.cfg().get<IncludeCode>("context.includeCode", "prompt-files"), this.store.consent());
+      const block = provider.capabilities.supportsInstructionFiles && includeCode !== "off"
+        ? await createInstructionLoader().load((vscode.workspace.workspaceFolders ?? []).map(f => f.uri.fsPath), text, readInstructionConfig(true)).catch(() => ({ text: "", files: [] }))
+        : { text: "", files: [] };
+      const improved = await improvePrompt(text, deep.review, qa, run, profile.model, { now: Date.now }, ctrl.signal, block.text);
       if (ctrl.signal.aborted || draft !== this.draft) return;
       if (!improved) throw new SyntaxError("Invalid rewrite JSON");
       trace.parsed(improved);
@@ -829,26 +994,6 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     }
   }
 
-  /**
-   * Degraded reporting: post the fixed message and error code to the webview
-   * (which clears the loading state), keep the rule analysis, and surface one
-   * action. No improved prompt and no review stats on failure.
-   */
-  private reportError(mode: ReviewMode, text: string, error: FeedbackError, provider?: ProviderId): void {
-    this.dispatch({ type: "reviewFailed", mode });
-    if (mode === "quick") this.postScore(text);
-    this.post({
-      type: "review",
-      mode,
-      text,
-      error: providerErrorMessage(error, provider),
-      code: error.code,
-      action: error.action,
-      actionLabel: ACTION_LABELS[error.action],
-    });
-    showFeedbackError(error, () => void (mode === "deep" ? this.enhance() : this.runReview(mode)), provider);
-  }
-
   private async send(): Promise<void> {
     if (this.sending || !this.text.trim()) return;
     this.sending = true;
@@ -860,9 +1005,14 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     try {
       // A send is also an initialization trigger (#92): short drafts join a task here.
       await this.ensureTask(text).catch(() => console.error("Preflight could not store the task"));
-      const score = isFreshScore(this.score, text) ? this.score : null;
-      const decision = GatePolicy.decide(rules, score, {
-        gateSending: this.cfg().get<boolean>("gateSending", false),
+      // The send gate owns freshness: with gateSending on, a stale score refreshes through the
+      // quick lane within the deadline (the LLD target wiring; the quick review service's product seam).
+      const gateSending = this.cfg().get<boolean>("gateSending", false);
+      const sessions = new SessionService<LayeredScoreReport>(async (draftText: string, signal: AbortSignal) => {
+        return this.quickForGate(draftText, signal);
+      });
+      const { score, decision } = await sessions.prepare(text, rules, isFreshScore(this.score, text) ? this.score : null, {
+        gateSending,
         threshold: this.cfg().get<number>("scoreThreshold", 65),
         scoreRequired: false,
       });
@@ -907,7 +1057,6 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       }, "info");
       this.dispatch({ type: "sent" });
       this.post({ type: "sent", target, agent: provider === "codex" ? "Codex" : "Claude Code" });
-      if (this.text.trim()) this.postFeedback();
       try { await this.sends.append({ id: draft.sendId, ts: new Date(sentAt).toISOString(), draftId: draft.id,
         folderUri: cwd ? vscode.Uri.file(cwd).toString() : "", text,
         promptHash: hashPrompt(text), sessionId: sessionId ?? undefined, target }); }
@@ -965,9 +1114,9 @@ export class PromptPanel implements vscode.WebviewViewProvider {
 <title>Prompt Preflight</title>
 </head>
 <body>
-  <div class="score" title="Local rule checks">
+  <div class="score" title="Quick score">
     <div class="bar"><div class="fill" id="fill"></div></div>
-    <span id="level" class="level">Local checks · Start typing</span>
+    <span id="level" class="level">Quick score · Start typing</span>
   </div>
   <div id="dims" class="dims"></div>
   <p id="taskTitle" class="task-title" hidden></p>
@@ -983,9 +1132,6 @@ export class PromptPanel implements vscode.WebviewViewProvider {
     <button id="copy" class="secondary icon" title="Copy and keep the draft">Copy</button>
   </div>
   <div id="sendError" class="send-error" hidden></div>
-  <section id="questions" hidden><h3>Suggestions</h3><ul></ul></section>
-  <section id="findings" hidden><h3>Notes</h3><ul></ul></section>
-  <section id="quick" hidden><h3>Quick review <span class="tag">small model</span></h3><div class="body"></div></section>
   <section id="deepOut" hidden><h3>Deep review</h3><div class="body"></div></section>
   <script nonce="${nonce}" src="${media("panel.js")}"></script>
 </body>

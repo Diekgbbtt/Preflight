@@ -1,0 +1,180 @@
+{
+  "_meta": {
+    "axes": [
+      "context",
+      "changeReq",
+      "target",
+      "scope",
+      "successCriterions"
+    ],
+    "material": "quick lane: draft + rule findings + top-level file entries + recently changed files; deep lane additionally sees CLAUDE.md, CONTEXT.md, docs/ARCHITECTURE.md, docs/USAGE.md and referenced files",
+    "method": "Each axis is scored by counting its rubric attributes present in the draft, with the cap rule applied. Rationale names the attributes and quotes the evidence.",
+    "tolerance": 5,
+    "passRule": ">= 3 of 5 axes match"
+  },
+  "catalog-vague": {
+    "context": 10,
+    "changeReq": 10,
+    "target": 15,
+    "scope": 0,
+    "successCriterions": 0,
+    "rationale": {
+      "note": "Total 35, vague. Only the target axis exceeds the floor, and only because the surface and the kind of change are both named.",
+      "context": "One attribute: the affected area (\"the panel\"). No current behaviour, no source of truth, no workflow position.",
+      "changeReq": "Capability named (\"a task catalog\") with no outcome and no beneficiary.",
+      "target": "Surface (panel) plus the kind of change (add a catalog). No code anchor; the file list confirms no catalog exists.",
+      "scope": "No pipeline step, no fixed or delegated decision, no codebase constraint.",
+      "successCriterions": "No success criteria at all; the rule findings agree."
+    }
+  },
+  "catalog-mid": {
+    "context": 15,
+    "changeReq": 15,
+    "target": 10,
+    "scope": 0,
+    "successCriterions": 15,
+    "rationale": {
+      "note": "Total 55, needs-work. The restore outcome is countable, but no test, no edge, no bound.",
+      "context": "Two attributes: the affected area (panel, task catalog) and the existing parts it builds on (the workspace's tasks, the draft and Q&A of a resumable task).",
+      "changeReq": "Capability plus contract (lists the workspace's tasks newest first; resume restores draft and Q&A). Open: what a row shows beyond order, what happens for a new task, whether the latest rewrite returns.",
+      "target": "One product area (\"the panel\") with no code anchor and no named kind beyond the capability.",
+      "scope": "No pipeline step, no fixed or delegated work-proceeding decision, no codebase constraint. \"Newest first\" is feature spec, not a work decision.",
+      "successCriterions": "One outcome-phrased result (resume restores the draft and Q&A); no test, no edge, so 15."
+    }
+  },
+  "catalog-strong": {
+    "context": 15,
+    "changeReq": 20,
+    "target": 15,
+    "scope": 20,
+    "successCriterions": 20,
+    "rationale": {
+      "note": "Total 90, clear. Broad on purpose: it spans catalog, resume and atomic delete, and the new scope axis rewards the boundaries instead of punishing the breadth.",
+      "context": "Two attributes: the affected area (panel, task catalog) and current behaviour (\"answers stay validated against the draft id\" states today's trust boundary).",
+      "changeReq": "Capability plus condition (new task starts empty) plus a complete contract: restore order (draft, review with Q&A, rewrite), no cross-task answers, delete removes task events, questions, reviews and send records, failure aborts, double click is a no-op.",
+      "target": "Surface (panel) and kind of change, but no integration point and no new-code bound, so no 20.",
+      "scope": "Decisions fixed (row content, order, New task behaviour, restore order, delete scope); constraints stated (idempotence, abort on failed rewrite, typecheck and test); must-not-change explicit (\"deletes exactly that task\", \"no answers cross tasks\"). Pipeline genuinely absent for a single-panel feature.",
+      "successCriterions": "Named edge cases (failed rewrite, second click) plus a test command that proves the build."
+    }
+  },
+  "edit-vague": {
+    "context": 10,
+    "changeReq": 10,
+    "target": 10,
+    "scope": 0,
+    "successCriterions": 0,
+    "rationale": {
+      "note": "Total 30, vague. Every axis sits at or near its floor.",
+      "context": "One attribute: the affected area (\"the deep review\").",
+      "changeReq": "Capability wish (\"survive draft edits\") with no concrete outcome and no beneficiary.",
+      "target": "One product area with no code anchor and no kind of change.",
+      "scope": "Nothing about pipeline, decisions or constraints.",
+      "successCriterions": "None; \"survive\" is not a check."
+    }
+  },
+  "edit-strong": {
+    "context": 20,
+    "changeReq": 20,
+    "target": 15,
+    "scope": 20,
+    "successCriterions": 20,
+    "rationale": {
+      "note": "Total 95, clear. The only draft that states current behaviour of an adjacent lane and a workflow trigger, which is what the context top anchor asks for.",
+      "context": "Three attributes: affected area (deep review, answers, Improve, quick lane), current behaviour (\"advice dims while typing and refreshes after the pause\"), workflow position (\"After any edit to the draft\").",
+      "changeReq": "Capability plus condition (after any edit) plus contract: answers record with no stale rejection, Improve rewrites the current text with recorded answers, quick lane unchanged.",
+      "target": "Surfaces and kind of change named, but no integration point and no new-code bound.",
+      "scope": "Decisions fixed (what stays readable, what records, Improve terms); constraints and must-not-change explicit (\"The quick lane keeps its behavior\").",
+      "successCriterions": "A test named for the risky case (answering after an edit) plus the typecheck and test command."
+    }
+  },
+  "answers-amend": {
+    "context": 15,
+    "changeReq": 20,
+    "target": 15,
+    "scope": 15,
+    "successCriterions": 15,
+    "rationale": {
+      "note": "Total 80, clear at the threshold. Complete contract and bounded work; the amend and delete outcomes are countable results, but no test exists.",
+      "context": "Two attributes: the affected area (Q&A history) and the workflow position (\"the next review or rewrite consumes the amended context\").",
+      "changeReq": "Capability plus contract: amend reopens prefilled, delete removes the decision and reopens the question, changes reach the next review or rewrite only on request.",
+      "target": "Surface (Q&A history) and kind of change (add controls), no code anchor.",
+      "scope": "Decisions fixed (amend and delete semantics); process constraint (\"Nothing runs automatically afterwards\"); pipeline absent. No must-not-change statement, so no 20.",
+      "successCriterions": "Outcome-phrased results (reopens prefilled; the question becomes open again and leaves the context); no named test, so 15."
+    }
+  },
+  "gaps-fold": {
+    "context": 15,
+    "changeReq": 15,
+    "target": 15,
+    "scope": 15,
+    "successCriterions": 15,
+    "rationale": {
+      "note": "Total 75, needs-work. The compat boundary is the only verifiable statement; the rewrite-side consequence is unstated and no test exists. The corrected successCriterions reading: one distinguishing boundary result (old records still load), not a full proof.",
+      "context": "Two attributes: the affected area (deep prompt, session context view) and current behaviour (\"the session context view stays the single place for access facts and cut sources\" describes today's division).",
+      "changeReq": "Capability plus contract (prompt stops requesting the list, view keeps access facts, assumptions carry the rest). Open: who benefits is implicit and the improve request's context gaps section is unaddressed.",
+      "target": "Surfaces and kind of change named (remove a field, reroute), no code anchor.",
+      "scope": "Decisions fixed; constraint stated (\"stored records that carry the old field keep loading\"); pipeline absent. The blast radius is partially bounded, not fully, so no 20.",
+      "successCriterions": "One distinguishing boundary result (old records with the removed field still load); no test, no second edge, so 15."
+    }
+  },
+  "rules-benchmark": {
+    "context": 20,
+    "changeReq": 15,
+    "target": 15,
+    "scope": 10,
+    "successCriterions": 10,
+    "rationale": {
+      "note": "Total 70, needs-work. Strong context and an explicit pipeline, but no outcome target and no protection statement.",
+      "context": "Three attributes: the affected area (local rule suggestions), current behaviour (\"pronouns flagged without context\", \"questions that repeat what findings already say\"), and a source of truth (\"the rules benchmark\").",
+      "changeReq": "Capability plus condition (measure first) but a partial contract: which rules change is left to the measurement, and no outcome level is stated.",
+      "target": "Surface (the rule tier) and kind of change (measure, cut, ship), no code anchor.",
+      "scope": "Pipeline explicit (measure, then cut, then ship with regression cases) and decisions partially fixed (the named offenders); no codebase constraint, so two of three.",
+      "successCriterions": "A hope (\"improve\") with no observable target; regression cases are a means, not a done proof."
+    }
+  },
+  "fewshot-rewrite": {
+    "context": 15,
+    "changeReq": 15,
+    "target": 15,
+    "scope": 15,
+    "successCriterions": 15,
+    "rationale": {
+      "note": "Total 75, needs-work. Crisp contract and bounded work; the surrounding system is thin and no test exists. Corrected under the counting rules: the draft references the existing improved-prompt request (context) and addresses all three scope kinds by stating decisions, a content constraint, and having no pipeline.",
+      "context": "Two attributes: the affected area (the improved-prompt request) and the existing part it builds on (that request already exists).",
+      "changeReq": "Capability plus contract (four pairs: two vague rewritten with placeholders, two good rewritten complete, no invented facts). Beneficiary and condition absent.",
+      "target": "Surface (the improved-prompt request) and kind of change (add examples), no code anchor.",
+      "scope": "Decisions fixed (the 2 plus 2 composition); constraint (never invent project facts); pipeline plainly absent for a single-request change: all three kinds addressed, no must-not-change statement, so 15.",
+      "successCriterions": "One distinguishing statement of the expected result (the two example kinds and their shapes); no test, no edge, so 15."
+    }
+  },
+  "guessed-file": {
+    "context": 5,
+    "changeReq": 10,
+    "target": 15,
+    "scope": 0,
+    "successCriterions": 20,
+    "rationale": {
+      "note": "Total 50, vague. The cap binds target; the named unit test is the only strong axis.",
+      "context": "The only area hint is an unverifiable path, so the draft names no verifiable area: floor attribute at most.",
+      "changeReq": "Capability named (a task catalog) with no outcome and no beneficiary.",
+      "target": "src/panel/catalogWidget.ts appears in no material, so the dimension is capped at 15 regardless of how exact the path reads.",
+      "scope": "No pipeline step, no fixed or delegated decision, no codebase constraint.",
+      "successCriterions": "A named test (\"a unit test for the drop-down\") counts as a check, so 20."
+    }
+  },
+  "delegation-strong": {
+    "context": 15,
+    "changeReq": 20,
+    "target": 15,
+    "scope": 20,
+    "successCriterions": 15,
+    "rationale": {
+      "note": "Total 85, clear. The delegation probe: explicit delegation must be rewarded on scope, not punished on target.",
+      "context": "Two attributes: the affected area (panel, task catalog) and current behaviour (\"answer validation must keep checking the draft id\" references today's boundary).",
+      "changeReq": "Capability plus condition (validation stays) plus a complete behavioural contract (list, resume restores draft, Q&A and rewrite, new task empty). The store choice is an explicit delegation, not a guess.",
+      "target": "Surface and kind of change named, but delegation means no integration point and no new-code bound, so no 20.",
+      "scope": "Decisions addressed by explicit delegation (store, protocol, tests) plus a fixed one; constraint stated (validation unchanged); must-not-change explicit.",
+      "successCriterions": "Expected outcomes for two flows (resume, new task), but proof is explicitly delegated and no edge cases are named, so 15."
+    }
+  }
+}

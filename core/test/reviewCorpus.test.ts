@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { parseDeepReview, parseQuickReview, type ModelUsage, type ScoreMeta } from "../src";
+import { parseDeepReview, parseLayeredScore, type ScoreMeta } from "../src";
 
 interface Expected {
   score: number | null;
@@ -27,17 +27,17 @@ const cases: Case[] = readFileSync(join(__dirname, "review-corpus.jsonl"), "utf8
 
 const meta: ScoreMeta = { provider: "stub", model: "stub-model", thinkingEffort: "low", scoredAt: "2026-01-01T00:00:00.000Z" };
 const usage = { inputTokens: 100, outputTokens: 20, costUsd: 0.001 };
-const deepMeta: { usage: ModelUsage; latency: number } = { usage, latency: 42 };
+const deepMeta = { usage, latency: 42 };
 
 describe("review corpus", () => {
   it.each(cases.map((c) => [c.id, c] as const))("%s", (id, c) => {
     if (c.mode === "quick") {
-      const r = parseQuickReview(c.response, c.prompt, meta);
-      expect(r.score?.score ?? null, `${id}: ${c.why}`).toBe(c.expected.score);
-      expect(r.score?.level ?? null, `${id}: ${c.why}`).toBe(c.expected.level);
-      expect(r.score?.dimensions ?? null, `${id}: ${c.why}`).toEqual(c.expected.dimensions);
-      expect(r.issues.length, `${id}: ${c.why}`).toBe(c.expected.issueCount);
-      expect(r.questions.length, `${id}: ${c.why}`).toBe(c.expected.questionCount);
+      const r = parseLayeredScore(c.response, c.prompt, meta);
+      expect(r?.score ?? null, `${id}: ${c.why}`).toBe(c.expected.score);
+      expect(r?.level ?? null, `${id}: ${c.why}`).toBe(c.expected.level);
+      expect(r?.dimensions ?? null, `${id}: ${c.why}`).toEqual(c.expected.dimensions);
+      expect(r?.issues.length ?? 0, `${id}: ${c.why}`).toBe(c.expected.issueCount);
+      expect(r?.questions.length ?? 0, `${id}: ${c.why}`).toBe(c.expected.questionCount);
     } else {
       const r = parseDeepReview(c.response, c.prompt, deepMeta);
       expect(r, `${id}: ${c.why}`).not.toHaveProperty("score");

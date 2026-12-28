@@ -70,12 +70,14 @@ This avoids changing process-wide OpenTelemetry state in the VS Code extension h
 | Span | Kind | Parent | Key attributes |
 | --- | --- | --- | --- |
 | `session` | INTERNAL | none | extension, VS Code, Node, platform, workspace roots, settings snapshot |
-| `review.quick` | INTERNAL | session | `prompt_preflight.mode`, provider, model, effort, prompt hash, prompt chars, attempt |
-| `review.deep` | INTERNAL | session | same as quick |
-| `review.improve` | INTERNAL | session | prompt hash, model, effort, question count |
+| `review.deep` | INTERNAL | session | `prompt_preflight.mode`, provider, model, effort, prompt hash, prompt chars, attempt |
+| `review.improve` | INTERNAL | session | `prompt_preflight.mode`, provider, model, effort, prompt hash, prompt chars, attempt |
 | `llm.call` | CLIENT | review | `gen_ai.*`, provider, mode, generation method, effort, timeout, RTT, exit code, signal, cost |
 
-The panel calls the CLI directly on Deep review; it does not run or emit a `health.check` span for each review. The health tracing API remains available for explicit diagnostics.
+Quick scoring runs in the local learned-tier worker and emits no span and no `llm.call`.
+It records one `quick.evaluation` log record per finished evaluation.
+The panel calls the CLI directly on Deep review; it does not run or emit a `health.check` span for each review.
+The health tracing API remains available for explicit diagnostics.
 
 `llm.call` carries span events for `request`, `process`, `stdin`, `stdout`, `stderr`, `response`, and `error`.
 The full request and response payloads are log records, not span attributes.
@@ -94,7 +96,7 @@ Use OpenTelemetry GenAI names where they exist:
 
 Use these domain attributes for the remaining mechanics:
 
-- `prompt_preflight.mode`: `quick`, `deep`, `improve`
+- `prompt_preflight.mode`: `deep`, `improve`
 - `prompt_preflight.provider`: `claude`
 - `prompt_preflight.generation_method`: `cli`
 - `prompt_preflight.thinking_effort`
@@ -123,6 +125,7 @@ The severity follows OpenTelemetry:
 | `ui.input` | DEBUG | chars, words, finding count, question count, prompt hash |
 | `ui.action` | INFO | action, mode |
 | `ui.send` | INFO | target, prompt hash, prompt chars, study-log enabled, sent-anyway flag, full text |
+| `quick.evaluation` | INFO or WARN | status, prompt hash, model hash, model id, dtype, labeller, feature mode, latency, score, level, error and full workbench map JSON |
 | `review.health` | INFO or ERROR | Explicit diagnostic health checks only: CLI path, ok, error code, RTT |
 | `llm.request` | INFO | system prompt, user prompt, model, effort, method, timeout, prompt hash |
 | `llm.process` | DEBUG | argv, cwd, pid, stdin chars |
@@ -167,7 +170,7 @@ Span record:
   "attributes": {
     "gen_ai.system": "anthropic",
     "gen_ai.request.model": "sonnet",
-    "prompt_preflight.mode": "quick",
+    "prompt_preflight.mode": "deep",
     "prompt_preflight.thinking_effort": "medium",
     "prompt_preflight.timeout_ms": 120000,
     "prompt_preflight.rtt_ms": 1234
@@ -219,7 +222,7 @@ It uses the native log levels for color:
 Each line is prefixed with the time, a short trace id, and a phase label, for example:
 
 ```text
-12:00:00.000 [4bf92f35] [LLM->] [quick] [claude/sonnet/medium] prompt=1842 chars
+12:00:00.000 [4bf92f35] [LLM->] [deep] [claude/sonnet/medium] prompt=1842 chars
 12:00:01.234 [4bf92f35] [LLM<-] [ok] rtt=1234ms tokens=120/48 cost=$0.0012
 12:00:01.234 [4bf92f35] [LLM!!] [provider-missing] Claude Code CLI not found
 ```
@@ -271,8 +274,9 @@ The channel follows the VS Code log level; set it to Debug to show process, stdi
 
 ## Status
 
-- Branch: `feat/debug-observability`.
-- Tests: C36-C39 and E12; 551 unit tests; 12 of 12 e2e tests.
-- Adversarial review: `docs/reviews/debug-observability.md`.
-- PR: draft, not merged.
-- The current panel review, LLM, UI and send paths are traced. Context, session and language-tool signals are reserved for the #43, #46 and #47 wiring.
+- Active in the current panel.
+- Quick scoring writes `quick.evaluation` records and no model span.
+- Deep review writes `review.deep`, `llm.call` and log records.
+- Improve prompt writes `review.improve`, `llm.call` and log records.
+- UI, send, study-log and storage paths write their log records.
+- Context, session and language-tool signals are not separate spans.

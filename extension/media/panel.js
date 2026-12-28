@@ -11,15 +11,11 @@
   const vscode = acquireVsCodeApi();
   const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
   const ta = /** @type {HTMLTextAreaElement} */ ($("prompt"));
-  const hl = $("highlights");
 
-  /** @type {any} */ let analysis = null;
-  /** @type {any} */ let quick = null; // { text, review?, error?, loading? }
   /** @type {any} */ let deep = null;
   /** @type {any} */ let improved = null;
 
   /** @type {any} */ let scoreState = { state: "idle", score: null, text: "" };
-  /** @type {any} */ let feedback = null;
   /** @type {any} */ let clipboardTarget = false;
   /** @type {any} */ let sendError = null; // { message, action, actionLabel }
   let sending = false;
@@ -38,9 +34,9 @@
   /** @type {string | null} */ let editingAnswer = null;
   /** @type {any} */ let amendCard = null;
   /** @type {string | null} */ let amendHint = null;
-  const DIMS = [["target", "Target"], ["action", "Action"], ["scope", "Scope"], ["done", "Success criteria"]];
-  const RANK = { error: 0, warning: 1, info: 2, ai: 3 };
-  /** Local notes and highlights wait until the draft has this many words (#86). */
+  /** The three rubric tops displayed for the quick score. */
+  const TOPS = [["context", "Context"], ["changeReq", "Change requirement"], ["successCriterions", "Success criteria"]];
+  /** The quick score stays "Keep typing" until the draft has this many words. */
   const MIN_WORDS = 4;
 
   const esc = (/** @type {string} */ s) =>
@@ -57,27 +53,7 @@
 
   const words = (/** @type {string} */ s) => s.trim().split(/\s+/).filter(Boolean).length;
 
-  /**
-   * Moves a range found in one text to the current text (#86): ranges before the edit stay,
-   * ranges after it shift, a range the edit touched is dropped (null).
-   */
-  function remap(/** @type {{start:number,end:number}} */ range, /** @type {string} */ from, /** @type {string} */ to) {
-    if (from === to) return range;
-    const max = Math.min(from.length, to.length);
-    let p = 0;
-    while (p < max && from[p] === to[p]) p++;
-    let s = 0;
-    while (s < max - p && from[from.length - 1 - s] === to[to.length - 1 - s]) s++;
-    if (range.end <= p) return range;
-    const d = to.length - from.length;
-    return range.start >= from.length - s ? { start: range.start + d, end: range.end + d } : null;
-  }
-
   /** @type {WeakMap<Element, string>} */ const shown = new WeakMap();
-  /**
-   * Replaces an element's HTML only when it changed, so a keystroke or host message keeps
-   * focus, caret and open details (#86). Returns whether it replaced the HTML.
-   */
   function setHtml(/** @type {Element} */ el, /** @type {string} */ html) {
     if (shown.get(el) === html) return false;
     shown.set(el, html);
@@ -87,88 +63,33 @@
     return true;
   }
 
-  /** Non-overlapping highlight ranges; rule findings win over model notes. */
-  function marks() {
-    const text = ta.value;
-    const cands = [];
-    // The last notes stay, moved with the edit, until the pause brings new ones (#86).
-    const add = (/** @type {any} */ range, /** @type {string} */ from, /** @type {string} */ cls, /** @type {string} */ title) => {
-      const r = range && remap(range, from, text);
-      if (r) cands.push({ ...r, cls, title });
-    };
-    if (analysis && words(text) >= MIN_WORDS) {
-      for (const f of analysis.analysis.findings) add(f.range, analysis.text, f.severity, f.message);
-    }
-    for (const r of [quick, deep]) {
-      if (!r || !r.review) continue;
-      for (const i of r.review.issues) {
-        if (i.range && i.range.end - i.range.start < text.length * 0.6) add(i.range, r.text, "ai", i.problem);
-      }
-    }
-    cands.sort((a, b) => RANK[a.cls] - RANK[b.cls]);
-    const out = [];
-    for (const c of cands) if (!out.some((o) => c.start < o.end && o.start < c.end)) out.push(c);
-    return out.sort((a, b) => a.start - b.start);
-  }
-
-  function renderHighlights() {
-    const text = ta.value;
-    let html = "";
-    let pos = 0;
-    for (const m of marks()) {
-      html += esc(text.slice(pos, m.start)) + `<mark class="${m.cls}">${esc(text.slice(m.start, m.end))}</mark>`;
-      pos = m.end;
-    }
-    html += esc(text.slice(pos));
-    if (text.endsWith("\n") || !text) html += " ";
-    setHtml(hl, html);
-  }
-
   function select(/** @type {{start:number,end:number}} */ r) {
     ta.focus();
     ta.setSelectionRange(r.start, r.end);
   }
 
-  function renderAnalysis() {
+  function renderScore() {
     const empty = !ta.value.trim();
-    // Below MIN_WORDS the draft is still forming: no notes yet (#86). Above it the last notes stay until the pause.
-    const ready = words(ta.value) >= MIN_WORDS;
-    const a = analysis && ready ? analysis.analysis : null;
+    const score = scoreState.score;
     const fill = $("fill");
-    const score = scoreState.text === ta.value && scoreState.state === "scored" ? scoreState.score : null;
-    fill.style.width = score ? score.score + "%" : "0%";
-    fill.className = "fill " + (score ? score.level : "");
-    fill.parentElement.hidden = !score;
-    const localCount = a ? a.findings.filter(f => f.severity !== "info").length : 0;
-    $("level").textContent = score ? `Model specification estimate · ${score.score}/100` : empty ? "Local checks · Start typing" : !ready ? "Local checks · Keep typing" : a ? `Local checks · ${localCount ? localCount + " suggestions" : "No warnings found"}` : "Local checks · Checking…";
-    setHtml($("dims"), !score ? (a ? DIMS.map(([k, label]) => {
-      const needsDetail = a.findings.some(f => f.category === k);
-      return `<span class="dim ${needsDetail ? "mid" : "ok"}" title="Local heuristic: ${needsDetail ? "check the notes" : "no warning detected"}">${label}${needsDetail ? " · Check" : ""}</span>`;
-    }).join("") : "") : DIMS.map(([k, label]) => {
-      const v = score.dimensions[k];
-      return `<span class="dim ${v >= 25 ? "ok" : v >= 15 ? "mid" : "bad"}" title="${v}/25">${label}</span>`;
-    }).join(""));
-    const advice = feedback && ready ? feedback.feedback : null;
-
-    const qs = $("questions");
-    qs.hidden = !advice || advice.questions.length === 0;
-    setHtml(/** @type {HTMLElement} */ (qs.querySelector("ul")), advice ? advice.questions.map((q) => `<li>${md(q)}</li>`).join("") : "");
-
-    const fs = $("findings");
-    const fList = /** @type {HTMLElement} */ (fs.querySelector("ul"));
-    // one line per message; the first occurrence is the click target
-    const seen = new Set();
-    const findings = (advice ? advice.findings : []).filter((f) => !seen.has(f.message) && seen.add(f.message));
-    fs.hidden = findings.length === 0;
-    setHtml(fList, findings.map((f, n) => `<li class="finding ${f.severity}"><span class="dot"></span>`
-      + (f.range ? `<button class="feedback-link" data-n="${n}" title="Show in prompt">${esc(f.message)}</button>` : `<span>${esc(f.message)}</span>`) + "</li>").join(""));
-    fList.querySelectorAll("button[data-n]").forEach((button) => {
-      const f = findings[Number(/** @type {HTMLElement} */ (button).dataset.n)];
-      /** @type {HTMLElement} */ (button).onclick = () => {
-        const r = remap(f.range, feedback.text, ta.value);
-        if (r) select(r);
-      };
-    });
+    const pct = score ? Math.max(0, Math.min(100, Number(score.score) || 0)) : 0;
+    fill.style.width = pct + "%";
+    fill.style.backgroundSize = pct > 0 ? `${(10000 / pct).toFixed(4)}% 100%` : "100% 100%";
+    const status = score
+      ? `Quick score · ${score.score}/100`
+      : scoreState.state === "error"
+        ? "Quick score · Unavailable"
+        : empty
+          ? "Quick score · Start typing"
+          : words(ta.value) < MIN_WORDS
+            ? "Quick score · Keep typing"
+            : "Quick score · Scoring…";
+    $("level").textContent = status;
+    setHtml($("dims"), score ? TOPS.map(([k, label]) => {
+      const value = score.dimensions?.[k] ?? 0;
+      const step = Math.max(0, Math.min(20, Math.round(Number(value) / 5) * 5));
+      return `<span class="dim top" data-step="${step}" title="${esc(label)}: ${value}/20">${esc(label)} ${value}</span>`;
+    }).join("") : "");
 
     const send = /** @type {HTMLButtonElement} */ ($("send"));
     send.disabled = empty || sending;
@@ -235,21 +156,6 @@
       return `<li>${esc(r.label)} <span class="muted">(${status})</span>${facts}</li>`;
     }).join("");
     return `<details class="manifest"><summary>Session context (${m.totalTokens} of ${m.budget} tokens)</summary><ul>${rows}</ul></details>`;
-  }
-
-  function renderQuick(/** @type {any} */ r) {
-    const body = openSection("quick", r);
-    if (!body) return;
-    if (r.error) {
-      setHtml(body, `<p class="error-text">${esc(r.error)}</p>`
-        + (r.action && r.action !== "dismiss" ? `<button id="quickAction" class="secondary">${esc(r.actionLabel || "")}</button>` : ""));
-      const action = body.querySelector("#quickAction");
-      if (action) /** @type {HTMLElement} */ (action).onclick = () => vscode.postMessage({ type: "feedbackAction", action: r.action });
-      return;
-    }
-    const rv = r.review;
-    setHtml(body, (rv.issues.length ? "" : `<p class="muted">No further issues found.</p>`) + issuesHtml(rv.issues, r.text === ta.value) + usageHtml(rv.usage));
-    bindIssues(body, rv.issues);
   }
 
   /** One question card (#15): its options, an own answer and Skip. Disabled while the review is stale. */
@@ -409,7 +315,7 @@
     html += listHtml("Assumptions", v.assumptions);
     if (improved && !busy) {
       html += `<h4>Improved prompt</h4><pre class="improved">${esc(improved.improved)}</pre>
-        <p class="muted">Text in [brackets] is for you to fill in.${improved.text === ta.value ? "" : " Written before your latest edits."}</p>
+        <p class="muted">Unknown details are omitted.${improved.text === ta.value ? "" : " Written before your latest edits."}</p>
         <button id="useImproved" class="secondary">Use this prompt</button>`;
       // After edits, Improve can rewrite the new text (#99).
       if (improved.text !== ta.value && v.canImprove) html += improveButton;
@@ -455,9 +361,7 @@
     renderSendError();
     renderTaskTitle();
     renderTasks();
-    renderHighlights();
-    renderAnalysis();
-    renderQuick(quick);
+    renderScore();
     renderDeep(deep);
     saveState();
   }
@@ -565,12 +469,6 @@
   window.addEventListener("message", (ev) => {
     const m = /** @type {HostMessage} */ (ev.data);
     switch (m.type) {
-      case "analysis":
-        if (m.text !== ta.value) break;
-        analysis = { text: m.text, analysis: m.analysis };
-        if (m.feedback) feedback = { text: m.text, feedback: m.feedback };
-        if (!m.text.trim()) feedback = null;
-        break;
       case "setText":
         if (m.text !== ta.value) {
           improved = null;
@@ -583,17 +481,11 @@
         if (m.text === ta.value) scoreState = m;
         break;
       case "reviewing":
-        if (m.mode === "quick") {
-          if (m.text === ta.value) quick = { text: m.text, loading: true };
-        }
-        else {
+        if (m.mode === "deep") {
           deep = { text: m.text, loading: true };
           improved = null;
           rewrite = null;
         }
-        break;
-      case "review":
-        if (m.text === ta.value && m.mode === "quick") quick = m;
         break;
       case "deepView":
         // After a Submit the old improved prompt lacks the new answers (#89).
@@ -627,8 +519,7 @@
         }
         break;
       case "reviewCancelled":
-        if (m.mode === "quick") quick = null;
-        else {
+        if (m.mode === "deep") {
           if (deep?.loading) deep = null;
           rewrite = null;
         }
@@ -662,7 +553,7 @@
         break;
       case "taskSwitched":
         // The panel switched tasks: drop the previous task's views and state (#92).
-        quick = deep = feedback = improved = rewrite = analysis = null;
+        deep = improved = rewrite = null;
         answers = {};
         editingAnswer = null;
         amendCard = null;

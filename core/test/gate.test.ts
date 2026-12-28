@@ -1,21 +1,29 @@
 import { describe, expect, it, vi } from "vitest";
-import { analyzeRules, GatePolicy, isFreshScore, parseScore, SessionService, type ScoreReport } from "../src";
+import { analyzeRules, GatePolicy, isFreshScore, parseLayeredScore, SessionService, type LayeredScoreReport } from "../src";
 const draft = "Add a passing test in src/login.ts";
-const report = (value = 25): ScoreReport => parseScore(JSON.stringify({ dimensions: { target: value, action: value, scope: value, done: value } }), draft,
+/** Tops and labels that agree with the count-derived bands: three context leaves, two grounds, the named-test proof. */
+const CONSISTENT_REPLY = JSON.stringify({
+  dimensions: { context: 20, changeReq: 15, successCriterions: 20 },
+  detail: { systemContext: 15, taskContext: 0, functional: 15, nonFunctional: 0, target: 15, consequents: 0 },
+  attributes: {
+    systemContext: ["Affected area", "Source of truth", "Workflow position"], taskContext: [], functional: ["Capability", "Input-output contract"],
+    nonFunctional: [], target: ["Surface", "What changes there"], consequents: [], successCriterions: ["Named test or check"],
+  },
+});
+const report = (): LayeredScoreReport => parseLayeredScore(CONSISTENT_REPLY, draft,
   { provider: "stub", model: "quick", thinkingEffort: "low", scoredAt: "2026-11-18T00:00:00Z" })!;
 
 describe("shared gate policy", () => {
   it.each([
     [false, null, "secret sk-1234567890abcdefghij [value]", "send"],
-    [false, 5, draft, "send"],
+    [false, 63, draft, "send"],
     [true, null, draft, "confirm"],
-    [true, 5, draft, "confirm"],
-    [true, 25, draft, "send"],
-    [true, 25, "Use sk-1234567890abcdefghij", "confirm"],
-    [true, 25, "Use [value]", "confirm"],
-    [true, 25, "Delete production database", "confirm"],
+    [true, 63, draft, "send"],
+    [true, 63, "Use sk-1234567890abcdefghij", "confirm"],
+    [true, 63, "Use [value]", "confirm"],
+    [true, 63, "Delete production database", "confirm"],
   ] as const)("enabled=%s value=%s %s => %s", (enabled, value, text, action) => {
-    expect(GatePolicy.decide(analyzeRules(text), value === null ? null : report(value), { gateSending: enabled, threshold: 65 }).action).toBe(action);
+    expect(GatePolicy.decide(analyzeRules(text), value === null ? null : report(), { gateSending: enabled, threshold: 65 }).action).toBe(action);
   });
   it("uses normalized draft identity and the current rubric", () => {
     expect(isFreshScore(report(), `  ${draft}\r\n`)).toBe(true);
@@ -67,7 +75,7 @@ describe("advisory extension rules", () => {
     const rules = analyzeRules(text);
     expect(rules.hardBlock).toBe(false);
     expect(rules.findings.find(f => f.rule === "secret")?.severity).toBe("warning");
-    expect(rules.findings.some(f => f.rule === "vague-verb")).toBe(true);
+    expect(rules.findings.some(f => f.rule === "ambiguous-noun")).toBe(true);
   });
 });
 

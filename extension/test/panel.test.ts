@@ -7,7 +7,8 @@ import { ACTION_LABELS, hashManifest, hashPrompt, TaskService, type DeepReviewRe
 import { JsonlRepository } from "../src/repository";
 import { NOOP_DEBUG_TRACE, NOOP_REVIEW_TRACE } from "../src/debug/types";
 import { AgentUsageRecovery } from "../src/agentUsageRecovery";
-import { FEEDBACK_PAUSE_MS, PromptPanel } from "../src/panel";
+import { PromptPanel, QUICK_REVIEW_DELAY_MS, type QuickReviewEngine } from "../src/panel";
+import type { LearnedQuickMap } from "../src/learned/types";
 import { PROTOCOL_VERSION } from "../src/protocol";
 import type { TaskEventPayload } from "@prompt-preflight/core";
 import type { WorkspaceIndex } from "../src/workspace";
@@ -57,6 +58,43 @@ let debug: typeof NOOP_DEBUG_TRACE;
 let traces: Array<typeof NOOP_REVIEW_TRACE>;
 let consent: { version: number; decision: "accepted" | "declined"; decidedAt: string } | null;
 let paths: string[];
+let quickImpl: (text: string) => Promise<LearnedQuickMap>;
+let quickEngine: QuickReviewEngine;
+
+const emptyLabels = () => ({
+  systemContext: [], taskContext: [], functional: [], nonFunctional: [],
+  target: [], consequents: [], successCriterions: [],
+});
+
+function makeQuickMap(text: string, overrides: Partial<LearnedQuickMap> = {}): LearnedQuickMap {
+  return {
+    promptHash: hashPrompt(text),
+    rubricVersion: "v3",
+    labeller: "learned-shallow-heads",
+    featureMode: "embedding",
+    modelHash: "test-model-hash",
+    fallbackUsed: false,
+    fallbackReason: null,
+    parts: [{ id: "p1", text, start: 0, end: text.length, confidence: 1, maxLeafProb: 1, firedCount: 0, topProb: {}, detailProb: {}, firedLeaves: [] }],
+    labels: emptyLabels(),
+    evidence: [],
+    leafCounts: { systemContext: 0, taskContext: 0, functional: 0, nonFunctional: 0, target: 0, consequents: 0 },
+    details: { systemContext: 20, taskContext: 0, functional: 15, nonFunctional: 0, target: 15, consequents: 5, context: 20 },
+    proofKinds: [],
+    tops: { context: 20, changeReq: 20, successCriterions: 20 },
+    score: 100,
+    level: "clear",
+    assessedBuckets: ["systemContext", "taskContext", "functional", "nonFunctional", "target", "consequents", "successCriterions"],
+    missing: [],
+    modelConfidence: 1,
+    signals: { leafEvidenceCount: 0, bySignal: {} },
+    modelId: "Xenova/all-MiniLM-L6-v2",
+    modelDtype: "q8",
+    leafEvidence: [],
+    provider: { usage: null, latencyMs: 5 },
+    ...overrides,
+  } as LearnedQuickMap;
+}
 /** A fake CLI that logs each stdin payload and asks one question with two options. */
 const loggingCli = (log: string) => `#!/usr/bin/env node
 let input = ""; process.stdin.on("data", d => input += d); process.stdin.on("end", () => {
@@ -76,7 +114,7 @@ function reloadPanel(): PromptPanel {
   const reviews = new JsonlRepository<DeepReviewRecord>(path.join(dir, "reviews.jsonl"));
   const next = new PromptPanel(platform.Uri.file(dir) as vscode.Uri, { root: dir, context: () => ({}), notes: () => "", paths: () => paths } as unknown as WorkspaceIndex, log, sends, debug, usageRecovery,
     { reviews, questions, consent: () => consent },
-    new TaskService(tasks, { deleteStores: { questions, reviews, sends } }));
+    new TaskService(tasks, { deleteStores: { questions, reviews, sends } }), quickEngine);
   next.resolveWebviewView(view());
   return next;
 }
@@ -94,7 +132,7 @@ beforeEach(async () => {
   platform.window.terminals.length = 0;
   platform.window.createTerminal.mockClear(); platform.window.showErrorMessage.mockClear();
   const cli = path.join(dir, "fake-claude");
-  await writeFile(cli, '#!/usr/bin/env node\nprocess.stdin.resume();process.stdin.on("end",()=>console.log(JSON.stringify({result:JSON.stringify(process.argv.join(" ").includes("improvedPrompt")?{improvedPrompt:"Add greet to [target]"}:process.argv.join(" ").includes("assumptions")?{issues:[],questions:[{question:"Which target?",why:"Locate the change",options:[]}],assumptions:[]}:{dimensions:{target:25,action:25,scope:25,done:25},issues:[],questions:[]}),usage:{input_tokens:12,output_tokens:7},total_cost_usd:0.002})));\n');
+  await writeFile(cli, '#!/usr/bin/env node\nprocess.stdin.resume();process.stdin.on("end",()=>console.log(JSON.stringify({result:JSON.stringify(process.argv.join(" ").includes("improvedPrompt")?{improvedPrompt:"Add greet to [target]"}:process.argv.join(" ").includes("no prose")?{issues:[],questions:[{question:"Which target?",why:"Locate the change",options:[]}],assumptions:[],ready:false}:{dimensions:{context:20,changeReq:20,successCriterions:20},detail:{systemContext:20,taskContext:0,functional:15,nonFunctional:0,target:15,consequents:5},attributes:{systemContext:["Affected area","Source of truth","Workflow position","Term definition"],taskContext:[],functional:["Capability","Input-output contract"],nonFunctional:[],target:["Surface","What changes there"],consequents:["Work order"],successCriterions:["Named test or check","Outcome statement"]},issues:[],questions:[]}),usage:{input_tokens:12,output_tokens:7},total_cost_usd:0.002})));\n');
   await chmod(cli, 0o755);
   platform.settings.claudePath = cli;
   events = []; messages = [];
@@ -102,8 +140,10 @@ beforeEach(async () => {
   paths = [];
   log = { enabled: true, participant: "", getEvents: async () => events, writeOnce: async (event: string, links: unknown, data: unknown, id: string) => { if (!events.some(e => e.id === id)) events.push({ event, ...links as object, ...data as object, id }); return true; }, write: async (event: string, links: unknown, data: unknown) => { events.push({ event, ...links as object, ...data as object }); } } as unknown as StudyLog;
   sends = new JsonlRepository(path.join(dir, "sends.jsonl"));
+  quickImpl = async (text) => makeQuickMap(text);
+  quickEngine = { analyzeDraft: vi.fn((text: string) => quickImpl(text)) };
   traces = [];
-  debug = { ...NOOP_DEBUG_TRACE, event: vi.fn(), startReview: vi.fn(() => {
+  debug = { ...NOOP_DEBUG_TRACE, event: vi.fn(), quickEvaluation: vi.fn(), startReview: vi.fn(() => {
     const trace = { ...NOOP_REVIEW_TRACE, llm: vi.fn(NOOP_REVIEW_TRACE.llm), parsed: vi.fn(), end: vi.fn(), error: vi.fn(), health: vi.fn() };
     traces.push(trace);
     return trace;
@@ -113,7 +153,7 @@ beforeEach(async () => {
   panel = reloadPanel();
 });
 afterEach(async () => {
-  panel.setText("");
+  panel.dispose();
   await (panel as unknown as { tasks: TaskService }).tasks.flush();
   await rm(dir, { recursive: true, force: true });
 });
@@ -128,57 +168,87 @@ it("sends exactly the typed draft without a default modal or rule score", async 
   expect(send).not.toHaveProperty("prompt");
   expect(JSON.parse((await readFile(path.join(dir, "sends.jsonl"), "utf8")).trim()).text).toBe(text);
 });
-it("keeps explicit model observations linked to later sends", async () => {
+it("keeps explicit local quick scores linked to later sends", async () => {
   platform.settings.gateSending = true;
   panel.setText("Add a test in src/login.ts that expects a 200 status");
   await (panel as unknown as TestPanel).runReview("quick");
+  await new Promise((resolve) => setImmediate(resolve));
   await receive({ type: "send" });
   expect(platform.window.showWarningMessage).not.toHaveBeenCalled();
   const send = events.find(e => e.event === "send");
-  expect(send).toMatchObject({ firstScore: 100, finalScore: 100, scoreSource: "quick", preflightInputTokens: 12, preflightOutputTokens: 7, agentInputTokens: null });
+  expect(send).toMatchObject({ firstScore: 100, finalScore: 100, scoreSource: "quick", preflightInputTokens: 0, preflightOutputTokens: 0, agentInputTokens: null });
   for (const event of events) expect(event.sendId).toBe(send.sendId);
   expect(events.map(e => e.event)).toEqual(["score", "review", "send"]);
   expect(messages.some(m => m.type === "score" && m.state === "scored")).toBe(true);
+  expect(debug.quickEvaluation).toHaveBeenCalledWith(expect.objectContaining({ status: "delivered" }));
 });
-it("keeps typing quiet until a pause, settles host text at once and ignores malformed bridge messages", async () => {
+it("debounces the local quick review, ignores malformed messages and keeps the previous score while pending", async () => {
   vi.useFakeTimers();
   try {
     await receive(null); await receive({ type: "input", text: 3 }); await receive({ type: "unknown" });
-    // Typing posts nothing until the pause; highlights and notes then arrive together (#86).
     await receive({ type: "input", text: "Improve it" });
-    await vi.advanceTimersByTimeAsync(FEEDBACK_PAUSE_MS - 1);
-    expect(messages.some(m => m.type === "analysis" && m.text === "Improve it")).toBe(false);
+    await vi.advanceTimersByTimeAsync(QUICK_REVIEW_DELAY_MS + 100);
+    expect(quickEngine.analyzeDraft).not.toHaveBeenCalled();
+    expect(messages.filter(m => m.type === "score").at(-1)).toMatchObject({ state: "idle", score: null });
+
+    const first = "Improve this prompt now";
+    await receive({ type: "input", text: first });
+    await vi.advanceTimersByTimeAsync(QUICK_REVIEW_DELAY_MS - 1);
+    expect(quickEngine.analyzeDraft).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(1);
-    expect(messages.filter(m => m.type === "analysis").at(-1)).toMatchObject({ text: "Improve it" });
-    expect(messages.filter(m => m.type === "analysis").at(-1).feedback.findings.length).toBeGreaterThan(0);
-    // Text from the host (a selection, a task, the improved prompt) settles at once.
-    panel.setText("Make it better");
-    expect(messages.filter(m => m.type === "analysis").at(-1)).toMatchObject({ text: "Make it better" });
-    await vi.advanceTimersByTimeAsync(10000);
-    expect(events).toHaveLength(0);
+    await Promise.resolve();
+    expect(quickEngine.analyzeDraft).toHaveBeenCalledWith(first);
+    expect(messages.filter(m => m.type === "score").at(-1)).toMatchObject({ state: "scored", score: { score: 100 } });
+
+    const smallDelta = "Improve this prompt now with details";
+    await receive({ type: "input", text: smallDelta });
+    expect(messages.filter(m => m.type === "score").at(-1)).toMatchObject({
+      state: "stale",
+      score: { score: 100 },
+    });
+    await vi.advanceTimersByTimeAsync(QUICK_REVIEW_DELAY_MS + 100);
+    expect(quickEngine.analyzeDraft).toHaveBeenCalledTimes(1);
+
+    const second = "Improve this prompt now with many more details";
+    await receive({ type: "input", text: second });
+    await vi.advanceTimersByTimeAsync(QUICK_REVIEW_DELAY_MS - 1);
+    expect(quickEngine.analyzeDraft).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1);
+    await Promise.resolve();
+    expect(quickEngine.analyzeDraft).toHaveBeenCalledTimes(2);
+    expect(messages.filter(m => m.type === "score").at(-1)).toMatchObject({ state: "scored", score: { score: 100 } });
     expect(Object.keys((panel as unknown as { running: object }).running)).toEqual([]);
   } finally { vi.useRealTimers(); }
 });
-it("discards a completed review after the draft changes", async () => {
+it("discards a completed quick review after the draft changes", async () => {
+  let resolveMap!: (map: LearnedQuickMap) => void;
+  quickImpl = (text) => new Promise((resolve) => { resolveMap = (map) => resolve(map ?? makeQuickMap(text)); });
   panel.setText("Add greet to src/a.ts and test the result");
   const pending = (panel as unknown as TestPanel).runReview("quick");
   panel.setText("A different draft");
+  resolveMap(makeQuickMap("Add greet to src/a.ts and test the result"));
   await pending;
-  expect(events).toHaveLength(0);
+  expect(events.filter(e => e.event === "score")).toHaveLength(0);
   expect(messages.some(m => m.type === "score" && m.state === "scored")).toBe(false);
+  expect(debug.quickEvaluation).toHaveBeenCalledWith(expect.objectContaining({ status: "stale_discarded" }));
 });
-it("Send does not wait for a running model review and leaves it running", async () => {
+it("gated Send starts one immediate local quick review and uses its fresh score", async () => {
   platform.settings.gateSending = true;
-  panel.setText("Add greet to src/a.ts and test the result");
-  const pending = (panel as unknown as TestPanel).runReview("quick");
-  await receive({ type: "send" });
-  // The handoff does not wait for the review.
-  expect(events.filter(e => e.event === "send")).toHaveLength(1);
+  const text = "Add a test in src/login.ts that expects a 200 status";
+  let resolveMap!: (map: LearnedQuickMap) => void;
+  quickImpl = (input) => new Promise((resolve) => { resolveMap = (map) => resolve(map ?? makeQuickMap(input)); });
+  panel.setText(text);
+  const pending = receive({ type: "send" });
+  await vi.waitFor(() => expect(quickEngine.analyzeDraft).toHaveBeenCalledWith(text));
+  resolveMap(makeQuickMap(text));
   await pending;
-  // The running review keeps going and lands in the next send window (#92).
+  await new Promise((resolve) => setImmediate(resolve));
+  expect(platform.window.showWarningMessage).not.toHaveBeenCalled();
+  expect(events.filter(e => e.event === "send")).toHaveLength(1);
+  expect(events.find(e => e.event === "send")).toMatchObject({ firstScore: 100, finalScore: 100, scoreSource: "quick" });
   expect(events.filter(e => e.event === "score")).toHaveLength(1);
-  expect(events.filter(e => e.event === "review")).toHaveLength(1);
 });
+
 it("keeps the Claude terminal send with its session id", async () => {
   platform.settings.sendTo = "terminal";
   panel.setText("Add greet to an appropriate module");
@@ -250,7 +320,7 @@ it("attaches separately accounted transcript usage to the exact send id", async 
   await writeFile(path.join(folder, `${sessionId}.jsonl`), JSON.stringify({ type: "assistant", sessionId, cwd: dir, message: { id: "msg-1", role: "assistant", usage: { input_tokens: 20, output_tokens: 9, cache_read_input_tokens: 100, cache_creation_input_tokens: 50 }, content: [] } }) + "\n");
   await (panel as unknown as TestPanel).captureAgentUsage({ draftId: send.draftId, sendId: send.sendId, sessionId });
   expect(events.find(e => e.event === "agent-usage")).toMatchObject({ sendId: send.sendId, sessionId, agentInputTokens: 20, agentOutputTokens: 9, agentCacheReadTokens: 100, agentCacheCreationTokens: 50, agentCostUsd: null, usageAvailable: true });
-  expect(send.preflightInputTokens).toBe(12);
+  expect(send.preflightInputTokens).toBe(0);
 });
 
 it("preserves the separate rewrite workflow without a deep score", async () => {
@@ -264,14 +334,15 @@ it("preserves the separate rewrite workflow without a deep score", async () => {
   await receive({ type: "useImproved" });
   expect(messages.filter(m => m.type === "setText").at(-1).text).toBe("Add greet to [target]");
 });
-it("uses local warnings for opt-in confirmation without calling the model", async () => {
+it("confirms on local warnings on a gated send when the local quick review fails", async () => {
   platform.settings.gateSending = true;
-  await writeFile(platform.settings.claudePath as string, '#!/usr/bin/env node\nprocess.stdin.resume();process.stdin.on("end",()=>console.log(JSON.stringify({result:"not json"})));\n');
+  quickImpl = async () => { throw new Error("worker unavailable"); };
   panel.setText("Improve it");
   await receive({ type: "send" });
   expect(platform.window.showWarningMessage).toHaveBeenCalledWith(expect.stringContaining("local checks"), { modal: true }, "Send anyway");
   expect(events.find(e => e.event === "send").finalScore).toBeNull();
-  expect(events.some(e => e.event === "review" || e.event === "score")).toBe(false);
+  expect(messages.filter(m => m.type === "score").at(-1)).toMatchObject({ state: "error", score: null });
+  expect(debug.quickEvaluation).toHaveBeenCalledWith(expect.objectContaining({ status: "error" }));
 });
 it("does not send a draft edited while confirmation is open", async () => {
   platform.settings.gateSending = true;
@@ -283,18 +354,15 @@ it("does not send a draft edited while confirmation is open", async () => {
   expect(events.some(e => e.event === "send")).toBe(false);
 });
 
-it("publishes local advice even when a fast Send is declined", async () => {
-  vi.useFakeTimers();
-  try {
-    platform.settings.gateSending = true;
-    platform.window.showWarningMessage.mockResolvedValueOnce(undefined);
-    panel.setText("Improve it");
-    await receive({ type: "send" });
-    await vi.advanceTimersByTimeAsync(300);
-    expect(messages.filter(m => m.type === "analysis").at(-1).feedback.findings.length).toBeGreaterThan(0);
-    expect(messages.filter(m => m.type === "sending").at(-1).busy).toBe(false);
-    expect(platform.env.clipboard.writeText).not.toHaveBeenCalled();
-  } finally { vi.useRealTimers(); }
+it("shows unavailable when the local quick review fails on a fast Send and clears busy state", async () => {
+  quickImpl = async () => { throw new Error("worker unavailable"); };
+  platform.settings.gateSending = true;
+  platform.window.showWarningMessage.mockResolvedValueOnce(undefined);
+  panel.setText("Improve it");
+  await receive({ type: "send" });
+  expect(messages.filter(m => m.type === "score").at(-1)).toMatchObject({ state: "error", score: null });
+  expect(messages.filter(m => m.type === "sending").at(-1).busy).toBe(false);
+  expect(platform.env.clipboard.writeText).not.toHaveBeenCalled();
 });
 
 it("cancels the pending session when the draft changes during tracking and tracks the next send", async () => {
@@ -397,16 +465,18 @@ it("shares send history state across clear and subsequent sends", async () => {
   const disk = (await readFile(path.join(dir, "sends.jsonl"), "utf8")).trim().split("\n").map(line => JSON.parse(line));
   expect(disk).toEqual(stored);
 });
-it("traces explicit quick, deep review and rewrite calls without health probes", async () => {
+it("logs quick evaluations off the LLM review trace and traces deep and rewrite calls without health probes", async () => {
   panel.setText("Add greet to an appropriate module");
   await (panel as unknown as TestPanel).runReview("quick");
+  expect(debug.quickEvaluation).toHaveBeenCalledWith(expect.objectContaining({ status: "delivered" }));
+  expect(debug.startReview).not.toHaveBeenCalled();
   await receive({ type: "enhance" });
   const shown = messages.filter(m => m.type === "deepView").at(-1);
   await receive({ type: "answers", draftId: shown.draftId, answers: [{ id: shown.view.openQuestions[0].id, text: "src/a.ts" }] });
-  expect(debug.startReview).toHaveBeenCalledTimes(2);
+  expect(debug.startReview).toHaveBeenCalledTimes(1);
   await receive({ type: "improve" });
-  expect(debug.startReview).toHaveBeenCalledTimes(3);
-  for (const [index, mode] of ["quick", "deep", "improve"].entries()) {
+  expect(debug.startReview).toHaveBeenCalledTimes(2);
+  for (const [index, mode] of ["deep", "improve"].entries()) {
     expect(debug.startReview).toHaveBeenNthCalledWith(index + 1, expect.objectContaining({ mode }));
     expect(traces[index].llm).toHaveBeenCalledWith({ mode, generationMethod: "cli", timeoutMs: 120000 });
     expect(traces[index].parsed).toHaveBeenCalledOnce();
@@ -507,6 +577,26 @@ process.stdin.on("end", () => {
     delete platform.settings.codexPath;
   }
 });
+it("forwards every ranked learned-tier missing leaf attribute to the deep reviewer prompt", async () => {
+  const log = path.join(dir, "stdin.log");
+  await writeFile(platform.settings.claudePath as string, loggingCli(log));
+  const analyzeDraft = vi.fn(async () => ({
+    missing: [
+      { detail: "functional", leaf: "Capability", targetSentences: ["Fix the login."] },
+      { detail: "target", leaf: "Surface", targetSentences: [] },
+    ],
+  }));
+  quickEngine = { analyzeDraft } as unknown as QuickReviewEngine;
+  const next = reloadPanel();
+  next.setText("Fix the login");
+  await receive({ type: "deepReview" });
+  const calls = (await readFile(log, "utf8")).split("\n---\n").filter(Boolean);
+  expect(analyzeDraft).toHaveBeenCalledWith("Fix the login");
+  expect(calls.at(-1)).toContain("<missing-leaf-attributes>");
+  expect(calls.at(-1)).toContain("functional / Capability:\n- Fix the login.");
+  expect(calls.at(-1)).toContain("target / Surface:\n(no matching draft sentence)");
+});
+
 it("shows the deep review as the C5 view and stores the review and its questions (#47)", async () => {
   panel.setText("Add greet to an appropriate module");
   await receive({ type: "deepReview" });
@@ -588,14 +678,13 @@ it("keeps the deep error action in the panel and skips the notification for a mi
     error: { action: "set-cli-path", actionLabel: ACTION_LABELS["set-cli-path"] } });
   expect(platform.window.showWarningMessage).not.toHaveBeenCalled();
 });
-it("reports a quick review failure in the panel without a popup for a missing CLI", async () => {
-  platform.settings.claudePath = path.join(dir, "missing-claude");
+it("reports a quick review failure as unavailable without a popup", async () => {
+  quickImpl = async () => { throw new Error("worker unavailable"); };
   panel.setText("Add greet to an appropriate module");
   await (panel as unknown as TestPanel).runReview("quick");
-  const review = messages.filter(m => m.type === "review" && m.error).at(-1);
-  expect(review).toMatchObject({ mode: "quick", code: "provider-missing",
-    action: "set-cli-path", actionLabel: ACTION_LABELS["set-cli-path"] });
-  expect(review.error).toBe("The Claude Code CLI was not found. Set promptPreflight.claudePath in settings to the full path of the claude executable.");
+  expect(messages.filter(m => m.type === "score").at(-1)).toMatchObject({ state: "error", score: null });
+  expect(debug.quickEvaluation).toHaveBeenCalledWith(expect.objectContaining({ status: "error", error: "worker unavailable" }));
+  expect(platform.window.showErrorMessage).not.toHaveBeenCalled();
   expect(platform.window.showWarningMessage).not.toHaveBeenCalled();
 });
 it("reports a rewrite failure in the panel with the setting action for a missing CLI", async () => {
@@ -892,15 +981,57 @@ it("logs and ignores invalid messages, including a stale protocol version", asyn
   expect(debug.event).toHaveBeenCalledWith("ui.invalid_message", { "prompt_preflight.reason": "version-mismatch" }, "warn");
   expect(debug.event).toHaveBeenCalledWith("ui.invalid_message", { "prompt_preflight.reason": "input.text-not-string" }, "warn");
 });
-it("marks the score stale on input and keeps it across a send", async () => {
+it("runs one local quick review at a time and starts the pending snapshot after the stale run finishes", async () => {
+  let resolveFirst!: (map: LearnedQuickMap) => void;
+  const calls: string[] = [];
+  let first = true;
+  quickImpl = (text) => {
+    calls.push(text);
+    if (first) {
+      first = false;
+      return new Promise((resolve) => { resolveFirst = resolve; });
+    }
+    return Promise.resolve(makeQuickMap(text));
+  };
+  const firstText = "Add greet to src/a.ts and test the result";
+  panel.setText(firstText);
+  const pending = (panel as unknown as TestPanel).runReview("quick");
+  panel.setText("A much longer different draft with new words");
+  resolveFirst(makeQuickMap(firstText));
+  await pending;
+  await vi.waitFor(() => expect(calls).toHaveLength(1));
+  expect(debug.quickEvaluation).toHaveBeenCalledWith(expect.objectContaining({ status: "stale_discarded" }));
+  expect(messages.some(m => m.type === "score" && m.state === "scored")).toBe(false);
+});
+
+it("logs the full workbench map and metadata for each finished quick review", async () => {
+  const map = makeQuickMap("Add greet to src/a.ts and test the result", {
+    leafEvidence: [{ key: "systemContext::Affected area", leaf: "Affected area", detail: "systemContext", conditional: false, probability: 0.9, rawProbability: 0.91, threshold: 0.3, present: true, parts: [] }],
+    modelHash: "model-hash",
+    score: 56,
+    level: "needs-work",
+    tops: { context: 10, changeReq: 10, successCriterions: 15 },
+    provider: { usage: null, latencyMs: 17 },
+  });
+  quickImpl = async () => map;
+  panel.setText("Add greet to src/a.ts and test the result");
+  await (panel as unknown as TestPanel).runReview("quick");
+  expect(debug.quickEvaluation).toHaveBeenCalledWith({
+    status: "delivered",
+    promptHash: map.promptHash,
+    latencyMs: 17,
+    evaluation: map,
+  });
+});
+
+it("keeps the previous quick review state while an edit is pending and across a send", async () => {
   panel.setText("Add a test in src/login.ts that expects a 200 status");
   await (panel as unknown as TestPanel).runReview("quick");
   expect(messages.filter(m => m.type === "score").at(-1)).toMatchObject({ state: "scored", score: { score: 100 } });
   panel.setText("Add a test in src/login.ts that expects a 404 status");
-  expect(messages.filter(m => m.type === "score").at(-1)).toMatchObject({ state: "stale", score: null });
+  expect(messages.filter(m => m.type === "score").at(-1)).toMatchObject({ state: "stale", score: { score: 100 } });
   await receive({ type: "send" });
-  // The send leaves the task as it is (#92): the same score state stays.
-  expect(messages.filter(m => m.type === "score").at(-1)).toMatchObject({ state: "stale", score: null });
+  expect(messages.filter(m => m.type === "score").at(-1)).toMatchObject({ state: "stale", score: { score: 100 } });
   expect((panel as unknown as { state: object }).state).toEqual({ score: "stale", quick: "idle", deep: "idle", rewrite: "idle" });
 });
 const taskLines = async (): Promise<Array<Record<string, unknown>>> => {
@@ -1024,7 +1155,7 @@ it("lists a task for the same folder opened under a different path casing", asyn
   // A window that opened the same folder with the other path casing.
   const other = new PromptPanel(platform.Uri.file(dir) as vscode.Uri, { root: dir.toUpperCase(), context: () => ({}), notes: () => "", paths: () => paths } as unknown as WorkspaceIndex, log, sends, debug, usageRecovery,
     { reviews, questions, consent: () => consent },
-    new TaskService(tasks, { deleteStores: { questions, reviews, sends } }));
+    new TaskService(tasks, { deleteStores: { questions, reviews, sends } }), quickEngine);
   messages = [];
   other.resolveWebviewView(view());
   await receive({ type: "ready", version: PROTOCOL_VERSION });

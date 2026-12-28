@@ -1,5 +1,5 @@
 import type { RuleReport } from "./types";
-import type { QuickReview } from "./schema";
+import type { QuickResult } from "./quick";
 import type { ReviewIssue } from "./review";
 
 const key = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
@@ -13,7 +13,7 @@ const topics = (s: string): string[] => {
 };
 
 /** Presentation deduplication: retain all original ranges for highlighting, display a gap once. */
-export function presentFeedback(rules: RuleReport, quick?: QuickReview): { findings: RuleReport["findings"]; issues: ReviewIssue[]; questions: string[] } {
+export function presentFeedback(rules: RuleReport, quick?: Pick<QuickResult, "issues" | "questions">): { findings: RuleReport["findings"]; issues: ReviewIssue[]; questions: string[] } {
   const seen = new Set<string>();
   const covered = new Set<string>();
   const keep = (text: string) => {

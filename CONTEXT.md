@@ -1,28 +1,72 @@
 # Prompt Preflight
 
 Preflight gives feedback on coding-agent prompts before they are sent.
+Preflight assumes that the user has a clear intent and goal.
+It checks and improves the prompt; it does not discover the goal.
 This is the glossary for the whole repository.
 The vocabulary below is used verbatim in code, tests, docs, and tickets.
+Formulas, algorithms and data contracts live in `docs/DESIGN.md`.
 
 ## Language
 
 ### Rules and review
 
-**Rule pre-check**:
-The free, instant tier 1 score that `analyze()` computes from the four dimensions.
-_Avoid_: pre-score, rule score
+**Rule check**:
+The local deterministic `analyzeRules()` pass that returns findings and questions for the send gate.
+It makes no model call and produces no score.
+The legacy `analyze()` path keeps the four-dimension Target, Action, Scope and Done score for the hook.
+The accepted ADR 0005 layered-rule migration is not implemented.
+_Avoid_: rule score, pre-score, tier 1 score
+
+**Rubric axes**:
+The three tops of the layered rubric (v3): context, change request (key `changeReq`), success criterions (key `successCriterions`).
+Each top is 0-20 in steps of 5, and the weighted collective score scales them 25/50/25 to 0-100.
+_Avoid_: action (the retired second axis), done (the retired fifth name), four dimensions, five axes (the rubric is layered)
+
+**Rubric detail**:
+A middle-layer scored part of the layered rubric: systemContext, taskContext, functional, nonFunctional, target, consequents.
+Each detail is 0-20 in steps of 5, banded from its leaf count; target retired as a top axis into the target detail.
+_Avoid_: middle axis (the v3h research name), sub-axis
+
+**Leaf attribute**:
+A countable attribute label under one detail; the reviewer judges presence with synonyms included, and one sentence counts once by its dominant reading.
+The labels live as static enum arrays in the rubric module and render into the prompts.
+_Avoid_: anchor (reserved for the band numbers), enum value
+
+**Weighted collective score**:
+The 0-100 total of the layered rubric: round-half-up of (context + 2 x changeReq + successCriterions) x 1.25, exactly the 25/50/25 top weights.
+Levels stay clear at 80+, needs-work at 55-79, vague below.
+_Avoid_: weighted sum (it is one formula), collective score
+
+**Cross-check**:
+The structured verifier comparing each reported top with the band derived from the reply's own attribute labels.
+Exactly one step of drift is flagged; more than one step rejects the reply and yields no score.
+_Avoid_: rationale check (the model emits labels, not justifications)
 
 **Success criteria**:
-The fourth rule dimension (internal key `done`): the draft states the expected behaviour, an end state, or a check that proves the task is done. The checklist labels it "Success criteria".
-_Avoid_: done when, done condition, end conditions
+The draft states the expected behaviour, an end state, or a check that proves the task is done.
+The learned tier and the model rubric score it as the `successCriterions` top on the layered rubric.
+The legacy rule path uses `done` for the same idea.
+_Avoid_: done when, done condition, end conditions, fourth rule dimension
 
 **Quick review**:
-The one model call after a typing pause; the only producer of a model score.
+The local learned-tier evaluation of the draft after a typing pause; the only producer of the quick score.
+It runs after 4 initial words and a 3-word delta, with a 1,200 ms debounce, and keeps the previous review while a new draft is pending.
+The optional send gate can run it immediately for a stale or missing score.
+A worker failure clears the score; there is no rule-tier fallback.
 _Avoid_: fast review, tier 2 score
 
 **Deep review**:
-The on-request review that never scores and returns issues, questions, and assumptions. What it could and could not see is the session context, not part of the review.
+The on-request model review that never scores and returns issues, questions, assumptions and `ready`.
+It receives the draft, context, recorded Q&A, the fresh quick score and the ranked missing-leaf attributes.
+The prompt decision order uses the ranked queue and asks qualitative sufficiency questions sequentially up to three per review.
+What the model could and could not see is the session context, not part of the review.
 _Avoid_: deep analysis, context gaps
+
+**Missing-leaf attribute**:
+One ranked entry `{ detail, leaf, sentences[] }` from the quick score that deep review receives in rank order.
+Empty sentence lists stay in the queue.
+_Avoid_: missing leaf gap, weak dimension
 
 **Session context**:
 The deep review's view of what the model could and could not see: one row per context source that was used, cut, or left out for a stated reason. A source with nothing to show and nothing to say is not listed (ADR 0004).
@@ -37,8 +81,9 @@ The changes git reports for the workspace folder (`git diff HEAD`); one deep rev
 _Avoid_: uncommitted changes (the old name), diff
 
 **Improved prompt**:
-The separate rewrite action that leaves unknown details as `[placeholders]`.
-_Avoid_: rewrite, fixed prompt
+The separate rewrite action with one single responsibility: improve the prompt from the recorded answers and the model's prompt-engineering knowledge, in light labeled sections (Context:, Change:, Success criterions:).
+It omits what the answers and the project documents do not supply, and never invents a fact; clarification stays the deep review's job.
+_Avoid_: rewrite, fixed prompt, placeholder prompt (the rewrite carries no [placeholders])
 
 ### Context and privacy
 
