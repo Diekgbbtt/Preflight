@@ -10,7 +10,10 @@ import {
   loadMinilmModel,
   MinilmEncoder,
   parseShallowHeadsArtifact,
+  rankMissingLeaves,
 } from "../src/learned";
+import { countLeaves, deriveTops } from "../src/rubric";
+import type { RubricLabels } from "../src/types";
 
 const assetsDir = fileURLToPath(new URL("../../assets/learned-tier/", import.meta.url));
 const fixturesDir = fileURLToPath(new URL("./fixtures/", import.meta.url));
@@ -128,6 +131,16 @@ describe("learned-tier draft labeller", () => {
       detail: "systemContext",
     });
     expect(leafEvidence.find((row) => row.leaf === "Affected area")?.parts.length).toBe(1);
+    const firstConditional = map.missing.findIndex((item) => item.conditional);
+    expect(firstConditional).toBeGreaterThan(0);
+    expect(map.missing.slice(firstConditional).every((item) => item.conditional)).toBe(true);
+    expect(map.missing.some((item) => item.detail === "nonFunctional")).toBe(true);
+    expect(map.missing.some((item) => item.targetSentences.length > 0)).toBe(true);
+    for (const item of map.missing) {
+      for (const sentence of item.targetSentences) {
+        expect(map.parts.some((part) => part.text === sentence)).toBe(true);
+      }
+    }
     const span = map.evidence[0].span;
     expect(text.slice(span.start, span.end)).toBe(map.parts[0].text);
 
@@ -144,6 +157,35 @@ describe("learned-tier draft labeller", () => {
     expect(disposed.retainedPartVectors).toBe(0);
     expect(disposed.retainedModelParameters).toBe(0);
     expect(() => labeller.analyzeDraft(text)).toThrow(/disposed/);
+  });
+
+  it("ranks non-conditional leaves before conditional and nonFunctional leaves with a dynamic top factor", () => {
+    const labels: RubricLabels = {
+      systemContext: [],
+      taskContext: [],
+      functional: ["Capability", "Input-output contract"],
+      nonFunctional: [],
+      target: ["Surface", "What changes there"],
+      consequents: ["Work order"],
+      successCriterions: ["Named test or check"],
+    };
+    const tops = deriveTops(labels);
+    expect(tops).toEqual({ context: 0, changeReq: 20, successCriterions: 20 });
+    const details = countLeaves(labels).details;
+    const sentences = new Map([["systemContext::Affected area", ["Fix the search on the page."]]]);
+    const ranked = rankMissingLeaves(labels, details, tops, ["systemContext", "taskContext", "functional", "nonFunctional", "target", "consequents", "successCriterions"], { targetSentences: sentences });
+    expect(ranked[0]).toMatchObject({
+      detail: "systemContext",
+      leaf: "Affected area",
+      conditional: false,
+      counterfactualFloor: 0.4,
+      targetSentences: ["Fix the search on the page."],
+    });
+    const firstConditional = ranked.findIndex((item) => item.conditional);
+    expect(firstConditional).toBeGreaterThan(0);
+    expect(ranked.slice(firstConditional).every((item) => item.conditional)).toBe(true);
+    expect(ranked.some((item) => item.detail === "nonFunctional" && item.top === null)).toBe(true);
+    expect(ranked.map((item) => item.rank)).toEqual(ranked.map((_, index) => index + 1));
   });
 
   it("keeps the extension runtime free of external model dependencies", () => {

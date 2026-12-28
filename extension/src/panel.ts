@@ -19,6 +19,7 @@ import {
   type DeepReviewRecord,
   type DeepView,
   type FeedbackAction,
+  type MissingLeafSentenceInput,
   type ModelUsage,
   type Question,
   hashPrompt,
@@ -858,8 +859,19 @@ export class PromptPanel implements vscode.WebviewViewProvider {
       const includeCode = consentedIncludeCode(this.cfg().get<IncludeCode>("context.includeCode", "prompt-files"), this.store.consent());
       const folders = vscode.workspace.workspaceFolders ?? [];
       const sends = (await this.sends.list()).events;
+      let missingLeafSentences: MissingLeafSentenceInput[] | undefined;
+      try {
+        const map = await this.quickEngine.analyzeDraft(text);
+        const entries = map.missing
+          .map((item) => ({ detail: item.detail, leaf: item.leaf, sentences: item.targetSentences ?? [] }))
+          .filter((item) => item.sentences.length > 0);
+        if (entries.length > 0) missingLeafSentences = entries;
+      } catch (error) {
+        console.error("Preflight could not prepare learned-tier leaf sentences", error);
+      }
       const result = await this.feedback.deep({ draftId: draft.id, draft: text, folders: folders.map(f => f.uri.toString()),
-        ...(this.score && isFreshScore(this.score, text) ? { quickScore: { score: this.score.score, context: this.score.dimensions.context, changeReq: this.score.dimensions.changeReq, successCriterions: this.score.dimensions.successCriterions } } : {}) }, {
+        ...(this.score && isFreshScore(this.score, text) ? { quickScore: { score: this.score.score, context: this.score.dimensions.context, changeReq: this.score.dimensions.changeReq, successCriterions: this.score.dimensions.successCriterions } } : {}),
+        ...(missingLeafSentences ? { missingLeafSentences } : {}) }, {
         provider,
         model: profile.model,
         ids: randomUUID,

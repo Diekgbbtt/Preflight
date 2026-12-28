@@ -103,11 +103,27 @@ describe("deepFeedback", () => {
     if (!res.ok) return;
     expect(requests).toHaveLength(1);
     expect(res.review.issues).toEqual([]);
-    expect(res.review.promptVersion).toBe("deep-v7");
+    expect(res.review.promptVersion).toBe("deep-v8");
     expect(res.review.contextManifest.sources[0].source).toBe("draft");
     expect(reviews.events).toHaveLength(1);
     expect(reviews.events[0]).toMatchObject({ id: res.reviewId, draftId: "d1", ts: "2023-11-14T22:13:20.000Z" });
     expect(questions.events).toHaveLength(0);
+  });
+
+  it("forwards under-threshold leaf sentences to the deep reviewer user message", async () => {
+    const { deps, requests } = setup();
+    const res = await deepFeedback({
+      ...input,
+      missingLeafSentences: [
+        { detail: "functional", leaf: "Capability", sentences: ["Fix the login."] },
+        { detail: "target", leaf: "Surface", sentences: [] },
+      ],
+    }, deps);
+    expect(res.ok).toBe(true);
+    expect(requests).toHaveLength(1);
+    expect(requests[0].user).toContain("<missing-leaf-sentences>");
+    expect(requests[0].user).toContain("functional / Capability:\n- Fix the login.");
+    expect(requests[0].user).not.toContain("target / Surface");
   });
 
   it("vague prompt: issues and assumptions kept, each question persisted", async () => {

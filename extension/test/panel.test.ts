@@ -577,6 +577,26 @@ process.stdin.on("end", () => {
     delete platform.settings.codexPath;
   }
 });
+it("forwards under-threshold learned-tier leaf sentences to the deep reviewer prompt", async () => {
+  const log = path.join(dir, "stdin.log");
+  await writeFile(platform.settings.claudePath as string, loggingCli(log));
+  const analyzeDraft = vi.fn(async () => ({
+    missing: [
+      { detail: "functional", leaf: "Capability", targetSentences: ["Fix the login."] },
+      { detail: "target", leaf: "Surface", targetSentences: [] },
+    ],
+  }));
+  quickEngine = { analyzeDraft } as unknown as QuickReviewEngine;
+  const next = reloadPanel();
+  next.setText("Fix the login");
+  await receive({ type: "deepReview" });
+  const calls = (await readFile(log, "utf8")).split("\n---\n").filter(Boolean);
+  expect(analyzeDraft).toHaveBeenCalledWith("Fix the login");
+  expect(calls.at(-1)).toContain("<missing-leaf-sentences>");
+  expect(calls.at(-1)).toContain("functional / Capability:\n- Fix the login.");
+  expect(calls.at(-1)).not.toContain("target / Surface");
+});
+
 it("shows the deep review as the C5 view and stores the review and its questions (#47)", async () => {
   panel.setText("Add greet to an appropriate module");
   await receive({ type: "deepReview" });
