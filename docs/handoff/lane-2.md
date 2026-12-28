@@ -24,10 +24,12 @@ Lane 2 tickets (#28): #46, #13, #48, #18, #15, #47, #16.
 | #88 few-shot examples for the rewrite | #105 | Merged 2026-12-07 (`38cb496`) | – |
 | #91 fold context gaps into assumptions | #109 (replaces the closed #107) | Merged 2026-12-07 (`97cab5f`); #91 closed | – |
 | Task titles end with "…" | #111 | Merged 2026-12-07 (`e033cd8`) | – |
-| #99 deep review stays usable while the draft is edited | #110 | Merged into `lane-2/91-fold-context-gaps` after #109 had merged it; reaches `main` with #117 | Merge #117 |
-| #106 hide the temp spawn folder from replies | #112 | Same as #110; reaches `main` with #117 | Merge #117 |
-| #113 remove the legacy deep path | #114 | Same as #110; reaches `main` with #117 | Merge #117 |
-| #86 stable typing (lane 3 ticket, done here) | #115 | Same as #110; reaches `main` with #117 | Merge #117 |
+| #99 deep review stays usable while the draft is edited | #110 | Merged into `lane-2/91-fold-context-gaps` after #109 had merged it; on `main` with #117 (`325dce4`) | – |
+| #106 hide the temp spawn folder from replies | #112 | Same as #110; on `main` with #117 (`325dce4`) | – |
+| #113 remove the legacy deep path | #114 | Same as #110; on `main` with #117 (`325dce4`) | – |
+| #86 stable typing (lane 3 ticket, done here) | #115 | Same as #110; on `main` with #117 (`325dce4`) | – |
+| #98 amend or delete recorded answers (Diego) | #120 | Merged 2026-12-08 (`cae9d45`) | – |
+| #119 session context sections (Diego) | none, pushed to `main` | Done 2026-12-08 (`4710c48`, `2bcd9c7`); ADR 0004 | – |
 
 The merged branches were deleted. `lane-2/48-instruction-files` and `lane-2/panel-questions` were recreated, because deleting them closed #62 and #80; both PRs were reopened with base `main`.
 
@@ -141,30 +143,36 @@ Both take basenames only. Glob characters are rejected.
 
 **Conflicts:** the block header tells the model to prefer the nearest file and name the conflict and the file followed in assumptions (#91; before: in `contextGaps`).
 
-### C4 Questions and answers (#15): v1
+### C4 Questions and answers (#15): v2
 
 Files: `core/src/questions.ts` and `Question` in `core/src/deepFeedback.ts`.
 
 ```ts
-Question = { draftId; sessionId?; reviewId; question; why; options /* ≤ 3 */; optionsFrom?: "workspace" /* #73 */; answer?: { text; option?; answeredAt }; skippedAt? }
+Question = { draftId; sessionId?; reviewId; question; why; options /* ≤ 3 */; optionsFrom?: "workspace" /* #73 */; answer?: { text; option?; answeredAt }; skippedAt?; amendedAt? /* #98 */; deletedAt? /* #98 */ }
 isOpen · openQuestions · answerEvent(question, input: AnswerInput, nowIso) · parseAnswersMessage(raw, { draftId, open })
+isRecorded · recordedQuestions · amendAnswerEvent(question, input, nowIso) · deleteAnswerEvent(question, nowIso) · parseAmendMessage · withAmendmentNote /* #98 */
 AnswerInput = { id; text; option? } | { id; skip: true }
 ```
 
 - **Events:** answering or skipping appends a new event with the **same question id**. The latest event per id wins.
-- **Closed questions:** an answered or skipped question stays closed in v1. A blank answer counts as no answer.
+- **Recorded questions (v2, #98):** an answered or skipped question stays closed until the user amends or deletes it. A blank answer counts as no answer.
+  - **Amend:** a follow-up event with the same id, the new answer or skip, and `amendedAt`.
+  - **Delete:** a follow-up event with the same id, no answer, no skip and `deletedAt`; the question is open again.
 - **Q&A for the next round (`qaFrom`):**
   - answered questions with their text;
   - skipped questions as `SKIPPED_ANSWER` ("The user chose not to answer this.");
-  - untouched questions are not sent.
+  - untouched and deleted questions are not sent;
+  - an amended answer or skip carries `AMENDMENT_NOTE` ("The user amended an earlier answer to this question. This newest answer replaces the previous one and is the only one that counts.") on its own line.
 - **Trust boundary:** `parseAnswersMessage` checks the webview message `{ type: "answers", draftId, answers }`.
   - **All or nothing:** one bad entry rejects the whole message.
   - **Text:** free text wins over an option, and an option alone answers with its own text. Text is at most `MAX_ANSWER_CHARS` (2,000) characters.
   - **Reasons:** short codes, never answer text.
+  - **Amend (#98):** `parseAmendMessage` checks one `amendAnswer` message the same way, against the recorded questions only (`unknown-or-open-id` for an open or unknown id).
 - **Panel (#72, as updated on #15):** there is no separate `questions` message; open questions arrive in C5's `deepView`.
   - Webview → host: `{ type: "answers", draftId, answers }`. The host checks it against the latest review's questions and refuses a stale review.
   - Host → webview on refusal: `{ type: "answersRejected", draftId, reason }`, with a C4 reason code, `stale` (no review, or the draft was replaced by a new or opened task, also while the session loads; a text edit never makes answers stale, #99) `busy` (a Submit, review or rewrite is running) or `error` (saving failed). Nothing is saved on a refusal. No deep review starts while a Submit saves.
   - On success: one `answerEvent` per answer, then the `deepView` with the answers in the history. **No model call (#89):** the next deep review gets them through `qaFrom`, and an improved prompt from before them is dropped.
+  - **Amend and delete (#98):** webview → host `amendOptions` (lazy-load one recorded question's options), `amendAnswer` and `deleteAnswer`; host → webview `amendCard` (the question, its options and the old answer) or `amendRejected` with a C4 reason code. Nothing runs automatically after an amend or a delete.
   - Deep review only reviews. Only the `improve` message ("Improve prompt") rewrites, always with `qaFrom` (every answer and skip of the draft so far).
 
 ### C5 Deep review view (#47): v3
@@ -267,3 +275,4 @@ Evaluation data is under `docs/measurements/code-access-2026-11-24*`, `grounded-
 | 2026-12-08 | C5 deep review view | v3 | v3 | `manifestRows` hides a row that carries nothing and says nothing: not included with the `empty` reason, or included with zero tokens, and no facts; stated omissions and fact rows stay (#119, ADR 0004) |
 | 2026-12-08 | C1 `deepFeedback` | v2 | v2 | Display renames in `SOURCE_NAMES`: `git-diff` is "the git working directory", `diagnostics` is "the editor diagnostics"; the `symbols` entry stays for reviews stored before #119 (#119, ADR 0004) |
 | 2026-12-08 | C6 deep review context | v1 | v1 | The symbols source leaves the deep review bundle; the reviewer has no code read capability of its own and the referenced files' content covers the outline (#119, ADR 0004) |
+| 2026-12-08 | C4 questions | v1 | v2 | A recorded answer can be amended (same id, `amendedAt`) or deleted (same id, `deletedAt`, the question is open again). `qaFrom` drops deleted questions and adds `AMENDMENT_NOTE` to amended ones. New messages `amendOptions`, `amendAnswer`, `deleteAnswer`, `amendCard`, `amendRejected` (#98, #120) |
