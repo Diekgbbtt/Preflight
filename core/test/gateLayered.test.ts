@@ -29,7 +29,7 @@ describe("the gate on a layered score", () => {
   });
 
   it("treats a layered score of an older rubric version as stale", () => {
-    const score = { ...layered("Fix the login bug"), rubricVersion: "v2" };
+    const score = { ...layered("Fix the login bug"), rubricVersion: "v3" };
     expect(isFreshScore(score, "Fix the login bug")).toBe(false);
   });
 

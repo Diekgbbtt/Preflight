@@ -19,7 +19,7 @@ The accepted ADR 0005 layered-rule migration is not implemented.
 _Avoid_: rule score, pre-score, tier 1 score
 
 **Rubric axes**:
-The three tops of the layered rubric (v3): context, change request (key `changeReq`), success criterions (key `successCriterions`).
+The three tops of the layered rubric (v4): context, change request (key `changeReq`), success criterions (key `successCriterions`).
 Each top is 0-20 in steps of 5, and the weighted collective score scales them 25/50/25 to 0-100.
 _Avoid_: action (the retired second axis), done (the retired fifth name), four dimensions, five axes (the rubric is layered)
 

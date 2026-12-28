@@ -37,7 +37,7 @@ try {
   const map = response.map;
   assert.equal(map.labeller, "learned-shallow-heads");
   assert.equal(map.fallbackUsed, false);
-  assert.equal(map.rubricVersion, "v3");
+  assert.equal(map.rubricVersion, "v4");
   assert.equal(map.modelHash, "b1cb5eb0d71cf4afe709f344b3cf743e6c7644301bf9e1cc3384054f81a426d3");
   assert.equal(map.modelId, "Xenova/all-MiniLM-L6-v2");
   assert.equal(map.modelDtype, "q8");

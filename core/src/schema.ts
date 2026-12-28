@@ -4,13 +4,13 @@ import type { ModelResponse, ReviewIssue } from "./review";
 import { crossCheckTops, weightedTotal, type CrossCheckOutcome } from "./rubric";
 
 /** Version of the shared review rubric. Bump when the anchors change. */
-export const RUBRIC_VERSION = "v3";
+export const RUBRIC_VERSION = "v4";
 
 /** Version of the existing deep review prompt prose. */
 export const PROMPT_VERSION = "v1";
 
 /** Quick reviewer guardrails/examples, independent of the numeric rubric. Bump when they change. */
-export const QUICK_PROMPT_VERSION = "v6";
+export const QUICK_PROMPT_VERSION = "v7";
 
 /** Version of the separate improved-prompt prose. Bump when that prose changes. */
 export const IMPROVE_PROMPT_VERSION = "v3";
@@ -193,7 +193,7 @@ function parseLabels(raw: unknown): RubricLabels {
 }
 
 /**
- * Parses the layered quick review reply (rubric v3).
+ * Parses the layered quick review reply (rubric v4).
  * A top or detail integer out of shape rejects the whole score.
  * A reported top more than one step from its count-derived band rejects the
  * whole score; exactly one step flags it and keeps the score.

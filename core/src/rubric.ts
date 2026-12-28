@@ -1,4 +1,4 @@
-// The single copy of the layered rubric data (v3): the leaf enums, the band
+// The single copy of the layered rubric data (v4): the leaf enums, the band
 // tables, the weighted formula and the count cross-check.
 // The prompt renders these enums; the parser derives and verifies from them.
 // Collected in docs/research/cascade-attribute-collection.md; bands re-derived
@@ -275,11 +275,11 @@ export const DETAIL_LEAVES: Record<RubricDetail, ReadonlyArray<LeafAttribute>> =
   ],
   consequents: [
     {
-      label: "Named cross-component consequence",
+      label: "Related feature interaction",
       definition: "The part names another distinct component, service, consumer or module, upstream or downstream, and states the concrete effect that the change on one has on the other.",
       countWhen: "Two named units and an effect relationship (Changing the entity schema also affects the export table; The new field must flow into the report; Deleting an entity leaves stale rows in the summary store; Adding this event means the refresh panel must update).",
       exclude: "A standalone integration point with no named second unit or no effect; a generic other systems or downstream with no named unit; a normal dependency mention in a test command; a file path in a stack trace; a platform or framework statement.",
-      boundaries: "A sentence that states both a migration and a cross-component consequence can co-label Rollback or migration path and Named cross-component consequence when both are explicit. Changing the schema also affects the export consumer, and a migration backfills old entities counts both. Reuse the existing helper in src/lib.ts counts Integration point or new-code bound and Surface because src/lib.ts is a named code path, not Named cross-component consequence.",
+      boundaries: "A sentence that states both a migration and a related feature interaction can co-label Rollback or migration path and Related feature interaction when both are explicit. Changing the schema also affects the export consumer, and a migration backfills old entities counts both. Reuse the existing helper in src/lib.ts counts Integration point or new-code bound and Surface because src/lib.ts is a named code path, not Related feature interaction.",
     },
     {
       label: "Decision settled or delegated",
@@ -458,7 +458,7 @@ export function countLeaves(labels: Partial<RubricLabels>): {
 }
 
 const FOOTPRINT_LABELS = [
-  "Named cross-component consequence",
+  "Related feature interaction",
   "Decision settled or delegated",
   "Work order",
   "Rollback or migration path",

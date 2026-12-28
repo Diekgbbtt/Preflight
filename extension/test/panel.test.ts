@@ -3,7 +3,7 @@ import * as assert from "node:assert/strict";
 import { tmpdir } from "node:os";
 import * as path from "node:path";
 import { beforeEach, afterEach, expect, it, vi } from "vitest";
-import { ACTION_LABELS, hashManifest, hashPrompt, TaskService, type DeepReviewRecord, type Question, type SendRecord } from "@prompt-preflight/core";
+import { ACTION_LABELS, hashManifest, hashPrompt, RUBRIC_VERSION, TaskService, type DeepReviewRecord, type Question, type SendRecord } from "@prompt-preflight/core";
 import { JsonlRepository } from "../src/repository";
 import { NOOP_DEBUG_TRACE, NOOP_REVIEW_TRACE } from "../src/debug/types";
 import { AgentUsageRecovery } from "../src/agentUsageRecovery";
@@ -69,7 +69,7 @@ const emptyLabels = () => ({
 function makeQuickMap(text: string, overrides: Partial<LearnedQuickMap> = {}): LearnedQuickMap {
   return {
     promptHash: hashPrompt(text),
-    rubricVersion: "v3",
+    rubricVersion: RUBRIC_VERSION,
     labeller: "learned-shallow-heads",
     featureMode: "embedding",
     modelHash: "test-model-hash",
