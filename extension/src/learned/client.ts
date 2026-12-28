@@ -26,6 +26,8 @@ export class LearnedTierClient {
   private spawn(): Worker {
     const worker = new Worker(this.options.workerPath, {
       workerData: { assetDir: this.options.assetDir },
+      // Under F5 the host runs with --inspect-brk; an inherited flag makes the worker wait for a debugger that never comes.
+      execArgv: [],
     });
     worker.on("message", (message: { id: number; ok: boolean; map?: unknown; stats?: unknown; error?: string }) => {
       const request = this.pending.get(message.id);
