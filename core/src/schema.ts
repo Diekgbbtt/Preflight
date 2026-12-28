@@ -13,7 +13,7 @@ export const PROMPT_VERSION = "v1";
 export const QUICK_PROMPT_VERSION = "v6";
 
 /** Version of the separate improved-prompt prose. Bump when that prose changes. */
-export const IMPROVE_PROMPT_VERSION = "v3";
+export const IMPROVE_PROMPT_VERSION = "v4";
 
 /** Layered quick review reply shape: three tops, six details, the judged attribute labels, then the shared fields. */
 export const LAYERED_REPLY_SCHEMA = `{"dimensions":{"context":0-20,"changeReq":0-20,"successCriterions":0-20},"detail":{"systemContext":0-20,"taskContext":0-20,"functional":0-20,"nonFunctional":0-20,"target":0-20,"consequents":0-20},"attributes":{"systemContext":["labels"],"taskContext":["labels"],"functional":["labels"],"nonFunctional":["labels"],"target":["labels"],"consequents":["labels"],"successCriterions":["labels"]},"confidence":0-1,"issues":[{"quote":"exact words from the prompt or empty","problem":"max 15 words","suggestion":"max 20 words"}],"questions":["max 20 short questions to the user"]}`;

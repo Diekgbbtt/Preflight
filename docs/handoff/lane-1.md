@@ -78,7 +78,7 @@ When this document conflicts with a per-ticket section, this section wins.
 - `DeepReview` fields: `issues`, `questions`, `assumptions`, `usage`, `latency`, `promptVersion` (`contextGaps` removed in #91).
 - `DeepReview` has no `score` and no `improvedPrompt`.
 - `ImprovedPrompt` fields: `text`, `usage`, `latency`, `promptVersion`.
-- `IMPROVE_PROMPT_VERSION = "v3"` (v2 added the four `IMPROVE_EXAMPLES` few-shot pairs, #88; v3 removed the placeholders and added the single-responsibility template, #05).
+- `IMPROVE_PROMPT_VERSION = "v3"` (v2 added the four `IMPROVE_EXAMPLES` few-shot pairs, #88; v3 removed the placeholders and added the single-responsibility template, #05; v4 keeps the rewrite short, keeps every answer and takes no requirement from the review, #125, #126).
 - `IMPROVE_REPLY_SCHEMA` is the separate rewrite schema.
 - `parseImprovedPrompt(text, usage, latency)` returns `ImprovedPrompt | null`.
 - `canImprove` was removed in #89: the rewrite is offered for every current deep review, with or without questions.

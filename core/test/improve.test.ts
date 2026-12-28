@@ -60,6 +60,8 @@ describe("buildImprovedPromptRequest", () => {
     const req = buildImprovedPromptRequest(prompt, deep, [], "sonnet");
     expect(req.system).toContain("clarification belongs to the deep review");
     expect(req.system).toContain("never invent a file, a number or a behaviour");
+    expect(req.system).toContain("Never leave out an answer or a detail of the draft");
+    expect(req.system).toContain("Never turn them into requirements, limits or checks");
     expect(req.system).toContain("Context:");
     expect(req.system).toContain("Change:");
     expect(req.system).toContain("Success criterions:");
@@ -138,6 +140,7 @@ describe("improvePrompt", () => {
 const IMPROVE_SYSTEM_HASHES: Record<string, string> = {
   v2: "d857f7abab9e94aa",
   v3: "2aa5561da2639e3e",
+  v4: "9b47991d2120c787",
 };
 
 describe("rewrite prompt examples (#88)", () => {

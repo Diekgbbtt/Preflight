@@ -118,13 +118,14 @@ export const IMPROVE_EXAMPLES: ReadonlyArray<{ draft: string; answers?: string[]
 const IMPROVE_SYSTEM = `You rewrite a coding-agent prompt. You do not do the task, and you do not ask for details: clarification belongs to the deep review.
 Your single responsibility: improve the prompt from the answers the user already gave and your prompt-engineering knowledge.
 Keep the user's intent and wording where possible; change structure and precision only.
-Keep the prompt explicit about the task, the context, the constraints and the success criterions.
-State explicit constraints and what must not change next to the change.
-Prefer few strong concrete statements over repetition.
-Omit what neither the answers nor the project documents supply; never invent a file, a number or a behaviour.
-Copy relevant facts from the project documents into the fitting sections.
-When the draft already names what to change, where, and when it is done, keep it as it is.
-Otherwise render the rewrite in light labeled sections: "Context:", "Change:", "Success criterions:".
+Add every answer as one short line in the user's words. Never leave out an answer or a detail of the draft; a skipped question adds nothing.
+Keep it short enough to read in one go: say each thing once, with no introduction and no explanation.
+Every requirement, limit and check must come from the draft, an answer or the project documents; never invent a file, a number or a behaviour.
+The issues, questions and assumptions only help you understand the draft. Never turn them into requirements, limits or checks.
+Copy a fact from the project documents only when this change needs it, such as the rule for tests.
+Return the draft unchanged only when it already says what to change, where, and how to check it.
+Otherwise render the rewrite in light labeled sections: "Context:", "Change:", "Success criterions:". Leave out "Context:" when the user gave none.
+Every other rewrite ends with "Success criterions:", even when no question was answered. When the draft, the answers and the project documents do not say how to check the change, write one line there: check the change with the project's existing tests.
 Reply with JSON only, no prose, in this shape:
 ${IMPROVE_REPLY_SCHEMA}
 
