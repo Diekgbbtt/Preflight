@@ -22,9 +22,9 @@
       "sha256": "4a4236eca7f625272ad076fe8c8c3356a60ae7e6c99342a1a179bdca9b076448"
     },
     "shallow-heads.json": {
-      "bytes": 110987,
-      "rawBytes": 110987,
-      "sha256": "225989e0bb1dce9928a1ca8e0c599ce705605b881ab2f5245b4f33179648a617"
+      "bytes": 110963,
+      "rawBytes": 110963,
+      "sha256": "26c7641d65f9b7a21de7cb442d5d94bd24626a78f56c7ee215e4c733b1a58644"
     }
   },
   "model": {

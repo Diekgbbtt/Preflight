@@ -68,7 +68,7 @@ export const DEEP_PROMPT_EXAMPLES: ReadonlyArray<DeepPromptExample> = [
     "missingLeafAttributes": [
       {
         "detail": "consequents",
-        "leaf": "Named cross-component consequence",
+        "leaf": "Related feature interaction",
         "sentences": []
       },
       {
@@ -343,7 +343,7 @@ export const DEEP_PROMPT_EXAMPLES: ReadonlyArray<DeepPromptExample> = [
     "missingLeafAttributes": [
       {
         "detail": "consequents",
-        "leaf": "Named cross-component consequence",
+        "leaf": "Related feature interaction",
         "sentences": []
       },
       {
