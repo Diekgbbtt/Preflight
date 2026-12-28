@@ -7,6 +7,10 @@ status: completed
 
 # Experiment results: the layered product rubric (v3) versus the recorded baselines
 
+Status note (2026-12-28): This report is historical.
+Its measurement plan and raw artifacts live on branch `feat/draft-map-shallow-heads` at commit `c8b0da0`.
+The current quick score comes from the local learned tier under ADR 0010.
+
 Intermediary measurement artifacts: branch `feat/draft-map-shallow-heads` at commit `c8b0da0`, under `docs/measurements/prompt-eval-cascade-2026-12-10/`; controls under `docs/measurements/grader-pathology-2026-12-09/`.
 
 ## Summary

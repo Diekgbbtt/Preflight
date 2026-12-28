@@ -1,6 +1,10 @@
 # The fallback-boundary analysis rejects production activation of the learned heads
 
-Status: accepted (2026-12-23, measurement learned-tier-boundary-stress-2026-12-23); explanation refined by ADR 0009; activation rejection superseded for development promotion by ADR 0010
+Status: accepted (2026-12-23, measurement learned-tier-boundary-stress-2026-12-23); explanation refined by ADR 0009; activation rejection superseded for development promotion by ADR 0010 (2026-12-28)
+
+Status note (2026-12-28): The decision text below is historical.
+ADR 0010 supersedes the activation rejection for development promotion.
+Prototype paths named below live on the experiment branches named in the measurement summaries.
 
 ADR 0007 recorded a mechanical prototype-gate pass for the audited realistic corpus.
 The follow-up question was whether the 49-head logistic regression actually delivers quality benefit over the deterministic rule tier once the fallback boundary is stressed.

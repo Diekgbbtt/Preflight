@@ -1,6 +1,10 @@
 # Realistic stress prompts show the confidence fallback discards learned gains
 
-Status: accepted (2026-12-23, measurement learned-tier-realistic-stress-2026-12-23); activation rejection superseded for development promotion by ADR 0010
+Status: accepted (2026-12-23, measurement learned-tier-realistic-stress-2026-12-23); activation rejection superseded for development promotion by ADR 0010 (2026-12-28)
+
+Status note (2026-12-28): The decision text below is historical.
+ADR 0010 supersedes the activation rejection for development promotion.
+Prototype paths named below live on the experiment branches named in the measurement summaries.
 
 ADR 0008 rejected production activation because the learned heads showed zero incremental benefit over the deterministic rule tier on the frozen evaluation fixtures.
 A remaining caveat was that the synthetic v2 test split shared generator templates with training, so it could not show how the boundary behaves on new wording.

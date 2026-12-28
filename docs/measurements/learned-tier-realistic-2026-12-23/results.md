@@ -7,6 +7,10 @@ status: completed
 
 # Experiment Results: Audited realistic corpus and shallow-head tier passing the full gate
 
+Status note (2026-12-28): The production activation boundary in this report is historical.
+ADR 0008 and ADR 0010 supersede it.
+The measured results stay unchanged.
+
 Intermediary measurement artifacts: branch `feat/draft-map-shallow-heads` at commit `c8b0da0`, under `docs/measurements/learned-tier-realistic-2026-12-23/` and `prototype/learned-tier/`.
 
 ## Summary

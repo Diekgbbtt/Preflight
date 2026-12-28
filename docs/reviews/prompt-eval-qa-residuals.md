@@ -7,6 +7,9 @@ status: passed (owner accounting 2026-12-22)
 
 # QA residuals report: the four carried items after Phase H
 
+Status note (2026-12-28): This report is historical.
+Its measurement plans and raw artifacts live on branch `feat/prompt-eval-qa` at commit `faafc42`.
+
 Intermediary measurement artifacts: branch `feat/prompt-eval-qa` at commit `faafc42`, under `docs/measurements/prompt-eval-qa-2026-12-22/`, `docs/measurements/qa-outcome-labels-2026-12-22/` and `docs/measurements/qa-deep-enhance-2026-12-22/`.
 
 ## Summary

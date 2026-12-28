@@ -7,6 +7,10 @@ status: completed
 
 # Experiment Results: v4 leaf redefinitions, adversarial label repair and retraining
 
+Status note (2026-12-28): The activation rejection and shipped-path statements in this report are historical.
+ADR 0010 supersedes them for development promotion, and the v4 definitions remain current.
+The measured results stay unchanged.
+
 Intermediary measurement artifacts: branch `feat/draft-map-shallow-heads` at commit `c8b0da0`, under `docs/measurements/learned-tier-v4-relabel-2026-12-24/` and `prototype/learned-tier/`.
 
 ## Summary

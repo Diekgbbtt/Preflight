@@ -1,6 +1,10 @@
 # The audited realistic corpus clears the full prototype gate and adoption guard
 
-Status: accepted (2026-12-23, measurement learned-tier-realistic-2026-12-23); production activation superseded by ADR 0008
+Status: accepted (2026-12-23, measurement learned-tier-realistic-2026-12-23); production activation superseded by ADR 0008 and ADR 0010 (2026-12-28)
+
+Status note (2026-12-28): The decision text below is historical.
+ADR 0008 and ADR 0010 supersede its production activation decision.
+Prototype paths named below live on the experiment branches named in the measurement summaries.
 
 ADR 0006 left the learned heads inactive because the first realistic-corpus attempt resolved 0 percent of frozen evaluation drafts without fallback, held-out pure leaf micro F1 was 75.41 percent and the corpus had no consent or independent audit record.
 This delivery rebuilt the corpus as repository-authored realistic feature-brief prose, added consent and provenance validation, a strict leakage guard and an independent blind audit, and retrained the 49 shallow heads with recall-leaning per-leaf thresholds and draft-level confidence calibration.

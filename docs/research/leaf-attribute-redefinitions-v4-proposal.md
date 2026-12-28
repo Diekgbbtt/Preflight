@@ -12,6 +12,10 @@ applies_to:
 
 # Leaf attribute redefinitions v4 (validated)
 
+Status note (2026-12-28): The v4 definitions remain current in `core/src/rubric.ts`.
+The production activation rejection below is superseded by ADR 0010 and the thin runtime decision.
+Prototype paths named below live on branch `feat/draft-map-shallow-heads` at commit `c8b0da0`.
+
 The operator validated these definitions and boundary decisions on 2026-12-24.
 The definitions are promoted into the label guide, both rubric snapshots, `core/src/rubric.ts` and the prototype text generator.
 The frozen training labels are reviewed against this text before any corpus relabel.

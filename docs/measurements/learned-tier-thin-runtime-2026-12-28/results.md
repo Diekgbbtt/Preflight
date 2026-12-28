@@ -146,7 +146,7 @@ The engine caches up to 64 part vectors in memory and reuses them across drafts.
 - On the full held-out test split, 11 of 1,624 leaf sets (0.68%) differ from the ONNX reference; the micro F1 is unchanged within 0.03 percentage points.
 - The held-out and workbench checks measure label agreement, not bit-exact vector identity.
 - The worker runs single-threaded and evaluates unseen parts sequentially.
-- The prototype directory still carries the old ONNX dependency tree for historical reproduction; it is not part of the extension package.
+- The prototype directory on the experiment branch still carries the old ONNX dependency tree for historical reproduction; it is not part of the extension package.
 - The 49-head artifact stores float32 weights as base64 JSON; the 25 KB encoding overhead is negligible against the 15.8 MB model asset.
 
 ## Recommendation
@@ -155,5 +155,5 @@ The engine caches up to 64 part vectors in memory and reuses them across drafts.
 
 The dependency compression condition passes with a 96.96% size reduction and zero external runtime dependencies.
 Promote the learned-tier runtime into `core` and extension packaging under ADR 0010.
-Keep the deterministic rule tier as the shipped fallback and reference path.
+Keep the deterministic rule tier as the local warning and reference path; it does not back up the quick score when the learned worker fails.
 Revisit worker parallelism or a native-free wasm kernel only if real extension host traces show unacceptable latency.

@@ -5,15 +5,18 @@ Preflight assumes that the user has a clear intent and goal.
 It checks and improves the prompt; it does not discover the goal.
 This is the glossary for the whole repository.
 The vocabulary below is used verbatim in code, tests, docs, and tickets.
+Formulas, algorithms and data contracts live in `docs/DESIGN.md`.
 
 ## Language
 
 ### Rules and review
 
-**Rule pre-check**:
-The free, instant tier 1 score that `analyze()` computes from the layered rubric.
-The rule tier shares the rubric tops, details, leaf attributes and weighted collective score with the model rubric and makes no model call.
-_Avoid_: pre-score, rule score
+**Rule check**:
+The local deterministic `analyzeRules()` pass that returns findings and questions for the send gate.
+It makes no model call and produces no score.
+The legacy `analyze()` path keeps the four-dimension Target, Action, Scope and Done score for the hook.
+The accepted ADR 0005 layered-rule migration is not implemented.
+_Avoid_: rule score, pre-score, tier 1 score
 
 **Rubric axes**:
 The three tops of the layered rubric (v3): context, change request (key `changeReq`), success criterions (key `successCriterions`).
@@ -22,7 +25,7 @@ _Avoid_: action (the retired second axis), done (the retired fifth name), four d
 
 **Rubric detail**:
 A middle-layer scored part of the layered rubric: systemContext, taskContext, functional, nonFunctional, target, consequents.
-Each detail is 0-20 in steps of 5, banded from its leaf count; target and scope retired as top axes into the details.
+Each detail is 0-20 in steps of 5, banded from its leaf count; target retired as a top axis into the target detail.
 _Avoid_: middle axis (the v3h research name), sub-axis
 
 **Leaf attribute**:
@@ -42,18 +45,28 @@ _Avoid_: rationale check (the model emits labels, not justifications)
 
 **Success criteria**:
 The draft states the expected behaviour, an end state, or a check that proves the task is done.
-The rule tier and the model rubric score it as the `successCriterions` top on the layered rubric.
+The learned tier and the model rubric score it as the `successCriterions` top on the layered rubric.
+The legacy rule path uses `done` for the same idea.
 _Avoid_: done when, done condition, end conditions, fourth rule dimension
 
 **Quick review**:
 The local learned-tier evaluation of the draft after a typing pause; the only producer of the quick score.
 It runs after 4 initial words and a 3-word delta, with a 1,200 ms debounce, and keeps the previous review while a new draft is pending.
 The optional send gate can run it immediately for a stale or missing score.
+A worker failure clears the score; there is no rule-tier fallback.
 _Avoid_: fast review, tier 2 score
 
 **Deep review**:
-The on-request review that never scores and returns issues, questions, and assumptions. What it could and could not see is the session context, not part of the review.
+The on-request model review that never scores and returns issues, questions, assumptions and `ready`.
+It receives the draft, context, recorded Q&A, the fresh quick score and the ranked missing-leaf attributes.
+The prompt decision order uses the ranked queue and asks qualitative sufficiency questions sequentially up to three per review.
+What the model could and could not see is the session context, not part of the review.
 _Avoid_: deep analysis, context gaps
+
+**Missing-leaf attribute**:
+One ranked entry `{ detail, leaf, sentences[] }` from the quick score that deep review receives in rank order.
+Empty sentence lists stay in the queue.
+_Avoid_: missing leaf gap, weak dimension
 
 **Session context**:
 The deep review's view of what the model could and could not see: one row per context source that was used, cut, or left out for a stated reason. A source with nothing to show and nothing to say is not listed (ADR 0004).

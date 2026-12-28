@@ -1,6 +1,6 @@
 # QA residuals standing gates (2026-12-22)
 
-Intermediary measurement artifacts: branch `feat/prompt-eval-qa` at commit `faafc42`, under `docs/measurements/prompt-eval-qa-2026-12-22/`.
+Intermediary measurement artifacts and plan: branch `feat/prompt-eval-qa` at commit `faafc42`, under `docs/measurements/prompt-eval-qa-2026-12-22/` and `docs/plans/`.
 
 Plan: `docs/plans/prompt-eval-qa-measurement-plan.md`.
 Prompt under test: quick prompt v6 (`QUICK_PROMPT_VERSION = "v6"`), model haiku, thinking effort medium, Claude CLI 2.1.345.

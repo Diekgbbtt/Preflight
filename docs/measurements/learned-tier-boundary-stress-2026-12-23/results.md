@@ -7,6 +7,10 @@ status: completed
 
 # Experiment Results: Fallback-boundary stress test of the learned shallow-head tier
 
+Status note (2026-12-28): The activation rejection in this report is historical.
+ADR 0010 supersedes the activation rejection for development promotion.
+The measured results stay unchanged.
+
 Intermediary measurement artifacts: branch `feat/draft-map-shallow-heads` at commit `c8b0da0`, under `docs/measurements/learned-tier-boundary-stress-2026-12-23/` and `prototype/learned-tier/`.
 
 ## Summary

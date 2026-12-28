@@ -1,6 +1,11 @@
 # The rule tier adopts the layered rubric
 
-Status: accepted (2026-12-23, measurement draft-map-typesafe-2026-12-23)
+Status: accepted (2026-12-23, measurement draft-map-typesafe-2026-12-23); implementation pending (2026-12-28)
+
+Status note (2026-12-28): The decision text below is the accepted record.
+The current code still scores four dimensions in `analyze()`.
+The extension uses `analyzeRules()` for local findings and questions only.
+Prototype paths named below live on the experiment branches named in the measurement summaries.
 
 The rule tier (`analyze()` in `core/src/analyze.ts`) scored a draft on four dimensions: Target, Action, Scope and Done, 0-25 each.
 The model rubric (quick lane, rubric v3) is layered: three tops, six details, 40 leaf labels, a count-derived cross-check and the 25/50/25 weighted collective score.

@@ -1,6 +1,12 @@
 # The learned tier stays local, fallback-guarded and inactive until it resolves evaluation drafts
 
-Status: accepted (2026-12-23, measurement learned-tier-2026-12-23)
+Status: accepted (2026-12-23, measurement learned-tier-2026-12-23); superseded in part by ADR 0010 (2026-12-28)
+
+Status note (2026-12-28): The decision text below is historical.
+ADR 0010 promotes the learned tier into product source and extension packaging.
+The deterministic rule tier supplies local warnings and a reference path.
+The panel does not fall back to the rule tier when the learned tier fails.
+Prototype paths named below live on the experiment branches named in the measurement summaries.
 
 ADR 0005 retired the four-dimension rule tier and kept the deterministic layered rule tier free, instant and model-free.
 The earlier shallow-head labeller was killed as a production candidate after its mock gate failure.

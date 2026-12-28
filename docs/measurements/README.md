@@ -10,9 +10,10 @@ Each summary starts with the branch and commit that holds its raw measurements, 
 The chosen quick review system is the self-contained local learned tier.
 It runs MiniLM-L6-v2 q8 embeddings and 49 calibrated shallow heads in pure TypeScript.
 The extension worker loads pinned assets with no network call and no ML runtime dependency.
-The deterministic rule tier remains the fallback and safety path.
+The deterministic rule tier supplies local warnings and a reference path.
+The panel does not fall back to the rule tier when the learned tier fails.
 The operator ratified the learned-tier experiment and its thin runtime on 2026-12-28.
-See [ADR 0010](../adr/0010-thin-self-contained-learned-tier-runtime.md) and the [thin runtime report](learned-tier-thin-runtime-2026-12-28/results.md).
+See [DESIGN.md](../DESIGN.md), [ADR 0010](../adr/0010-thin-self-contained-learned-tier-runtime.md) and the [thin runtime report](learned-tier-thin-runtime-2026-12-28/results.md).
 
 ## Experiment and measurement timeline
 
@@ -36,7 +37,7 @@ See [ADR 0010](../adr/0010-thin-self-contained-learned-tier-runtime.md) and the 
 | 2026-12-23 | [Audited realistic corpus](learned-tier-realistic-2026-12-23/results.md) | Does an audited realistic corpus clear the adoption guard? | Gate and adoption guard passed; non-fallback share 21.74% | [ADR 0007](../adr/0007-audited-realistic-corpus-clears-adoption-guard.md) |
 | 2026-12-23 | [Boundary stress test](learned-tier-boundary-stress-2026-12-23/results.md) | Does the learned tier beat rule on frozen units? | No; zero improved units, seven worsened, sixteen ties | [ADR 0008](../adr/0008-fallback-boundary-analysis-rejects-activation.md) |
 | 2026-12-23 | [Realistic stress prompts](learned-tier-realistic-stress-2026-12-23/results.md) | Does the learned tier transfer to new wording? | Learned-only beat rule; part-consensus hybrid improved locked confirm; frozen target failed | [ADR 0009](../adr/0009-realistic-stress-prompts-part-consensus-gate.md) |
-| 2026-12-24 | [v4 relabel and retrain](learned-tier-v4-relabel-2026-12-24/results.md) | Do enriched v4 definitions repair labels and improve the model? | Blind audits 90.98% and 88.52% exact; leaf micro F1 83.73%; frozen gate still failed | [v4 proposal](../research/leaf-attribute-redefinitions-v4-proposal.md), [ADR 0008](../adr/0008-fallback-boundary-analysis-rejects-activation.md) |
+| 2026-12-24 | [v4 relabel and retrain](learned-tier-v4-relabel-2026-12-24/results.md) | Do enriched v4 definitions repair labels and improve the model? | Blind audits 90.98% and 88.52% exact; leaf micro F1 83.73%; frozen gate still failed | [v4 proposal](../research/leaf-attribute-redefinitions-v4-proposal.md), [ADR 0008](../adr/0008-fallback-boundary-analysis-rejects-activation.md), [ADR 0010](../adr/0010-thin-self-contained-learned-tier-runtime.md) |
 | 2026-12-28 | [Thin runtime audit](learned-tier-thin-runtime-2026-12-28/results.md) | Can the learned tier ship without heavy dependencies? | 96.96% smaller addition; zero ML runtime dependencies; parity held | [ADR 0010](../adr/0010-thin-self-contained-learned-tier-runtime.md) |
 
 Live privacy and provider probes are recorded in [live-check-13-2026-11-24](live-check-13-2026-11-24/), [live-check-16-2026-11-28](live-check-16-2026-11-28/), [live-check-46-2026-11-24](live-check-46-2026-11-24/), and [live-check-48-2026-11-24](live-check-48-2026-11-24/).
@@ -58,6 +59,9 @@ Live privacy and provider probes are recorded in [live-check-13-2026-11-24](live
 
 ## Design documents and plans
 
+- [Cascade design: formulas, algorithms, training and data contracts](../DESIGN.md)
+
+Earlier decisions that rejected learned-tier activation are superseded by ADR 0010.
 Working plans, specifications and prototypes are not part of this PR.
 They stay on the experiment branches named at the top of the measurement summaries.
 

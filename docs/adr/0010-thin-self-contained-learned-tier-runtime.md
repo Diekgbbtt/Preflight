@@ -6,7 +6,8 @@ The operator ratified the learned-tier experiment as successful on 2026-12-28.
 Production promotion was conditional on compressing the learned-tier dependencies into a thin self-contained VS Code extension binary.
 This delivery replaces the ONNX Runtime and Transformers.js dependency stack with a pure TypeScript runtime and compact pinned assets.
 The dependency compression passes, so the learned-tier runtime is promoted into `core` and the extension package.
-The deterministic rule tier remains the fallback and safety path.
+The deterministic rule tier remains the local warning and reference path.
+It does not back up the quick score when the learned worker fails.
 
 ## Decisions worked out
 
@@ -14,7 +15,8 @@ The deterministic rule tier remains the fallback and safety path.
    The promotion condition was a much thinner binary with no external runtime dependency.
    The condition passes, so the learned-tier runtime is promoted into product source and extension packaging.
    This decision supersedes the production-activation rejection in ADR 0008 and ADR 0009 for development promotion.
-   The deterministic rule tier stays available as the fallback and reference path.
+   The deterministic rule tier stays available as the local warning and reference path.
+   The extension does not fall back to it when the learned tier fails.
 2. **Strict dependency audit:** the baseline learned-tier tree is 508,386,786 bytes plus a 23,685,047-byte model cache.
    The audit traced which packages load on the Node CPU path and which are install weight only.
    `sharp` loads its native binding and libvips at module import for text-only embedding.
@@ -49,7 +51,8 @@ The deterministic rule tier remains the fallback and safety path.
    Short 14-token parts take about 99 ms and the 110-token fixture takes about 1.2 s on the measurement machine.
    The worker, debounce and bounded vector cache limit the user-visible impact.
    This tradeoff is accepted for a dependency-free cross-platform extension binary.
-9. **Prototype scope:** `prototype/learned-tier/` keeps its original ONNX evaluation harness for historical reproduction.
+9. **Prototype scope:** the original ONNX evaluation harness lives on branch `feat/thin-learned-tier` at commit `60a98d6` under `prototype/learned-tier/`.
+   That prototype is not part of this branch.
    Its 508 MB dependency tree is not shipped in the extension package.
    All production learned-tier code, assets and build checks live in `core/`, `assets/learned-tier/` and `extension/`.
 
@@ -63,3 +66,5 @@ The deterministic rule tier remains the fallback and safety path.
 - `scripts/export-learned-tier-assets.mjs` regenerates the assets from the source ONNX model, tokenizer and prototype model artifact.
 - `extension/package.json` keeps the learned tier out of `dependencies`; `npm run build` copies and verifies the assets.
 - The operator decision is recorded; the learned tier is promoted to development under the thin self-contained runtime.
+- [DESIGN.md](../DESIGN.md) records the source formulas, algorithms, training and data contracts.
+- A learned-tier failure clears the quick score; the panel shows `Quick score · Unavailable` and does not call the rule tier.

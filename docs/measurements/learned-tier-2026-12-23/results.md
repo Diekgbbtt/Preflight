@@ -7,6 +7,10 @@ status: completed
 
 # Experiment Results: Learned shallow-head tier with deterministic rule-tier fallback
 
+Status note (2026-12-28): The activation decision in this report is historical.
+ADR 0010 promotes the learned tier into product source and extension packaging.
+The measured results stay unchanged.
+
 Intermediary measurement artifacts: branch `feat/draft-map-shallow-heads` at commit `c8b0da0`, under `docs/measurements/learned-tier-2026-12-23/` and `prototype/learned-tier/`.
 
 ## Summary

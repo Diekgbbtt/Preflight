@@ -8,6 +8,7 @@ Vague prompts make agents guess, loop and spend tokens. Preflight checks the pro
 
 - [Install, settings, workflow and troubleshooting](docs/USAGE.md)
 - [Current architecture and data flow](docs/ARCHITECTURE.md)
+- [Cascade design: formulas, algorithms and contracts](docs/DESIGN.md)
 - [Evidence and research index](docs/measurements/README.md)
 - [Contributing and validation](CONTRIBUTING.md)
 - [Prioritized improvement suggestions and linked GitHub issues](docs/IMPROVEMENTS.md)
@@ -24,7 +25,7 @@ Write the prompt in the **Prompt Preflight** panel (activity bar, or `Cmd/Ctrl+A
 | 2. Deep review | explicit button click | Model review with questions; **Submit answers** only saves them, and **Improve prompt** rewrites the prompt from every answer so far and omits unknown details | CLI-reported usage, one call per review and one per rewrite |
 | 3. Send | button / Cmd+Enter | Starts Claude Code or copies the prompt; with the send gate on, refreshes a stale score through the quick lane | agent tokens after handoff |
 
-Typing and pauses do not call an LLM. The local learned-tier worker updates the quick score after a 1,200 ms pause when the draft has 4 initial words or a 3-word change. Deep review uses `claude -p` with the user's Claude login. The old `quickReviewOnPause` setting is ignored, including existing opt-ins. With `gateSending` on, Send refreshes a stale quick score locally inside an 8-second deadline.
+Typing and pauses do not call an LLM. The local learned-tier worker updates the quick score after a 1,200 ms pause when the draft has 4 initial words or a 3-word change. Deep review uses `claude -p` with the user's Claude login. The old `quickReviewOnPause` setting is ignored, including existing opt-ins. With `gateSending` on, Send refreshes a stale quick score locally inside an 8-second deadline. A failed quick score shows `Quick score · Unavailable` and does not fall back to the rule tier.
 
 
 ## Score
@@ -44,7 +45,7 @@ Rule ideas borrowed (MIT) from [akg268/prompt-preflight](https://github.com/akg2
 
 ## Privacy and data flow
 
-The quick path and the deep path send different material. The quick path, used only by the optional send gate, sends the raw draft, rule findings and short workspace filename notes; it does not attach code files, session slices or Q&A, and it does not redact the draft. The deep path sends the draft plus the configured context sources, instruction files, prior Q&A and stored questions through the extension repositories. The policy below describes the deep context consumers.
+The quick path sends no draft to a model provider. It runs the local learned-tier worker and makes no network call. The deep path and the improve path call the model provider. The deep path sends the redacted draft plus the configured context sources, instruction files, prior Q&A and stored questions through the extension repositories. The policy below describes these model calls.
 
 ### What is sent to the model provider
 
@@ -208,9 +209,9 @@ The legacy hook is a separate, opt-in rule-only policy. It cannot read VS Code s
 
 ## User study
 
-Enable `promptPreflight.studyLog.enabled` and set `promptPreflight.studyLog.participantId`. Append-only `study-events-v2.jsonl` links send, quick score, review, agent usage and outcome events by draft/send/session IDs. Model observations supply first/final scores; unavailable scores stay null. The exact sent draft is stored once in `sends.jsonl`. Preflight tokens stay separate from agent input/output/cache counters. Pending collection survives restart and samples the exact Claude session; terminal exit confirms the final observation. Unreported agent cost stays null. Clipboard sends have no automatic agent attribution. Recovery observations are cumulative snapshots: group by Claude session ID and use its latest available observation, never sum snapshots or repeat the total for each send.
+Enable `promptPreflight.studyLog.enabled` and set `promptPreflight.studyLog.participantId`. Append-only `study-events-v2.jsonl` links send, quick score, review, agent usage and outcome events by draft/send/session IDs. Local quick scores supply first/final scores; unavailable scores stay null. The exact sent draft is stored once in `sends.jsonl`. Preflight tokens stay separate from agent input/output/cache counters. Pending collection survives restart and samples the exact Claude session; terminal exit confirms the final observation. Unreported agent cost stays null. Clipboard sends have no automatic agent attribution. Recovery observations are cumulative snapshots: group by Claude session ID and use its latest available observation, never sum snapshots or repeat the total for each send.
 
-Legacy `study-log.jsonl` sends migrate without treating their symbolic scores as model scores. Run *Prompt Preflight: Open Study Log* to open the new log. See [schema, migration and verification](docs/handoff/lane-3.md).
+Legacy `study-log.jsonl` sends migrate without treating their symbolic scores as quick scores. Run *Prompt Preflight: Open Study Log* to open the new log. See [schema, migration and verification](docs/handoff/lane-3.md).
 
 Historical quick-review measurements before switching to explicit-only enhancement (three paired Haiku samples, medium effort): median **8.05 s → 5.42 s**, about **33% lower**. The two-second goal remains unmet; [method and limitations](docs/handoff/lane-3.md#latency).
 
