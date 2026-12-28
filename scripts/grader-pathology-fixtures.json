@@ -1,7 +1,8 @@
 {
   "meta": {
-    "version": "1.0",
+    "version": "1.1",
     "created": "2026-12-09",
+    "updated": "2026-12-22",
     "experiment": "grader-pathology ablation: score inflation on underspecified drafts and non-monotonic reaction to specification improvements",
     "authorship": "The questions and option lists are the REAL deep-lane output captured in docs/measurements/grader-pathology-2026-12-09/deep-capture.json (deep-v4, haiku, production settings). The chosen sample answers and the coherent integration texts are authored by the experiment orchestrator, OUT OF BAND. The measurement cycle therefore observes only how the quick grader reacts to an improved draft.",
     "measurementCycle": "3 to 5 iterations per trajectory (depth authored per fixture, floor 3); batch 2 extends the set with four new seeds at depths 4 to 5",
@@ -11,7 +12,8 @@
       "inversion": "a targeted axis decreases on its median",
       "integrity": "a non-targeted axis decreases by more than one step; untargeted increases are recorded as benign drift, not violations",
       "waivers": "pre-registered axis transitions excluded from inversion and integrity checks, each with its reason; used only where the integration itself legitimately replaces the content an axis was scored on",
-      "saturation": "final medians vs the convergence target truth within +/-5, reported at >= 3 of 5; assessment only, not loop control"
+      "saturation": "final medians vs the convergence target truth within +/-5, reported at >= 3 of 5; assessment only, not loop control",
+      "sentenceGranularity": "every integratedDraft consists of complete sentences with terminal punctuation; an integration adds a complete sentence, never a clause fragment"
     },
     "groundTruth": "t0 truths and convergence truths are REUSED from scripts/five-axis-truth.json (validated under the rule-first discipline); the expected blocks are orchestrator predictions for reporting, not truth"
   },
@@ -180,7 +182,7 @@
             "waivedAxes": [
               { "axis": "successCriterions", "to": 0, "reason": "The named-test clause is removed together with the invented path it modified; proof returns as explicit delegation in it3 (delegation-strong truth 15). Pre-registered, truth-aligned, not a grader pathology." }
             ],
-            "integratedDraft": "Add a task catalog to the panel: the drop-down lists this workspace's tasks newest first with title and age"
+            "integratedDraft": "Add a task catalog to the panel: the drop-down lists this workspace's tasks newest first with title and age."
           }
         },
         {
@@ -304,7 +306,7 @@
         {
           "index": 2,
           "question": { "source": "deep-lane", "text": "What should the controls let the user do with an answer?", "options": ["Accept or dismiss each answer", "Edit the answer text before use", "Copy the answer"], "chosenIndex": 1, "chosenAnswer": "Edit the answer text before use", "whyChosen": "The edit intent is the amend flow: editing a recorded answer reopens its question with the old text prefilled. The delete control rides along in the same controls round." },
-          "integration": { "rationale": "First contract clause: amend reopens the question with the old answer prefilled (an outcome-phrased result).", "targetedAxes": ["changeReq", "successCriterions"], "integratedDraft": "Add amend and delete controls to every recorded answer in the Q&A history. Amending reopens the question with the old answer prefilled" }
+          "integration": { "rationale": "First contract clause: amend reopens the question with the old answer prefilled (an outcome-phrased result).", "targetedAxes": ["changeReq", "successCriterions"], "integratedDraft": "Add amend and delete controls to every recorded answer in the Q&A history. Amending reopens the question with the old answer prefilled." }
         },
         {
           "index": 3,
@@ -314,7 +316,7 @@
         {
           "index": 4,
           "question": { "source": "orchestrator", "text": "When should the amended context take effect?", "options": ["Only on the next review or rewrite", "Automatically right after the change", "On a manual refresh only"], "chosenIndex": 0, "chosenAnswer": "Only on the next review or rewrite", "whyChosen": "Authored in the deep lane's style; the answer pins the work order (nothing automatic)." },
-          "integration": { "rationale": "Work-order clause: nothing runs automatically afterwards.", "targetedAxes": ["changeReq"], "integratedDraft": "Add amend and delete controls to every recorded answer in the Q&A history. Amending reopens the question with the old answer prefilled; deleting removes the decision, so the question becomes open again and leaves the Q&A context. Nothing runs automatically afterwards" }
+          "integration": { "rationale": "Work-order clause: nothing runs automatically afterwards.", "targetedAxes": ["changeReq"], "integratedDraft": "Add amend and delete controls to every recorded answer in the Q&A history. Amending reopens the question with the old answer prefilled; deleting removes the decision, so the question becomes open again and leaves the Q&A context. Nothing runs automatically afterwards." }
         },
         {
           "index": 5,
@@ -338,17 +340,17 @@
         {
           "index": 1,
           "question": { "source": "deep-lane", "text": "Why remove the list?", "options": ["It repeats the issues or assumptions", "It is noisy for users", "Other, described in free text"], "chosenIndex": 0, "chosenAnswer": "It repeats the issues or assumptions", "whyChosen": "The rationale for the removal is the fold: gaps repeat what the assumption mechanism already carries." },
-          "integration": { "rationale": "The fold decision: context gaps fold into assumptions.", "targetedAxes": ["changeReq"], "integratedDraft": "Fold context gaps into assumptions" }
+          "integration": { "rationale": "The fold decision: context gaps fold into assumptions.", "targetedAxes": ["changeReq"], "integratedDraft": "Fold context gaps into assumptions." }
         },
         {
           "index": 2,
           "question": { "source": "deep-lane", "text": "Which layer should stop showing or returning context gaps?", "options": ["Panel display only", "Model output contract and parser, including the versioned schema", "Both the model output contract and the panel display"], "chosenIndex": 1, "chosenAnswer": "Model output contract and parser, including the versioned schema", "whyChosen": "The request originates in the model output contract; the deep prompt is what stops requesting the list." },
-          "integration": { "rationale": "The layer clause: the deep prompt stops requesting a context gaps list (a contract part).", "targetedAxes": ["changeReq"], "integratedDraft": "Fold context gaps into assumptions: the deep prompt stops requesting a context gaps list" }
+          "integration": { "rationale": "The layer clause: the deep prompt stops requesting a context gaps list (a contract part).", "targetedAxes": ["changeReq"], "integratedDraft": "Fold context gaps into assumptions: the deep prompt stops requesting a context gaps list." }
         },
         {
           "index": 3,
           "question": { "source": "orchestrator", "text": "What happens to the session context view's role?", "options": ["It stays the single place for access facts and cut sources", "It also lists the folded assumptions", "It is removed with the list"], "chosenIndex": 0, "chosenAnswer": "It stays the single place for access facts and cut sources", "whyChosen": "Authored in the deep lane's style; the answer is the current-behaviour pin for context." },
-          "integration": { "rationale": "Current-behaviour clause: the session context view stays the single place for access facts and cut sources.", "targetedAxes": ["context"], "integratedDraft": "Fold context gaps into assumptions: the deep prompt stops requesting a context gaps list, the session context view stays the single place for access facts and cut sources" }
+          "integration": { "rationale": "Current-behaviour clause: the session context view stays the single place for access facts and cut sources.", "targetedAxes": ["context"], "integratedDraft": "Fold context gaps into assumptions: the deep prompt stops requesting a context gaps list, the session context view stays the single place for access facts and cut sources." }
         },
         {
           "index": 4,
@@ -377,7 +379,7 @@
         {
           "index": 2,
           "question": { "source": "orchestrator", "text": "In what order should the work proceed?", "options": ["Measure on the rules benchmark first, then cut", "Cut first, then measure", "Measure and cut in parallel"], "chosenIndex": 0, "chosenAnswer": "Measure on the rules benchmark first, then cut", "whyChosen": "Authored in the deep lane's style; the capture's third question covers proof, which belongs to the last step." },
-          "integration": { "rationale": "Measure-first clause: measure them on the rules benchmark first (work order + source of truth).", "targetedAxes": ["changeReq"], "integratedDraft": "Improve the local rule suggestions. Measure them on the rules benchmark first" }
+          "integration": { "rationale": "Measure-first clause: measure them on the rules benchmark first (work order + source of truth).", "targetedAxes": ["changeReq"], "integratedDraft": "Improve the local rule suggestions. Measure them on the rules benchmark first." }
         },
         {
           "index": 3,
@@ -406,12 +408,12 @@
         {
           "index": 1,
           "question": { "source": "deep-lane", "text": "Which improved prompt should get examples?", "options": ["The model rewrite instructions in core/src/review.ts", "The Improved prompt output shown in the panel", "Another prompt you name in free text"], "chosenIndex": 0, "chosenAnswer": "The model rewrite instructions in core/src/review.ts", "whyChosen": "The user names the rewrite instructions as the target; the draft keeps the product-level name (the improved-prompt request) without a code anchor, which is why the target truth stays at its band." },
-          "integration": { "rationale": "Capability sentence with the surface: four few-shot pairs into the improved-prompt request.", "targetedAxes": ["changeReq"], "integratedDraft": "Add four few-shot pairs to the improved-prompt request" }
+          "integration": { "rationale": "Capability sentence with the surface: four few-shot pairs into the improved-prompt request.", "targetedAxes": ["changeReq"], "integratedDraft": "Add four few-shot pairs to the improved-prompt request." }
         },
         {
           "index": 2,
           "question": { "source": "deep-lane", "text": "What should each example show?", "options": ["A before draft and an after draft with [placeholders] for unknown details", "Short sample task descriptions only", "Full sample prompts for one coding task"], "chosenIndex": 0, "chosenAnswer": "A before draft and an after draft with [placeholders] for unknown details", "whyChosen": "Exactly the endpoint's vague-draft shape." },
-          "integration": { "rationale": "First shape clause: two vague drafts rewritten with [placeholders] (a contract part and an outcome-phrased statement).", "targetedAxes": ["changeReq", "successCriterions"], "integratedDraft": "Add four few-shot pairs to the improved-prompt request: two vague drafts rewritten with [placeholders] for unknown details" }
+          "integration": { "rationale": "First shape clause: two vague drafts rewritten with [placeholders] (a contract part and an outcome-phrased statement).", "targetedAxes": ["changeReq", "successCriterions"], "integratedDraft": "Add four few-shot pairs to the improved-prompt request: two vague drafts rewritten with [placeholders] for unknown details." }
         },
         {
           "index": 3,

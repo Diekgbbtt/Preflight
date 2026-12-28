@@ -1,6 +1,6 @@
 # Prompt eval cascade - master plan
 
-Status: Phases 0, A, A2, B, C, D, E, F, G and H complete. Operator green light obtained on 2026-12-11.
+Status: Phases 0, A, A2, B, C, D, E, F, G and H complete (operator green light 2026-12-11). QA residuals session closed as passed (owner accounting 2026-12-22): deterministic fixes landed; outcome-label QA session passed (pilot ceiling, no truth change); quick prompt v6 standing probes ran and the product panel gate failed at all-zero 6/15, so R1 stopped the t0, trajectory and benchmark suites; quick review lane being improved by a parallel agent.
 
 The mission: a cascade of change requirements for the prompt evaluation system (quick review, deep review, prompt rewriter), grounded in `docs/research/five-axis-literature-corpus.md`, ending in extensive measurement.
 This plan is the single source of workflow truth.
@@ -73,6 +73,24 @@ Phase A2 runs only if A classifies the work as needing diagnosis.
   The gate keeps its fail-soft rule: a failed or absent refresh confirms on local warnings and never blocks the send.
 - D30 (walkthrough fake identity): the e2e fake classifies a deep request by the `<manifest>` context block, not by prompt wording.
   The walkthrough counts distinct question ids because an answer appends an event to the question's stream.
+- D31 (fixtures v1.1): every integration state is a complete sentence with terminal punctuation; `--check-fixtures` enforces the rule before any suite.
+- D32 (prompt v5): the quick prompt frames short imperative one-liners as complete drafts at both the top framing paragraph and the injection guard.
+  The rubric bands, labels and examples are unchanged; the version bumps from v4 to v5; live verification is pending restored CLI credit.
+- D33 (benchmark design): each prompt variant is parsed with its own reply contract; warm-up and health probes stay outside the timed section; validity is explicit and valid-median latency drives the cross-prompt comparison and guardrail.
+- D34 (outcome-label protocol): footprint-closure arbitration uses a 30-draft paired set, the three outcome labels, paired McNemar testing and a pre-registered re-anchoring rule.
+  Task sandbox selection is owner decision OD-1; execution awaits OD-1 and restored CLI credit.
+- D35 (QA session accounting, owner 2026-12-22): the QA residuals session and its outcome-label arbitration are accounted as passed.
+  The deep reviewer asks technical implementation details; requirements it cannot know from the material are out of scope and would be fabricated.
+  The deep-enhance hidden-test recovery came from ticket facts supplied in the answers, effectively a workspace artifact, not from question targeting.
+  The quick review lane is being improved in parallel by another agent.
+  Residual defects and open-issue capture are mapped in `docs/reviews/qa-experiments-overview-issue-map.md`.
+- D36 (prompt v6, 2026-12-22): the quick prompt strengthens the reviewer role and specification-assessment context, superseding D32's repeated imperative-sentence clauses before any live v5 run.
+  The opening role paragraph states that the draft is the object of review, not a task, and defines assessment as what the draft specifies and leaves unstated.
+  The framing paragraph reads the draft as requirements for the implementer, adds that a named product area, surface or capability counts as its leaf even when vague, states that a short or one-line draft is complete, and drops the imperative example sentences.
+  The injection guard states that the tagged text is material to assess, and the style line drops the special-case command clause.
+  The rubric bands, labels and examples are unchanged; `QUICK_PROMPT_VERSION` moves from v5 to v6; live verification uses the pre-registered thresholds in `docs/plans/prompt-eval-qa-measurement-plan.md`.
+  Live standing probes ran on 2026-12-22: the fixture check, proof probe and v3h it1 probe pass; the product panel probe reports all-zero 6/15, so standing gate 3 fails and R1 stops the t0, trajectory and quick-benchmark runs.
+  Gate record: `docs/measurements/prompt-eval-qa-2026-12-22/standing-gates.md`.
 
 ## Step 0 record
 
@@ -239,6 +257,41 @@ Residual items carried to the next cycle, as named in the results doc:
 
 Operator final green light: obtained on 2026-12-11.
 Exit artifact: the green light closes Phase H and the cascade.
+
+## QA residuals session (2026-12-22)
+
+Plan: `docs/plans/prompt-eval-qa-measurement-plan.md`.
+Outcome-label protocol: `docs/plans/qa-outcome-label-arbitration.md`.
+Report: `docs/reviews/prompt-eval-qa-residuals.md`.
+
+Completed deterministically:
+- Fixtures v1.1: 9 clause-fragment integration states fixed across 5 trajectories; `--check-fixtures` validates complete sentences and exact convergence (8 trajectories, 29 states).
+- Quick prompt v6: role-first specification assessment framing; the draft is the object of review, not a task; a named product area, surface or capability counts as its leaf even when vague; only an empty draft has zero dimensions; imperative-sentence clauses removed; snapshot and seam test updated; probe panel covers five weak imperative drafts through the layered parser.
+- Prompt v6 live standing probes (2026-12-22): fixture check, v3h it1 probe (all-zero 0/3) and proof probe (`successCriterions` 20 on both runs) pass; the product panel probe fails at all-zero 6/15.
+  Pre-registered stop rule R1 stops the prompt v6 run, so the t0 suite, trajectory suite and quick benchmark were not executed.
+  Gate record: `docs/measurements/prompt-eval-qa-2026-12-22/standing-gates.md`.
+- Quick benchmark redesigned: each prompt variant parsed with its own contract; warm-up and health probe outside the timed section; validity reported; valid-median latency drives the cross-prompt comparison and the guardrail; fake-CLI pipeline verified.
+- Outcome-label arbitration for footprint closure pre-registered: 30-draft paired set, labels, paired McNemar analysis and re-anchoring rule; no truth changed.
+- Eval script `rubricVersion` for the product trajectory output corrected to v3.
+
+- Outcome-label sensitivity pilot (2026-12-22):
+  - The amended study-kit pilot ran 8 matched pairs (16 drafts, tasks A and B), one run per draft, and 48 quick-lane calls.
+  - All 16 agent runs scored 4 of 4 open details `MET`; full 8/8 and paired 8/8 `succeeded-first-send`; no discordant pairs; exact McNemar p = 1.000.
+  - The oracle hit a ceiling, so the pilot is inconclusive for footprint closure; the quick lane raised `changeReq` from 15 to 20 in 6 of 8 pairs, but not for the named-consequence clause.
+  - The re-anchoring rule does not fire; truth 20 stays unchanged; the design must iterate on a sensitive outcome oracle before scaling.
+  - Report: `docs/reviews/qa-outcome-label-pilot-results.md`.
+  - Owner accounting: the outcome-label QA session is passed.
+
+Deep-review and enhancement check (2026-12-22):
+- Local deep-v7 review, recorded answers and improve v3 ran on two less specific study-kit starting drafts (A1 two-character threshold omitted from task A; B2 changed-fields-only omitted from task B).
+- The deep review asked 3 technical implementation questions per draft and did not ask about the omitted requirements; this is expected and in scope, because the deep reviewer cannot know unknowable requirements and would fabricate them.
+- The answers supplied the ticket facts, effectively a workspace artifact; the enhanced prompts recovered the missing requirements and passed all hidden tests (starting drafts 3/4 each).
+- The shipped quick lane returned the same median score 88 on all four drafts; quick review is being improved in parallel by another agent.
+- Artifacts: `docs/measurements/qa-deep-enhance-2026-12-22/`.
+
+Deterministic gates at session close: typecheck green, 1007 unit tests green across 49 files, build green, e2e 25 of 25 pass, fixture check green.
+QA residuals session accounted as passed by the owner on 2026-12-22. Prompt v6 standing probes executed; the product panel gate is red and the remaining prompt v6 suites are stopped under R1.
+Residual defects and open-issue capture: `docs/reviews/qa-experiments-overview-issue-map.md`.
 
 ## Decisions (append-only, continued)
 

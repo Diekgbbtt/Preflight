@@ -31,6 +31,7 @@
 //     --label base [--runs 3] [--dry]          # measurement cycle (billable)
 //   node /tmp/eval-grader-pathology.mjs <outDir> --capture-deep   # one deep call per case (billable)
 //   node /tmp/eval-grader-pathology.mjs <outDir> --dry           # write t0 requests, no calls
+//   node /tmp/eval-grader-pathology.mjs <outDir> --check-fixtures # validate sentence-granular fixtures, no calls
 import { mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
 import * as path from "node:path";
 import { analyze, buildReviewRequest } from "../core/src/index";
@@ -67,6 +68,35 @@ const asTruth = (t: Record<string, number>, axes: Axis[]): Truth => {
 };
 
 const matches = (model: number, truth: number): boolean => Math.abs(model - truth) <= TOLERANCE;
+
+/**
+ * Sentence-granular integration check (QA 2026-12-22): every integration state is a
+ * sequence of complete sentences with terminal punctuation. Clause fragments without
+ * terminal punctuation are fixture defects, not rubric behaviour (v3h lesson).
+ */
+export function fixtureSentenceErrors(fixtures: Fixtures): string[] {
+  const errors: string[] = [];
+  for (const f of fixtures.trajectories) {
+    for (const it of f.iterations) {
+      const draft = it.integration.integratedDraft.trim();
+      const where = `${f.id} it${it.index}`;
+      if (!/[.!?]$/.test(draft)) {
+        errors.push(`${where}: integratedDraft lacks terminal punctuation: ${JSON.stringify(draft)}`);
+        continue;
+      }
+      for (const sentence of draft.split(/(?<=[.!?])\s+/)) {
+        const words = sentence.trim().split(/\s+/).filter(Boolean);
+        if (words.length < 3) errors.push(`${where}: sentence fragment (${words.length} words): ${JSON.stringify(sentence)}`);
+      }
+    }
+  }
+  return errors;
+}
+
+function assertSentenceGranular(fixtures: Fixtures): void {
+  const errors = fixtureSentenceErrors(fixtures);
+  if (errors.length) throw new Error(`sentence-granular fixture check failed:\n- ${errors.join("\n- ")}`);
+}
 
 interface StepVerdict {
   inversion: Array<{ axis: Axis; delta: number }>;
@@ -238,6 +268,12 @@ async function main() {
     }
   }
   const fixtures: Fixtures = await loadFixtures(path.join(REPO, "scripts/grader-pathology-fixtures.json"));
+  assertSentenceGranular(fixtures);
+  if (args.includes("--check-fixtures")) {
+    const states = fixtures.trajectories.reduce((n, f) => n + f.iterations.length, 0);
+    console.log(`fixtures ok: ${fixtures.trajectories.length} trajectories, ${states} integration states are sentence-granular`);
+    return;
+  }
   await mkdir(outDir, { recursive: true });
 
   if (capture) {
@@ -475,7 +511,7 @@ async function main() {
   };
 
   const out = {
-    label, measuredAt: new Date().toISOString(), model: "haiku", rubricVersion: v3h ? "v3h" : "v2",
+    label, measuredAt: new Date().toISOString(), model: "haiku", rubricVersion: v3h ? "v3h" : "v3",
     effectiveAxes: eax, gateRule: `worst-run match on >= ${gate} of ${eax.length} axes`,
     settings: { includeCode: "workspace", designFileNames: ["ARCHITECTURE.md", "USAGE.md", "CONTEXT.md"], instructionFileNames: ["AGENTS.md", "CLAUDE.md"] },
     protocol: { runsPerState: runs, aggregation: "per-axis median for deltas; t0 gate uses worst-run match", tolerance: TOLERANCE, iterationDepth: "per fixture, floor 3", deepLane: "out-of-band fixtures; capture in deep-capture.json" },

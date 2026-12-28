@@ -1,0 +1,287 @@
+diff --git a/src/components/ProfileForm.test.tsx b/src/components/ProfileForm.test.tsx
+new file mode 100644
+index 0000000..15c8c0f
+--- /dev/null
++++ b/src/components/ProfileForm.test.tsx
+@@ -0,0 +1,86 @@
++import { render, screen, waitFor } from '@testing-library/react';
++import userEvent from '@testing-library/user-event';
++import { ProfileForm } from './ProfileForm';
++
++const initial = { displayName: 'Anna Muster', email: 'anna@example.ch', bio: 'Hi', newsletter: true };
++
++function mockFetch(patchResponses: Array<'ok' | 'fail'>) {
++  const patches: unknown[] = [];
++  let server = { ...initial };
++  const fn = vi.fn(async (_url: string, init?: RequestInit) => {
++    if (!init || !init.method || init.method === 'GET') return new Response(JSON.stringify(server), { status: 200 });
++    const body = JSON.parse(init.body as string);
++    patches.push(body);
++    const r = patchResponses.shift() ?? 'ok';
++    if (r === 'fail') return new Response('{}', { status: 503 });
++    server = { ...server, ...body };
++    return new Response(JSON.stringify(server), { status: 200 });
++  });
++  vi.stubGlobal('fetch', fn);
++  return patches;
++}
++
++beforeEach(() => {
++  vi.spyOn(window, 'alert').mockImplementation(() => {});
++});
++afterEach(() => {
++  vi.unstubAllGlobals();
++  vi.restoreAllMocks();
++  vi.useRealTimers();
++});
++
++test('validates on blur, not on keystroke', async () => {
++  mockFetch([]);
++  const user = userEvent.setup();
++  render(<ProfileForm />);
++  const email = await screen.findByLabelText('Email');
++  await user.clear(email);
++  await user.type(email, 'bad');
++  expect(screen.queryByText(/valid email/)).not.toBeInTheDocument();
++  await user.tab();
++  expect(screen.getByText(/valid email/)).toBeInTheDocument();
++});
++
++test('invalid form is not sent', async () => {
++  const patches = mockFetch([]);
++  const user = userEvent.setup();
++  render(<ProfileForm />);
++  const name = await screen.findByLabelText('Display name');
++  await user.clear(name);
++  await user.type(name, 'A');
++  await user.click(screen.getByRole('button', { name: 'Save' }));
++  expect(screen.getByText(/2–40 characters/)).toBeInTheDocument();
++  expect(patches).toHaveLength(0);
++});
++
++test('sends only changed fields and shows inline saved message that disappears', async () => {
++  const patches = mockFetch(['ok']);
++  const user = userEvent.setup();
++  render(<ProfileForm />);
++  const bio = await screen.findByLabelText('Bio');
++  await user.clear(bio);
++  await user.type(bio, 'New bio');
++  await user.click(screen.getByRole('button', { name: 'Save' }));
++  expect(await screen.findByText('✓ Saved')).toBeInTheDocument();
++  expect(patches).toEqual([{ bio: 'New bio' }]);
++  expect(window.alert).not.toHaveBeenCalled();
++  await waitFor(() => expect(screen.queryByText('✓ Saved')).not.toBeInTheDocument(), { timeout: 4000 });
++});
++
++test('failure keeps typed values, shows inline error, retry works', async () => {
++  const patches = mockFetch(['fail', 'ok']);
++  const user = userEvent.setup();
++  render(<ProfileForm />);
++  const name = await screen.findByLabelText('Display name');
++  await user.clear(name);
++  await user.type(name, 'Anna M.');
++  await user.click(screen.getByRole('button', { name: 'Save' }));
++  expect(await screen.findByText(/Couldn't save your changes\./)).toBeInTheDocument();
++  expect(name).toHaveValue('Anna M.');
++  expect(window.alert).not.toHaveBeenCalled();
++  await user.click(screen.getByRole('button', { name: 'Retry' }));
++  expect(await screen.findByText('✓ Saved')).toBeInTheDocument();
++  expect(screen.queryByText(/Couldn't save/)).not.toBeInTheDocument();
++  expect(patches).toEqual([{ displayName: 'Anna M.' }, { displayName: 'Anna M.' }]);
++  expect(name).toHaveValue('Anna M.');
++});
+diff --git a/src/components/ProfileForm.tsx b/src/components/ProfileForm.tsx
+index d7bd276..061c896 100644
+--- a/src/components/ProfileForm.tsx
++++ b/src/components/ProfileForm.tsx
+@@ -1,58 +1,129 @@
+-import { useEffect, useState } from 'react';
++import { useEffect, useRef, useState } from 'react';
+ import { getProfile, updateProfile, type Profile } from '../api';
+-import { validate } from '../validation';
++import { validate, type Errors } from '../validation';
++
++const SAVED_VISIBLE_MS = 3000;
++const FIELDS: (keyof Profile)[] = ['displayName', 'email', 'bio', 'newsletter'];
++
++function changedFields(loaded: Profile, form: Profile): Partial<Profile> {
++  const changes: Partial<Profile> = {};
++  for (const key of FIELDS) {
++    if (form[key] !== loaded[key]) (changes as Record<string, unknown>)[key] = form[key];
++  }
++  return changes;
++}
++
++type Status = 'idle' | 'saving' | 'saved' | 'failed';
+ 
+ export function ProfileForm() {
+   const [loaded, setLoaded] = useState<Profile | null>(null);
+   const [form, setForm] = useState<Profile | null>(null);
+-  const [saving, setSaving] = useState(false);
++  const [errors, setErrors] = useState<Errors>({});
++  const [status, setStatus] = useState<Status>('idle');
++  const formRef = useRef<Profile | null>(null);
++  const savedTimer = useRef<ReturnType<typeof setTimeout>>();
++
++  formRef.current = form;
+ 
+   useEffect(() => {
+     getProfile().then((p) => {
+       setLoaded(p);
+       setForm(p);
+     });
++    return () => clearTimeout(savedTimer.current);
+   }, []);
+ 
+   if (!form || !loaded) return <p>Loading…</p>;
+ 
+-  const errors = validate(form);
+-  const set = <K extends keyof Profile>(key: K, value: Profile[K]) => setForm({ ...form, [key]: value });
++  const set = <K extends keyof Profile>(key: K, value: Profile[K]) =>
++    setForm((f) => (f ? { ...f, [key]: value } : f));
+ 
+-  async function save(e: React.FormEvent) {
+-    e.preventDefault();
+-    if (!form || Object.keys(errors).length > 0) return;
+-    setSaving(true);
++  // Validate a single field when the user leaves it.
++  const blur = (key: keyof Profile) => () => {
++    const current = formRef.current;
++    if (!current) return;
++    const fieldError = validate(current)[key];
++    setErrors((prev) => {
++      const next = { ...prev };
++      if (fieldError) next[key] = fieldError;
++      else delete next[key];
++      return next;
++    });
++  };
++
++  async function save() {
++    if (!form || !loaded || status === 'saving') return;
++    const allErrors = validate(form);
++    setErrors(allErrors);
++    if (Object.keys(allErrors).length > 0) return;
++
++    const changes = changedFields(loaded, form);
++    if (Object.keys(changes).length === 0) return;
++
++    clearTimeout(savedTimer.current);
++    setStatus('saving');
+     try {
+-      const saved = await updateProfile(form);
++      const saved = await updateProfile(changes);
+       setLoaded(saved);
+-      setForm(saved);
+-      window.alert('Saved!');
++      // Adopt the server's values, but keep anything the user edited while the request was in flight.
++      setForm((current) => {
++        if (!current) return saved;
++        const next = { ...saved };
++        for (const key of FIELDS) {
++          const sentOrBase = key in changes ? changes[key] : loaded[key];
++          if (current[key] !== sentOrBase) (next as Record<string, unknown>)[key] = current[key];
++        }
++        return next;
++      });
++      setStatus('saved');
++      savedTimer.current = setTimeout(() => setStatus((s) => (s === 'saved' ? 'idle' : s)), SAVED_VISIBLE_MS);
+     } catch {
+-      setForm(loaded);
+-      window.alert('Saving failed. Please try again.');
+-    } finally {
+-      setSaving(false);
++      // Keep all typed values; just report the failure.
++      setStatus('failed');
+     }
+   }
+ 
++  function onSubmit(e: React.FormEvent) {
++    e.preventDefault();
++    void save();
++  }
++
++  const saving = status === 'saving';
++
+   return (
+-    <form className="profile" onSubmit={save} noValidate>
++    <form className="profile" onSubmit={onSubmit} noValidate>
+       <label>
+         Display name
+-        <input value={form.displayName} onChange={(e) => set('displayName', e.target.value)} />
++        <input
++          value={form.displayName}
++          onChange={(e) => set('displayName', e.target.value)}
++          onBlur={blur('displayName')}
++          aria-invalid={!!errors.displayName}
++        />
+       </label>
+       {errors.displayName && <p className="error" role="alert">{errors.displayName}</p>}
+ 
+       <label>
+         Email
+-        <input type="email" value={form.email} onChange={(e) => set('email', e.target.value)} />
++        <input
++          type="email"
++          value={form.email}
++          onChange={(e) => set('email', e.target.value)}
++          onBlur={blur('email')}
++          aria-invalid={!!errors.email}
++        />
+       </label>
+       {errors.email && <p className="error" role="alert">{errors.email}</p>}
+ 
+       <label>
+         Bio
+-        <textarea value={form.bio} onChange={(e) => set('bio', e.target.value)} rows={3} />
++        <textarea
++          value={form.bio}
++          onChange={(e) => set('bio', e.target.value)}
++          onBlur={blur('bio')}
++          rows={3}
++          aria-invalid={!!errors.bio}
++        />
+       </label>
+       {errors.bio && <p className="error" role="alert">{errors.bio}</p>}
+ 
+@@ -61,9 +132,24 @@ export function ProfileForm() {
+         Newsletter
+       </label>
+ 
+-      <button type="submit" disabled={saving}>
+-        {saving ? 'Saving…' : 'Save'}
+-      </button>
++      <div className="actions">
++        <button type="submit" disabled={saving}>
++          {saving ? 'Saving…' : 'Save'}
++        </button>
++        {status === 'saved' && (
++          <span className="saved" role="status">
++            ✓ Saved
++          </span>
++        )}
++        {status === 'failed' && (
++          <span className="save-error" role="alert">
++            Couldn't save your changes.{' '}
++            <button type="button" className="retry" onClick={() => void save()}>
++              Retry
++            </button>
++          </span>
++        )}
++      </div>
+     </form>
+   );
+ }
+diff --git a/src/styles.css b/src/styles.css
+index 067b28f..3cde81f 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -6,3 +6,8 @@ body { font-family: system-ui, sans-serif; margin: 0; background: #faf8f5; color
+ .profile input, .profile textarea { padding: 0.5rem; font: inherit; border: 1px solid #bbb; border-radius: 4px; }
+ .error { color: #b42318; margin: -0.3rem 0 0; font-size: 0.85rem; }
+ .profile button { align-self: flex-start; padding: 0.5rem 1.2rem; font: inherit; }
++.profile .actions { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
++.profile .saved { color: #067647; animation: saved-fade 3s ease-in forwards; }
++@keyframes saved-fade { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
++.profile .save-error { color: #b42318; display: inline-flex; align-items: center; gap: 0.5rem; }
++.profile .save-error .retry { padding: 0.2rem 0.7rem; }

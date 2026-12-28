@@ -1,0 +1,14 @@
+Saving on the account settings form is fixed. All 6 tests pass (the 2 existing ones plus 4 new ones) and `tsc` reports no errors. I haven't tried it in a browser with `npm run dev`.
+
+**What was wrong:** the form checked every field on each keystroke and sent the whole profile on save. A failed save reset the form, so everything the user had typed was lost, and both success and failure used browser alerts.
+
+**What happens now** (all in `src/components/ProfileForm.tsx`):
+- **Checking fields:** a field is checked only when the user leaves it. Pressing Save checks the whole form, and nothing is sent while any field is invalid.
+- **Sending:** only the changed fields go through the existing `updateProfile` call (PATCH `/api/profile`). If nothing changed, no request is sent.
+- **Success:** "✓ Saved" appears next to the Save button, fades out and is removed after 3 seconds. Anything typed while the save was in progress is kept.
+- **Failure:** everything typed stays in place, and "Couldn't save your changes." appears with a **Retry** button that checks and resubmits the current values. A successful retry replaces the error with "✓ Saved".
+- There are no browser alerts any more, and Save is disabled while a save is in progress so it can't be sent twice.
+
+The styling for the new inline messages is in `src/styles.css`. The new tests are in `src/components/ProfileForm.test.tsx`: they cover checking on leave rather than while typing, invalid forms not being sent, only changed fields being sent, the fading "✓ Saved", and failure followed by Retry.
+
+**Decision for you:** because fields are only checked on leave, an error message stays visible while the user is correcting that field and clears once they leave it. If you'd prefer the error to disappear as soon as the value becomes valid, that's a small change, but it means checking on keystrokes once a field already shows an error.

@@ -1,0 +1,18 @@
+The shop page search now works the way you described. All 9 tests pass (the existing one plus 8 new ones) and `npm run build` succeeds.
+
+**How it behaves now**
+- **Zero or one character:** all products stay visible. Spaces at the start and end are ignored, so " c " counts as one character.
+- **Two or more characters:** only products whose **name or SKU** contains the text are shown. Descriptions are never searched; for example, "organic" and "bergamot" only appear in descriptions, so they return nothing.
+- **Accents and capitals are ignored** both ways: "cafe" finds Café Crème Beans, "creme" finds Café Crème Beans and Crème Brûlée Syrup, and "brûlée" and "CRÈME" also work. "sku-4471" finds SKU-4471.
+- **Results stay most-popular first.**
+- **No matches:** the page shows `No products match '<query>'` and a **Clear search** button. The button empties the search box, brings back all products and puts the cursor back in the box. The query is shown without leading or trailing spaces.
+
+**What changed**
+- `src/search.ts`: the matching rules (two-character minimum, name and SKU only, accents and capitals ignored). The popularity sort is unchanged.
+- `src/App.tsx`: the no-matches message and the Clear search button.
+- `src/components/SearchBar.tsx`: a small change so the Clear search button can put the cursor back in the search box. It looks and behaves the same otherwise.
+- New tests in `src/search.test.ts` and `src/App.test.tsx`.
+
+The product data, the price formatting and the rest of the page are untouched. `ProductList` still contains its old "No results" text, but the page no longer shows it because the new message replaces it.
+
+Nothing is committed yet.

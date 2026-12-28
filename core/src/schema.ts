@@ -10,7 +10,7 @@ export const RUBRIC_VERSION = "v3";
 export const PROMPT_VERSION = "v1";
 
 /** Quick reviewer guardrails/examples, independent of the numeric rubric. Bump when they change. */
-export const QUICK_PROMPT_VERSION = "v4";
+export const QUICK_PROMPT_VERSION = "v6";
 
 /** Version of the separate improved-prompt prose. Bump when that prose changes. */
 export const IMPROVE_PROMPT_VERSION = "v3";

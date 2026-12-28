@@ -1,0 +1,18 @@
+I fixed the account settings form, mainly in `src/components/ProfileForm.tsx`. All 6 tests pass (4 of them new) and the TypeScript build is clean. I haven't tried it by hand in a browser against the mock backend.
+
+**Validation**
+- A field's error now appears only when the user leaves that field. For example, typing `anna@` shows nothing, and tabbing out shows the email error.
+- If the user goes back and starts typing in that field, its error hides again and is checked once more when they leave.
+- If they press Save or Enter while something is invalid, nothing is sent. Instead, every field's error is shown so they can see why. The Retry button follows the same rule, so an invalid form is never sent.
+
+**Saving**
+- Save sends a PATCH to `/api/profile` using the existing `updateProfile` helper in `src/api.ts`.
+- **When it works:** "✓ Saved" appears next to the Save button and disappears after 3 seconds. If the user edits while a save is in progress, their new typing isn't overwritten when the server replies.
+- **When it fails:** everything the user typed stays in the form. Before, the form was reset to the old values. "Couldn't save your changes." appears next to the button with a Retry button that runs the same save again.
+- The browser alerts are gone, and the Save button is disabled while saving so it can't be sent twice.
+
+I also made two smaller additions: screen readers now announce the error and save messages, and there are a few styles for the new messages in `src/styles.css`.
+
+The tests are in `src/components/ProfileForm.test.tsx`. They cover when the error appears, that an invalid form is never sent, the "✓ Saved" message disappearing after 3 seconds, and failure followed by Retry. They also fail if `window.alert` is called.
+
+One thing I didn't change: if loading the profile fails, the page stays on "Loading…" forever. That's outside this task, but it's worth fixing.

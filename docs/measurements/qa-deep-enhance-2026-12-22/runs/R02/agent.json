@@ -1,0 +1,48 @@
+{
+  "exitCode": 0,
+  "signal": null,
+  "timedOut": false,
+  "wallMs": 42705,
+  "parseOk": true,
+  "sessionId": "42283145-2c5a-456c-a45d-e95993ae0d6d",
+  "costUsd": 0.1614016,
+  "numTurns": 6,
+  "durationMs": 41150,
+  "isError": false,
+  "usage": {
+    "input_tokens": 12,
+    "cache_creation_input_tokens": 9919,
+    "cache_read_input_tokens": 146793,
+    "output_tokens": 4120,
+    "output_tokens_details": {
+      "thinking_tokens": 326
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 9919
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 493,
+        "cache_read_input_tokens": 29047,
+        "cache_creation_input_tokens": 381,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 381,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "resultTextPath": "agent-result.txt",
+  "transcriptPath": "transcript.jsonl"
+}
