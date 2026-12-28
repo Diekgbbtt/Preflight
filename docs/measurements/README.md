@@ -64,13 +64,13 @@ Live privacy and provider probes are recorded in [live-check-13-2026-11-24](live
 - [Cascade measurement plan](../plans/prompt-eval-cascade-measurement-plan.md)
 - [QA measurement plan](../plans/prompt-eval-qa-measurement-plan.md)
 - [Outcome-label arbitration plan](../plans/qa-outcome-label-arbitration.md)
-- [TypeSafe request contract](../../prototype/draft-map/typesafe-request-contract.md)
-- [TypeSafe MVP plan](../../prototype/draft-map/typesafe-mvp-plan.md)
-- [TypeSafe calibration plan](../../prototype/draft-map/typesafe-calibration-plan.md)
-- [TypeSafe reconciled plan](../../prototype/draft-map/typesafe-reconciled-plan.md)
-- [Learned-tier prototype README](../../prototype/learned-tier/README.md)
-- [Rule-tier prototype README](../../prototype/rule-tier/README.md)
-- [Draft-map prototype README](../../prototype/draft-map/README.md)
+- [TypeSafe request contract](../plans/draft-map-typesafe-request-contract.md)
+- [TypeSafe MVP plan](../plans/draft-map-typesafe-mvp-plan.md)
+- [TypeSafe calibration plan](../plans/draft-map-typesafe-calibration-plan.md)
+- [TypeSafe reconciled plan](../plans/draft-map-typesafe-reconciled-plan.md)
+
+Prototype source code is not part of this PR.
+Measurement reports and their copied raw data stay under `docs/measurements`.
 
 ## Research and literature grounding
 

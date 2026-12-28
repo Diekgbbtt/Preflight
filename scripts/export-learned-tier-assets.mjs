@@ -6,7 +6,7 @@
 //   node scripts/export-learned-tier-assets.mjs \
 //     --onnx path/to/model_quantized.onnx \
 //     --tokenizer path/to/tokenizer.json \
-//     --model prototype/learned-tier/model/learned-tier-model.json \
+//     --model path/to/learned-tier-model.json \
 //     --out assets/learned-tier
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
