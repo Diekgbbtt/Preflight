@@ -10,7 +10,7 @@ import { DebugController } from "../../extension/src/debug/controller";
 import { NOOP_DEBUG_TRACE } from "../../extension/src/debug/types";
 import { JsonlRepository } from "../../extension/src/repository";
 import { prepareClaudeSession, sendPrompt } from "../../extension/src/send";
-import { PromptPanel } from "../../extension/src/panel";
+import { PromptPanel, type QuickReviewEngine } from "../../extension/src/panel";
 import { PROTOCOL_VERSION } from "../../extension/src/protocol";
 import { StudyLog } from "../../extension/src/studyLog";
 import type { WorkspaceIndex } from "../../extension/src/workspace";
@@ -42,6 +42,40 @@ const fixtureDir = (): string => path.join(repoRoot(), "extension", "test", "fix
 const env = (): NodeJS.ProcessEnv => process.env;
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+
+function e2eQuickEngine(): QuickReviewEngine {
+  return {
+    analyzeDraft: async (text: string) => ({
+      promptHash: hashPrompt(text),
+      rubricVersion: "v3",
+      labeller: "learned-shallow-heads",
+      featureMode: "embedding",
+      modelHash: "e2e-local-model",
+      fallbackUsed: false,
+      fallbackReason: null,
+      parts: [],
+      labels: {
+        systemContext: [], taskContext: [], functional: [], nonFunctional: [],
+        target: [], consequents: [], successCriterions: [],
+      },
+      evidence: [],
+      leafCounts: { systemContext: 0, taskContext: 0, functional: 0, nonFunctional: 0, target: 0, consequents: 0 },
+      details: { systemContext: 20, taskContext: 0, functional: 15, nonFunctional: 0, target: 15, consequents: 5, context: 20 },
+      proofKinds: [],
+      tops: { context: 20, changeReq: 15, successCriterions: 20 },
+      score: 88,
+      level: "clear",
+      assessedBuckets: ["systemContext", "taskContext", "functional", "nonFunctional", "target", "consequents", "successCriterions"],
+      missing: [],
+      modelConfidence: 1,
+      signals: { leafEvidenceCount: 0, bySignal: {} },
+      modelId: "Xenova/all-MiniLM-L6-v2",
+      modelDtype: "q8",
+      leafEvidence: [],
+      provider: { usage: null, latencyMs: 1 },
+    } as never),
+  };
+}
 
 test("W-cascade: the layered walkthrough - the weighted score persists and displays, the deep request targets on it and never re-asks, and the rewrite carries no placeholder", async () => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), "preflight-e2e-wcascade-"));
@@ -116,7 +150,7 @@ process.stdin.on("end", () => {
     const questionsRepo = new JsonlRepository<Question>(path.join(dir, "questions.jsonl"));
     const panel = new PromptPanel(storage, { root: workspaceRoot(), context: () => ({}), notes: () => "", paths: () => [] } as unknown as WorkspaceIndex,
       log, new JsonlRepository(path.join(dir, "sends.jsonl")), NOOP_DEBUG_TRACE, new AgentUsageRecovery({ storagePath: dir, log }), { reviews: reviewsRepo, questions: questionsRepo, consent: () => null },
-      new TaskService(new JsonlRepository(path.join(dir, "tasks.jsonl"))));
+      new TaskService(new JsonlRepository(path.join(dir, "tasks.jsonl"))), e2eQuickEngine());
     const posted: Array<Record<string, unknown>> = [];
     let receive!: (message: unknown) => Promise<void>;
     panel.resolveWebviewView({ webview: { options: {}, cspSource: "", asWebviewUri: () => "", postMessage: (m: unknown) => { posted.push(m as Record<string, unknown>); return Promise.resolve(true); }, onDidReceiveMessage: (fn: typeof receive) => { receive = fn; } }, onDidChangeVisibility: () => {} } as unknown as vscode.WebviewView);
@@ -435,7 +469,7 @@ fs.writeFileSync(path.join(${JSON.stringify(transcriptDir)}, sessionId + '.jsonl
     const storage = vscode.Uri.file(dir);
     const log = new StudyLog(storage);
     const panel = new PromptPanel(storage, { root: cwd, context: () => ({}), notes: () => "", paths: () => [] } as unknown as WorkspaceIndex, log, new JsonlRepository(path.join(dir, "sends.jsonl")), NOOP_DEBUG_TRACE, new AgentUsageRecovery({ storagePath: dir, log, homeDir: home }), { reviews: new JsonlRepository(path.join(dir, "reviews.jsonl")), questions: new JsonlRepository(path.join(dir, "questions.jsonl")), consent: () => null },
-      new TaskService(new JsonlRepository(path.join(dir, "tasks.jsonl"))));
+      new TaskService(new JsonlRepository(path.join(dir, "tasks.jsonl"))), e2eQuickEngine());
     panel.resolveWebviewView({ webview: { options: {}, cspSource: "", asWebviewUri: () => "", postMessage: () => Promise.resolve(true), onDidReceiveMessage: (fn: typeof receive) => { receive = fn; } }, onDidChangeVisibility: () => {} } as unknown as vscode.WebviewView);
     const text = "Explain greet in src/greet.ts in one sentence";
     panel.setText(text);
@@ -530,7 +564,7 @@ test("E14: debug tracing writes OTel spans and full LLM packets for a real panel
       const log = new StudyLog(storage);
       const panel = new PromptPanel(storage, { root: workspaceRoot(), context: () => ({}), notes: () => "", paths: () => [] } as unknown as WorkspaceIndex,
         log, new JsonlRepository(path.join(dir, "sends.jsonl")), debug, new AgentUsageRecovery({ storagePath: dir, log }), { reviews: new JsonlRepository(path.join(dir, "reviews.jsonl")), questions: new JsonlRepository(path.join(dir, "questions.jsonl")), consent: () => null },
-        new TaskService(new JsonlRepository(path.join(dir, "tasks.jsonl"))));
+        new TaskService(new JsonlRepository(path.join(dir, "tasks.jsonl"))), e2eQuickEngine());
       let receive!: (message: unknown) => Promise<void>;
       panel.resolveWebviewView({ webview: { options: {}, cspSource: "", asWebviewUri: () => "", postMessage: () => Promise.resolve(true), onDidReceiveMessage: (fn: typeof receive) => { receive = fn; } }, onDidChangeVisibility: () => {} } as unknown as vscode.WebviewView);
       panel.setText("Explain greet in src/greet.ts in one sentence");
@@ -612,7 +646,7 @@ test("E15: a missing CLI fails closed in the panel and the terminal send", async
     const panel = new PromptPanel(storage, { root: workspaceRoot(), context: () => ({}), notes: () => "", paths: () => [] } as unknown as WorkspaceIndex,
       log, new JsonlRepository(path.join(dir, "sends.jsonl")), NOOP_DEBUG_TRACE, new AgentUsageRecovery({ storagePath: dir, log }),
       { reviews: new JsonlRepository(path.join(dir, "reviews.jsonl")), questions: new JsonlRepository(path.join(dir, "questions.jsonl")), consent: () => null },
-      new TaskService(new JsonlRepository(path.join(dir, "tasks.jsonl"))));
+      new TaskService(new JsonlRepository(path.join(dir, "tasks.jsonl"))), e2eQuickEngine());
     const posted: Array<Record<string, unknown>> = [];
     let receive!: (message: unknown) => Promise<void>;
     panel.resolveWebviewView({ webview: { options: {}, cspSource: "", asWebviewUri: () => "", postMessage: (m: unknown) => { posted.push(m as Record<string, unknown>); return Promise.resolve(true); }, onDidReceiveMessage: (fn: typeof receive) => { receive = fn; } }, onDidChangeVisibility: () => {} } as unknown as vscode.WebviewView);
@@ -676,7 +710,7 @@ test("E16: a task survives a send, and a reload lands on a placeholder (#92)", a
       const panel = new PromptPanel(storage, { root: workspaceRoot(), context: () => ({}), notes: () => "", paths: () => [] } as unknown as WorkspaceIndex,
         log, new JsonlRepository(path.join(dir, "sends.jsonl")), NOOP_DEBUG_TRACE, new AgentUsageRecovery({ storagePath: dir, log }),
         { reviews: new JsonlRepository(path.join(dir, "reviews.jsonl")), questions: new JsonlRepository(path.join(dir, "questions.jsonl")), consent: () => null },
-        service);
+        service, e2eQuickEngine());
       const posted: Array<Record<string, unknown>> = [];
       let receive!: (message: unknown) => Promise<void>;
       panel.resolveWebviewView({ webview: { options: {}, cspSource: "", asWebviewUri: () => "", postMessage: (m: unknown) => { posted.push(m as Record<string, unknown>); return Promise.resolve(true); }, onDidReceiveMessage: (fn: typeof receive) => { receive = fn; } }, onDidChangeVisibility: () => {} } as unknown as vscode.WebviewView);
@@ -739,7 +773,7 @@ function buildTaskPanel(dir: string, log: StudyLog): { panel: PromptPanel; poste
   const panel = new PromptPanel(vscode.Uri.file(dir), { root: workspaceRoot(), context: () => ({}), notes: () => "", paths: () => [] } as unknown as WorkspaceIndex,
     log, new JsonlRepository(path.join(dir, "sends.jsonl")), NOOP_DEBUG_TRACE, new AgentUsageRecovery({ storagePath: dir, log }),
     { reviews, questions, consent: () => null },
-    service);
+    service, e2eQuickEngine());
   const posted: Array<Record<string, unknown>> = [];
   let receive!: (message: unknown) => Promise<void>;
   panel.resolveWebviewView({ webview: { options: {}, cspSource: "", asWebviewUri: () => "", postMessage: (m: unknown) => { posted.push(m as Record<string, unknown>); return Promise.resolve(true); }, onDidReceiveMessage: (fn: typeof receive) => { receive = fn; } }, onDidChangeVisibility: () => {} } as unknown as vscode.WebviewView);

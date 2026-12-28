@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { brotliDecompressSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import {
+  buildLeafEvidence,
   createLearnedDraftLabeller,
   createMinilmTokenizer,
   loadMinilmModel,
@@ -120,6 +121,13 @@ describe("learned-tier draft labeller", () => {
     expect(map.tops).toEqual({ context: 10, changeReq: 10, successCriterions: 15 });
     expect(map.score).toBe(56);
     expect(map.evidence.length).toBe(6);
+    const leafEvidence = buildLeafEvidence(map, labeller.policy);
+    expect(leafEvidence).toHaveLength(40);
+    expect(leafEvidence.find((row) => row.leaf === "Affected area")).toMatchObject({
+      present: true,
+      detail: "systemContext",
+    });
+    expect(leafEvidence.find((row) => row.leaf === "Affected area")?.parts.length).toBe(1);
     const span = map.evidence[0].span;
     expect(text.slice(span.start, span.end)).toBe(map.parts[0].text);
 

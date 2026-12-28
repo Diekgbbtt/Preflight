@@ -46,7 +46,9 @@ The rule tier and the model rubric score it as the `successCriterions` top on th
 _Avoid_: done when, done condition, end conditions, fourth rule dimension
 
 **Quick review**:
-The model call inside the optional send gate when no fresh score matches the draft; the only producer of a model score.
+The local learned-tier evaluation of the draft after a typing pause; the only producer of the quick score.
+It runs after 4 initial words and a 3-word delta, with a 1,200 ms debounce, and keeps the previous review while a new draft is pending.
+The optional send gate can run it immediately for a stale or missing score.
 _Avoid_: fast review, tier 2 score
 
 **Deep review**:

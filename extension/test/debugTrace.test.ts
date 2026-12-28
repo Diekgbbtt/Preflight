@@ -150,6 +150,51 @@ describe("OtelDebugTrace", () => {
     expect(channel.lines.some((line) => line.level === "warn" && line.message.includes("[LLM STDERR]"))).toBe(true);
   });
 
+  it("logs a full quick evaluation asynchronously without blocking the caller", async () => {
+    const dir = await tempDir();
+    const channel = new FakeChannel();
+    const trace = createTrace(dir, channel);
+    const payload = {
+      status: "delivered" as const,
+      promptHash: "abc123",
+      latencyMs: 42,
+      evaluation: {
+        modelId: "Xenova/all-MiniLM-L6-v2",
+        modelDtype: "q8",
+        modelHash: "model-hash",
+        labeller: "learned-shallow-heads",
+        featureMode: "embedding",
+        score: 56,
+        level: "needs-work",
+        provider: { usage: null, latencyMs: 41 },
+        leafEvidence: [{ key: "systemContext::Affected area", leaf: "Affected area", present: true }],
+      },
+    };
+    trace.quickEvaluation(payload as never);
+    // The call returns before the deferred log exists on disk.
+    await expect(fs.readFile(path.join(dir, "llm-trace.jsonl"), "utf8")).rejects.toThrow();
+    await trace.dispose();
+    const records = await readRecords(dir);
+    const record = records.find((entry) =>
+      entry.recordType === "log"
+      && (entry.attributes as Record<string, unknown>)["event.name"] === "quick.evaluation",
+    )!;
+    expect(record).toBeTruthy();
+    expect(record.attributes).toMatchObject({
+      "quick.evaluation.status": "delivered",
+      "prompt_preflight.prompt_hash": "abc123",
+      "prompt_preflight.model_hash": "model-hash",
+      "prompt_preflight.labeller": "learned-shallow-heads",
+      "prompt_preflight.latency_ms": 42,
+      "quick.evaluation.score": 56,
+      "quick.evaluation.level": "needs-work",
+    });
+    const full = JSON.parse(String((record.attributes as Record<string, unknown>)["quick.evaluation.json"]));
+    expect(full.evaluation.leafEvidence).toEqual(payload.evaluation.leafEvidence);
+    expect(full.evaluation.provider).toEqual({ usage: null, latencyMs: 41 });
+    expect(channel.lines.some((line) => line.message.includes("[QUICK]"))).toBe(true);
+  });
+
   it("records a failed call and review without losing the error facts", async () => {
     const dir = await tempDir();
     const channel = new FakeChannel();

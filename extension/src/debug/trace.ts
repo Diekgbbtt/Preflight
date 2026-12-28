@@ -27,6 +27,7 @@ import {
   type ReviewTrace,
   type ReviewTraceMeta,
 } from "./types";
+import type { QuickEvaluationLog } from "../learned/types";
 import { JsonlTraceWriter } from "./writer";
 
 function safe(fn: () => void): void {
@@ -183,6 +184,35 @@ export class OtelDebugTrace implements DebugTrace {
     this.log("storage.debug", { "prompt_preflight.storage_action": action, ...values }, "info", this.sessionContext);
   }
 
+  /**
+   * Queues one full quick-review evaluation off the execution path. The caller
+   * never awaits serialization or disk persistence.
+   */
+  quickEvaluation(payload: QuickEvaluationLog): void {
+    if (this.disposed) return;
+    setImmediate(() => {
+      if (this.disposed) return;
+      safe(() => {
+        const evaluation = payload.evaluation;
+        const json = JSON.stringify(payload, (_key, value: unknown) => typeof value === "bigint" ? value.toString() : value);
+        this.log("quick.evaluation", {
+          "quick.evaluation.status": payload.status,
+          "prompt_preflight.prompt_hash": payload.promptHash,
+          "prompt_preflight.model_hash": evaluation?.modelHash,
+          "prompt_preflight.model_id": evaluation?.modelId,
+          "prompt_preflight.model_dtype": evaluation?.modelDtype,
+          "prompt_preflight.labeller": evaluation?.labeller,
+          "prompt_preflight.feature_mode": evaluation?.featureMode,
+          "prompt_preflight.latency_ms": payload.latencyMs,
+          "quick.evaluation.score": evaluation?.score,
+          "quick.evaluation.level": evaluation?.level,
+          "quick.evaluation.error": payload.error,
+          "quick.evaluation.json": json,
+        }, payload.status === "error" ? "warn" : "info");
+      });
+    });
+  }
+
   log(name: string, values: Record<string, unknown> | undefined, level: DebugLevel, ctx: Context = this.sessionContext): void {
     if (this.disposed) return;
     safe(() =>
@@ -201,6 +231,9 @@ export class OtelDebugTrace implements DebugTrace {
   }
 
   async dispose(): Promise<void> {
+    if (this.disposed) return;
+    // Let already queued asynchronous quick-evaluation records enter the writer.
+    await new Promise<void>((resolve) => setImmediate(resolve));
     if (this.disposed) return;
     this.sessionSpan.addEvent("session.end");
     this.log("session.end", { "prompt_preflight.uptime_ms": performance.now() - this.startedAt }, "info");

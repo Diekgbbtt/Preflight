@@ -1,7 +1,8 @@
 // Extension-host client for the local learned-tier worker. Spawns the worker
 // lazily on the first analysis and disposes it with the extension lifecycle.
 import { Worker } from "node:worker_threads";
-import type { LearnedDraftMap, LearnedEngineStats } from "@prompt-preflight/core";
+import type { LearnedEngineStats } from "@prompt-preflight/core";
+import type { LearnedQuickMap } from "./types";
 
 interface PendingRequest {
   resolve: (value: unknown) => void;
@@ -68,13 +69,9 @@ export class LearnedTierClient {
     });
   }
 
-  analyzeDraft(text: string, options: { includeLeafScores?: boolean } = {}): Promise<LearnedDraftMap> {
+  analyzeDraft(text: string): Promise<LearnedQuickMap> {
     if (typeof text !== "string") throw new Error("analyzeDraft needs text");
-    return this.request<LearnedDraftMap>({
-      type: "analyze",
-      text,
-      includeLeafScores: !!options.includeLeafScores,
-    });
+    return this.request<LearnedQuickMap>({ type: "analyze", text });
   }
 
   stats(): Promise<LearnedEngineStats | null> {

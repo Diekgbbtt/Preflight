@@ -5,14 +5,17 @@ import { join } from "node:path";
 import { parentPort, workerData } from "node:worker_threads";
 import { brotliDecompressSync } from "node:zlib";
 import {
+  buildLeafEvidence,
   createLearnedDraftLabeller,
   createMinilmTokenizer,
   loadMinilmModel,
+  MINILM_DTYPE,
+  MINILM_MODEL_ID,
   MinilmEncoder,
   parseShallowHeadsArtifact,
-  type LearnedDraftMap,
   type LearnedEngineStats,
 } from "@prompt-preflight/core";
+import type { LearnedQuickMap } from "./types";
 
 interface WorkerInit {
   assetDir: string;
@@ -22,7 +25,6 @@ interface AnalyzeMessage {
   id: number;
   type: "analyze";
   text: string;
-  includeLeafScores?: boolean;
 }
 
 interface StatsMessage {
@@ -43,17 +45,13 @@ const { assetDir } = workerData as WorkerInit;
 
 interface RuntimeState {
   labeller: ReturnType<typeof createLearnedDraftLabeller>;
-  includeLeafScores: boolean;
+  modelHash: string;
 }
 
 let runtime: RuntimeState | null = null;
 
-function getRuntime(includeLeafScores: boolean): RuntimeState {
-  if (runtime) {
-    if (runtime.includeLeafScores === includeLeafScores) return runtime;
-    runtime.labeller.dispose();
-    runtime = null;
-  }
+function getRuntime(): RuntimeState {
+  if (runtime) return runtime;
   const modelBytes = brotliDecompressSync(readFileSync(join(assetDir, "minilm-l6-v2-q8.bin.br")));
   const vocabText = brotliDecompressSync(readFileSync(join(assetDir, "minilm-l6-v2-vocab.txt.br"))).toString("utf8");
   const model = loadMinilmModel(modelBytes);
@@ -65,17 +63,30 @@ function getRuntime(includeLeafScores: boolean): RuntimeState {
     encoder,
     tokenizer,
     artifact,
-    engine: { includeLeafScores },
+    engine: { includeLeafScores: true },
   });
-  runtime = { labeller, includeLeafScores };
+  runtime = { labeller, modelHash: artifact.modelHash };
   return runtime;
 }
 
 port.on("message", (message: IncomingMessage) => {
   try {
     if (message.type === "analyze") {
-      const state = getRuntime(!!message.includeLeafScores);
-      const map: LearnedDraftMap = state.labeller.analyzeDraft(message.text);
+      const state = getRuntime();
+      const started = Date.now();
+      const rawMap = state.labeller.analyzeDraft(message.text);
+      const latencyMs = Date.now() - started;
+      const leafEvidence = buildLeafEvidence(rawMap, state.labeller.policy);
+      const parts = rawMap.parts.map(({ leafScores: _ignored, ...part }) => part);
+      const map: LearnedQuickMap = {
+        ...rawMap,
+        parts,
+        leafEvidence,
+        modelId: MINILM_MODEL_ID,
+        modelDtype: MINILM_DTYPE,
+        modelHash: state.modelHash,
+        provider: { usage: null, latencyMs },
+      };
       port.postMessage({ id: message.id, ok: true, map });
       return;
     }

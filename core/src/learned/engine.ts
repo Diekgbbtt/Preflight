@@ -204,6 +204,82 @@ function stripScore(scored: ShallowHeadScore): Pick<ShallowHeadScore, "topProb" 
   return { topProb: scored.topProb, detailProb: scored.detailProb };
 }
 
+export interface LeafEvidencePart {
+  partId: string;
+  text: string | null;
+  start: number | null;
+  end: number | null;
+  rawProb: number;
+  gatedProb: number;
+  threshold: number;
+}
+
+export interface LeafEvidenceRow {
+  key: string;
+  leaf: string;
+  detail: LabelBucket;
+  conditional: boolean;
+  probability: number | null;
+  rawProbability: number | null;
+  threshold: number | null;
+  present: boolean;
+  parts: LeafEvidencePart[];
+}
+
+/** One row per canonical leaf, with the parts whose heads cleared its threshold. */
+export function buildLeafEvidence(
+  map: Pick<LearnedDraftMap, "parts" | "labels" | "evidence">,
+  policy: Partial<ShallowHeadsPolicy> = {},
+): LeafEvidenceRow[] {
+  const parts = Array.isArray(map.parts) ? map.parts : [];
+  const evidenceByKey = new Map<string, LearnedEvidence[]>();
+  for (const item of map.evidence ?? []) {
+    const list = evidenceByKey.get(item.key) ?? [];
+    list.push(item);
+    evidenceByKey.set(item.key, list);
+  }
+  return LEAF_SPECS.map((spec) => {
+    let best: ScoredLeaf | null = null;
+    for (const part of parts) {
+      const leaf = part.leafScores?.[spec.key];
+      if (!leaf) continue;
+      if (!best || leaf.gatedProb > best.gatedProb) best = leaf;
+    }
+    const matched: LeafEvidencePart[] = (evidenceByKey.get(spec.key) ?? []).map((item) => {
+      const part = parts.find((candidate) => candidate.id === item.partId);
+      return {
+        partId: item.partId,
+        text: part?.text ?? null,
+        start: item.span?.start ?? part?.start ?? null,
+        end: item.span?.end ?? part?.end ?? null,
+        rawProb: item.rawProb,
+        gatedProb: item.gatedProb,
+        threshold: item.threshold,
+      };
+    });
+    const evidenceBest = matched.reduce<LeafEvidencePart | null>(
+      (top, item) => (!top || item.gatedProb > top.gatedProb ? item : top),
+      null,
+    );
+    const threshold = best?.threshold
+      ?? evidenceBest?.threshold
+      ?? policy.leafThresholds?.[spec.key]
+      ?? policy.leafThreshold
+      ?? null;
+    return {
+      key: spec.key,
+      leaf: spec.label,
+      detail: spec.detail,
+      conditional: spec.conditional,
+      probability: best?.gatedProb ?? evidenceBest?.gatedProb ?? null,
+      rawProbability: best?.rawProb ?? evidenceBest?.rawProb ?? null,
+      threshold,
+      present: !!map.labels?.[spec.detail]?.includes(spec.label),
+      parts: matched,
+    };
+  });
+}
+
 export function createLearnedDraftLabeller(options: {
   encoder: MinilmEncoder;
   tokenizer: MinilmTokenizer;
