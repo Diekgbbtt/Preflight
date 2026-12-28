@@ -295,6 +295,13 @@ Residual defects and open-issue capture: `docs/reviews/qa-experiments-overview-i
 
 ## Decisions (append-only, continued)
 
-- D31 (rule-tier alignment, 2026-12-22): the deterministic rule tier adopts the layered rubric; the four-dimension rule tier (Target, Action, Scope, Done) retires (ADR 0005; spec amendment).
+- D31 (rule-tier alignment, 2026-12-23): the deterministic rule tier adopts the layered rubric; the four-dimension rule tier (Target, Action, Scope, Done) retires (ADR 0005; spec amendment).
   The rule tier keeps its free, instant, no-model-call contract, and the quick notes align to the layered rubric.
-  This follows the failed draft-map shallow-head labeller gate (`docs/measurements/draft-map-shallow-heads-2026-12-22/results.md`); the prototype stays out of production.
+  This follows the failed draft-map embedding and TypeSafe labeller gates (`docs/measurements/draft-map-mvp-2026-12-22/results.md`, `docs/measurements/draft-map-typesafe-2026-12-23/results.md`); the prototypes stay out of production.
+- D32 (TypeSafe calibration, 2026-12-23): per-leaf calibration on the synthetic learned-tier subset and the 47-question applicability variant both failed the quick score gate (75.56% and 68.89% top-pair accuracy against the 95.56% baseline).
+  The TypeSafe draft-map path is killed as a production candidate; the deterministic rule-tier alignment remains the accepted approach.
+  Report: `docs/measurements/draft-map-typesafe-calibration-2026-12-23/results.md`.
+- D33 (TypeSafe reconciled gate, 2026-12-23): after fixing the gold label, reconciling vague-draft and truth-band standards, using the primary validated 11-case pool and matching baseline aggregation with median-of-3 live repeats, fixed-0.7 40-question passes the primary gate (31 / 33 top-pair tie, weighted MAE 8.91 against 9.82).
+  It still fails the self-derived vague pool (9 / 12 against 12 / 12) and the all-15 pool (40 / 45 against 43 / 45); calibrated-40 and calibrated-47 fail the primary gate at 26 / 33.
+  The deterministic rule-tier alignment remains the accepted approach; no TypeSafe variant is wired into production.
+  Report: `docs/measurements/draft-map-typesafe-reconciled-2026-12-23/results.md`.

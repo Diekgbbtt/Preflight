@@ -144,8 +144,10 @@ This is recorded as a deliberate addition to the light-sections decision.
 
 ## Amendment: the rule tier adopts the layered rubric
 
-The throwaway draft-map shallow-head prototype failed its mock evaluation gate on quick score accuracy and on the stress guardrail (`docs/measurements/draft-map-shallow-heads-2026-12-22/results.md`).
-The prototype stays out of production, and the next approach is to re-anchor the deterministic rule tier to the layered rubric.
+The throwaway draft-map prototypes failed their mock evaluation gates.
+The embedding MVP failed on leaf recall and quick score accuracy (`docs/measurements/draft-map-mvp-2026-12-22/results.md`).
+The TypeSafe MVP fixed leaf recall (86.05% micro recall, 75.51% precision) but failed the quick score accuracy gate (80.00% top-pair accuracy against the 95.56% baseline) through over-labelling in nonFunctional and target (`docs/measurements/draft-map-typesafe-2026-12-23/results.md`).
+The prototypes stay out of production, and the next approach is to re-anchor the deterministic rule tier to the layered rubric.
 This amendment replaces the Out of Scope bullet that kept the four rule-tier dimensions, extends implementation decision 14 beyond the ambiguous-word matching, and aligns Feature 3 of the feature descriptions.
 
 1. The four-dimension rule tier (Target, Action, Scope, Done) retires.
@@ -154,4 +156,4 @@ The rule tier adopts the layered rubric (v3): three tops (context, changeReq, su
 It shares the rubric vocabulary, count-derived bands and the 25/50/25 weighted collective score with the model rubric.
 3. The quick notes align to the layered rubric: each note names the leaf attribute it shadows, and the ambiguous-noun lexicon, the subjective-adjective note kind and the absence signals stay rule-side.
 4. The rules benchmark and the notes corpus test pin the rule-tier alignment before production wiring: the rule score uses the layered bands and weighted collective score, and each note names the leaf attribute it shadows.
-5. The rejected four-dimension rule tier and the rejected shallow-head labeller are recorded in ADR 0005.
+5. The rejected four-dimension rule tier and the rejected draft-map labellers are recorded in ADR 0005.
