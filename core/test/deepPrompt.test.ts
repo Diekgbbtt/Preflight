@@ -129,6 +129,7 @@ const SYSTEM_HASHES: Record<string, string> = {
   "deep-v8": "ea86058ae82cf420",
   "deep-v9": "be99215e14d392f5",
   "deep-v10": "69ed09bbb3fa35cb",
+  "deep-v11": "1b5d82ee046aeb51",
 };
 
 const systemHash = () => createHash("sha256").update(buildDeepPrompt({ bundle: bundle() }).system).digest("hex").slice(0, 16);
@@ -142,12 +143,15 @@ describe("deep prompt text (#13)", () => {
     expect(system).toContain("Decide qualitatively whether the attribute is sufficiently specified for the coding agent");
     expect(system).toContain("Do not use keyword matching or a fixed count");
     expect(system).toContain("the first entry that is unresolved after step 2");
-    expect(system).toContain("Keep the review focused on that single attribute");
-    expect(system).toContain("Multiple questions may address different parts of the same attribute");
-    expect(system).toContain("may stay at the front across several reviews until the answers make it sufficiently specified");
-    expect(system).toContain("keep it at the front for the next review and ask up to three follow-up questions");
-    expect(system).toContain("Ask at most three questions for the current attribute in one review");
-    expect(system).toContain("at most 3 entries per review for the current attribute");
+    expect(system).toContain("If that entry needs fewer than three questions, continue to the next unresolved applicable entry in rank order");
+    expect(system).toContain("use the remaining question slots there");
+    expect(system).toContain("Repeat until the question list reaches three entries or no unresolved applicable entry remains");
+    expect(system).toContain("One review may therefore address one, two or three attributes");
+    expect(system).toContain("the questions list never exceeds three entries");
+    expect(system).toContain("Ask at most three questions in total per review, across the attributes reached in step 3");
+    expect(system).toContain("at most 3 entries per review across the attributes reached in step 3");
+    expect(system).not.toContain("Keep the review focused on that single attribute");
+    expect(system).not.toContain("Do not advance to a later attribute until the current one is sufficiently specified");
     expect(system).not.toContain("Write one issue or one question per attribute");
     expect(system).not.toContain("Take a batch of at most three");
     expect(system).toContain("The queue is a snapshot from the quick score");
