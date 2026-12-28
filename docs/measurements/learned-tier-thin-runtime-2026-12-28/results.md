@@ -7,6 +7,8 @@ status: completed
 
 # Experiment Results: thin self-contained learned-tier runtime and composition audit
 
+Intermediary measurement artifacts: branch `feat/thin-learned-tier` at commit `60a98d6`, under `docs/measurements/learned-tier-thin-runtime-2026-12-28/` and `prototype/learned-tier/`.
+
 ## Summary
 
 | Attribute | Value |

@@ -1,13 +1,17 @@
-# QA deep-review and enhancement artifacts (2026-12-22)
+# Experiment results: QA deep-review and enhancement check (2026-12-22)
 
-This directory holds the local Preflight deep-review loop for two less specific starting drafts (one per study-kit task), followed by a study-kit hidden-test check of the starting and enhanced prompts.
+Intermediary measurement artifacts: branch `feat/prompt-eval-qa` at commit `faafc42`, under `docs/measurements/qa-deep-enhance-2026-12-22/`.
+
+This summary covers the local Preflight deep-review loop for two less specific starting drafts (one per study-kit task), followed by a study-kit hidden-test check of the starting and enhanced prompts.
 
 ## Omitted requirements
 
 - Task A (`A-start`): the two-character search threshold (A1). The draft does not say that zero or one character keeps the full list and filtering starts at two characters.
 - Task B (`B-start`): the partial-update requirement (B2). The draft does not say that Save sends only the fields that changed.
 
-## Artifacts
+## Intermediary artifacts
+
+The files below live on branch `feat/prompt-eval-qa` at commit `faafc42`.
 
 - `starts.json`: the two starting drafts and the omitted requirement per task.
 - `reviews.json`: local deep-v7 deep review results, issues, questions, assumptions and usage (model `sonnet`, effort `medium`).
@@ -69,3 +73,8 @@ The shipped quick lane (prompt v4, rubric v3, haiku, medium, 3 calls per draft) 
 - The hidden-test recovery from 3/4 to 4/4 came from the ticket facts supplied in `answers.json`.
   Those answers acted as the workspace artifact carrying the omitted requirements, and the enhancement pass copied those facts into the improved prompt.
   The result therefore does not validate deep-review question targeting or disambiguation quality.
+
+## Recommendation
+
+Discard this check as evidence for deep-review question targeting.
+The improve prompt pipeline recovered the requirements only after the answers supplied them.

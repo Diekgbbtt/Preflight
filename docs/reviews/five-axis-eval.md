@@ -1,5 +1,7 @@
 # Five-axis rubric evaluation and improvement
 
+Intermediary measurement artifacts: branch `feat/draft-map-shallow-heads` at commit `c8b0da0`, under `docs/measurements/five-axis-2026-12-07/`.
+
 Date: 2026-12-07. Branch: `eval/five-axis-rubric`. Runner: live Claude CLI, haiku, thinking effort medium.
 
 ## What changed in the product

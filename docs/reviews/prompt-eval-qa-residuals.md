@@ -7,6 +7,8 @@ status: passed (owner accounting 2026-12-22)
 
 # QA residuals report: the four carried items after Phase H
 
+Intermediary measurement artifacts: branch `feat/prompt-eval-qa` at commit `faafc42`, under `docs/measurements/prompt-eval-qa-2026-12-22/`, `docs/measurements/qa-outcome-labels-2026-12-22/` and `docs/measurements/qa-deep-enhance-2026-12-22/`.
+
 ## Summary
 
 | Item | Change landed | Deterministic verification | Live verification |
@@ -20,7 +22,7 @@ Owner accounting (2026-12-22): the QA residuals session is passed, including the
 The quick review lane is being improved in parallel by another agent.
 The prompt v6 standing probes ran on 2026-12-22: the product panel gate failed at 6/15 all-zero, so R1 stopped the t0 suite, trajectory suite and quick benchmark.
 The gate record is in `docs/measurements/prompt-eval-qa-2026-12-22/standing-gates.md`; the pre-registered checks are in `docs/plans/prompt-eval-qa-measurement-plan.md`.
-The supplementary deep-review and enhancement check is recorded in section 5 and in `docs/measurements/qa-deep-enhance-2026-12-22/`.
+The supplementary deep-review and enhancement check is recorded in section 5 and in `docs/measurements/qa-deep-enhance-2026-12-22/results.md`.
 
 ## 1. Sentence-granular fixture integration
 

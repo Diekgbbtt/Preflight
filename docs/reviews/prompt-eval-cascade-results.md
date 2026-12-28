@@ -7,6 +7,8 @@ status: completed
 
 # Experiment results: the layered product rubric (v3) versus the recorded baselines
 
+Intermediary measurement artifacts: branch `feat/draft-map-shallow-heads` at commit `c8b0da0`, under `docs/measurements/prompt-eval-cascade-2026-12-10/`; controls under `docs/measurements/grader-pathology-2026-12-09/`.
+
 ## Summary
 
 | Attribute | Value |

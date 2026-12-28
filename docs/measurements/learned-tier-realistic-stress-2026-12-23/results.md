@@ -7,6 +7,8 @@ status: completed
 
 # Experiment Results: Realistic-prompt stress test of the learned-tier fallback boundary
 
+Intermediary measurement artifacts: branch `feat/draft-map-shallow-heads` at commit `c8b0da0`, under `docs/measurements/learned-tier-realistic-stress-2026-12-23/` and `prototype/learned-tier/`.
+
 ## Summary
 
 | Attribute | Value |

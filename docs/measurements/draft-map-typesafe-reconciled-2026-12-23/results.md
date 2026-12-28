@@ -7,6 +7,8 @@ status: completed
 
 # Experiment Results: TypeSafe reconciled truth, repeated runs and whole-draft calibration
 
+Intermediary measurement artifacts: branch `feat/draft-map-reconciled-eval` at commit `b14f68e`, under `docs/measurements/draft-map-typesafe-reconciled-2026-12-23/` and `prototype/draft-map/`.
+
 ## Summary
 
 | Attribute | Value |

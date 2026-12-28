@@ -7,6 +7,8 @@ status: completed
 
 # Experiment results: the five-axis rubric for feature-request prompts
 
+Intermediary measurement artifacts: branch `feat/draft-map-shallow-heads` at commit `c8b0da0`, under `docs/measurements/five-axis-2026-12-07/`.
+
 ## Summary
 
 | Attribute | Value |

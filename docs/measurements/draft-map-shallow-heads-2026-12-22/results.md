@@ -7,6 +7,8 @@ status: completed
 
 # Experiment Results: Draft-map shallow-head labeller (study-kit tasks A and B)
 
+Intermediary measurement artifacts: branch `feat/draft-map-shallow-heads` at commit `c8b0da0`, under `docs/measurements/draft-map-shallow-heads-2026-12-22/` and `prototype/draft-map/`.
+
 ## Summary
 
 | Attribute | Value |

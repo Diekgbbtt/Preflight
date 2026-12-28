@@ -7,6 +7,8 @@ status: completed
 
 # Experiment results: the hierarchical three-axis rubric (v3h) versus the flat five-axis rubric (v2)
 
+Intermediary measurement artifacts: branch `feat/draft-map-shallow-heads` at commit `c8b0da0`, under `docs/measurements/grader-pathology-2026-12-09/`.
+
 ## Summary
 
 | Attribute | Value |

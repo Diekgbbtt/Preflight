@@ -7,6 +7,8 @@ status: completed
 
 # Experiment results: grader-pathology ablation across specification-improvement trajectories
 
+Intermediary measurement artifacts: branch `feat/draft-map-shallow-heads` at commit `c8b0da0`, under `docs/measurements/grader-pathology-2026-12-09/`.
+
 ## Summary
 
 | Attribute | Value |

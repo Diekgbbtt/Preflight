@@ -7,6 +7,8 @@ status: completed
 
 # Experiment Results: Deterministic layered rule-tier prototype
 
+Intermediary measurement artifacts: branch `feat/draft-map-shallow-heads` at commit `c8b0da0`, under `docs/measurements/rule-tier-2026-12-22/` and `prototype/rule-tier/`.
+
 ## Summary
 
 | Attribute | Value |

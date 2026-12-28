@@ -7,6 +7,8 @@ status: completed
 
 # Experiment Results: v4 leaf redefinitions, adversarial label repair and retraining
 
+Intermediary measurement artifacts: branch `feat/draft-map-shallow-heads` at commit `c8b0da0`, under `docs/measurements/learned-tier-v4-relabel-2026-12-24/` and `prototype/learned-tier/`.
+
 ## Summary
 
 | Attribute | Value |

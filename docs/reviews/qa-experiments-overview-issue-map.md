@@ -7,6 +7,8 @@ status: complete
 
 # Prompt-evaluation experiments overview and open-issue capture map
 
+Intermediary measurement artifacts for the experiments below live on `feat/draft-map-shallow-heads` at commit `c8b0da0`, `feat/prompt-eval-qa` at commit `faafc42`, and `feat/draft-map-reconciled-eval` at commit `b14f68e`, depending on the experiment.
+
 This document zooms out over the whole evaluation chain, names the residual critical quality defects, lists the open issues on origin, and maps each hypothesised root cause to open-issue capture.
 
 ## 1. Experiments overview, start to finish
@@ -20,7 +22,7 @@ This document zooms out over the whole evaluation chain, names the residual crit
 | 2026-12-16 | Ticket-aware deep review eval on `origin/lane-2/123-ticket-context-eval` (`#123`, `docs/measurements/ticket-context-2026-12-16/README.md`) | 2 x 2: deep-v4 or v5 candidate, ticket absent or present; 40 ticket drafts plus 11 no-ticket | Excluded-item questions 31 to 0; recall 17.3% to 56.9%; precision 66.4% misses 75% | One more prompt iteration before Phase B product change |
 | 2026-12-22 | QA residuals session (`docs/reviews/prompt-eval-qa-residuals.md`) | Four residuals: fixtures v1.1, quick prompt v6, outcome-label arbitration, benchmark redesign | Fixture check, tests, fake-CLI probes and benchmark pipeline pass; outcome sensitivity pilot ran 16 agent runs and 48 quick calls; prompt v6 panel gate failed at 6/15 all-zero and R1 stopped the remaining suites | Prompt v6 t0/trajectory/benchmark suites unexecuted; quick review lane moved to parallel agent; QA session passed by owner |
 | 2026-12-22 | Outcome-label sensitivity pilot (`docs/reviews/qa-outcome-label-pilot-results.md`) | Study-kit tasks A and B; 8 matched pairs; 16 agent runs; 48 quick-lane calls | Full 8/8 and paired 8/8 succeeded-first-send; exact McNemar p = 1.000; ceiling | Footprint-closure effect untested; oracle needs sensitivity design; truth 20 unchanged |
-| 2026-12-22 | Deep-review and enhancement check (`docs/measurements/qa-deep-enhance-2026-12-22/README.md`) | Two less specific study-kit drafts with one omitted requirement each; deep-v7, answers, improve v3, hidden tests | Starting drafts 3/4; enhanced prompts 4/4; deep review asked technical implementation questions, not the omitted requirement | Recovery came from ticket facts in answers (workspace artifact), not question targeting; quick score stayed 88 on all four drafts |
+| 2026-12-22 | Deep-review and enhancement check (`docs/measurements/qa-deep-enhance-2026-12-22/results.md`) | Two less specific study-kit drafts with one omitted requirement each; deep-v7, answers, improve v3, hidden tests | Starting drafts 3/4; enhanced prompts 4/4; deep review asked technical implementation questions, not the omitted requirement | Recovery came from ticket facts in answers (workspace artifact), not question targeting; quick score stayed 88 on all four drafts |
 
 Limitations carried across the chain: single model and single day per experiment; no cross-model replication; the deep-lane captures were partly orchestrator-authored; day-level drift is visible (the same delegation draft scored 35 to 40 in one session and 75 in another).
 

@@ -7,6 +7,8 @@ status: completed
 
 # Experiment Results: Footprint-closure outcome-label sensitivity pilot (study-kit tasks)
 
+Intermediary measurement artifacts: branch `feat/prompt-eval-qa` at commit `faafc42`, under `docs/measurements/qa-outcome-labels-2026-12-22/`.
+
 ## Summary
 
 | Attribute | Value |

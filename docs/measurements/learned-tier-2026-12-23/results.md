@@ -7,6 +7,8 @@ status: completed
 
 # Experiment Results: Learned shallow-head tier with deterministic rule-tier fallback
 
+Intermediary measurement artifacts: branch `feat/draft-map-shallow-heads` at commit `c8b0da0`, under `docs/measurements/learned-tier-2026-12-23/` and `prototype/learned-tier/`.
+
 ## Summary
 
 | Attribute | Value |

@@ -7,6 +7,8 @@ status: completed
 
 # Experiment Results: TypeSafe calibration and applicability variants (study-kit tasks A and B)
 
+Intermediary measurement artifacts: branch `feat/draft-map-reconciled-eval` at commit `b14f68e`, under `docs/measurements/draft-map-typesafe-calibration-2026-12-23/` and `prototype/draft-map/`.
+
 ## Summary
 
 | Attribute | Value |
