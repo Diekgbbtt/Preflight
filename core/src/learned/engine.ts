@@ -25,6 +25,8 @@ import { partContentHash, splitDraftParts } from "./parts";
 
 export const DEFAULT_MAX_CACHED_PART_VECTORS = 64;
 export const MISSING_PROBABILITY_WEIGHT = 0.5;
+/** A part contributes to a missing leaf when its head score reaches half the leaf threshold. */
+export const TARGET_SENTENCE_FLOOR_RATIO = 0.5;
 const TOP_WEIGHTS: Record<RubricTop, number> = { context: 25, changeReq: 50, successCriterions: 25 };
 const TOP_KEYS: ReadonlyArray<RubricTop> = ["context", "changeReq", "successCriterions"];
 
@@ -456,18 +458,18 @@ export function createLearnedDraftLabeller(options: {
       const scored = scoreShallowHeads(artifact.model, vector, policy);
       stats.partsScored++;
       const confidence = minFiredConfidence(scored);
-      let assignedLeaf: ScoredLeaf | null = null;
       for (const spec of LEAF_SPECS) {
         const leaf = scored.leaves[spec.key];
         if (!leaf) continue;
         const previous = maxLeafPresence.get(spec.key) ?? 0;
         if (leaf.gatedProb > previous) maxLeafPresence.set(spec.key, leaf.gatedProb);
-        if (!assignedLeaf || leaf.gatedProb > assignedLeaf.gatedProb) assignedLeaf = leaf;
-      }
-      if (assignedLeaf && !assignedLeaf.present) {
-        const sentences = targetSentences.get(assignedLeaf.key) ?? [];
-        sentences.push(part.text);
-        targetSentences.set(assignedLeaf.key, sentences);
+        // Each leaf head reads the same part vector independently. A below-threshold
+        // part can therefore contribute to several leaf attributes.
+        if (!leaf.present && leaf.gatedProb >= leaf.threshold * TARGET_SENTENCE_FLOOR_RATIO) {
+          const sentences = targetSentences.get(spec.key) ?? [];
+          sentences.push(part.text);
+          targetSentences.set(spec.key, sentences);
+        }
       }
       for (const hit of scored.fired) {
         if (!labels[hit.detail].includes(hit.label)) labels[hit.detail].push(hit.label);

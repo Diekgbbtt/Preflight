@@ -1,7 +1,7 @@
 // In-context examples for the deep reviewer. The draft, quick score and ranked
 // missing-leaf queue are the real outputs of the local learned scorer for the
 // study-kit A-partial and B-partial drafts. The replies are normalized captures
-// from the deep-v11 reviewer on those inputs.
+// from the deep-v13 reviewer on those inputs.
 import type { ContextManifest } from "./context";
 import type { MissingLeafAttributeInput, QuickScoreInput } from "./deepPrompt";
 
@@ -124,12 +124,16 @@ export const DEEP_PROMPT_EXAMPLES: ReadonlyArray<DeepPromptExample> = [
       {
         "detail": "taskContext",
         "leaf": "Contextual invariant",
-        "sentences": []
+        "sentences": [
+          "Keep results sorted by popularity."
+        ]
       },
       {
         "detail": "consequents",
         "leaf": "Decision settled or delegated",
-        "sentences": []
+        "sentences": [
+          "Make matching accent-insensitive so \"cafe\" finds Café Crème Beans and \"creme\" finds both Crème products."
+        ]
       },
       {
         "detail": "nonFunctional",
@@ -229,12 +233,16 @@ export const DEEP_PROMPT_EXAMPLES: ReadonlyArray<DeepPromptExample> = [
       {
         "detail": "consequents",
         "leaf": "Priority among asks",
-        "sentences": []
+        "sentences": [
+          "Make matching accent-insensitive so \"cafe\" finds Café Crème Beans and \"creme\" finds both Crème products."
+        ]
       },
       {
         "detail": "consequents",
         "leaf": "Rollback or migration path",
-        "sentences": []
+        "sentences": [
+          "Make matching accent-insensitive so \"cafe\" finds Café Crème Beans and \"creme\" finds both Crème products."
+        ]
       },
       {
         "detail": "target",
@@ -248,35 +256,35 @@ export const DEEP_PROMPT_EXAMPLES: ReadonlyArray<DeepPromptExample> = [
       "issues": [
         {
           "quote": "Fix the product search on the Bean & Leaf shop page.",
-          "problem": "The draft says the search is broken but not what fails today. It also names no file, component or search code. The agent must guess where the search lives and what the bug is.",
-          "suggestion": "Describe the current wrong behaviour, such as what a query returns now. Name the search component or file if you know it."
+          "problem": "The draft does not say what fails today, and it names no file, component or search code. The agent must guess where the search lives and which behaviour is the bug.",
+          "suggestion": "Describe the current wrong behaviour, for example what a query like 'cafe' returns now. Name the search component or file if you know it."
         },
         {
           "quote": "Keep results sorted by popularity.",
-          "problem": "The draft does not say where popularity comes from, such as a field, a sales count or a ranking. The agent cannot keep a sort it cannot find.",
-          "suggestion": "Name the popularity field or source. Say how ties are ordered."
+          "problem": "The draft does not say where popularity comes from, such as a field, a sales count or a ranking. The agent cannot keep a sort it cannot find, and ties are undefined.",
+          "suggestion": "Name the popularity field or source and say how equal results are ordered."
         },
         {
           "quote": "",
-          "problem": "No check is named to prove the fix works. The agent cannot tell when the work is finished.",
-          "suggestion": "Name a test or a manual check. For example, 'cafe' returns Café Crème Beans, 'SKU-4471' finds its product, and a description-only word returns nothing."
+          "problem": "No test or check is named to prove the fix works, so the agent cannot tell when it is done.",
+          "suggestion": "Name a test or manual check, for example 'cafe' returns Café Crème Beans, 'SKU-4471' finds its product, and a word found only in a description returns nothing."
         }
       ],
       "questions": [
         {
           "question": "What is wrong with the search today?",
-          "why": "The cause points to the right fix. Accent matching, SKU matching and description matching are different bugs.",
+          "why": "Accent matching, SKU matching, description matching and the empty state are different bugs. The agent needs to know which to fix.",
           "options": [
             "Accented names are not found",
-            "SKU search does not work or descriptions are matched",
-            "The empty-result message or Clear button is missing or wrong"
+            "SKUs are not searched or descriptions are matched",
+            "The empty-result message or Clear search button is missing or wrong"
           ]
         },
         {
-          "question": "Where does the search run?",
-          "why": "Filtering in the browser or on a server changes where accent-insensitive matching must be built.",
+          "question": "Where does the search run and where does the product data come from?",
+          "why": "Filtering in the browser or on a server changes where accent-insensitive matching and popularity sorting must be built.",
           "options": [
-            "In the browser on a loaded product list",
+            "In the browser on an already loaded product list",
             "On the server through an API or database query",
             "Not sure, the agent should find it"
           ]
@@ -285,17 +293,18 @@ export const DEEP_PROMPT_EXAMPLES: ReadonlyArray<DeepPromptExample> = [
           "question": "How should the fix be checked?",
           "why": "The agent needs a clear finish line.",
           "options": [
-            "Add or update automated tests",
+            "Add or update automated tests and run them",
             "Run existing tests only",
             "Manual check in the browser"
           ]
         }
       ],
       "assumptions": [
-        "The Bean & Leaf shop page is part of this repository.",
+        "The Bean & Leaf shop page is part of the project the agent works in.",
         "Matching is case-insensitive as well as accent-insensitive.",
-        "SKU matching can be partial, so a part of 'SKU-4471' also matches.",
-        "The empty-state message and Clear search button apply to the shop page search only."
+        "SKU matching can be partial, so part of 'SKU-4471' also matches.",
+        "The empty-state message and Clear search button apply only to the shop page search.",
+        "Popularity order already exists in the product data and does not need to be built."
       ],
       "ready": false
     }
@@ -370,12 +379,16 @@ export const DEEP_PROMPT_EXAMPLES: ReadonlyArray<DeepPromptExample> = [
       {
         "detail": "target",
         "leaf": "What changes there",
-        "sentences": []
+        "sentences": [
+          "On Save, send a PATCH to /api/profile through the existing API helper in src/api.ts."
+        ]
       },
       {
         "detail": "taskContext",
         "leaf": "Current behaviour or existing parts",
-        "sentences": []
+        "sentences": [
+          "Never send an invalid form."
+        ]
       },
       {
         "detail": "consequents",
@@ -470,36 +483,47 @@ export const DEEP_PROMPT_EXAMPLES: ReadonlyArray<DeepPromptExample> = [
       {
         "detail": "nonFunctional",
         "leaf": "Security, privacy or safety obligation",
-        "sentences": []
+        "sentences": [
+          "Show validation errors only after the user leaves a field, not while they are typing;"
+        ]
       },
       {
         "detail": "target",
         "leaf": "Enumerated places",
-        "sentences": []
+        "sentences": [
+          "Fix the account settings form in the Bean & Leaf shop."
+        ]
       },
       {
         "detail": "nonFunctional",
         "leaf": "Monitoring or observability obligation",
-        "sentences": []
+        "sentences": [
+          "If saving fails, keep everything the user typed, show an inline error \"Couldn't save your changes.\" with a Retry button that retries the save, and do not use alerts."
+        ]
       }
     ],
     "reply": {
       "issues": [
         {
           "quote": "through the existing API helper in src/api.ts",
-          "problem": "No source in the material shows that src/api.ts exists or which helper in it to call. The agent would have to guess the helper's name and how it reports failures, which the Retry behaviour depends on.",
+          "problem": "No source in the material shows that src/api.ts exists or which helper in it to call. The agent would have to guess the helper's name and how it reports failures, and the Retry behaviour depends on that.",
           "suggestion": "Name the helper function to call, or confirm that src/api.ts exists and say how it signals a failed request."
         },
         {
           "quote": "Fix the account settings form in the Bean & Leaf shop.",
-          "problem": "The draft does not say which file or component holds the form, nor which fields it has. 'Never send an invalid form' needs a definition of invalid for each field.",
-          "suggestion": "Name the form's file or component and list each field with its validity rule."
+          "problem": "The draft says 'fix' but not what is wrong today. It names no file or component for the form and lists no fields. 'Never send an invalid form' needs a validity rule for each field.",
+          "suggestion": "Name the form's file or component. Describe the current wrong behaviour. List each field with its validity rule."
+        },
+        {
+          "quote": "",
+          "problem": "No test or check is named, so the agent cannot tell when blur-only errors, the 3-second Saved message and the Retry flow work.",
+          "suggestion": "Name a test or manual check. For example: leave an invalid email field and see the error, save and see '✓ Saved' disappear after about 3 seconds, fail a save and see Retry resend the typed data."
         }
       ],
       "questions": [
         {
-          "question": "Does the form's validation or its error and saved messages share code with other forms, such as checkout or sign-up, that must keep their current behaviour?",
-          "why": "If the code is shared, changing it when fields are left could break other screens. The agent needs to know whether to change it in place or only for this form.",
+          "question": "Does the form's validation, or its error and saved messages, share code with other forms such as checkout or sign-up that must keep their current behaviour?",
+          "why": "If the code is shared, changing when errors appear could break other screens. The agent must know whether to change it in place or only for this form.",
           "options": [
             "Only the account settings form changes; leave all other forms alone",
             "The shared validation may change and the other forms should behave the same way",
@@ -508,7 +532,7 @@ export const DEEP_PROMPT_EXAMPLES: ReadonlyArray<DeepPromptExample> = [
         },
         {
           "question": "Where do the validation rules come from, and which fields does the form have?",
-          "why": "The agent must know what counts as an invalid email and any other field. Otherwise it may invent rules that differ from the server's.",
+          "why": "The agent must know what counts as invalid for each field. Otherwise it may invent rules that differ from the server's.",
           "options": [
             "Reuse the validation rules already in the form code",
             "Follow the rules the /api/profile endpoint enforces",
@@ -517,19 +541,20 @@ export const DEEP_PROMPT_EXAMPLES: ReadonlyArray<DeepPromptExample> = [
         },
         {
           "question": "What check should prove the change works?",
-          "why": "The draft names no test or command, so the agent cannot confirm that the blur-only errors, the 3-second message and the Retry flow work.",
+          "why": "The draft names no test or command, so the agent has no finish line.",
           "options": [
-            "Add or update automated tests for these behaviours and run the existing test command",
+            "Add or update automated tests and run the existing test command",
             "Manual check in the browser by following the described steps",
             "Both automated tests and a manual check"
           ]
         }
       ],
       "assumptions": [
-        "The 'Bean & Leaf shop' is the web front end in this repository, and the account settings form already exists.",
+        "The Bean & Leaf shop is the web front end in this repository, and the account settings form already exists.",
         "The 'existing API helper' is a function in src/api.ts that the agent can call to send the PATCH request.",
         "'About 3 seconds' allows a small tolerance and does not need an exact timer value.",
-        "Retry sends the same data the user typed in the form."
+        "Retry sends the same data the user typed in the form.",
+        "Errors for a field also show after a failed Save attempt on an untouched invalid field, since an invalid form is never sent."
       ],
       "ready": false
     }

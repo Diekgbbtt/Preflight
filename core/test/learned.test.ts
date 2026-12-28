@@ -11,6 +11,7 @@ import {
   MinilmEncoder,
   parseShallowHeadsArtifact,
   rankMissingLeaves,
+  TARGET_SENTENCE_FLOOR_RATIO,
 } from "../src/learned";
 import { DEEP_PROMPT_EXAMPLES } from "../src/deepExamples";
 import { countLeaves, deriveTops } from "../src/rubric";
@@ -140,6 +141,22 @@ describe("learned-tier draft labeller", () => {
     for (const item of map.missing) {
       for (const sentence of item.targetSentences) {
         expect(map.parts.some((part) => part.text === sentence)).toBe(true);
+      }
+    }
+    const insensitive = map.parts[2].text;
+    const sharedBy = map.missing.filter((item) => item.targetSentences.includes(insensitive));
+    expect(sharedBy.length).toBeGreaterThan(1);
+    expect(sharedBy.map((item) => item.leaf)).toEqual(
+      expect.arrayContaining(["Decision settled or delegated", "Priority among asks", "Rollback or migration path"]),
+    );
+    for (const item of map.missing) {
+      const spec = `${item.detail}::${item.leaf}`;
+      for (const sentence of item.targetSentences) {
+        const part = map.parts.find((candidate) => candidate.text === sentence)!;
+        const score = part.leafScores?.[spec];
+        expect(score).toBeDefined();
+        expect(score!.gatedProb).toBeGreaterThanOrEqual(score!.threshold * TARGET_SENTENCE_FLOOR_RATIO);
+        expect(score!.present).toBe(false);
       }
     }
     const span = map.evidence[0].span;
