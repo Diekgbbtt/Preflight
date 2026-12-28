@@ -13,6 +13,7 @@ import {
   scoreShallowHeads,
   type FiredLeaf,
   type LabelBucket,
+  type LeafSpec,
   type ScoredLeaf,
   type ShallowHeadScore,
   type ShallowHeadsArtifact,
@@ -23,7 +24,9 @@ import { MinilmEncoder, type MinilmTokenizer } from "./minilm";
 import { partContentHash, splitDraftParts } from "./parts";
 
 export const DEFAULT_MAX_CACHED_PART_VECTORS = 64;
+export const MISSING_PROBABILITY_WEIGHT = 0.5;
 const TOP_WEIGHTS: Record<RubricTop, number> = { context: 25, changeReq: 50, successCriterions: 25 };
+const TOP_KEYS: ReadonlyArray<RubricTop> = ["context", "changeReq", "successCriterions"];
 
 export interface LearnedPart {
   id: string;
@@ -55,13 +58,19 @@ export interface RankedMissingLeaf {
   rank: number;
   detail: LabelBucket;
   leaf: string;
-  top: RubricTop;
-  topScore: number;
-  topWeight: number;
+  top: RubricTop | null;
+  topScore: number | null;
+  topWeight: number | null;
   detailScore: number;
-  normalizedTop: number;
-  weakness: number;
+  normalizedTop: number | null;
+  weakness: number | null;
   order: number;
+  conditional: boolean;
+  missingProbability: number;
+  priority: number;
+  counterfactualFloor: number;
+  counterfactualScore: number;
+  targetSentences: string[];
 }
 
 export interface LearnedDraftMap {
@@ -158,46 +167,139 @@ function deriveDetails(labels: RubricLabels): RubricDetailDimensions & { context
 
 const BUCKET_ORDER = new Map(LEAF_SPECS.map((spec, index) => [spec.key, index]));
 
-function rankMissingLeaves(
+function cloneLabels(labels: RubricLabels): RubricLabels {
+  return {
+    systemContext: [...(labels.systemContext ?? [])],
+    taskContext: [...(labels.taskContext ?? [])],
+    functional: [...(labels.functional ?? [])],
+    nonFunctional: [...(labels.nonFunctional ?? [])],
+    target: [...(labels.target ?? [])],
+    consequents: [...(labels.consequents ?? [])],
+    successCriterions: [...(labels.successCriterions ?? [])],
+  };
+}
+
+function withLeaf(labels: RubricLabels, spec: LeafSpec): RubricLabels {
+  const next = cloneLabels(labels);
+  if (!next[spec.detail].includes(spec.label)) next[spec.detail].push(spec.label);
+  return next;
+}
+
+function topForBucket(key: LabelBucket): RubricTop | null {
+  if (key === "successCriterions") return "successCriterions";
+  if (key === "systemContext" || key === "taskContext") return "context";
+  if (key === "nonFunctional") return null;
+  return "changeReq";
+}
+
+/**
+ * Dynamic missing-leaf ranking. Non-conditional leaves rank first; conditional
+ * leaves, including every nonFunctional leaf, rank after them. Each group is
+ * sorted greedily: after a leaf is picked it is treated as satisfied, so the
+ * next pick sees the updated tops and can move to another weakest top.
+ */
+export function rankMissingLeaves(
   labels: RubricLabels,
   details: RubricDetailDimensions,
   tops: RubricTopDimensions,
   assessedBuckets: ReadonlyArray<string>,
+  options: {
+    leafProbabilities?: ReadonlyMap<string, number>;
+    targetSentences?: ReadonlyMap<string, readonly string[]>;
+  } = {},
 ): RankedMissingLeaf[] {
   const assessed = new Set(assessedBuckets);
   const present = new Set<string>();
   for (const key of LABEL_KEYS) {
     for (const label of labels[key] ?? []) present.add(`${key}::${label}`);
   }
-  const missing: Omit<RankedMissingLeaf, "rank">[] = [];
+  const groups: Array<Array<{
+    spec: LeafSpec;
+    top: RubricTop | null;
+    detailScore: number;
+    order: number;
+    probability: number;
+    conditional: boolean;
+  }>> = [[], []];
   for (const key of LABEL_KEYS) {
     if (!assessed.has(key)) continue;
-    const top: RubricTop | null = key === "successCriterions" ? "successCriterions" : key === "systemContext" || key === "taskContext" ? "context" : key === "nonFunctional" ? null : "changeReq";
-    if (!top) continue;
+    const top = topForBucket(key);
     const detailScore = key === "successCriterions" ? tops.successCriterions : details[key];
     for (const spec of LEAF_SPECS) {
-      if (spec.detail !== key || spec.conditional) continue;
+      if (spec.detail !== key) continue;
       if (present.has(spec.key)) continue;
-      const normalizedTop = tops[top] / TOP_WEIGHTS[top];
-      missing.push({
-        detail: spec.detail,
-        leaf: spec.label,
+      const conditional = spec.conditional || key === "nonFunctional";
+      groups[conditional ? 1 : 0].push({
+        spec,
         top,
-        topScore: tops[top],
-        topWeight: TOP_WEIGHTS[top],
         detailScore,
-        normalizedTop: Number(normalizedTop.toFixed(4)),
-        weakness: Number((1 - normalizedTop).toFixed(4)),
         order: BUCKET_ORDER.get(spec.key) ?? 999,
+        probability: Math.max(0, Math.min(1, options.leafProbabilities?.get(spec.key) ?? 0)),
+        conditional,
       });
     }
   }
-  missing.sort((a, b) =>
-    a.normalizedTop - b.normalizedTop
-    || TOP_WEIGHTS[b.top] - TOP_WEIGHTS[a.top]
-    || a.detailScore - b.detailScore
-    || a.order - b.order);
-  return missing.map((item, index) => ({ rank: index + 1, ...item }));
+
+  const ranked: Omit<RankedMissingLeaf, "rank">[] = [];
+  for (const candidates of groups) {
+    const remaining = [...candidates];
+    const virtual = cloneLabels(labels);
+    while (remaining.length > 0) {
+      let best: (typeof remaining)[number] | null = null;
+      let bestResult: {
+        priority: number;
+        counterfactualScore: number;
+        counterfactualFloor: number;
+        missingProbability: number;
+        balanced: number;
+      } | null = null;
+      for (const candidate of remaining) {
+        const missingProbability = 1 - candidate.probability;
+        const plusTops = deriveTops(withLeaf(virtual, candidate.spec));
+        const counterfactualFloor = Math.min(
+          ...TOP_KEYS.map((key) => plusTops[key] / TOP_WEIGHTS[key]),
+        );
+        const counterfactualScore = weightedTotal(plusTops) / 100;
+        const balanced = 0.5 * counterfactualFloor + 0.5 * counterfactualScore;
+        const priority = MISSING_PROBABILITY_WEIGHT * missingProbability
+          + (1 - MISSING_PROBABILITY_WEIGHT) * counterfactualFloor;
+        const beats = !best || !bestResult
+          || priority > bestResult.priority
+          || (priority === bestResult.priority && balanced > bestResult.balanced)
+          || (priority === bestResult.priority && balanced === bestResult.balanced && candidate.detailScore < best!.detailScore)
+          || (priority === bestResult.priority && balanced === bestResult.balanced && candidate.detailScore === best!.detailScore && candidate.order < best!.order);
+        if (beats) {
+          best = candidate;
+          bestResult = { priority, counterfactualScore, counterfactualFloor, missingProbability, balanced };
+        }
+      }
+      if (!best || !bestResult) break;
+      const top = best.top;
+      const normalizedTop = top ? tops[top] / TOP_WEIGHTS[top] : null;
+      ranked.push({
+        detail: best.spec.detail,
+        leaf: best.spec.label,
+        top,
+        topScore: top ? tops[top] : null,
+        topWeight: top ? TOP_WEIGHTS[top] : null,
+        detailScore: best.detailScore,
+        normalizedTop: normalizedTop === null ? null : Number(normalizedTop.toFixed(4)),
+        weakness: normalizedTop === null ? null : Number((1 - normalizedTop).toFixed(4)),
+        order: best.order,
+        conditional: best.conditional,
+        missingProbability: Number(bestResult.missingProbability.toFixed(4)),
+        priority: Number(bestResult.priority.toFixed(6)),
+        counterfactualFloor: Number(bestResult.counterfactualFloor.toFixed(4)),
+        counterfactualScore: Number(bestResult.counterfactualScore.toFixed(4)),
+        targetSentences: [...(options.targetSentences?.get(best.spec.key) ?? [])],
+      });
+      const pickedIndex = remaining.indexOf(best);
+      if (pickedIndex >= 0) remaining.splice(pickedIndex, 1);
+      const nextVirtual = withLeaf(virtual, best.spec);
+      for (const key of LABEL_KEYS) virtual[key] = nextVirtual[key];
+    }
+  }
+  return ranked.map((item, index) => ({ rank: index + 1, ...item }));
 }
 
 function stripScore(scored: ShallowHeadScore): Pick<ShallowHeadScore, "topProb" | "detailProb"> {
@@ -266,6 +368,8 @@ export function createLearnedDraftLabeller(options: {
     const evidence: LearnedEvidence[] = [];
     const parts: LearnedPart[] = [];
     const signalCounts: Record<string, number> = {};
+    const maxLeafPresence = new Map<string, number>();
+    const targetSentences = new Map<string, string[]>();
 
     for (const part of rawParts) {
       let vector = cachedVector(part.text);
@@ -276,6 +380,19 @@ export function createLearnedDraftLabeller(options: {
       const scored = scoreShallowHeads(artifact.model, vector, policy);
       stats.partsScored++;
       const confidence = minFiredConfidence(scored);
+      let assignedLeaf: ScoredLeaf | null = null;
+      for (const spec of LEAF_SPECS) {
+        const leaf = scored.leaves[spec.key];
+        if (!leaf) continue;
+        const previous = maxLeafPresence.get(spec.key) ?? 0;
+        if (leaf.gatedProb > previous) maxLeafPresence.set(spec.key, leaf.gatedProb);
+        if (!assignedLeaf || leaf.gatedProb > assignedLeaf.gatedProb) assignedLeaf = leaf;
+      }
+      if (assignedLeaf && !assignedLeaf.present) {
+        const sentences = targetSentences.get(assignedLeaf.key) ?? [];
+        sentences.push(part.text);
+        targetSentences.set(assignedLeaf.key, sentences);
+      }
       for (const hit of scored.fired) {
         if (!labels[hit.detail].includes(hit.label)) labels[hit.detail].push(hit.label);
         evidence.push({
@@ -336,7 +453,10 @@ export function createLearnedDraftLabeller(options: {
     const details = deriveDetails(labels);
     const tops = deriveTops(labels);
     const score = weightedTotal(tops);
-    const missing = rankMissingLeaves(labels, details, tops, LABEL_KEYS);
+    const missing = rankMissingLeaves(labels, details, tops, LABEL_KEYS, {
+      leafProbabilities: maxLeafPresence,
+      targetSentences,
+    });
     return {
       promptHash: hashPrompt(text),
       rubricVersion: RUBRIC_VERSION,

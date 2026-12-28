@@ -42,7 +42,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<{
     deleteStores: { questions, reviews, sends },
   });
   taskServiceRef = taskService;
-  const panel = new PromptPanel(context.extensionUri, workspace, log, sends, debug, usageRecovery, { reviews, questions, consent }, taskService);
+  const panel = new PromptPanel(context.extensionUri, workspace, log, sends, debug, usageRecovery, { reviews, questions, consent }, taskService, learnedTier);
 
   // Fire and forget: activation never waits on the answer.
   void ensureConsent(context);

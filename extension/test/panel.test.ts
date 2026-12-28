@@ -11,6 +11,7 @@ import { FEEDBACK_PAUSE_MS, PromptPanel } from "../src/panel";
 import { PROTOCOL_VERSION } from "../src/protocol";
 import type { TaskEventPayload } from "@prompt-preflight/core";
 import type { WorkspaceIndex } from "../src/workspace";
+import type { LearnedTierClient } from "../src/learned/client";
 import { StudyLog } from "../src/studyLog";
 import type * as vscode from "vscode";
 
@@ -71,12 +72,12 @@ let usageRecovery: AgentUsageRecovery;
 let log: StudyLog;
 const view = () => ({ webview: { options: {}, cspSource: "", asWebviewUri: () => "", postMessage: (m: unknown) => messages.push(m), onDidReceiveMessage: (fn: typeof receive) => { receive = fn; } }, onDidChangeVisibility: () => {} } as unknown as vscode.WebviewView);
 /** A new host over the same storage, as after a window reload. */
-function reloadPanel(): PromptPanel {
+function reloadPanel(learnedTier?: LearnedTierClient): PromptPanel {
   const questions = new JsonlRepository<Question>(path.join(dir, "questions.jsonl"));
   const reviews = new JsonlRepository<DeepReviewRecord>(path.join(dir, "reviews.jsonl"));
   const next = new PromptPanel(platform.Uri.file(dir) as vscode.Uri, { root: dir, context: () => ({}), notes: () => "", paths: () => paths } as unknown as WorkspaceIndex, log, sends, debug, usageRecovery,
     { reviews, questions, consent: () => consent },
-    new TaskService(tasks, { deleteStores: { questions, reviews, sends } }));
+    new TaskService(tasks, { deleteStores: { questions, reviews, sends } }), learnedTier);
   next.resolveWebviewView(view());
   return next;
 }
@@ -507,6 +508,25 @@ process.stdin.on("end", () => {
     delete platform.settings.codexPath;
   }
 });
+it("forwards under-threshold learned-tier leaf sentences to the deep reviewer prompt", async () => {
+  const log = path.join(dir, "stdin.log");
+  await writeFile(platform.settings.claudePath as string, loggingCli(log));
+  const analyzeDraft = vi.fn(async () => ({
+    missing: [
+      { detail: "functional", leaf: "Capability", targetSentences: ["Fix the login."] },
+      { detail: "target", leaf: "Surface", targetSentences: [] },
+    ],
+  }));
+  const next = reloadPanel({ analyzeDraft } as unknown as LearnedTierClient);
+  next.setText("Fix the login");
+  await receive({ type: "deepReview" });
+  const calls = (await readFile(log, "utf8")).split("\n---\n").filter(Boolean);
+  expect(analyzeDraft).toHaveBeenCalledWith("Fix the login");
+  expect(calls.at(-1)).toContain("<missing-leaf-sentences>");
+  expect(calls.at(-1)).toContain("functional / Capability:\n- Fix the login.");
+  expect(calls.at(-1)).not.toContain("target / Surface");
+});
+
 it("shows the deep review as the C5 view and stores the review and its questions (#47)", async () => {
   panel.setText("Add greet to an appropriate module");
   await receive({ type: "deepReview" });

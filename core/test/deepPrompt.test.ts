@@ -55,6 +55,7 @@ describe("buildDeepPrompt", () => {
       }),
     }).user;
     const tags = ["<manifest>", "<workspace>", "<session>", "<qa>", "<draft>"].map((t) => full.indexOf(t));
+    expect(full).not.toContain("<missing-leaf-sentences>");
     expect(tags.every((i) => i >= 0)).toBe(true);
     expect([...tags].sort((a, b) => a - b)).toEqual(tags);
     expect(full).toContain("--- prompt-files src/a.ts");
@@ -125,6 +126,7 @@ const SYSTEM_HASHES: Record<string, string> = {
   "deep-v5": "f2a87e74cae16058",
   "deep-v6": "e16579f206a4e1d0",
   "deep-v7": "73d2ed0e7e23f6c4",
+  "deep-v8": "ea86058ae82cf420",
 };
 
 const systemHash = () => createHash("sha256").update(buildDeepPrompt({ bundle: bundle() }).system).digest("hex").slice(0, 16);
@@ -160,6 +162,28 @@ describe("deep prompt text (#13)", () => {
     expect(withScore.user).toContain("weighted 56");
     const without = buildDeepPrompt({ bundle: bundle() });
     expect(without.user).not.toContain("<quick-score>");
+  });
+
+  it("forwards only leaves with target sentences and omits the section when none have sentences", () => {
+    const withSentences = buildDeepPrompt({
+      bundle: bundle(),
+      missingLeafSentences: [
+        { detail: "functional", leaf: "Capability", sentences: ["  Fix the search.  ", ""] },
+        { detail: "target", leaf: "Surface", sentences: [] },
+        { detail: "consequents", leaf: "Work order", sentences: ["   "] },
+      ],
+    }).user;
+    expect(withSentences).toContain("<missing-leaf-sentences>");
+    expect(withSentences).toContain("functional / Capability:\n- Fix the search.");
+    expect(withSentences).not.toContain("target / Surface");
+    expect(withSentences).not.toContain("Work order");
+    expect(withSentences.indexOf("<missing-leaf-sentences>")).toBeLessThan(withSentences.indexOf("<draft>"));
+
+    const without = buildDeepPrompt({
+      bundle: bundle(),
+      missingLeafSentences: [{ detail: "target", leaf: "Surface", sentences: [] }],
+    }).user;
+    expect(without).not.toContain("<missing-leaf-sentences>");
   });
 
   it("matches the hash recorded for its version", () => {

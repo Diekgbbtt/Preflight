@@ -1,6 +1,12 @@
 // Deep feedback contract (#46): ContextBundle in, persisted DeepReview out.
 import { assemble, estimateTokens as defaultEstimate, type ContextManifest, type ContextSource, type ContextSourceEntry, type RedactResult } from "./context";
-import { buildDeepPrompt, DEEP_PROMPT_VERSION, restoreMentions, type QuickScoreInput } from "./deepPrompt";
+import {
+  buildDeepPrompt,
+  DEEP_PROMPT_VERSION,
+  restoreMentions,
+  type MissingLeafSentenceInput,
+  type QuickScoreInput,
+} from "./deepPrompt";
 import { exceedsBudget, exceedsContext, mapError, type FeedbackError } from "./errors";
 import type { ModelProvider } from "./model";
 import type { Clock, Event, IdGenerator, Repository } from "./repository";
@@ -107,6 +113,8 @@ export interface DeepFeedbackInput {
   sessionId?: string;
   /** The latest fresh quick score, when the caller holds one; feeds the targeting chain. */
   quickScore?: QuickScoreInput;
+  /** Under-threshold draft sentences assigned to missing leaf attributes. */
+  missingLeafSentences?: ReadonlyArray<MissingLeafSentenceInput>;
 }
 
 export type DeepFeedbackResult = { ok: true; reviewId: string; review: DeepReviewRecord } | { ok: false; error: FeedbackError };
@@ -270,7 +278,11 @@ export async function deepFeedback(input: DeepFeedbackInput, deps: DeepFeedbackD
       extraEntries: instructionEntries(block.files, instructionsSkipped, caps.supportsInstructionFiles),
       signal,
     });
-    const prompt = buildDeepPrompt({ bundle, ...(input.quickScore ? { quickScore: input.quickScore } : {}) }, block.text);
+    const prompt = buildDeepPrompt({
+      bundle,
+      ...(input.quickScore ? { quickScore: input.quickScore } : {}),
+      ...(input.missingLeafSentences ? { missingLeafSentences: input.missingLeafSentences } : {}),
+    }, block.text);
     const promptTokens = bundle.manifest.totalTokens + estimate(prompt.system);
     if (exceedsBudget(bundle.manifest.totalTokens, bundle.manifest.budget) || exceedsContext(promptTokens, caps.maxContextTokens)) {
       return { ok: false, error: tooLarge() };
