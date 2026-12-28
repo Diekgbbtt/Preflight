@@ -8,6 +8,7 @@ Vague prompts make agents guess, loop and spend tokens. Preflight checks the pro
 
 - [Install, settings, workflow and troubleshooting](docs/USAGE.md)
 - [Current architecture and data flow](docs/ARCHITECTURE.md)
+- [Evidence and research index](docs/measurements/README.md)
 - [Contributing and validation](CONTRIBUTING.md)
 - [Prioritized improvement suggestions and linked GitHub issues](docs/IMPROVEMENTS.md)
 
