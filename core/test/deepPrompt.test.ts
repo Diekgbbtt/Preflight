@@ -128,6 +128,7 @@ const SYSTEM_HASHES: Record<string, string> = {
   "deep-v7": "73d2ed0e7e23f6c4",
   "deep-v8": "ea86058ae82cf420",
   "deep-v9": "be99215e14d392f5",
+  "deep-v10": "69ed09bbb3fa35cb",
 };
 
 const systemHash = () => createHash("sha256").update(buildDeepPrompt({ bundle: bundle() }).system).digest("hex").slice(0, 16);
@@ -138,10 +139,19 @@ describe("deep prompt text (#13)", () => {
     expect(system).toContain("Treat <missing-leaf-attributes> as the authoritative, already ranked list of missing attributes");
     expect(system).toContain("Keep its order");
     expect(system).toContain("Do not re-rank it with top weights, detail scores, rubric definitions or your own checklist");
-    expect(system).toContain("Take at most the first three as this review's batch");
-    expect(system).toContain("Write one issue or one question per attribute");
+    expect(system).toContain("Decide qualitatively whether the attribute is sufficiently specified for the coding agent");
+    expect(system).toContain("Do not use keyword matching or a fixed count");
+    expect(system).toContain("the first entry that is unresolved after step 2");
+    expect(system).toContain("Keep the review focused on that single attribute");
+    expect(system).toContain("Multiple questions may address different parts of the same attribute");
+    expect(system).toContain("may stay at the front across several reviews until the answers make it sufficiently specified");
+    expect(system).toContain("keep it at the front for the next review and ask up to three follow-up questions");
+    expect(system).toContain("Ask at most three questions for the current attribute in one review");
+    expect(system).toContain("at most 3 entries per review for the current attribute");
+    expect(system).not.toContain("Write one issue or one question per attribute");
+    expect(system).not.toContain("Take a batch of at most three");
     expect(system).toContain("The queue is a snapshot from the quick score");
-    expect(system).toContain("Mark it settled and never re-ask it");
+    expect(system).toContain("Mark it sufficiently specified and never re-ask it");
     expect(system).toContain("A skipped question stays open unless other material settles it");
     expect(system).toContain('return "issues": [], "questions": [], "assumptions": [], "ready": true');
     expect(system).toContain("Use them as draft evidence for the question or issue, never as settled evidence");

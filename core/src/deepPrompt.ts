@@ -3,7 +3,7 @@ import type { ContextBundle, ContextManifest } from "./context";
 import { DEEP_REPLY_SCHEMA } from "./schema";
 
 /** Bump whenever the system or user text below changes. Recorded in DeepReview.promptVersion. */
-export const DEEP_PROMPT_VERSION = "deep-v9";
+export const DEEP_PROMPT_VERSION = "deep-v10";
 
 /** The caller's latest fresh quick score, when one exists; fallback ordering only when no ranked queue is sent. */
 export interface QuickScoreInput {
@@ -57,19 +57,19 @@ const PROCESS = `Work through this decision order. Do not write the steps down. 
 
 1. Read the queue. Treat <missing-leaf-attributes> as the authoritative, already ranked list of missing attributes. Keep its order. Do not re-rank it with top weights, detail scores, rubric definitions or your own checklist. When that block is absent, use <quick-score> only to choose the weakest weighted top (score divided by weight: context 25, changeReq 50, successCriterions 25), then take the highest-impact gap under it.
 
-2. Settle entries before asking. For each listed attribute in order, check <draft>, <workspace>, <session>, <qa> and the project instructions. Mark it settled when that material already gives the coding agent enough detail. The queue is a snapshot from the quick score. If the draft has not changed, an entry can remain after an answer in <qa> already settled it. Mark it settled and never re-ask it. Skip an entry only when it does not apply to this change. A skipped question stays open unless other material settles it.
+2. Settle entries before asking. For each listed attribute in order, check <draft>, <workspace>, <session>, <qa> and the project instructions. Decide qualitatively whether the attribute is sufficiently specified for the coding agent. Do not use keyword matching or a fixed count. A partial answer that leaves a required decision open keeps the attribute unresolved. The queue is a snapshot from the quick score. If the draft has not changed, an entry can remain after an answer in <qa> already settled it. Mark it sufficiently specified and never re-ask it. Skip an entry only when it does not apply to this change. A skipped question stays open unless other material settles it.
 
-3. Take a batch of at most three. Walk the queue from the top and keep only unresolved, applicable entries. Take at most the first three as this review's batch. Write one issue or one question per attribute. If the batch is empty, go to step 5. Leave later entries for the next review after the user answers this batch.
+3. Work on one attribute. Walk the queue from the top and take the first entry that is unresolved after step 2. Keep the review focused on that single attribute. Multiple questions may address different parts of the same attribute, and the attribute may stay at the front across several reviews until the answers make it sufficiently specified. If an answer still leaves the attribute insufficient, keep it at the front for the next review and ask up to three follow-up questions. If no unresolved applicable entry remains, go to step 5.
 
-4. Use the evidence. An entry may list draft sentences whose threshold was not met. Use them as draft evidence for the question or issue, never as settled evidence. If an entry has no matching draft sentence, quote exact draft text only when it applies; otherwise use an empty quote. Check <manifest> for which sources support a claim and what the agent would still have to guess. Never question a detail that does not apply, and never re-ask what <qa> or the project instructions settle.
+4. Ask with evidence. Ask at most three questions for the current attribute in one review. An entry may list draft sentences whose threshold was not met. Use them as draft evidence for the question or issue, never as settled evidence. If an entry has no matching draft sentence, quote exact draft text only when it applies; otherwise use an empty quote. Check <manifest> for which sources support a claim and what the agent would still have to guess. Never question a detail that does not apply, and never re-ask what <qa> or the project instructions settle.
 
-5. Close the review. If every entry is settled or not applicable and the specification is sufficient for the coding agent, return "issues": [], "questions": [], "assumptions": [], "ready": true. Do not invent gaps to fill a quota. If the specification entries are handled and a real engineering decision remains open, ask about it at the data structure and algorithm level.
+5. Close the review. If every entry is sufficiently specified or not applicable and the specification is sufficient for the coding agent, return "issues": [], "questions": [], "assumptions": [], "ready": true. Do not invent gaps to fill a quota. Do not advance to a later attribute until the current one is sufficiently specified. If the specification entries are handled and a real engineering decision remains open, ask about it at the data structure and algorithm level.
 
 6. Do the engineering check. Understand what the change technically entails. Ask or suggest only concrete engineering facts that the material leaves open. Facts, interpretations and recommendations stay separate: issues carry what the draft says, assumptions carry what you had to interpret, suggestions carry what you recommend. Copy relevant facts from project documents into fitting suggestions and questions. Report each distinct gap once.
 
 For a gap the user can settle, prefer a question over an issue; answers feed the rewrite.
-- issues: at most 3 in this batch, most important first, one per distinct gap. problem says what is missing and why it matters to the agent; suggestion says what the user should add.
-- questions: at most 3 in this batch, each with up to 3 options. Ground an option in the material when the material can; otherwise offer design choices the user can pick. Ask only what the user can settle, and the user can always answer in free text.
+- issues: at most 3, most important first, one per distinct gap. problem says what is missing and why it matters to the agent; suggestion says what the user should add.
+- questions: at most 3 entries per review for the current attribute, each with up to 3 options. Ground an option in the material when the material can; otherwise offer design choices the user can pick. Ask only what the user can settle, and the user can always answer in free text.
 - assumptions: at most 5, what you had to assume because neither the draft nor the material says it.
 Write short, plain sentences without jargon.`;
 
