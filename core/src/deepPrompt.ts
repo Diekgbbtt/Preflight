@@ -4,7 +4,7 @@ import { DEEP_PROMPT_EXAMPLES, type DeepPromptExample } from "./deepExamples";
 import { DEEP_REPLY_SCHEMA } from "./schema";
 
 /** Bump whenever the system or user text below changes. Recorded in DeepReview.promptVersion. */
-export const DEEP_PROMPT_VERSION = "deep-v12";
+export const DEEP_PROMPT_VERSION = "deep-v13";
 
 /** The caller's latest fresh quick score, when one exists; fallback ordering only when no ranked queue is sent. */
 export interface QuickScoreInput {

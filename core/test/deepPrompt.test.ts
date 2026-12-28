@@ -132,6 +132,7 @@ const SYSTEM_HASHES: Record<string, string> = {
   "deep-v10": "69ed09bbb3fa35cb",
   "deep-v11": "1b5d82ee046aeb51",
   "deep-v12": "9fde3ddfd066ba67",
+  "deep-v13": "cf2eb3415d433ed2",
 };
 
 const systemHash = () => createHash("sha256").update(buildDeepPrompt({ bundle: bundle() }).system).digest("hex").slice(0, 16);
@@ -150,7 +151,7 @@ describe("deep prompt text (#13)", () => {
     expect(system).toContain("Repeat until the question list reaches three entries or no unresolved applicable entry remains");
     expect(system).toContain("One review may therefore address one, two or three attributes");
     expect(system).toContain("the questions list never exceeds three entries");
-    expect(system).toContain("Ask at most three questions in total per review, across the attributes reached in step 3");
+    expect(system).toContain("questions: at most 3 entries per review across the attributes reached in step 3");
     expect(system).toContain("at most 3 entries per review across the attributes reached in step 3");
     expect(system).not.toContain("Keep the review focused on that single attribute");
     expect(system).not.toContain("Do not advance to a later attribute until the current one is sufficiently specified");
