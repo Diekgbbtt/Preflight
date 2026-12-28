@@ -8,7 +8,7 @@ The source of truth stays in the spec, the feature descriptions and the impact m
 
 | Source | What it settles |
 |---|---|
-| `docs/plans/prompt-eval-cascade-spec.md` | implementation decisions 1-17, the Phase E amendment and the review-stage amendment |
+| `docs/plans/prompt-eval-cascade-spec.md` | implementation decisions 1-17, the Phase E amendment, the review-stage amendment and the rule-tier amendment |
 | `docs/plans/prompt-eval-cascade-features.md` | the shared model and the four feature descriptions |
 | `docs/plans/prompt-eval-cascade-impact-maps.md` | component maps R1-R5 from the original version |
 | `docs/research/cascade-attribute-collection.md` | the 37 detail leaves and 3 proof countables, with definitions, sources and ambiguous counterparts |

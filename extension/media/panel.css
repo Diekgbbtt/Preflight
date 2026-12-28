@@ -3,6 +3,11 @@ body {
   font-family: var(--vscode-font-family);
   font-size: var(--vscode-font-size);
   color: var(--vscode-foreground);
+  --q0: var(--vscode-charts-red, #f14c4c);
+  --q5: var(--vscode-charts-orange, #e8873a);
+  --q10: var(--vscode-charts-yellow, #cca700);
+  --q15: #8bc34a;
+  --q20: var(--vscode-charts-green, #73c991);
 }
 
 h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; margin: 16px 0 6px; opacity: .8; }
@@ -16,16 +21,23 @@ code { font-family: var(--vscode-editor-font-family); background: var(--vscode-t
 /* score */
 .score { display: flex; align-items: center; gap: 8px; }
 .bar { flex: 1; height: 6px; border-radius: 3px; background: var(--vscode-input-background); overflow: hidden; }
-.fill { height: 100%; width: 0; transition: width .2s; background: var(--vscode-descriptionForeground); }
-.fill.vague { background: var(--vscode-editorError-foreground, #f14c4c); }
-.fill.needs-work { background: var(--vscode-editorWarning-foreground, #cca700); }
-.fill.clear, .fill.trivial { background: var(--vscode-testing-iconPassed, #73c991); }
+.fill {
+  height: 100%;
+  width: 0;
+  transition: width .2s;
+  background: linear-gradient(90deg, var(--q0) 0%, var(--q5) 25%, var(--q10) 50%, var(--q15) 75%, var(--q20) 100%);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
 .level { font-size: 12px; white-space: nowrap; }
 .dims { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; min-height: 4px; }
 .dim { font-size: 11px; padding: 1px 6px; border-radius: 8px; border: 1px solid currentColor; }
-.dim.ok { color: var(--vscode-testing-iconPassed, #73c991); }
-.dim.mid { color: var(--vscode-editorWarning-foreground, #cca700); }
-.dim.bad { color: var(--vscode-editorError-foreground, #f14c4c); }
+.dim.top { background: var(--top-color); color: #1e1e1e; border-color: transparent; font-weight: 600; }
+.dim.top[data-step="0"] { --top-color: var(--q0); }
+.dim.top[data-step="5"] { --top-color: var(--q5); }
+.dim.top[data-step="10"] { --top-color: var(--q10); }
+.dim.top[data-step="15"] { --top-color: var(--q15); }
+.dim.top[data-step="20"] { --top-color: var(--q20); }
 
 /* current task label (#92); a muted line above the draft box */
 .task-title { font-size: 11px; color: var(--vscode-descriptionForeground, #7f7f7f); margin: 4px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

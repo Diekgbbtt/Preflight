@@ -1,4 +1,5 @@
 import type { LlmTrace, ModelProfile } from "@prompt-preflight/core";
+import type { QuickEvaluationLog } from "../learned/types";
 
 export type DebugLevel = "debug" | "info" | "warn" | "error";
 export type LlmMode = "quick" | "deep" | "improve";
@@ -33,6 +34,7 @@ export interface ReviewTrace {
 export interface DebugTrace {
   startReview(meta: ReviewTraceMeta): ReviewTrace;
   event(name: string, attributes?: Record<string, unknown>, level?: DebugLevel): void;
+  quickEvaluation(payload: QuickEvaluationLog): void;
   storage(action: string, attributes?: Record<string, unknown>): void;
   dispose(): Promise<void>;
 }
@@ -59,6 +61,7 @@ export const NOOP_REVIEW_TRACE: ReviewTrace = {
 export const NOOP_DEBUG_TRACE: DebugTrace = {
   startReview: () => NOOP_REVIEW_TRACE,
   event: () => undefined,
+  quickEvaluation: () => undefined,
   storage: () => undefined,
   dispose: () => Promise.resolve(),
 };

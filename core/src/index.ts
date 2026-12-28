@@ -24,3 +24,4 @@ export * from "./questions";
 export * from "./deepView";
 export * from "./groundedOptions";
 export * from "./tasks";
+export * from "./learned";

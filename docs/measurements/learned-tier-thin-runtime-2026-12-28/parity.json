@@ -1,0 +1,85 @@
+{
+  "rows": 1624,
+  "exactSets": 1613,
+  "mismatches": 11,
+  "leafLabelChanges": {
+    "tp": 2727,
+    "fp": 4,
+    "fn": 8
+  },
+  "heldOutRef": {
+    "microF1": 0.8372734436564224,
+    "tp": 2125,
+    "fp": 610,
+    "fn": 216
+  },
+  "heldOutThin": {
+    "microF1": 0.8375394321766562,
+    "tp": 2124,
+    "fp": 607,
+    "fn": 217
+  },
+  "meanCos": 0.9995296318787057,
+  "maxOneMinusCos": 0.013263167714353874,
+  "maxProbDelta": 0.23316691018871383,
+  "msPerRow": 102.81869943041872,
+  "msTotal": 166977.567875,
+  "mismatchSamples": [
+    {
+      "id": "test-shop-leaf-16-3",
+      "text": "The selection uses the first matching rule instead of the last one in Bean & Leaf Shop.",
+      "ref": [
+        "functional::Worked example",
+        "functional::Precedence or tie-break rule"
+      ],
+      "thin": [
+        "functional::Worked example",
+        "functional::Precedence or tie-break rule",
+        "nonFunctional::Consistency or determinism obligation"
+      ]
+    },
+    {
+      "id": "test-shop-leaf-31-2",
+      "text": "Point the change at shopStore, not ProductGrid.",
+      "ref": [
+        "target::Surface"
+      ],
+      "thin": [
+        "target::Surface",
+        "target::Disambiguated reference"
+      ]
+    },
+    {
+      "id": "test-shop-leaf-40-3",
+      "text": "When more than 6993 results match, show the first page.",
+      "ref": [
+        "functional::Capability",
+        "successCriterions::Conditional behaviour with result"
+      ],
+      "thin": [
+        "functional::Capability",
+        "functional::Input-output contract",
+        "successCriterions::Conditional behaviour with result"
+      ]
+    },
+    {
+      "id": "test-account-leaf-34-2",
+      "text": "Start with the data migration before wiring the UI in Bean & Leaf Account.",
+      "ref": [
+        "consequents::Named cross-component consequence",
+        "consequents::Work order"
+      ],
+      "thin": [
+        "consequents::Work order"
+      ]
+    },
+    {
+      "id": "test-catalog-leaf-02-3",
+      "text": "The benchmark in docs/task-catalog.md defines the target for this change.",
+      "ref": [
+        "systemContext::Source of truth"
+      ],
+      "thin": []
+    }
+  ]
+}

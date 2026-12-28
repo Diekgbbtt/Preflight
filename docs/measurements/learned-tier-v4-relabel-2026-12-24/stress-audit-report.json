@@ -1,0 +1,683 @@
+{
+  "meta": {
+    "created": "2026-12-23",
+    "corpusPath": "prototype/learned-tier/eval/fixtures/stress-prompts.json",
+    "corpusSha256": "8502b8acaba33ae4740d65e10d5bb8698b6f9be25da594da4f8f7dada6ec131c",
+    "blindSampleSha256": "5ca37a6770f67b7f9ef500cc5201caf34bab4d5962b2c346ecf430268aeffbc8",
+    "blindSampleRows": 122,
+    "reviewedRows": 122,
+    "missingReviews": [],
+    "reviewer": "independent general subagent (fresh context, blind sample and v4 label guide only)",
+    "reviewScope": "Independent reviewer saw row ids, split and text only. It did not read stress templates, corpus labels, provenance or training code.",
+    "corpusSha256MatchesBlind": true
+  },
+  "summary": {
+    "reviewedRows": 122,
+    "exactSetMatches": 108,
+    "exactSetRate": 0.8852,
+    "micro": {
+      "tp": 151,
+      "fp": 12,
+      "fn": 3,
+      "precision": 0.9264,
+      "recall": 0.9805,
+      "f1": 0.9527
+    },
+    "macroF1": 0.9662,
+    "supportedLeaves": 40,
+    "disagreementCount": 14
+  },
+  "bySplit": {
+    "dev": {
+      "rows": 58,
+      "exactMatches": 55,
+      "exactRate": 0.9483,
+      "microF1": 0.9809
+    },
+    "confirm": {
+      "rows": 64,
+      "exactMatches": 53,
+      "exactRate": 0.8281,
+      "microF1": 0.925
+    }
+  },
+  "byOrigin": {
+    "stress-directive": {
+      "rows": 24,
+      "exactMatches": 22,
+      "exactRate": 0.9167,
+      "microF1": 0.975
+    },
+    "stress-leaf": {
+      "rows": 49,
+      "exactMatches": 44,
+      "exactRate": 0.898,
+      "microF1": 0.9558
+    },
+    "stress-scenario-part": {
+      "rows": 25,
+      "exactMatches": 19,
+      "exactRate": 0.76,
+      "microF1": 0.8955
+    },
+    "stress-brief-part": {
+      "rows": 16,
+      "exactMatches": 15,
+      "exactRate": 0.9375,
+      "microF1": 0.9825
+    },
+    "stress-vague-negative": {
+      "rows": 8,
+      "exactMatches": 8,
+      "exactRate": 1,
+      "microF1": 0
+    }
+  },
+  "perLeaf": {
+    "Affected area": {
+      "tp": 17,
+      "fp": 1,
+      "fn": 1,
+      "support": 18,
+      "precision": 0.9444,
+      "recall": 0.9444,
+      "f1": 0.9444
+    },
+    "Source of truth": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "support": 3,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Workflow position": {
+      "tp": 2,
+      "fp": 1,
+      "fn": 0,
+      "support": 2,
+      "precision": 0.6667,
+      "recall": 1,
+      "f1": 0.8
+    },
+    "Platform or environment fact": {
+      "tp": 2,
+      "fp": 6,
+      "fn": 0,
+      "support": 2,
+      "precision": 0.25,
+      "recall": 1,
+      "f1": 0.4
+    },
+    "Scale or load fact": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "support": 3,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Term definition": {
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "support": 5,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Current behaviour or existing parts": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "support": 4,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Contextual invariant": {
+      "tp": 8,
+      "fp": 0,
+      "fn": 0,
+      "support": 8,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Observed problem evidence": {
+      "tp": 3,
+      "fp": 2,
+      "fn": 0,
+      "support": 3,
+      "precision": 0.6,
+      "recall": 1,
+      "f1": 0.75
+    },
+    "Stated assumption": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Negative requirement or non-goal": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "support": 2,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Capability": {
+      "tp": 22,
+      "fp": 1,
+      "fn": 1,
+      "support": 23,
+      "precision": 0.9565,
+      "recall": 0.9565,
+      "f1": 0.9565
+    },
+    "Beneficiary or applicability": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Input-output contract": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "support": 3,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Worked example": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Precedence or tie-break rule": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Failure or exception behaviour": {
+      "tp": 8,
+      "fp": 0,
+      "fn": 1,
+      "support": 9,
+      "precision": 1,
+      "recall": 0.8889,
+      "f1": 0.9412
+    },
+    "Performance limit": {
+      "tp": 6,
+      "fp": 0,
+      "fn": 0,
+      "support": 6,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Security, privacy or safety obligation": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "support": 4,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Accessibility obligation": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "support": 2,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Usability or output-limit obligation": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Compatibility or portability obligation": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Consistency or determinism obligation": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "support": 3,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Scalability or capacity obligation": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Resource or cost limit": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Monitoring or observability obligation": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "support": 4,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Surface": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "support": 4,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "What changes there": {
+      "tp": 10,
+      "fp": 0,
+      "fn": 0,
+      "support": 10,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Integration point or new-code bound": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Enumerated places": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "support": 3,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Disambiguated reference": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Named cross-component consequence": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "support": 2,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Decision settled or delegated": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Work order": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Rollback or migration path": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "support": 3,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Priority among asks": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Agent conduct rule": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Named test or check": {
+      "tp": 10,
+      "fp": 0,
+      "fn": 0,
+      "support": 10,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Outcome statement": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "Conditional behaviour with result": {
+      "tp": 3,
+      "fp": 1,
+      "fn": 0,
+      "support": 3,
+      "precision": 0.75,
+      "recall": 1,
+      "f1": 0.8571
+    }
+  },
+  "disagreements": [
+    {
+      "id": "stress-confirm-publishing-draft-sync-p1",
+      "split": "confirm",
+      "origin": "stress-scenario-part",
+      "text": "Each time a manuscript is saved, copy it to Postgres.",
+      "expected": [
+        "Capability",
+        "Workflow position"
+      ],
+      "reviewed": [
+        "Capability",
+        "Platform or environment fact",
+        "Workflow position"
+      ],
+      "missing": [],
+      "extra": [
+        "Platform or environment fact"
+      ]
+    },
+    {
+      "id": "stress-confirm-publishing-draft-planning-p2",
+      "split": "confirm",
+      "origin": "stress-scenario-part",
+      "text": "The team settled on storing drafts in Postgres in Inkwell Publishing.",
+      "expected": [
+        "Decision settled or delegated"
+      ],
+      "reviewed": [
+        "Decision settled or delegated",
+        "Platform or environment fact"
+      ],
+      "missing": [],
+      "extra": [
+        "Platform or environment fact"
+      ]
+    },
+    {
+      "id": "stress-dev-clinic-draft-permissions-p3",
+      "split": "dev",
+      "origin": "stress-scenario-part",
+      "text": "Encrypt the room before storing it in SQLite.",
+      "expected": [
+        "Security, privacy or safety obligation"
+      ],
+      "reviewed": [
+        "Platform or environment fact",
+        "Security, privacy or safety obligation"
+      ],
+      "missing": [],
+      "extra": [
+        "Platform or environment fact"
+      ]
+    },
+    {
+      "id": "stress-confirm-eventplan-directive-05",
+      "split": "confirm",
+      "origin": "stress-directive",
+      "text": "Do not touch the SQLite schema in this change.",
+      "expected": [
+        "Negative requirement or non-goal"
+      ],
+      "reviewed": [
+        "Negative requirement or non-goal",
+        "Platform or environment fact"
+      ],
+      "missing": [],
+      "extra": [
+        "Platform or environment fact"
+      ]
+    },
+    {
+      "id": "stress-confirm-payroll-brief-brief-payrun-p1",
+      "split": "confirm",
+      "origin": "stress-brief-part",
+      "text": "The pay run table lets clerks edit locked payslips.",
+      "expected": [
+        "Affected area",
+        "Observed problem evidence"
+      ],
+      "reviewed": [
+        "Observed problem evidence"
+      ],
+      "missing": [
+        "Affected area"
+      ],
+      "extra": []
+    },
+    {
+      "id": "stress-confirm-payroll-draft-form-save-p1",
+      "split": "confirm",
+      "origin": "stress-scenario-part",
+      "text": "Add field validation to the approval panel.",
+      "expected": [
+        "Affected area",
+        "Capability"
+      ],
+      "reviewed": [
+        "Affected area"
+      ],
+      "missing": [
+        "Capability"
+      ],
+      "extra": []
+    },
+    {
+      "id": "stress-confirm-realty-leaf-32-2-1",
+      "split": "confirm",
+      "origin": "stress-leaf",
+      "text": "A deleted listing leaves stale rows in the realtyStore table.",
+      "expected": [
+        "Named cross-component consequence"
+      ],
+      "reviewed": [
+        "Named cross-component consequence",
+        "Observed problem evidence"
+      ],
+      "missing": [],
+      "extra": [
+        "Observed problem evidence"
+      ]
+    },
+    {
+      "id": "stress-confirm-realty-directive-05",
+      "split": "confirm",
+      "origin": "stress-directive",
+      "text": "Do not touch the Postgres schema in this change.",
+      "expected": [
+        "Negative requirement or non-goal"
+      ],
+      "reviewed": [
+        "Negative requirement or non-goal",
+        "Platform or environment fact"
+      ],
+      "missing": [],
+      "extra": [
+        "Platform or environment fact"
+      ]
+    },
+    {
+      "id": "stress-confirm-realty-leaf-26-2-1",
+      "split": "confirm",
+      "origin": "stress-leaf",
+      "text": "Record a trace event each time a asking price is rejected.",
+      "expected": [
+        "Monitoring or observability obligation"
+      ],
+      "reviewed": [
+        "Monitoring or observability obligation",
+        "Workflow position"
+      ],
+      "missing": [],
+      "extra": [
+        "Workflow position"
+      ]
+    },
+    {
+      "id": "stress-confirm-realty-leaf-16-2-2",
+      "split": "confirm",
+      "origin": "stress-leaf",
+      "text": "Show pinned listings before all other listings in BrickLane Realty.",
+      "expected": [
+        "Precedence or tie-break rule"
+      ],
+      "reviewed": [
+        "Capability",
+        "Precedence or tie-break rule"
+      ],
+      "missing": [],
+      "extra": [
+        "Capability"
+      ]
+    },
+    {
+      "id": "stress-dev-clinic-draft-permissions-p1",
+      "split": "dev",
+      "origin": "stress-scenario-part",
+      "text": "The new room filter is available to clinicians only.",
+      "expected": [
+        "Beneficiary or applicability"
+      ],
+      "reviewed": [
+        "Affected area",
+        "Beneficiary or applicability"
+      ],
+      "missing": [],
+      "extra": [
+        "Affected area"
+      ]
+    },
+    {
+      "id": "stress-dev-fleet-leaf-19-1-1",
+      "split": "dev",
+      "origin": "stress-leaf",
+      "text": "Encrypt the driver before writing it to Postgres.",
+      "expected": [
+        "Security, privacy or safety obligation"
+      ],
+      "reviewed": [
+        "Platform or environment fact",
+        "Security, privacy or safety obligation"
+      ],
+      "missing": [],
+      "extra": [
+        "Platform or environment fact"
+      ]
+    },
+    {
+      "id": "stress-confirm-eventplan-draft-form-save-p2",
+      "split": "confirm",
+      "origin": "stress-scenario-part",
+      "text": "Display an error beside a field after the user tabs away from it in Marquee Events.",
+      "expected": [
+        "Capability",
+        "Failure or exception behaviour"
+      ],
+      "reviewed": [
+        "Capability",
+        "Conditional behaviour with result"
+      ],
+      "missing": [
+        "Failure or exception behaviour"
+      ],
+      "extra": [
+        "Conditional behaviour with result"
+      ]
+    },
+    {
+      "id": "stress-confirm-payroll-leaf-32-2-2",
+      "split": "confirm",
+      "origin": "stress-leaf",
+      "text": "A deleted payslip leaves stale rows in the DeductionPanel table.",
+      "expected": [
+        "Named cross-component consequence"
+      ],
+      "reviewed": [
+        "Named cross-component consequence",
+        "Observed problem evidence"
+      ],
+      "missing": [],
+      "extra": [
+        "Observed problem evidence"
+      ]
+    }
+  ]
+}

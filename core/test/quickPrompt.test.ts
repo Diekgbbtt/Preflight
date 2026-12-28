@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { QUICK_SYSTEM, LAYERED_REPLY_SCHEMA, QUICK_PROMPT_VERSION, buildReviewRequest, parseLayeredScore, DETAIL_LEAVES } from "../src";
+import { QUICK_SYSTEM, LAYERED_REPLY_SCHEMA, QUICK_PROMPT_VERSION, buildReviewRequest, parseLayeredScore, DETAIL_LEAVES, PROOF_LEAVES } from "../src";
 
 it("pins the complete quick reviewer specification", () => {
   expect(QUICK_SYSTEM).toMatchSnapshot();
@@ -15,6 +15,17 @@ it("renders every leaf label from the enum data into the system prompt", () => {
       // The renderer lowercases the first letter for the count-the flow; match case-insensitively.
       expect(QUICK_SYSTEM.toLowerCase()).toContain(leaf.label.toLowerCase());
     }
+  }
+});
+
+it("carries the validated v4 definition set for all 40 leaf attributes", () => {
+  const leaves = [...Object.values(DETAIL_LEAVES).flat(), ...PROOF_LEAVES];
+  expect(leaves).toHaveLength(40);
+  for (const leaf of leaves) {
+    expect(leaf.definition.length, `${leaf.label} definition`).toBeGreaterThan(20);
+    expect(leaf.countWhen.length, `${leaf.label} countWhen`).toBeGreaterThan(20);
+    expect(leaf.exclude.length, `${leaf.label} exclude`).toBeGreaterThan(20);
+    expect(leaf.boundaries.length, `${leaf.label} boundaries`).toBeGreaterThan(20);
   }
 });
 

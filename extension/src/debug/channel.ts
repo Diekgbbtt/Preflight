@@ -71,6 +71,8 @@ function labelFor(event: string): string {
       return "[LLM ERR]";
     case "review.parsed":
       return "[REVIEW]";
+    case "quick.evaluation":
+      return "[QUICK]";
     case "review.error":
       return "[REVIEW ERR]";
     case "review.health":
@@ -164,6 +166,15 @@ function details(event: string, attrs: Record<string, unknown>): string {
       addScalar("issues", "review.issues");
       addScalar("questions", "review.questions");
       add("json", "review.json");
+      break;
+    case "quick.evaluation":
+      addScalar("status", "quick.evaluation.status");
+      addScalar("score", "quick.evaluation.score");
+      addScalar("level", "quick.evaluation.level");
+      addScalar("latency", "prompt_preflight.latency_ms");
+      addScalar("hash", "prompt_preflight.prompt_hash");
+      addScalar("model", "prompt_preflight.model_hash");
+      add("error", "quick.evaluation.error");
       break;
     case "review.error":
       addScalar("code", "prompt_preflight.error_code");

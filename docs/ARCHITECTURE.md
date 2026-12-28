@@ -6,7 +6,9 @@ This describes the active panel and the control-plane foundation merged through 
 
 | Location | Responsibility |
 |---|---|
-| `core/src/analyze.ts`, `patterns.ts`, `types.ts` | Pure synchronous analysis, regexes, four rule dimensions, findings and clarification questions |
+| `core/src/analyze.ts`, `patterns.ts`, `types.ts` | Pure synchronous analysis, regexes, rule-tier scoring (ADR 0005 re-anchors the rule tier from four dimensions to the layered rubric), findings and clarification questions |
+| `core/src/learned/` | Self-contained WordPiece tokenizer, quantized MiniLM forward pass, part splitter, 49 shallow heads and draft labeller (ADR 0010); zero external runtime dependencies |
+| `extension/src/learned/` | Lazy local learned-tier worker client and worker over the pinned assets in `assets/learned-tier/`; no network call |
 | `core/src/review.ts` | Review prompts, `ModelRunner` contract, JSON extraction and review parsing |
 | `core/src/claudeCli.ts` | Node child-process adapter and CLI usage parsing |
 | `extension/src/extension.ts` | VS Code activation, commands, global storage and service wiring |
@@ -34,7 +36,7 @@ The legacy hook, an MVP that is not part of the current product, reads one JSON 
 
 ## Scores and contracts
 
-Target, Action, Scope and Done each contribute up to 25 points in the rule tier. The model rubric (quick lane, rubric v3) is layered: six details (systemContext, taskContext, functional, nonFunctional, target, consequents) score 0-20 each from their leaf attribute counts, three tops (context, changeReq, successCriterions) band over the subtree unions, and the weighted collective score scales them 25/50/25 to 0-100. The parser cross-checks each top against its count-derived band: one step of drift is flagged, more is rejected. Non-trivial levels are clear at 80+, needs-work at 55–79, and vague below 55. The clarification threshold and exceptions are separate from these display levels; see [usage](USAGE.md). Model verdicts are separate from rule scores.
+The rule tier currently scores Target, Action, Scope and Done, up to 25 points each; ADR 0005 retires that four-dimension tier and re-anchors the rule tier to the layered rubric. The model rubric (quick lane, rubric v3) is layered: six details (systemContext, taskContext, functional, nonFunctional, target, consequents) score 0-20 each from their leaf attribute counts, three tops (context, changeReq, successCriterions) band over the subtree unions, and the weighted collective score scales them 25/50/25 to 0-100. The parser cross-checks each top against its count-derived band: one step of drift is flagged, more is rejected. Non-trivial levels are clear at 80+, needs-work at 55–79, and vague below 55. The clarification threshold and exceptions are separate from these display levels; see [usage](USAGE.md). Model verdicts are separate from rule scores.
 
 The versioned schema in `core/src/schema.ts` defines the quick review, deep review and improved-prompt contracts. Reply parsing tolerates JSON fences and surrounding text. The panel displays rule scores, layered quick scores, deep review issues and questions, and the improved prompt; the legacy review path was removed (#113).
 

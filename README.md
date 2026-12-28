@@ -19,18 +19,18 @@ Write the prompt in the **Prompt Preflight** panel (activity bar, or `Cmd/Ctrl+A
 
 | Tier | When | What | Cost |
 |---|---|---|---|
-| 1. Local rules | from four words on; highlights and notes settle after an 800 ms pause | Target, action, scope, completion, clarity, risk and privacy checks | free |
+| 1. Quick score | local learned tier; after 4 words and a 1,200 ms pause | Three rubric tops with a 0-20 color scale and a 0-100 total bar | free |
 | 2. Deep review | explicit button click | Model review with questions; **Submit answers** only saves them, and **Improve prompt** rewrites the prompt from every answer so far and omits unknown details | CLI-reported usage, one call per review and one per rewrite |
 | 3. Send | button / Cmd+Enter | Starts Claude Code or copies the prompt; with the send gate on, refreshes a stale score through the quick lane | agent tokens after handoff |
 
-Typing and pauses do not call the LLM. Deep review uses `claude -p` with the user's Claude login. The old `quickReviewOnPause` setting is ignored, including existing opt-ins. With `gateSending` on, Send refreshes a stale score through the quick lane within an 8-second deadline.
+Typing and pauses do not call an LLM. The local learned-tier worker updates the quick score after a 1,200 ms pause when the draft has 4 initial words or a 3-word change. Deep review uses `claude -p` with the user's Claude login. The old `quickReviewOnPause` setting is ignored, including existing opt-ins. With `gateSending` on, Send refreshes a stale quick score locally inside an 8-second deadline.
 
 
 ## Score
 
-Live feedback comes from local rules. The panel shows a local status and Target/Action/Scope/Done checklist, with detailed highlights, notes and questions. These are heuristic checks, not a model quality score. No model score is produced while you type.
+The quick score comes from the local learned-tier runtime. The panel shows only the three rubric tops, `Context`, `Change requirement`, and `Success criteria`, with a five-step color scale and an always-visible 0-100 total bar. The bar stays at 0% before the first score, and the previous review stays visible while a new one is pending. Quick notes, suggestions, and inline rule highlights are not shown.
 
-**Deep review** explicitly requests a model review. Its questions appear as cards with options, an own answer and Skip. **Submit answers** only saves them; the next deep review sees them. **Improve prompt** rewrites the prompt from every answer so far and omits unknown details. It stays available for every current deep review, with or without questions. Answering itself calls no model. The draft changes only when **Use this prompt** is clicked. The quick-scoring API remains available through the optional send gate, but the panel does not schedule it on pause.
+**Deep review** explicitly requests a model review. Its questions appear as cards with options, an own answer and Skip. **Submit answers** only saves them; the next deep review sees them. **Improve prompt** rewrites the prompt from every answer so far and omits unknown details. It stays available for every current deep review, with or without questions. Answering itself calls no model. The draft changes only when **Use this prompt** is clicked. The local quick score updates after a typing pause. The optional send gate refreshes a stale or missing score immediately before send.
 
 A recorded answer is not final. The **Q&A so far** history shows an amend pen and a delete cross on each entry when you hover it. The pen reopens that question with the old answer prefilled and its own Submit; saving records the amended answer, and the model sees it with a note that it replaces the earlier one. The cross removes the decision, so the question is open again and the next review may re-ask it. Amend and delete call no model.
 
@@ -157,7 +157,9 @@ core/       control plane, plain TypeScript, no VS Code dependency
   src/errors.ts: feedback error taxonomy
   test/corpus.jsonl: rule cases
   test/review-corpus.jsonl: review cases
+assets/learned-tier/ pinned self-contained learned-tier assets (ADR 0010)
 extension/  VS Code client: panel, workspace and language tools, sessions, send, study log
+  src/learned/: lazy local worker client and worker over the pinned assets
   src/panel.ts: webview panel and review flow
   src/sessionSlice.ts: bounded Claude and Codex session reader
   src/sessionLocator.ts: session selection

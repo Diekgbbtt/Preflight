@@ -5,6 +5,7 @@ import * as vscode from "vscode";
 import { clearTraceFiles } from "./writer";
 import { debugLogFile, resolveDebugLogDir } from "./path";
 import { OtelDebugTrace } from "./trace";
+import type { QuickEvaluationLog } from "../learned/types";
 import {
   NOOP_REVIEW_TRACE,
   type DebugLevel,
@@ -69,6 +70,14 @@ export class DebugController implements DebugTrace {
       this.trace?.storage(action, attributes);
     } catch {
       // Debug tracing must never fail the review path.
+    }
+  }
+
+  quickEvaluation(payload: QuickEvaluationLog): void {
+    try {
+      this.trace?.quickEvaluation(payload);
+    } catch {
+      // Debug tracing must never fail the quick-review path.
     }
   }
 
