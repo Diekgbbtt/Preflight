@@ -12,6 +12,7 @@ import {
   parseShallowHeadsArtifact,
   rankMissingLeaves,
 } from "../src/learned";
+import { DEEP_PROMPT_EXAMPLES } from "../src/deepExamples";
 import { countLeaves, deriveTops } from "../src/rubric";
 import type { RubricLabels } from "../src/types";
 
@@ -157,6 +158,29 @@ describe("learned-tier draft labeller", () => {
     expect(disposed.retainedPartVectors).toBe(0);
     expect(disposed.retainedModelParameters).toBe(0);
     expect(() => labeller.analyzeDraft(text)).toThrow(/disposed/);
+  });
+
+  it("matches the quick score and ranked queue in the deep prompt examples", () => {
+    const labeller = createLearnedDraftLabeller({ encoder, tokenizer, artifact });
+    try {
+      for (const example of DEEP_PROMPT_EXAMPLES) {
+        const map = labeller.analyzeDraft(example.draft);
+        expect(example.quickScore).toEqual({
+          context: map.tops.context,
+          changeReq: map.tops.changeReq,
+          successCriterions: map.tops.successCriterions,
+          score: map.score,
+        });
+        expect(example.missingLeafAttributes).toEqual(map.missing.map((item) => ({
+          detail: item.detail,
+          leaf: item.leaf,
+          sentences: item.targetSentences,
+        })));
+        expect(example.manifest.sources.find((source) => source.source === "draft")?.tokens).toBe(Math.ceil(example.draft.length / 4));
+      }
+    } finally {
+      labeller.dispose();
+    }
   });
 
   it("ranks non-conditional leaves before conditional and nonFunctional leaves with a dynamic top factor", () => {

@@ -11,6 +11,7 @@ import {
   type ContextBundle,
   type ContextFragment,
 } from "../src/index";
+import { DEEP_PROMPT_EXAMPLES } from "../src/deepExamples";
 
 const fragment = (source: string, content: string, path?: string): ContextFragment => ({
   source,
@@ -37,7 +38,7 @@ describe("buildDeepPrompt", () => {
     expect(at("PROJECT-INSTRUCTIONS")).toBeGreaterThan(at("Work through this decision order."));
     expect(at(DEEP_REPLY_SCHEMA)).toBeGreaterThan(at("PROJECT-INSTRUCTIONS"));
     expect(at("Rules:")).toBeGreaterThan(at(DEEP_REPLY_SCHEMA));
-    expect(at("Examples assume the material confirms the names the drafts use")).toBeGreaterThan(at("Rules:"));
+    expect(at("Examples use the rendered user-message blocks and the exact reply JSON")).toBeGreaterThan(at("Rules:"));
   });
 
   it("adds no instruction block when the loader returned no text", () => {
@@ -130,6 +131,7 @@ const SYSTEM_HASHES: Record<string, string> = {
   "deep-v9": "be99215e14d392f5",
   "deep-v10": "69ed09bbb3fa35cb",
   "deep-v11": "1b5d82ee046aeb51",
+  "deep-v12": "9fde3ddfd066ba67",
 };
 
 const systemHash = () => createHash("sha256").update(buildDeepPrompt({ bundle: bundle() }).system).digest("hex").slice(0, 16);
@@ -216,16 +218,33 @@ describe("deep prompt text (#13)", () => {
     },
   );
 
-  it("has examples that parse as deep reviews with quotes from their own draft", () => {
+  it("has complete realistic examples for both study-kit partial drafts", () => {
     const { system } = buildDeepPrompt({ bundle: bundle() });
-    const examples = [...system.matchAll(/^Draft: (.*)\nReply: (.*)$/gm)];
-    expect(examples).toHaveLength(4);
-    for (const [, draft, replyText] of examples) {
+    expect(DEEP_PROMPT_EXAMPLES.map((example) => example.id)).toEqual(["A-partial", "B-partial"]);
+    for (const example of DEEP_PROMPT_EXAMPLES) {
+      const input = [
+        `<manifest>\ndraft: ${example.manifest.sources.find((s) => s.source === "draft")?.tokens} tokens\nqa: 0 tokens\n</manifest>`,
+        `<quick-score>\ncontext ${example.quickScore.context}, changeReq ${example.quickScore.changeReq}, successCriterions ${example.quickScore.successCriterions}; weighted ${example.quickScore.score}/100\n</quick-score>`,
+        `<missing-leaf-attributes>\n${example.missingLeafAttributes.map((item) => `${item.detail} / ${item.leaf}:\n${item.sentences.length ? item.sentences.map((sentence) => `- ${sentence}`).join("\n") : "(no matching draft sentence)"}`).join("\n")}\n</missing-leaf-attributes>`,
+        `<draft>\n${example.draft}\n</draft>`,
+      ].join("\n\n");
+      const replyText = JSON.stringify(example.reply);
+      expect(system).toContain(input);
+      expect(system).toContain(`Reply: ${replyText}`);
       const raw = JSON.parse(replyText);
       expect(Object.keys(raw).sort()).toEqual(["assumptions", "issues", "questions", "ready"]);
-      const parsed = parseDeepReview(replyText, draft, { usage: { inputTokens: 0, outputTokens: 0, costUsd: 0 }, latency: 0 });
+      for (const issue of raw.issues) {
+        expect(Object.keys(issue).sort()).toEqual(["problem", "quote", "suggestion"]);
+        expect(issue.quote === "" || example.draft.includes(issue.quote)).toBe(true);
+      }
+      for (const question of raw.questions) {
+        expect(Object.keys(question).sort()).toEqual(["options", "question", "why"]);
+        expect(question.options.length).toBeLessThanOrEqual(3);
+      }
+      expect(raw.assumptions.length).toBeLessThanOrEqual(5);
+      const parsed = parseDeepReview(replyText, example.draft, { usage: { inputTokens: 0, outputTokens: 0, costUsd: 0 }, latency: 0 });
       expect(parsed.issues).toHaveLength(raw.issues.length);
-      for (const issue of parsed.issues) expect(issue.quote === undefined || draft.includes(issue.quote)).toBe(true);
+      expect(parsed.questions).toHaveLength(raw.questions.length);
       expect(parsed.issues.length).toBeLessThanOrEqual(3);
       expect(parsed.questions.length).toBeLessThanOrEqual(3);
       expect(parsed.ready).toBe(raw.ready);
