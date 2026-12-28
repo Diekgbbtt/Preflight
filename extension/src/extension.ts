@@ -4,6 +4,7 @@ import { TaskService, type DeepReviewRecord, type Question, type SendRecord, typ
 import { CONSENT_VERSION, consentKey, consentMessage, parseConsent, type IncludeCode } from "./privacy";
 import { AgentUsageRecovery, terminalSessionId } from "./agentUsageRecovery";
 import { DebugController } from "./debug/controller";
+import { LearnedTierClient } from "./learned/client";
 import { PromptPanel } from "./panel";
 import { JsonlRepository } from "./repository";
 import { StudyLog } from "./studyLog";
@@ -12,8 +13,15 @@ import { WorkspaceIndex } from "./workspace";
 let debugController: DebugController | undefined;
 let taskServiceRef: TaskService | undefined;
 
-export async function activate(context: vscode.ExtensionContext): Promise<{ debug: { acceptNotice(): Promise<void> } }> {
+export async function activate(context: vscode.ExtensionContext): Promise<{
+  debug: { acceptNotice(): Promise<void> };
+  learnedTier: LearnedTierClient;
+}> {
   const workspace = new WorkspaceIndex();
+  const learnedTier = new LearnedTierClient({
+    assetDir: path.join(context.extensionUri.fsPath, "dist", "learned-tier"),
+    workerPath: path.join(context.extensionUri.fsPath, "dist", "learned-worker.js"),
+  });
   const log = new StudyLog(context.globalStorageUri);
   const usageRecovery = new AgentUsageRecovery({ storagePath: context.globalStorageUri.fsPath, log });
   const recoverUsage = () => { void usageRecovery.recover().catch(() => console.error("Preflight agent usage recovery will retry")); };
@@ -41,6 +49,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<{ debu
 
   context.subscriptions.push(
     { dispose: () => clearInterval(usageTimer) },
+    { dispose: () => void learnedTier.dispose() },
     vscode.window.onDidCloseTerminal(terminal => {
       const options = terminal.creationOptions;
       const sessionId = terminalSessionId("shellArgs" in options || "env" in options ? options : {});
@@ -91,7 +100,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<{ debu
       }
     }),
   );
-  return { debug: { acceptNotice: () => debug.acceptNotice() } };
+  return { debug: { acceptNotice: () => debug.acceptNotice() }, learnedTier };
 }
 
 export async function deactivate(): Promise<void> {

@@ -94,7 +94,7 @@
     }
   },
   "scripts": {
-    "build": "esbuild src/extension.ts --bundle --platform=node --target=node18 --format=cjs --external:vscode --outfile=dist/extension.js && node scripts/copy-rg.mjs",
+    "build": "esbuild src/extension.ts --bundle --platform=node --target=node18 --format=cjs --external:vscode --outfile=dist/extension.js && esbuild src/learned/worker.ts --bundle --platform=node --target=node18 --format=cjs --outfile=dist/learned-worker.js && node scripts/copy-rg.mjs && node scripts/copy-learned-assets.mjs && node scripts/verify-learned-worker.mjs",
     "watch": "npm run build -- --watch",
     "package": "npm run build && node scripts/stage-package-readme.mjs && vsce package --no-dependencies --githubBranch main"
   },

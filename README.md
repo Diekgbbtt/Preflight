@@ -157,7 +157,9 @@ core/       control plane, plain TypeScript, no VS Code dependency
   src/errors.ts: feedback error taxonomy
   test/corpus.jsonl: rule cases
   test/review-corpus.jsonl: review cases
+assets/learned-tier/ pinned self-contained learned-tier assets (ADR 0010)
 extension/  VS Code client: panel, workspace and language tools, sessions, send, study log
+  src/learned/: lazy local worker client and worker over the pinned assets
   src/panel.ts: webview panel and review flow
   src/sessionSlice.ts: bounded Claude and Codex session reader
   src/sessionLocator.ts: session selection

@@ -126,4 +126,7 @@ The real encoder needs `@huggingface/transformers`. The installed prototype depe
 The workbench is an inspection and evaluation UI only; it is not a production gate.
 The earlier standalone shallow-head MVP gate failed: quick score top-pair accuracy is 28.89% against the 95.56% baseline, and `part_drop` stress exceeds the 20 percent threshold at 28.57%.
 See `docs/measurements/draft-map-shallow-heads-2026-12-22/results.md` for the earlier experiment report and `eval/results/results.json` for its raw outputs.
-The learned-tier implementation that powers the workbench is documented in `prototype/learned-tier/README.md`; production integration remains rejected by ADR 0008 and ADR 0009.
+The learned-tier implementation that powers the workbench is documented in `prototype/learned-tier/README.md`.
+The workbench keeps the original ONNX encoder for historical reproduction.
+Follow-up on 2026-12-28: the operator ratified the experiment as successful and promoted the thin dependency-free runtime into `core` and extension packaging under ADR 0010.
+The extension binary does not include the prototype dependency tree.

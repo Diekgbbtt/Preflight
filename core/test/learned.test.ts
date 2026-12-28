@@ -1,0 +1,149 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { brotliDecompressSync } from "node:zlib";
+import { describe, expect, it } from "vitest";
+import {
+  createLearnedDraftLabeller,
+  createMinilmTokenizer,
+  loadMinilmModel,
+  MinilmEncoder,
+  parseShallowHeadsArtifact,
+} from "../src/learned";
+
+const assetsDir = fileURLToPath(new URL("../../assets/learned-tier/", import.meta.url));
+const fixturesDir = fileURLToPath(new URL("./fixtures/", import.meta.url));
+
+const manifest = JSON.parse(readFileSync(`${assetsDir}manifest.json`, "utf8")) as {
+  assets: Record<string, { bytes: number; rawBytes: number; sha256: string }>;
+  sourceModelSha256: string;
+  shallowHeadsModelHash: string;
+};
+const modelBytes = brotliDecompressSync(readFileSync(`${assetsDir}minilm-l6-v2-q8.bin.br`));
+const vocabText = brotliDecompressSync(readFileSync(`${assetsDir}minilm-l6-v2-vocab.txt.br`)).toString("utf8");
+const model = loadMinilmModel(modelBytes);
+const tokenizer = createMinilmTokenizer(vocabText);
+const encoder = new MinilmEncoder(model);
+const artifactText = readFileSync(`${assetsDir}shallow-heads.json`, "utf8");
+const { artifact } = parseShallowHeadsArtifact(artifactText);
+
+function cosine(a: ArrayLike<number>, b: ArrayLike<number>): number {
+  let dot = 0;
+  let na = 0;
+  let nb = 0;
+  for (let i = 0; i < a.length; i++) {
+    dot += a[i] * b[i];
+    na += a[i] * a[i];
+    nb += b[i] * b[i];
+  }
+  return dot / Math.sqrt(na * nb);
+}
+
+function maxAbsDiff(a: ArrayLike<number>, b: ArrayLike<number>): number {
+  let max = 0;
+  for (let i = 0; i < a.length; i++) max = Math.max(max, Math.abs(a[i] - b[i]));
+  return max;
+}
+
+describe("self-contained MiniLM assets", () => {
+  it("match the manifest hashes and stay within the thin asset budget", () => {
+    let total = 0;
+    for (const [name, expected] of Object.entries(manifest.assets)) {
+      const bytes = readFileSync(`${assetsDir}${name}`);
+      expect(bytes.length).toBe(expected.bytes);
+      expect(createHash("sha256").update(bytes).digest("hex")).toBe(expected.sha256);
+      total += expected.bytes;
+    }
+    expect(total).toBeLessThan(16_500_000);
+    expect(manifest.assets["minilm-l6-v2-q8.bin.br"].rawBytes).toBe(22_753_604);
+    expect(manifest.sourceModelSha256).toBe("afdb6f1a0e45b715d0bb9b11772f032c399babd23bfc31fed1c170afc848bdb1");
+    expect(manifest.shallowHeadsModelHash).toBe("b1cb5eb0d71cf4afe709f344b3cf743e6c7644301bf9e1cc3384054f81a426d3");
+  });
+
+  it("loads the 49-head runtime model from the trimmed artifact", () => {
+    expect(artifact.model.weights.length).toBe(49 * 384);
+    expect(artifact.model.biases.length).toBe(49);
+    expect(artifact.modelHash).toBe("b1cb5eb0d71cf4afe709f344b3cf743e6c7644301bf9e1cc3384054f81a426d3");
+    expect(artifact.policy.leafThreshold).toBe(0.65);
+    expect(JSON.parse(artifactText).model.training).toBeUndefined();
+    expect(JSON.parse(artifactText).corpus).toBeUndefined();
+  });
+});
+
+describe("WordPiece tokenizer parity", () => {
+  const reference = JSON.parse(readFileSync(`${fixturesDir}minilm-tokenizer-reference.json`, "utf8")) as Record<string, number[]>;
+  it("matches the reference token ids for edge cases", () => {
+    for (const [text, expected] of Object.entries(reference)) {
+      expect(tokenizer.tokenize(text)).toEqual(expected);
+    }
+  });
+});
+
+describe("MiniLM q8 forward pass parity", () => {
+  const reference = JSON.parse(readFileSync(`${fixturesDir}minilm-reference.json`, "utf8")) as {
+    cases: Array<{ text: string; ids: number[]; embedding: number[] }>;
+  };
+  it("matches token ids and embeddings within the int8 rounding envelope", () => {
+    for (const item of reference.cases) {
+      expect(tokenizer.tokenize(item.text)).toEqual(item.ids);
+      const embedding = encoder.encodeText(item.text, tokenizer);
+      expect(embedding.length).toBe(384);
+      const similarity = cosine(embedding, item.embedding);
+      expect(similarity).toBeGreaterThan(0.995);
+      expect(maxAbsDiff(embedding, item.embedding)).toBeLessThan(0.02);
+      if (item.text === "hello world" || item.text.startsWith("Café")) {
+        expect(maxAbsDiff(embedding, item.embedding)).toBeLessThan(1e-6);
+      }
+    }
+  });
+});
+
+describe("learned-tier draft labeller", () => {
+  const text = "Fix the product search on the Bean & Leaf shop page. Search product names and SKUs (article numbers such as SKU-4471), never product descriptions. Make matching accent-insensitive so \"cafe\" finds Café Crème Beans and \"creme\" finds both Crème products. Keep results sorted by popularity. When nothing matches, show \"No products match '<query>'\" with the query the user typed, and a \"Clear search\" button that clears the input and restores the full list.";
+
+  it("produces the ratified map, caches part vectors and disposes cleanly", () => {
+    const labeller = createLearnedDraftLabeller({ encoder, tokenizer, artifact, engine: { includeLeafScores: true } });
+    const map = labeller.analyzeDraft(text);
+    expect(map.labeller).toBe("learned-shallow-heads");
+    expect(map.fallbackUsed).toBe(false);
+    expect(map.parts.length).toBe(5);
+    expect(map.parts.every((part) => Object.keys(part.leafScores ?? {}).length === 40)).toBe(true);
+    expect(map.labels).toEqual({
+      systemContext: ["Affected area"],
+      taskContext: [],
+      functional: ["Capability", "Input-output contract", "Failure or exception behaviour"],
+      nonFunctional: [],
+      target: [],
+      consequents: [],
+      successCriterions: ["Conditional behaviour with result"],
+    });
+    expect(map.tops).toEqual({ context: 10, changeReq: 10, successCriterions: 15 });
+    expect(map.score).toBe(56);
+    expect(map.evidence.length).toBe(6);
+    const span = map.evidence[0].span;
+    expect(text.slice(span.start, span.end)).toBe(map.parts[0].text);
+
+    const second = labeller.analyzeDraft(text);
+    expect(second.labels).toEqual(map.labels);
+    const stats = labeller.stats();
+    expect(stats.partCacheHits).toBe(5);
+    expect(stats.partEmbeddingsCreated).toBe(5);
+    expect(stats.partsScored).toBe(10);
+    expect(stats.retainedPartVectors).toBe(5);
+    labeller.dispose();
+    const disposed = labeller.stats();
+    expect(disposed.disposed).toBe(true);
+    expect(disposed.retainedPartVectors).toBe(0);
+    expect(disposed.retainedModelParameters).toBe(0);
+    expect(() => labeller.analyzeDraft(text)).toThrow(/disposed/);
+  });
+
+  it("keeps the extension runtime free of external model dependencies", () => {
+    const extensionPackage = JSON.parse(readFileSync(new URL("../../extension/package.json", import.meta.url), "utf8")) as {
+      dependencies?: Record<string, string>;
+    };
+    const forbidden = ["@huggingface/transformers", "@huggingface/tokenizers", "onnxruntime-node", "onnxruntime-web", "onnxruntime-common", "sharp"];
+    for (const name of forbidden) expect(extensionPackage.dependencies?.[name]).toBeUndefined();
+    expect(model.header.tensors["layer.0.ff_up.weight"].bytes).toBe(384 * 1536);
+  });
+});

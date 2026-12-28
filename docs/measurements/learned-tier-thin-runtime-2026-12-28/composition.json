@@ -1,0 +1,70 @@
+{
+  "artifact": "composition-audit",
+  "version": "1.0",
+  "created": "2026-12-28",
+  "baseline": {
+    "dependencyTreeBytes": 508386786,
+    "modelCacheBytes": 23685047,
+    "combinedBytes": 532071833,
+    "topLevelPackages": 41,
+    "groups": {
+      "onnxruntime-node": 301068136,
+      "onnxruntime-web": 145475100,
+      "onnxruntime-common": 574567,
+      "@huggingface/transformers": 33675914,
+      "@huggingface/tokenizers": 360962,
+      "@huggingface/jinja": 424046,
+      "sharp-and-img": 19755556,
+      "protobufjs-and-types": 5897567,
+      "onnxruntime-web-helpers": 479181,
+      "onnxruntime-node-helpers": 651531,
+      "install-metadata-and-bin-links": 24226
+    },
+    "modelCache": {
+      "model_quantized.onnx": 22972370,
+      "tokenizer.json": 711661,
+      "config.json": 650,
+      "tokenizer_config.json": 366
+    },
+    "hostPrunedMacArm64MinimumBytes": 44859888,
+    "sourceModelSha256": "afdb6f1a0e45b715d0bb9b11772f032c399babd23bfc31fed1c170afc848bdb1"
+  },
+  "new": {
+    "assets": {
+      "minilm-l6-v2-q8.bin.br": {
+        "bytes": 15827430,
+        "rawBytes": 22753604
+      },
+      "minilm-l6-v2-vocab.txt.br": {
+        "bytes": 103490,
+        "rawBytes": 231508
+      },
+      "shallow-heads.json": {
+        "bytes": 110987,
+        "rawBytes": 110987
+      },
+      "manifest.json": {
+        "bytes": 1331,
+        "rawBytes": 1331
+      }
+    },
+    "assetsTotalBytes": 16043238,
+    "workerBytes": 120999,
+    "additionBytes": 16164237,
+    "reductionBytes": 515907596,
+    "reductionPercent": 96.96201978803114,
+    "extensionDistBytes": 21833838,
+    "vsixBytes": 18140553,
+    "runtimeDependenciesAdded": 0
+  },
+  "parity": {
+    "file": "parity.json",
+    "rows": 1624,
+    "exactSets": 1613,
+    "mismatches": 11,
+    "heldOutRefMicroF1": 0.8372734436564224,
+    "heldOutThinMicroF1": 0.8375394321766562,
+    "meanCos": 0.9995296318787057,
+    "maxOneMinusCos": 0.013263167714353874
+  }
+}

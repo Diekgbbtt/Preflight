@@ -108,4 +108,7 @@ On the locked confirm stress split the dev-selected part-common mean-margin hybr
 The selected policy still fails the frozen evaluation target with 29.83 weighted MAE against 2.96 for rule, 39.13% all-tops tolerance against 100%, and 69.63% study leaf micro F1 against 85.86%.
 The retrained model artifact has 49 heads, 18,865 parameters and 113,703 bytes; the live workbench passes its health, evaluation, 40-leaf evidence and disposal check.
 The prototype dependency tree is 508 MB and the model cache is 23.7 MB, and the deep-review and rewrite consumers remain deterministic mocks.
-The deterministic rule tier remains the shipped path; production activation of the learned heads stays rejected under ADR 0008 and ADR 0009.
+The deterministic rule tier remains the fallback and reference path; production activation stays rejected under ADR 0008 and ADR 0009.
+Follow-up on 2026-12-28: the operator ratified the experiment as successful and promoted the thin dependency-free runtime into `core` and extension packaging under ADR 0010.
+The original ONNX evaluation harness and its 508 MB dependency tree stay in this prototype only for historical reproduction.
+They are not in the extension binary.

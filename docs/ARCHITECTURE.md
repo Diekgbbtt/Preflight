@@ -7,6 +7,8 @@ This describes the active panel and the control-plane foundation merged through 
 | Location | Responsibility |
 |---|---|
 | `core/src/analyze.ts`, `patterns.ts`, `types.ts` | Pure synchronous analysis, regexes, rule-tier scoring (ADR 0005 re-anchors the rule tier from four dimensions to the layered rubric), findings and clarification questions |
+| `core/src/learned/` | Self-contained WordPiece tokenizer, quantized MiniLM forward pass, part splitter, 49 shallow heads and draft labeller (ADR 0010); zero external runtime dependencies |
+| `extension/src/learned/` | Lazy local learned-tier worker client and worker over the pinned assets in `assets/learned-tier/`; no network call |
 | `core/src/review.ts` | Review prompts, `ModelRunner` contract, JSON extraction and review parsing |
 | `core/src/claudeCli.ts` | Node child-process adapter and CLI usage parsing |
 | `extension/src/extension.ts` | VS Code activation, commands, global storage and service wiring |

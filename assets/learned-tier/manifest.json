@@ -1,0 +1,38 @@
+{
+  "format": "prompt-preflight-minilm-v1",
+  "modelId": "Xenova/all-MiniLM-L6-v2",
+  "dtype": "q8",
+  "sourceModelSha256": "afdb6f1a0e45b715d0bb9b11772f032c399babd23bfc31fed1c170afc848bdb1",
+  "sourceTokenizerSha256": "da0e79933b9ed51798a3ae27893d3c5fa4a201126cef75586296df9b4d2c62a0",
+  "sourceShallowHeadsSha256": "bb31b203f2948c79103a46a93eb7fe2e7b091c135c1f35cc675f894e53d178b1",
+  "shallowHeadsModelHash": "b1cb5eb0d71cf4afe709f344b3cf743e6c7644301bf9e1cc3384054f81a426d3",
+  "compression": {
+    "codec": "brotli",
+    "quality": 9
+  },
+  "assets": {
+    "minilm-l6-v2-q8.bin.br": {
+      "bytes": 15827430,
+      "rawBytes": 22753604,
+      "sha256": "353c1cbff0540c255e877503dc804b9336d9f87f394114e75afd6952c6c6d998"
+    },
+    "minilm-l6-v2-vocab.txt.br": {
+      "bytes": 103490,
+      "rawBytes": 231508,
+      "sha256": "4a4236eca7f625272ad076fe8c8c3356a60ae7e6c99342a1a179bdca9b076448"
+    },
+    "shallow-heads.json": {
+      "bytes": 110987,
+      "rawBytes": 110987,
+      "sha256": "225989e0bb1dce9928a1ca8e0c599ce705605b881ab2f5245b4f33179648a617"
+    }
+  },
+  "model": {
+    "sourceModelBytes": 22972370,
+    "sourceModelSha256": "afdb6f1a0e45b715d0bb9b11772f032c399babd23bfc31fed1c170afc848bdb1",
+    "tensorCount": 143,
+    "payloadBytes": 22740504,
+    "headerBytes": 13088,
+    "assetBytes": 22753604
+  }
+}
