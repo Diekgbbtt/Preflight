@@ -18,7 +18,7 @@ See [ADR 0010](../adr/0010-thin-self-contained-learned-tier-runtime.md) and the 
 
 | Date | Experiment or report | Question | Measured outcome | Decision record |
 |---|---|---|---|---|
-| 2026-11-18 | [Quick latency baseline](quick-latency-2026-11-18.json) | What latency baseline applies to quick review? | Baseline recorded for later guardrails | [Cascade measurement plan](../plans/prompt-eval-cascade-measurement-plan.md) |
+| 2026-11-18 | [Quick latency baseline](quick-latency-2026-11-18.json) | What latency baseline applies to quick review? | Baseline recorded for later guardrails | None (baseline measurement) |
 | 2026-12-07 | [Five-axis rubric evaluation](../reviews/five-axis-experiment.md) | Can a five-axis prompt rubric score drafts reliably? | Strong drafts compressed; scope and proof anchors under-determined | [Five-axis eval](../reviews/five-axis-eval.md), [five-axis experiment](../reviews/five-axis-experiment.md) |
 | 2026-12-09 | [Grader pathology study](../reviews/grader-pathology-results.md) | Where does the grader fail across trajectories? | Stagnation 44%, inversion 4%, integrity 5.9%; phantom proof credit | [Grader pathology results](../reviews/grader-pathology-results.md) |
 | 2026-12-09 | [v3h rubric comparison](../reviews/v3h-comparison-results.md) | Does a three-top layered rubric remove the pathology? | t0 reached 1.00 on all tops after fix cycle 2; short-draft fragility remained | [v3h comparison results](../reviews/v3h-comparison-results.md) |
@@ -30,8 +30,8 @@ See [ADR 0010](../adr/0010-thin-self-contained-learned-tier-runtime.md) and the 
 | 2026-12-22 | [Outcome-label sensitivity pilot](../reviews/qa-outcome-label-pilot-results.md) | Does footprint closure improve first-send outcomes? | Ceiling effect: full and paired arms both 8/8 succeeded-first-send; p = 1.000 | [Outcome pilot results](../reviews/qa-outcome-label-pilot-results.md) |
 | 2026-12-22 | [QA deep-review and enhancement check](qa-deep-enhance-2026-12-22/results.md) | Can deep review recover omitted ticket requirements? | Starting drafts 3/4, enhanced 4/4; answers supplied ticket facts, not question targeting | [QA residuals report](../reviews/prompt-eval-qa-residuals.md) |
 | 2026-12-23 | [TypeSafe draft-map MVP](draft-map-typesafe-2026-12-23/results.md) | Does one TypeSafe leaf request fix leaf recall? | Leaf micro recall 86.05%, precision 75.51%; quick score gate failed 80.00% top-pair, MAE 37.8 | [ADR 0005](../adr/0005-the-rule-tier-adopts-the-layered-rubric.md) |
-| 2026-12-23 | [TypeSafe calibration variants](draft-map-typesafe-calibration-2026-12-23/results.md) | Does per-leaf calibration or a 47-question contract pass? | Both variants failed quick score gate; 47-question contract added 18.42% input tokens | [Cascade plan](../plans/prompt-eval-cascade-plan.md) |
-| 2026-12-23 | [TypeSafe reconciled evaluation](draft-map-typesafe-reconciled-2026-12-23/results.md) | Does reconciled truth and median-of-3 change the gate? | Fixed-0.7 tied the 11-case primary gate; all-15 and self-derived pools failed | [Cascade plan](../plans/prompt-eval-cascade-plan.md) |
+| 2026-12-23 | [TypeSafe calibration variants](draft-map-typesafe-calibration-2026-12-23/results.md) | Does per-leaf calibration or a 47-question contract pass? | Both variants failed quick score gate; 47-question contract added 18.42% input tokens | [ADR 0005](../adr/0005-the-rule-tier-adopts-the-layered-rubric.md) |
+| 2026-12-23 | [TypeSafe reconciled evaluation](draft-map-typesafe-reconciled-2026-12-23/results.md) | Does reconciled truth and median-of-3 change the gate? | Fixed-0.7 tied the 11-case primary gate; all-15 and self-derived pools failed | [ADR 0005](../adr/0005-the-rule-tier-adopts-the-layered-rubric.md) |
 | 2026-12-23 | [Learned shallow-head tier](learned-tier-2026-12-23/results.md) | Does a rebuilt 49-head tier add value with fallback? | Gate passed through fallback; no learned non-fallback value; adoption guard failed | [ADR 0006](../adr/0006-learned-tier-runtime-data-and-fallback.md) |
 | 2026-12-23 | [Audited realistic corpus](learned-tier-realistic-2026-12-23/results.md) | Does an audited realistic corpus clear the adoption guard? | Gate and adoption guard passed; non-fallback share 21.74% | [ADR 0007](../adr/0007-audited-realistic-corpus-clears-adoption-guard.md) |
 | 2026-12-23 | [Boundary stress test](learned-tier-boundary-stress-2026-12-23/results.md) | Does the learned tier beat rule on frozen units? | No; zero improved units, seven worsened, sixteen ties | [ADR 0008](../adr/0008-fallback-boundary-analysis-rejects-activation.md) |
@@ -58,18 +58,8 @@ Live privacy and provider probes are recorded in [live-check-13-2026-11-24](live
 
 ## Design documents and plans
 
-- [Cascade master plan](../plans/prompt-eval-cascade-plan.md)
-- [Cascade specification](../plans/prompt-eval-cascade-spec.md)
-- [Cascade feature descriptions](../plans/prompt-eval-cascade-features.md)
-- [Cascade design brief](../plans/prompt-eval-cascade-design-brief.md)
-- [Cascade impact maps](../plans/prompt-eval-cascade-impact-maps.md)
-- [Cascade measurement plan](../plans/prompt-eval-cascade-measurement-plan.md)
-- [QA measurement plan](../plans/prompt-eval-qa-measurement-plan.md)
-- [Outcome-label arbitration plan](../plans/qa-outcome-label-arbitration.md)
-- [TypeSafe request contract](../plans/draft-map-typesafe-request-contract.md)
-- [TypeSafe MVP plan](../plans/draft-map-typesafe-mvp-plan.md)
-- [TypeSafe calibration plan](../plans/draft-map-typesafe-calibration-plan.md)
-- [TypeSafe reconciled plan](../plans/draft-map-typesafe-reconciled-plan.md)
+Working plans, specifications and prototypes are not part of this PR.
+They stay on the experiment branches named at the top of the measurement summaries.
 
 Prototype source code and raw artifacts are not part of this PR.
 Measurement summaries stay under `docs/measurements`; raw data, prototypes and copied artifacts stay on the branch and commit named at the top of each summary.
