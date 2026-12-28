@@ -577,7 +577,7 @@ process.stdin.on("end", () => {
     delete platform.settings.codexPath;
   }
 });
-it("forwards under-threshold learned-tier leaf sentences to the deep reviewer prompt", async () => {
+it("forwards every ranked learned-tier missing leaf attribute to the deep reviewer prompt", async () => {
   const log = path.join(dir, "stdin.log");
   await writeFile(platform.settings.claudePath as string, loggingCli(log));
   const analyzeDraft = vi.fn(async () => ({
@@ -592,9 +592,9 @@ it("forwards under-threshold learned-tier leaf sentences to the deep reviewer pr
   await receive({ type: "deepReview" });
   const calls = (await readFile(log, "utf8")).split("\n---\n").filter(Boolean);
   expect(analyzeDraft).toHaveBeenCalledWith("Fix the login");
-  expect(calls.at(-1)).toContain("<missing-leaf-sentences>");
+  expect(calls.at(-1)).toContain("<missing-leaf-attributes>");
   expect(calls.at(-1)).toContain("functional / Capability:\n- Fix the login.");
-  expect(calls.at(-1)).not.toContain("target / Surface");
+  expect(calls.at(-1)).toContain("target / Surface:\n(no matching draft sentence)");
 });
 
 it("shows the deep review as the C5 view and stores the review and its questions (#47)", async () => {

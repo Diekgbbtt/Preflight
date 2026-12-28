@@ -33,8 +33,8 @@ describe("buildDeepPrompt", () => {
     const { system } = buildDeepPrompt({ bundle: bundle() }, "PROJECT-INSTRUCTIONS");
     const at = (s: string) => system.indexOf(s);
     expect(at("You review prompt drafts for a coding agent as specifications")).toBe(0);
-    expect(at("Before you answer, check silently the draft as a specification on six details")).toBeGreaterThan(0);
-    expect(at("PROJECT-INSTRUCTIONS")).toBeGreaterThan(at("Before you answer, check silently the five specification parts"));
+    expect(at("Work through this decision order.")).toBeGreaterThan(0);
+    expect(at("PROJECT-INSTRUCTIONS")).toBeGreaterThan(at("Work through this decision order."));
     expect(at(DEEP_REPLY_SCHEMA)).toBeGreaterThan(at("PROJECT-INSTRUCTIONS"));
     expect(at("Rules:")).toBeGreaterThan(at(DEEP_REPLY_SCHEMA));
     expect(at("Examples assume the material confirms the names the drafts use")).toBeGreaterThan(at("Rules:"));
@@ -55,7 +55,7 @@ describe("buildDeepPrompt", () => {
       }),
     }).user;
     const tags = ["<manifest>", "<workspace>", "<session>", "<qa>", "<draft>"].map((t) => full.indexOf(t));
-    expect(full).not.toContain("<missing-leaf-sentences>");
+    expect(full).not.toContain("<missing-leaf-attributes>");
     expect(tags.every((i) => i >= 0)).toBe(true);
     expect([...tags].sort((a, b) => a - b)).toEqual(tags);
     expect(full).toContain("--- prompt-files src/a.ts");
@@ -127,27 +127,29 @@ const SYSTEM_HASHES: Record<string, string> = {
   "deep-v6": "e16579f206a4e1d0",
   "deep-v7": "73d2ed0e7e23f6c4",
   "deep-v8": "ea86058ae82cf420",
+  "deep-v9": "be99215e14d392f5",
 };
 
 const systemHash = () => createHash("sha256").update(buildDeepPrompt({ bundle: bundle() }).system).digest("hex").slice(0, 16);
 
 describe("deep prompt text (#13)", () => {
-  it("adopts the layered checklist with the targeting chain and the scope rules", () => {
+  it("follows the ranked missing-leaf queue without re-deriving the rubric", () => {
     const { system } = buildDeepPrompt({ bundle: bundle() });
-    // The six details and the three tops are the reviewer's checklist.
-    for (const detail of ["systemContext", "taskContext", "functional", "nonFunctional", "target", "consequents"]) {
-      expect(system).toContain(detail);
-    }
-    expect(system).toContain("band the three tops");
-    // The targeting chain with the 25/50/25 weights and the settled-ground rule.
-    expect(system).toContain("weakest top first");
-    expect(system).toContain("context 25, changeReq 50, successCriterions 25");
-    expect(system).toContain("never re-ask what <qa> or the project instructions settle");
-    expect(system).toContain("Never question a detail that does not apply to this change");
-    // Scope rules: context and success criterions only when completely missing.
-    expect(system).toContain("only when that part is completely missing");
-    // The engineering job and the fact-interpretation-recommendation separation.
-    expect(system).toContain("data structures and algorithms level");
+    expect(system).toContain("Treat <missing-leaf-attributes> as the authoritative, already ranked list of missing attributes");
+    expect(system).toContain("Keep its order");
+    expect(system).toContain("Do not re-rank it with top weights, detail scores, rubric definitions or your own checklist");
+    expect(system).toContain("Take at most the first three as this review's batch");
+    expect(system).toContain("Write one issue or one question per attribute");
+    expect(system).toContain("The queue is a snapshot from the quick score");
+    expect(system).toContain("Mark it settled and never re-ask it");
+    expect(system).toContain("A skipped question stays open unless other material settles it");
+    expect(system).toContain('return "issues": [], "questions": [], "assumptions": [], "ready": true');
+    expect(system).toContain("Use them as draft evidence for the question or issue, never as settled evidence");
+    expect(system).not.toContain("band the three tops");
+    expect(system).not.toContain("the same checklists the quick reviewer counts");
+    expect(system).not.toContain("Ask about system or task context, or success criterions, only when that part is completely missing");
+    expect(system).not.toContain("work through the change request's sub-attributes in turn");
+    expect(system).toContain("data structure and algorithm level");
     expect(system).toContain("issues carry what the draft says");
   });
 
@@ -164,26 +166,25 @@ describe("deep prompt text (#13)", () => {
     expect(without.user).not.toContain("<quick-score>");
   });
 
-  it("forwards only leaves with target sentences and omits the section when none have sentences", () => {
-    const withSentences = buildDeepPrompt({
+  it("forwards every ranked missing leaf, with sentences when present, and omits the section when empty", () => {
+    const withAttributes = buildDeepPrompt({
       bundle: bundle(),
-      missingLeafSentences: [
+      missingLeafAttributes: [
         { detail: "functional", leaf: "Capability", sentences: ["  Fix the search.  ", ""] },
         { detail: "target", leaf: "Surface", sentences: [] },
         { detail: "consequents", leaf: "Work order", sentences: ["   "] },
       ],
     }).user;
-    expect(withSentences).toContain("<missing-leaf-sentences>");
-    expect(withSentences).toContain("functional / Capability:\n- Fix the search.");
-    expect(withSentences).not.toContain("target / Surface");
-    expect(withSentences).not.toContain("Work order");
-    expect(withSentences.indexOf("<missing-leaf-sentences>")).toBeLessThan(withSentences.indexOf("<draft>"));
+    expect(withAttributes).toContain("<missing-leaf-attributes>");
+    expect(withAttributes).toContain("functional / Capability:\n- Fix the search.");
+    expect(withAttributes).toContain("target / Surface:\n(no matching draft sentence)");
+    expect(withAttributes).toContain("consequents / Work order:\n(no matching draft sentence)");
+    expect(withAttributes.indexOf("<missing-leaf-attributes>")).toBeLessThan(withAttributes.indexOf("<draft>"));
+    expect(withAttributes.indexOf("functional / Capability")).toBeLessThan(withAttributes.indexOf("target / Surface"));
+    expect(withAttributes.indexOf("target / Surface")).toBeLessThan(withAttributes.indexOf("consequents / Work order"));
 
-    const without = buildDeepPrompt({
-      bundle: bundle(),
-      missingLeafSentences: [{ detail: "target", leaf: "Surface", sentences: [] }],
-    }).user;
-    expect(without).not.toContain("<missing-leaf-sentences>");
+    const without = buildDeepPrompt({ bundle: bundle(), missingLeafAttributes: [] }).user;
+    expect(without).not.toContain("<missing-leaf-attributes>");
   });
 
   it("matches the hash recorded for its version", () => {
@@ -220,7 +221,7 @@ describe("deep prompt text (#13)", () => {
   it("asks for no scores, no rewrite and no written reasoning", () => {
     const { system } = buildDeepPrompt({ bundle: bundle() });
     expect(system).not.toMatch(/"dimensions"|"improvedPrompt"|"summary"|"reasoning"/);
-    expect(system).toContain("Do not write this reasoning down.");
+    expect(system).toContain("Do not write the steps down.");
   });
 
   it.each(edgeCases.filter((c) => c.rule))("covers the edge case $id with a rule", (c) => {
