@@ -6,7 +6,7 @@ it("pins the complete quick reviewer specification", () => {
 });
 
 it("bumps the quick prompt version for the layered rubric", () => {
-  expect(QUICK_PROMPT_VERSION).toBe("v6");
+  expect(QUICK_PROMPT_VERSION).toBe("v7");
 });
 
 it("frames the reviewer role and specification assessment context", () => {

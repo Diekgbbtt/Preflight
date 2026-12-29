@@ -99,7 +99,7 @@ Each detail score is 0, 5, 10, 15 or 20.
 | `nonFunctional` | 0 leaves -> 0; 1 -> 10; 2 -> 15; 3 or more -> 20 |
 | `functional` | Without `Capability`: 0 leaves -> 0, any other count -> 5. With `Capability`: 0 obligations -> 10; 1 or 2 obligations -> 15; 3 or more -> 20 |
 | `target` | 0 leaves -> 0; `Integration point or new-code bound` plus `Surface` -> 20; `Surface` plus `What changes there` -> 15; `Integration point or new-code bound` alone -> 15; `Surface` alone -> 10; otherwise -> 5 |
-| `consequents` | 0 -> 0; 1 -> 5; 2 -> 10; 3 -> 20 when `Named cross-component consequence` is present, otherwise 15; 4 or more -> 20 |
+| `consequents` | 0 -> 0; 1 -> 5; 2 -> 10; 3 -> 20 when `Related feature interaction` is present, otherwise 15; 4 or more -> 20 |
 
 ### Top scores
 
@@ -111,7 +111,7 @@ Top scores are 0, 5, 10, 15 or 20.
   0 grounds -> 0; 1 -> 10; 2 -> 15; 3 -> 20.
   Ground 1 is `Capability` plus at least one other `functional` leaf.
   Ground 2 is `Surface` plus `What changes there`.
-  Ground 3 is any of `Named cross-component consequence`, `Decision settled or delegated`, `Work order`, `Rollback or migration path` or `Priority among asks`.
+  Ground 3 is any of `Related feature interaction`, `Decision settled or delegated`, `Work order`, `Rollback or migration path` or `Priority among asks`.
 - `successCriterions`: 0 proof labels -> 0; two or more proof labels or `Named test or check` -> 20; otherwise -> 15.
 
 The model quick reply parser keeps the count cross-check in `crossCheckTops`.

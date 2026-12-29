@@ -7,6 +7,7 @@ import {
   buildLeafEvidence,
   createLearnedDraftLabeller,
   createMinilmTokenizer,
+  LEAF_SPECS,
   loadMinilmModel,
   MinilmEncoder,
   parseShallowHeadsArtifact,
@@ -73,6 +74,55 @@ describe("self-contained MiniLM assets", () => {
     expect(artifact.policy.leafThreshold).toBe(0.65);
     expect(JSON.parse(artifactText).model.training).toBeUndefined();
     expect(JSON.parse(artifactText).corpus).toBeUndefined();
+  });
+
+  it("renames the consequents leaf in the rubric and artifact without changing head layout", () => {
+    const oldKey = "consequents::Named cross-component consequence";
+    const newKey = "consequents::Related feature interaction";
+    expect(LEAF_SPECS.some((spec) => spec.key === oldKey || spec.label === "Named cross-component consequence")).toBe(false);
+    expect(LEAF_SPECS.find((spec) => spec.key === newKey)).toMatchObject({
+      detail: "consequents",
+      label: "Related feature interaction",
+    });
+    const doc = JSON.parse(artifactText) as {
+      rubricVersion: string;
+      policy: { leafThresholds: Record<string, number> };
+      model: { rubricVersion: string; headKeys: string[]; leaves: Array<{ key: string; label: string; detail: string }> };
+    };
+    expect(doc.rubricVersion).toBe("v4");
+    expect(doc.model.rubricVersion).toBe("v4");
+    expect(doc.policy.leafThresholds[newKey]).toBe(0.7);
+    expect(doc.policy.leafThresholds[oldKey]).toBeUndefined();
+    expect(doc.model.headKeys).toContain(`leaf::${newKey}`);
+    expect(doc.model.headKeys).not.toContain(`leaf::${oldKey}`);
+    expect(doc.model.leaves.find((leaf) => leaf.key === newKey)).toMatchObject({
+      label: "Related feature interaction",
+      detail: "consequents",
+    });
+  });
+
+  it("counts Related feature interaction like the renamed consequents leaf", () => {
+    const base: RubricLabels = {
+      systemContext: [],
+      taskContext: [],
+      functional: [],
+      nonFunctional: [],
+      target: [],
+      consequents: [],
+      successCriterions: [],
+    };
+    const renamed: RubricLabels = {
+      ...base,
+      consequents: ["Related feature interaction", "Work order", "Rollback or migration path"],
+    };
+    const old: RubricLabels = {
+      ...base,
+      consequents: ["Named cross-component consequence", "Work order", "Rollback or migration path"],
+    };
+    expect(countLeaves(renamed).details.consequents).toBe(3);
+    expect(countLeaves(old).details.consequents).toBe(2);
+    expect(deriveTops(renamed).changeReq).toBe(deriveTops(old).changeReq);
+    expect(deriveTops(renamed).changeReq).toBe(10);
   });
 });
 

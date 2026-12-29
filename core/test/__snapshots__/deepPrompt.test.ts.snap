@@ -60,7 +60,7 @@ context 10, changeReq 10, successCriterions 15; weighted 56/100
 </quick-score>
 
 <missing-leaf-attributes>
-consequents / Named cross-component consequence:
+consequents / Related feature interaction:
 (no matching draft sentence)
 systemContext / Source of truth:
 (no matching draft sentence)
@@ -149,7 +149,7 @@ context 20, changeReq 10, successCriterions 20; weighted 75/100
 </quick-score>
 
 <missing-leaf-attributes>
-consequents / Named cross-component consequence:
+consequents / Related feature interaction:
 (no matching draft sentence)
 systemContext / Source of truth:
 (no matching draft sentence)

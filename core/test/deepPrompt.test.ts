@@ -134,6 +134,7 @@ const SYSTEM_HASHES: Record<string, string> = {
   "deep-v12": "9fde3ddfd066ba67",
   "deep-v13": "cf2eb3415d433ed2",
   "deep-v14": "e8a82a947687ec10",
+  "deep-v15": "b0c6f7b835c2fc23",
 };
 
 const systemHash = () => createHash("sha256").update(buildDeepPrompt({ bundle: bundle() }).system).digest("hex").slice(0, 16);

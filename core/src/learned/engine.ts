@@ -162,7 +162,7 @@ function deriveDetails(labels: RubricLabels): RubricDetailDimensions & { context
   if (conseqCount === 0) consequents = 0;
   else if (conseqCount === 1) consequents = 5;
   else if (conseqCount === 2) consequents = 10;
-  else if (conseqCount === 3) consequents = has("consequents", "Named cross-component consequence") ? 20 : 15;
+  else if (conseqCount === 3) consequents = has("consequents", "Related feature interaction") ? 20 : 15;
   else consequents = 20;
   return { systemContext, taskContext, functional, nonFunctional, target, consequents, context };
 }
