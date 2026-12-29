@@ -577,6 +577,21 @@ process.stdin.on("end", () => {
     delete platform.settings.codexPath;
   }
 });
+it("gives the rewrite the project instruction files, like the deep review (#125)", async () => {
+  const log = path.join(dir, "stdin.log");
+  await writeFile(platform.settings.claudePath as string, loggingCli(log));
+  await writeFile(path.join(dir, "AGENTS.md"), "Every change needs a unit test in tests/.\n");
+  platform.workspace.workspaceFolders.push({ uri: { fsPath: dir, toString: () => `file://${dir}` } });
+  platform.workspace.findFiles.mockResolvedValue([platform.Uri.file(path.join(dir, "AGENTS.md"))] as never);
+  consent = { version: 1, decision: "accepted", decidedAt: "2026-12-01T00:00:00.000Z" };
+  panel.setText("Add greet to an appropriate module");
+  await receive({ type: "deepReview" });
+  await receive({ type: "improve" });
+  platform.workspace.findFiles.mockResolvedValue([]);
+  const rewrite = (await readFile(log, "utf8")).split("\n---\n").filter(Boolean).at(-1);
+  expect(rewrite).toContain("<prompt>");
+  expect(rewrite).toContain("Every change needs a unit test in tests/.");
+});
 it("forwards every ranked learned-tier missing leaf attribute to the deep reviewer prompt", async () => {
   const log = path.join(dir, "stdin.log");
   await writeFile(platform.settings.claudePath as string, loggingCli(log));
